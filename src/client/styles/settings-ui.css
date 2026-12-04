@@ -1,0 +1,83 @@
+/* ============================================================================
+ * Prism Optical for DSH — Native `settings.general.item` Row Styles
+ * Always uses `--dsw-*` fallbacks so rows look native even when theme is OFF.
+ * ========================================================================== */
+
+.op-settings-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 0;
+  color: var(--dsw-alias-label-primary);
+}
+
+.op-settings-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.op-settings-title {
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 500;
+}
+
+.op-settings-desc {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--dsw-alias-label-caption);
+}
+
+.op-segmented {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--dsw-radius-sm, 8px);
+  background: var(--dsw-alias-interactive-bg-hover);
+  border: 1px solid var(--dsw-alias-border-l1);
+}
+
+.op-seg-btn {
+  font: inherit;
+  font-size: 13px;
+  line-height: 18px;
+  padding: 4px 11px;
+  border: 0;
+  border-radius: calc(var(--dsw-radius-sm, 8px) - 2px);
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.op-seg-btn:hover {
+  color: var(--dsw-alias-label-primary);
+}
+
+.op-seg-btn[aria-pressed="true"] {
+  background: var(--dsw-alias-bg-layer-1);
+  color: var(--dsw-alias-label-primary);
+  box-shadow: var(--dsw-shadow-lv1);
+}
+
+.op-action-btn {
+  font: inherit;
+  font-size: 13px;
+  line-height: 18px;
+  padding: 6px 13px;
+  border-radius: var(--dsw-radius-sm, 8px);
+  border: 1px solid var(--dsw-alias-border-l2);
+  background: var(--dsw-alias-bg-layer-1);
+  color: var(--dsw-alias-label-primary);
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.op-action-btn:hover {
+  border-color: var(--dsw-alias-brand-primary);
+  background: var(--dsw-alias-interactive-bg-hover);
+}

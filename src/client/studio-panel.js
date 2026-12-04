@@ -1,0 +1,642 @@
+/**
+ * Shadow-DOM live Control Studio drawer (`Ctrl+Alt+O`) for Prism Optical for DSH.
+ * Built with 100% pure DOM node creation (no raw HTML injection), full keyboard Escape close,
+ * live theme preview, JSON export/import, and required GPL-3.0 attribution.
+ */
+import { exportConfigJson, importConfigJson } from '../shared/config-schema.js'
+import { createTranslator } from '../shared/i18n.js'
+
+const PANEL_HOST_ID = 'dsh-prism-studio-host'
+
+const SHADOW_CSS = `
+:host {
+  all: initial;
+  font-family: 'Inter', 'Segoe UI Variable', 'PingFang SC', 'Microsoft YaHei UI', system-ui, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  background: rgba(6, 7, 10, 0.42);
+  backdrop-filter: blur(4px);
+  display: flex;
+  justify-content: flex-end;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.backdrop[data-open="1"] {
+  opacity: 1;
+  pointer-events: auto;
+}
+.drawer {
+  width: min(420px, 94vw);
+  height: 100%;
+  background: #12141B;
+  color: #F2F2F5;
+  border-left: 1px solid rgba(218, 228, 255, 0.12);
+  box-shadow: -16px 0 44px rgba(0, 0, 0, 0.52);
+  display: flex;
+  flex-direction: column;
+  transform: translateX(22px);
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.backdrop[data-open="1"] .drawer {
+  transform: translateX(0);
+}
+.backdrop[data-light="1"] .drawer {
+  background: #F8FAFD;
+  color: #0F172A;
+  border-left-color: rgba(15, 23, 42, 0.14);
+  box-shadow: -16px 0 40px rgba(15, 23, 42, 0.18);
+}
+.head {
+  padding: 16px 18px 14px;
+  border-bottom: 1px solid rgba(218, 228, 255, 0.10);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: linear-gradient(180deg, rgba(102, 157, 246, 0.10), transparent);
+}
+.backdrop[data-light="1"] .head {
+  border-bottom-color: rgba(15, 23, 42, 0.10);
+  background: linear-gradient(180deg, rgba(37, 99, 235, 0.08), transparent);
+}
+.brand-title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.brand-sub {
+  font-size: 11.5px;
+  opacity: 0.72;
+  margin-top: 2px;
+}
+.close-btn {
+  appearance: none;
+  border: 1px solid rgba(218, 228, 255, 0.16);
+  background: rgba(255, 255, 255, 0.05);
+  color: inherit;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.backdrop[data-light="1"] .close-btn {
+  border-color: rgba(15, 23, 42, 0.16);
+  background: rgba(15, 23, 42, 0.04);
+}
+.close-btn:hover { border-color: #669DF6; }
+.body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 18px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.section {
+  border: 1px solid rgba(218, 228, 255, 0.09);
+  background: rgba(255, 255, 255, 0.025);
+  border-radius: 12px;
+  padding: 12px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.backdrop[data-light="1"] .section {
+  border-color: rgba(15, 23, 42, 0.10);
+  background: #FFFFFF;
+}
+.sec-title {
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.68;
+}
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.row-inline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.lbl { font-size: 13px; font-weight: 500; }
+.desc { font-size: 11.5px; opacity: 0.68; line-height: 1.45; }
+.seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(218, 228, 255, 0.08);
+}
+.backdrop[data-light="1"] .seg {
+  background: #EFF3F9;
+  border-color: rgba(15, 23, 42, 0.08);
+}
+.seg button {
+  flex: 1 1 auto;
+  min-width: 58px;
+  appearance: none;
+  border: 0;
+  border-radius: 6px;
+  padding: 5px 9px;
+  font: inherit;
+  font-size: 12px;
+  color: inherit;
+  opacity: 0.78;
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 120ms ease, opacity 120ms ease;
+}
+.seg button:hover { opacity: 1; }
+.seg button[aria-pressed="true"] {
+  background: #669DF6;
+  color: #FFFFFF;
+  opacity: 1;
+  font-weight: 500;
+}
+.backdrop[data-light="1"] .seg button[aria-pressed="true"] {
+  background: #2563EB;
+}
+.toggle {
+  appearance: none;
+  width: 40px;
+  height: 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(218, 228, 255, 0.18);
+  background: rgba(255, 255, 255, 0.10);
+  position: relative;
+  cursor: pointer;
+  flex: none;
+  transition: background-color 140ms ease;
+}
+.backdrop[data-light="1"] .toggle {
+  border-color: rgba(15, 23, 42, 0.18);
+  background: rgba(15, 23, 42, 0.12);
+}
+.toggle::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  transition: transform 160ms cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+.toggle[aria-checked="true"] {
+  background: #669DF6;
+  border-color: transparent;
+}
+.backdrop[data-light="1"] .toggle[aria-checked="true"] {
+  background: #2563EB;
+}
+.toggle[aria-checked="true"]::after {
+  transform: translateX(18px);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.btn {
+  appearance: none;
+  border: 1px solid rgba(218, 228, 255, 0.16);
+  background: rgba(255, 255, 255, 0.05);
+  color: inherit;
+  border-radius: 8px;
+  padding: 6px 11px;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.backdrop[data-light="1"] .btn {
+  border-color: rgba(15, 23, 42, 0.16);
+  background: #F4F7FB;
+}
+.btn:hover { border-color: #669DF6; }
+.slider-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.slider-val {
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.78;
+}
+.slider {
+  width: 100%;
+  accent-color: #669DF6;
+  cursor: pointer;
+}
+.backdrop[data-light="1"] .slider { accent-color: #2563EB; }
+.toast {
+  font-size: 11.5px;
+  color: #8AB4F8;
+  min-height: 16px;
+}
+.backdrop[data-light="1"] .toast { color: #1D4ED8; }
+.notice {
+  font-size: 11.5px;
+  line-height: 1.55;
+  opacity: 0.74;
+}
+`
+
+function el(tag, attrs, children) {
+  const node = document.createElement(tag)
+  if (attrs) {
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v === undefined || v === null) continue
+      if (k === 'className') node.className = v
+      else if (k === 'text') node.textContent = v
+      else if (k.startsWith('on') && typeof v === 'function') node.addEventListener(k.slice(2).toLowerCase(), v)
+      else node.setAttribute(k, String(v))
+    }
+  }
+  if (Array.isArray(children)) {
+    for (const child of children) {
+      if (child) node.appendChild(child)
+    }
+  }
+  return node
+}
+
+export function createStudioPanel(store, services = {}) {
+  const wallpaperSvc = services.wallpaper || null
+  const mascotSvc = services.mascots || null
+  let host = null
+  let shadow = null
+  let backdrop = null
+  let isOpen = false
+  let statusText = ''
+  let statusTimer = null
+
+  const setToast = (msg) => {
+    statusText = msg
+    if (statusTimer) clearTimeout(statusTimer)
+    render()
+    statusTimer = setTimeout(() => {
+      statusText = ''
+      render()
+    }, 3200)
+  }
+
+  const ensureHost = () => {
+    if (host && host.isConnected) return
+    const existing = document.getElementById(PANEL_HOST_ID)
+    if (existing && existing.parentNode) existing.parentNode.removeChild(existing)
+    host = document.createElement('div')
+    host.id = PANEL_HOST_ID
+    shadow = host.attachShadow({ mode: 'open' })
+    const style = document.createElement('style')
+    style.textContent = SHADOW_CSS
+    shadow.appendChild(style)
+    backdrop = el('div', {
+      className: 'backdrop',
+      'data-open': '0',
+      onClick: (ev) => {
+        if (ev.target === backdrop) close()
+      },
+    })
+    shadow.appendChild(backdrop)
+    document.body.appendChild(host)
+  }
+
+  const renderSegmented = (label, desc, currentVal, options, onSelect) => {
+    const group = el('div', { className: 'seg', role: 'group', 'aria-label': label },
+      options.map(([val, text]) => el('button', {
+        type: 'button',
+        text,
+        'aria-pressed': currentVal === val ? 'true' : 'false',
+        onClick: () => onSelect(val),
+      }))
+    )
+    return el('div', { className: 'row' }, [
+      el('div', { className: 'lbl', text: label }),
+      desc ? el('div', { className: 'desc', text: desc }) : null,
+      group,
+    ])
+  }
+
+  const renderToggle = (label, desc, checked, onChange) => {
+    return el('div', { className: 'row-inline' }, [
+      el('div', null, [
+        el('div', { className: 'lbl', text: label }),
+        desc ? el('div', { className: 'desc', text: desc }) : null,
+      ]),
+      el('button', {
+        type: 'button',
+        role: 'switch',
+        className: 'toggle',
+        'aria-checked': checked ? 'true' : 'false',
+        'aria-label': label,
+        onClick: () => onChange(!checked),
+      }),
+    ])
+  }
+
+  const renderSlider = (label, value, min, max, unit, onInput) => {
+    return el('div', { className: 'row' }, [
+      el('div', { className: 'slider-head' }, [
+        el('div', { className: 'lbl', text: label }),
+        el('div', { className: 'slider-val', text: `${value}${unit}` }),
+      ]),
+      el('input', {
+        type: 'range',
+        className: 'slider',
+        min,
+        max,
+        value,
+        onInput: (ev) => onInput(Number(ev.target.value)),
+      }),
+    ])
+  }
+
+  const render = () => {
+    if (!backdrop) return
+    const cfg = store.get()
+    const { t } = createTranslator(cfg.language)
+    const isLight = !(document.body && document.body.hasAttribute('data-ds-dark-theme'))
+    backdrop.setAttribute('data-open', isOpen ? '1' : '0')
+    backdrop.setAttribute('data-light', isLight ? '1' : '0')
+
+    while (backdrop.firstChild) backdrop.removeChild(backdrop.firstChild)
+    if (!isOpen) return
+
+    const head = el('div', { className: 'head' }, [
+      el('div', null, [
+        el('div', { className: 'brand-title', text: t('brandTitle') }),
+        el('div', { className: 'brand-sub', text: t('brandSubtitle') }),
+      ]),
+      el('button', { type: 'button', className: 'close-btn', text: t('btnClose'), onClick: close }),
+    ])
+
+    const secCore = el('section', { className: 'section' }, [
+      el('div', { className: 'sec-title', text: t('secCore') }),
+      renderToggle(t('lblEnabled'), t('descEnabled'), cfg.enabled, (v) => store.update({ enabled: v })),
+      renderSegmented(t('lblPalette'), t('descPalette'), cfg.palette, [
+        ['obsidian', t('optPaletteObsidian')],
+        ['warm', t('optPaletteWarm')],
+        ['host', t('optPaletteHost')],
+      ], (v) => store.update({ palette: v })),
+      renderSegmented(t('lblLightPreset'), t('descLightPreset'), cfg.lightPreset, [
+        ['crystal', t('optLightCrystal')],
+        ['alabaster', t('optLightAlabaster')],
+      ], (v) => store.update({ lightPreset: v })),
+      renderSegmented(t('lblAccentTone'), t('descAccentTone'), cfg.accentTone, [
+        ['follow', t('optAccentFollow')],
+        ['cobalt', t('optAccentCobalt')],
+        ['iris', t('optAccentIris')],
+        ['amber', t('optAccentAmber')],
+        ['mono', t('optAccentMono')],
+      ], (v) => store.update({ accentTone: v })),
+    ])
+
+    const secOptics = el('section', { className: 'section' }, [
+      el('div', { className: 'sec-title', text: t('secOptics') }),
+      renderSegmented(t('lblDarkAuraStyle'), t('descDarkAuraStyle'), cfg.darkAuraStyle, [
+        ['prism', t('optAuraPrism')],
+        ['neon', t('optAuraNeon')],
+      ], (v) => store.update({ darkAuraStyle: v })),
+      renderSegmented(t('lblDarkAura'), t('descDarkAura'), cfg.darkAura, [
+        ['subtle', t('optAuraSubtle')],
+        ['balanced', t('optAuraBalanced')],
+        ['vivid', t('optAuraVivid')],
+      ], (v) => store.update({ darkAura: v })),
+      renderSegmented(t('lblAmbientIntensity'), t('descAmbientIntensity'), cfg.ambientIntensity, [
+        ['0', '0%'],
+        ['35', '35%'],
+        ['70', '70%'],
+        ['100', '100%'],
+      ], (v) => store.update({ ambientIntensity: v })),
+      renderToggle(t('lblGlassSurfaces'), t('descGlassSurfaces'), cfg.glassSurfaces, (v) => store.update({ glassSurfaces: v })),
+    ])
+
+    const secMotion = el('section', { className: 'section' }, [
+      el('div', { className: 'sec-title', text: t('secMotion') }),
+      renderSegmented(t('lblMotionLevel'), t('descMotionLevel'), cfg.motionLevel, [
+        ['off', t('optMotionOff')],
+        ['subtle', t('optMotionSubtle')],
+        ['standard', t('optMotionStandard')],
+        ['ultra', t('optMotionUltra')],
+      ], (v) => store.update({ motionLevel: v })),
+      renderSegmented(t('lblRippleMode'), t('descRippleMode'), cfg.rippleMode, [
+        ['off', t('optRippleOff')],
+        ['subtle', t('optRippleSubtle')],
+        ['medium', t('optRippleMedium')],
+        ['full', t('optRippleFull')],
+      ], (v) => store.update({ rippleMode: v })),
+      renderToggle(t('lblPrismRim'), t('descPrismRim'), cfg.prismRim, (v) => store.update({ prismRim: v })),
+      renderToggle(t('lblSmoothCaret'), t('descSmoothCaret'), cfg.smoothCaret, (v) => store.update({ smoothCaret: v })),
+      renderToggle(t('lblSpringMotion'), t('descSpringMotion'), cfg.springMotion, (v) => store.update({ springMotion: v })),
+    ])
+
+    const wpMeta = wallpaperSvc && typeof wallpaperSvc.getMeta === 'function' ? wallpaperSvc.getMeta() : null
+    const wpFileInput = el('input', {
+      type: 'file',
+      accept: 'image/jpeg,image/png,image/webp,image/gif,image/avif,video/mp4,video/webm',
+      style: 'display:none',
+      onChange: async (ev) => {
+        const file = ev.target.files && ev.target.files[0]
+        if (!file || !wallpaperSvc) return
+        const ok = await wallpaperSvc.setFile(file)
+        setToast(ok ? t('msgWallpaperSaved') : t('msgWallpaperErr'))
+      },
+    })
+
+    const secWallpaper = el('section', { className: 'section' }, [
+      el('div', { className: 'sec-title', text: t('secWallpaper') }),
+      renderToggle(t('lblWallpaperEnabled'), t('descWallpaperEnabled'), cfg.wallpaperEnabled, (v) => store.update({ wallpaperEnabled: v })),
+      wpFileInput,
+      el('div', { className: 'actions' }, [
+        el('button', {
+          type: 'button',
+          className: 'btn',
+          text: wpMeta ? `${t('btnPickWallpaper')} (${wpMeta.name})` : t('btnPickWallpaper'),
+          onClick: () => wpFileInput.click(),
+        }),
+        wpMeta ? el('button', {
+          type: 'button',
+          className: 'btn',
+          text: t('btnClearWallpaper'),
+          onClick: async () => {
+            if (wallpaperSvc) await wallpaperSvc.clearMedia()
+            setToast(t('msgWallpaperCleared'))
+          },
+        }) : null,
+      ]),
+      renderSlider(t('lblWallpaperOpacity'), cfg.wallpaperOpacity, 10, 100, '%', (v) => store.update({ wallpaperOpacity: v })),
+      renderSlider(t('lblWallpaperBlur'), cfg.wallpaperBlur, 0, 24, 'px', (v) => store.update({ wallpaperBlur: v })),
+      renderSlider(t('lblWallpaperScrim'), cfg.wallpaperScrim, 0, 85, '%', (v) => store.update({ wallpaperScrim: v })),
+      renderSlider(t('lblWallpaperConvOverlay'), cfg.wallpaperConvOverlay, 0, 100, '%', (v) => store.update({ wallpaperConvOverlay: v })),
+    ])
+
+    const dshPetActive = Boolean(mascotSvc && typeof mascotSvc.isDshPetPresent === 'function' && mascotSvc.isDshPetPresent())
+    const secCompanions = el('section', { className: 'section' }, [
+      el('div', { className: 'sec-title', text: t('secCompanions') }),
+      el('div', { className: 'desc', text: dshPetActive ? t('dshPetDetected') : t('dshPetHint') }),
+      renderSegmented(t('lblMascot'), t('descMascot'), cfg.mascot, [
+        ['off', t('optMascotOff')],
+        ['deepy', t('optMascotDeepy')],
+        ['crab', t('optMascotCrab')],
+        ['quad', t('optMascotQuad')],
+      ], (v) => store.update({ mascot: v })),
+      renderToggle(t('lblVialEnabled'), t('descVialEnabled'), cfg.vialEnabled, (v) => store.update({ vialEnabled: v })),
+      renderSegmented(t('lblVialCeiling'), t('descVialCeiling'), cfg.vialCeilingK, [
+        ['128', '128K'],
+        ['200', '200K'],
+        ['512', '512K'],
+      ], (v) => store.update({ vialCeilingK: v })),
+    ])
+
+    const secWorkbench = el('section', { className: 'section' }, [
+      el('div', { className: 'sec-title', text: t('secWorkbench') }),
+      renderToggle(t('lblUnifiedModelPicker'), t('descUnifiedModelPicker'), cfg.unifiedModelPicker, (v) => store.update({ unifiedModelPicker: v })),
+      renderToggle(t('lblStreamFade'), t('descStreamFade'), cfg.streamFade, (v) => store.update({ streamFade: v })),
+      renderToggle(t('lblCodeFold'), t('descCodeFold'), cfg.codeFold, (v) => store.update({ codeFold: v })),
+      renderToggle(t('lblStudioComposer'), t('descStudioComposer'), cfg.studioComposer, (v) => store.update({ studioComposer: v })),
+    ])
+
+    const secTypo = el('section', { className: 'section' }, [
+      el('div', { className: 'sec-title', text: t('secTypography') }),
+      renderSegmented(t('lblCornerStyle'), t('descCornerStyle'), cfg.cornerStyle, [
+        ['sharp', t('optCornerSharp')],
+        ['balanced', t('optCornerBalanced')],
+        ['soft', t('optCornerSoft')],
+      ], (v) => store.update({ cornerStyle: v })),
+      renderSegmented(t('lblChatFont'), t('descChatFont'), cfg.chatFont, [
+        ['default', t('optFontDefault')],
+        ['system-sans', t('optFontSystem')],
+        ['noto-sans', t('optFontNoto')],
+        ['inter', t('optFontInter')],
+        ['harmony', t('optFontHarmony')],
+      ], (v) => store.update({ chatFont: v })),
+      renderSegmented(t('lblCodeFont'), t('descCodeFont'), cfg.codeFont, [
+        ['default', t('optFontDefault')],
+        ['jetbrains', t('optCodeJetbrains')],
+        ['cascadia', t('optCodeCascadia')],
+        ['sfmono', t('optCodeSfmono')],
+      ], (v) => store.update({ codeFont: v })),
+      renderToggle(t('lblCodeLigatures'), t('descCodeLigatures'), cfg.codeLigatures, (v) => store.update({ codeLigatures: v })),
+      renderToggle(t('lblCjkReading'), t('descCjkReading'), cfg.cjkReading, (v) => store.update({ cjkReading: v })),
+      renderSegmented(t('lblLanguage'), t('descLanguage'), cfg.language, [
+        ['auto', t('optLangAuto')],
+        ['zh-CN', '简体中文'],
+        ['en', 'English'],
+      ], (v) => store.update({ language: v })),
+    ])
+
+    const secCfg = el('section', { className: 'section' }, [
+      el('div', { className: 'sec-title', text: t('secConfig') }),
+      el('div', { className: 'desc', text: t('shortcutHint') }),
+      el('div', { className: 'actions' }, [
+        el('button', {
+          type: 'button',
+          className: 'btn',
+          text: t('btnExport'),
+          onClick: async () => {
+            const payload = exportConfigJson(store.get())
+            try {
+              await navigator.clipboard.writeText(payload)
+              setToast(t('msgExportCopied'))
+            } catch {
+              window.prompt(t('btnExport'), payload)
+            }
+          },
+        }),
+        el('button', {
+          type: 'button',
+          className: 'btn',
+          text: t('btnImport'),
+          onClick: () => {
+            const raw = window.prompt(t('btnImport'), '')
+            if (raw === null) return
+            try {
+              const next = importConfigJson(raw)
+              store.replace(next)
+              setToast(t('msgImportOk'))
+            } catch {
+              setToast(t('msgImportErr'))
+            }
+          },
+        }),
+        el('button', {
+          type: 'button',
+          className: 'btn',
+          text: t('btnReset'),
+          onClick: () => {
+            store.reset()
+            setToast(t('msgResetOk'))
+          },
+        }),
+      ]),
+      el('div', { className: 'toast', text: statusText }),
+    ])
+
+    const secAbout = el('section', { className: 'section' }, [
+      el('div', { className: 'sec-title', text: t('secAbout') }),
+      el('div', { className: 'notice', text: t('phaseNotice') }),
+      el('div', { className: 'notice', text: t('aboutText') }),
+    ])
+
+    const drawer = el('aside', { className: 'drawer', role: 'dialog', 'aria-label': t('brandTitle') }, [
+      head,
+      el('div', { className: 'body' }, [secCore, secOptics, secMotion, secWallpaper, secCompanions, secWorkbench, secTypo, secCfg, secAbout]),
+    ])
+    backdrop.appendChild(drawer)
+  }
+
+  const open = () => {
+    ensureHost()
+    isOpen = true
+    render()
+  }
+
+  const close = () => {
+    isOpen = false
+    render()
+  }
+
+  const toggle = () => {
+    if (isOpen) close()
+    else open()
+  }
+
+  const onKeyDown = (ev) => {
+    if (isOpen && ev.key === 'Escape') {
+      ev.preventDefault()
+      close()
+    }
+  }
+
+  document.addEventListener('keydown', onKeyDown)
+  const unsub = store.subscribe(() => {
+    if (isOpen) render()
+  })
+
+  const dispose = () => {
+    unsub()
+    document.removeEventListener('keydown', onKeyDown)
+    if (statusTimer) clearTimeout(statusTimer)
+    if (host && host.parentNode) host.parentNode.removeChild(host)
+    host = null
+    shadow = null
+    backdrop = null
+  }
+
+  return { open, close, toggle, dispose }
+}

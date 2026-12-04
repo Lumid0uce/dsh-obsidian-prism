@@ -1,0 +1,526 @@
+/* ============================================================================
+ * Prism Optical for DSH (`dsh-obsidian-prism`) — Design Tokens & DSH Mapping
+ * Phase 1: Four optical themes + 5 industrial accents + 3 corner scales + fonts
+ *
+ * Strictly scoped under `html[data-dsh-prism="on"]` so disabling the theme
+ * restores stock DeepSeek Harness visuals instantaneously and losslessly.
+ * Zero `:has()` selectors to protect Blink style recalculation budgets.
+ *
+ * Ported for DeepSeek Harness on 2026-12-04 (GPL-3.0-only).
+ * Upstream design tokens: Obsidian Prism (https://github.com/RMvdesi/obsidian-prism).
+ * ========================================================================== */
+
+html[data-dsh-prism="on"] {
+  --op-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --op-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --op-ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+
+  --op-prism-cobalt: #4285F4;
+  --op-prism-iris: #9B72CB;
+  --op-prism-coral: #EA4335;
+  --op-prism-amber: #FBBC04;
+  --op-ambient-mul: 1;
+  --op-accent-mul: 1;
+  --op-aura-opacity: 0.72;
+
+  /* Default balanced radii */
+  --op-r-xs: 4px;
+  --op-r-sm: 8px;
+  --op-r-md: 12px;
+  --op-r-lg: 16px;
+  --op-r-xl: 20px;
+
+  /* Typography defaults (inherit host unless explicitly selected) */
+  --op-font-sans-default: 'Inter', 'Segoe UI Variable', 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei UI', system-ui, sans-serif;
+  --op-font-mono-default: 'Cascadia Code', 'JetBrains Mono', Consolas, ui-monospace, monospace;
+}
+
+/* --------------------------------------------------------------------------
+ * Theme 1: Daylight Crystal (obsidian + crystal + light)
+ * -------------------------------------------------------------------------- */
+html[data-dsh-prism="on"][data-dsh-prism-palette="obsidian"][data-dsh-prism-light="crystal"] body:not([data-ds-dark-theme]) {
+  color-scheme: light;
+  --op-surface-0: #F4F7FB;
+  --op-surface-1: #FFFFFF;
+  --op-surface-2: #ECF1F9;
+  --op-surface-3: #E3ECF8;
+  --op-sidebar: #E8EEF6;
+  --op-overlay: rgba(15, 23, 42, 0.36);
+
+  --op-ink-1: #0F172A;
+  --op-ink-2: #334155;
+  --op-ink-3: #4B5B73;
+  --op-ink-4: #596880;
+  --op-ink-dim: #94A3B8;
+
+  --op-line-1: rgba(15, 23, 42, 0.11);
+  --op-line-2: rgba(15, 23, 42, 0.15);
+  --op-line-3: rgba(15, 23, 42, 0.20);
+  --op-line-4: rgba(15, 23, 42, 0.28);
+
+  --op-accent: #2563EB;
+  --op-accent-deep: #1D4ED8;
+  --op-accent-soft: rgba(37, 99, 235, 0.10);
+  --op-accent-soft-2: rgba(37, 99, 235, 0.16);
+  --op-on-accent: #FFFFFF;
+
+  --op-hover: rgba(15, 23, 42, 0.055);
+  --op-active: rgba(37, 99, 235, 0.12);
+  --op-menu: rgba(252, 253, 255, 0.94);
+  --op-menu-head: rgba(244, 247, 251, 0.96);
+  --op-popover: rgba(255, 255, 255, 0.94);
+  --op-toast-bg: #0F172A;
+  --op-toast-ink: #F8FAFC;
+  --op-tooltip-bg: #1E293B;
+  --op-switch-thumb: #FFFFFF;
+
+  --op-code-bg: #EDF2FA;
+  --op-code-banner: #E5EDF8;
+  --op-code-inline: #E9EFF8;
+  --op-bubble: #EAF1FB;
+  --op-bubble-hl: #DCE8FA;
+  --op-selection: rgba(37, 99, 235, 0.22);
+  --op-scroll: rgba(75, 91, 115, 0.34);
+  --op-scroll-hover: rgba(37, 99, 235, 0.56);
+
+  --op-specular: rgba(255, 255, 255, 0.94);
+  --op-menu-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(241, 246, 255, 0.45) 42%, transparent);
+  --op-shadow-1: 0 1px 3px rgba(15, 23, 42, 0.07), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --op-shadow-2: 0 6px 18px -4px rgba(15, 23, 42, 0.10), 0 2px 6px rgba(15, 23, 42, 0.05);
+  --op-shadow-3: 0 0 0 1px rgba(15, 23, 42, 0.08), 0 16px 38px -10px rgba(30, 58, 138, 0.18);
+  --op-aura-a: rgba(37, 99, 235, 0.12);
+  --op-aura-b: rgba(124, 58, 237, 0.09);
+  --op-aura-c: rgba(14, 165, 233, 0.10);
+}
+
+/* --------------------------------------------------------------------------
+ * Theme 2: Obsidian Deep Space (obsidian + dark)
+ * -------------------------------------------------------------------------- */
+html[data-dsh-prism="on"][data-dsh-prism-palette="obsidian"] body[data-ds-dark-theme] {
+  color-scheme: dark;
+  --op-surface-0: #0B0B0E;
+  --op-surface-1: #141418;
+  --op-surface-2: #1C1C22;
+  --op-surface-3: #22232B;
+  --op-sidebar: #09090B;
+  --op-overlay: rgba(9, 9, 11, 0.74);
+
+  --op-ink-1: #F2F2F5;
+  --op-ink-2: #C4C4CE;
+  --op-ink-3: #8A8A98;
+  --op-ink-4: #626270;
+  --op-ink-dim: #464652;
+
+  --op-line-1: rgba(218, 228, 255, 0.055);
+  --op-line-2: rgba(218, 228, 255, 0.085);
+  --op-line-3: rgba(218, 228, 255, 0.13);
+  --op-line-4: rgba(218, 228, 255, 0.20);
+
+  --op-accent: #669DF6;
+  --op-accent-deep: #8AB4F8;
+  --op-accent-soft: rgba(102, 157, 246, 0.13);
+  --op-accent-soft-2: rgba(102, 157, 246, 0.21);
+  --op-on-accent: #FFFFFF;
+
+  --op-hover: rgba(255, 255, 255, 0.055);
+  --op-active: rgba(102, 157, 246, 0.16);
+  --op-menu: rgba(13, 14, 18, 0.92);
+  --op-menu-head: rgba(19, 20, 25, 0.96);
+  --op-popover: rgba(23, 24, 30, 0.92);
+  --op-toast-bg: #1A1E29;
+  --op-toast-ink: #F2F2F5;
+  --op-tooltip-bg: #1A1E29;
+  --op-switch-thumb: #F2F2F5;
+
+  --op-code-bg: #101218;
+  --op-code-banner: #151821;
+  --op-code-inline: #1A1E29;
+  --op-bubble: rgba(255, 255, 255, 0.055);
+  --op-bubble-hl: rgba(102, 157, 246, 0.16);
+  --op-selection: rgba(102, 157, 246, 0.28);
+  --op-scroll: rgba(146, 148, 156, 0.34);
+  --op-scroll-hover: rgba(214, 218, 228, 0.54);
+
+  --op-specular: rgba(255, 255, 255, 0.11);
+  --op-menu-sheen: linear-gradient(180deg, rgba(182, 206, 255, 0.06), rgba(255, 255, 255, 0.02) 24%, transparent 56%);
+  --op-shadow-1: 0 2px 6px rgba(0, 0, 0, 0.36);
+  --op-shadow-2: 0 8px 22px -6px rgba(0, 0, 0, 0.56), 0 2px 6px rgba(0, 0, 0, 0.34);
+  --op-shadow-3: 0 0 0 1px rgba(220, 230, 255, 0.09), 0 18px 44px -12px rgba(0, 0, 0, 0.72);
+  --op-aura-a: rgba(66, 133, 244, 0.24);
+  --op-aura-b: rgba(155, 114, 203, 0.18);
+  --op-aura-c: rgba(92, 198, 252, 0.16);
+}
+
+/* --------------------------------------------------------------------------
+ * Theme 3: Warm Alabaster Light (warm light OR obsidian + alabaster light)
+ * -------------------------------------------------------------------------- */
+html[data-dsh-prism="on"][data-dsh-prism-palette="warm"] body:not([data-ds-dark-theme]),
+html[data-dsh-prism="on"][data-dsh-prism-palette="obsidian"][data-dsh-prism-light="alabaster"] body:not([data-ds-dark-theme]) {
+  color-scheme: light;
+  --op-surface-0: #F6F4EE;
+  --op-surface-1: #FFFFFF;
+  --op-surface-2: #F1EEE6;
+  --op-surface-3: #EAE4D8;
+  --op-sidebar: #EBE6DC;
+  --op-overlay: rgba(32, 24, 16, 0.34);
+
+  --op-ink-1: #1C1814;
+  --op-ink-2: #3F3830;
+  --op-ink-3: #574F45;
+  --op-ink-4: #645B50;
+  --op-ink-dim: #9D9385;
+
+  --op-line-1: rgba(42, 32, 20, 0.11);
+  --op-line-2: rgba(42, 32, 20, 0.16);
+  --op-line-3: rgba(42, 32, 20, 0.22);
+  --op-line-4: rgba(42, 32, 20, 0.30);
+
+  --op-accent: #C25934;
+  --op-accent-deep: #B54D28;
+  --op-accent-soft: rgba(194, 89, 52, 0.11);
+  --op-accent-soft-2: rgba(194, 89, 52, 0.18);
+  --op-on-accent: #FFFFFF;
+
+  --op-hover: rgba(42, 32, 20, 0.055);
+  --op-active: rgba(194, 89, 52, 0.13);
+  --op-menu: rgba(253, 251, 247, 0.96);
+  --op-menu-head: rgba(246, 244, 238, 0.97);
+  --op-popover: rgba(255, 255, 255, 0.95);
+  --op-toast-bg: #2B241D;
+  --op-toast-ink: #FAF8F5;
+  --op-tooltip-bg: #2B241D;
+  --op-switch-thumb: #FFFFFF;
+
+  --op-code-bg: #EFECE3;
+  --op-code-banner: #E8E3D8;
+  --op-code-inline: #EFEBE1;
+  --op-bubble: #EFECE2;
+  --op-bubble-hl: #E7DFD1;
+  --op-selection: rgba(194, 89, 52, 0.22);
+  --op-scroll: rgba(102, 92, 78, 0.34);
+  --op-scroll-hover: rgba(194, 89, 52, 0.56);
+
+  --op-specular: rgba(255, 255, 255, 0.95);
+  --op-menu-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(250, 246, 238, 0.54) 42%, transparent);
+  --op-shadow-1: 0 1px 3px rgba(42, 32, 20, 0.07), 0 1px 2px rgba(42, 32, 20, 0.04);
+  --op-shadow-2: 0 6px 18px -4px rgba(68, 52, 32, 0.10), 0 2px 6px rgba(42, 32, 20, 0.05);
+  --op-shadow-3: 0 0 0 1px rgba(42, 32, 20, 0.08), 0 14px 32px -10px rgba(68, 52, 32, 0.16);
+  --op-aura-a: rgba(194, 89, 52, 0.10);
+  --op-aura-b: rgba(217, 119, 6, 0.08);
+  --op-aura-c: rgba(234, 88, 12, 0.08);
+}
+
+/* --------------------------------------------------------------------------
+ * Theme 4: Alabaster Warm Charcoal Dark (warm + dark)
+ * -------------------------------------------------------------------------- */
+html[data-dsh-prism="on"][data-dsh-prism-palette="warm"] body[data-ds-dark-theme] {
+  color-scheme: dark;
+  --op-surface-0: #141413;
+  --op-surface-1: #1B1A18;
+  --op-surface-2: #22201D;
+  --op-surface-3: #2B2723;
+  --op-sidebar: #10100F;
+  --op-overlay: rgba(0, 0, 0, 0.64);
+
+  --op-ink-1: #F2EFE9;
+  --op-ink-2: #CEC8BC;
+  --op-ink-3: #A39E93;
+  --op-ink-4: #6E6A61;
+  --op-ink-dim: #524E47;
+
+  --op-line-1: rgba(245, 240, 230, 0.06);
+  --op-line-2: rgba(245, 240, 230, 0.09);
+  --op-line-3: rgba(245, 240, 230, 0.14);
+  --op-line-4: rgba(245, 240, 230, 0.22);
+
+  --op-accent: #D97757;
+  --op-accent-deep: #E59377;
+  --op-accent-soft: rgba(217, 119, 87, 0.14);
+  --op-accent-soft-2: rgba(217, 119, 87, 0.22);
+  --op-on-accent: #FFFFFF;
+
+  --op-hover: rgba(245, 240, 230, 0.055);
+  --op-active: rgba(217, 119, 87, 0.17);
+  --op-menu: rgba(24, 22, 20, 0.94);
+  --op-menu-head: rgba(27, 25, 23, 0.96);
+  --op-popover: rgba(25, 24, 22, 0.93);
+  --op-toast-bg: #23201D;
+  --op-toast-ink: #F2EFE9;
+  --op-tooltip-bg: #23201D;
+  --op-switch-thumb: #F2EFE9;
+
+  --op-code-bg: #171614;
+  --op-code-banner: #1E1C19;
+  --op-code-inline: #23201D;
+  --op-bubble: rgba(245, 240, 230, 0.06);
+  --op-bubble-hl: rgba(217, 119, 87, 0.17);
+  --op-selection: rgba(217, 119, 87, 0.28);
+  --op-scroll: rgba(180, 174, 162, 0.34);
+  --op-scroll-hover: rgba(217, 119, 87, 0.56);
+
+  --op-specular: rgba(255, 248, 236, 0.10);
+  --op-menu-sheen: linear-gradient(180deg, rgba(240, 180, 140, 0.07), rgba(255, 248, 236, 0.02) 24%, transparent 56%);
+  --op-shadow-1: 0 2px 6px rgba(0, 0, 0, 0.38);
+  --op-shadow-2: 0 10px 26px -6px rgba(0, 0, 0, 0.54), 0 2px 6px rgba(0, 0, 0, 0.34);
+  --op-shadow-3: 0 0 0 1px rgba(245, 235, 220, 0.10), 0 18px 42px -12px rgba(0, 0, 0, 0.72);
+  --op-aura-a: rgba(217, 119, 87, 0.24);
+  --op-aura-b: rgba(246, 189, 96, 0.16);
+  --op-aura-c: rgba(229, 147, 119, 0.15);
+}
+
+/* --------------------------------------------------------------------------
+ * Five Industrial Accent Overrides (Dark & Light)
+ * -------------------------------------------------------------------------- */
+html[data-dsh-prism="on"][data-dsh-prism-accent="cobalt"] body[data-ds-dark-theme] {
+  --op-accent: #669DF6;
+  --op-accent-deep: #8AB4F8;
+  --op-accent-soft: rgba(102, 157, 246, 0.14);
+  --op-accent-soft-2: rgba(102, 157, 246, 0.22);
+  --op-on-accent: #FFFFFF;
+  --op-aura-a: rgba(59, 130, 246, 0.25);
+  --op-aura-b: rgba(56, 189, 248, 0.18);
+  --op-aura-c: rgba(96, 165, 250, 0.16);
+}
+html[data-dsh-prism="on"][data-dsh-prism-accent="cobalt"] body:not([data-ds-dark-theme]) {
+  --op-accent: #2563EB;
+  --op-accent-deep: #1D4ED8;
+  --op-accent-soft: rgba(37, 99, 235, 0.10);
+  --op-accent-soft-2: rgba(37, 99, 235, 0.17);
+  --op-on-accent: #FFFFFF;
+}
+
+html[data-dsh-prism="on"][data-dsh-prism-accent="iris"] body[data-ds-dark-theme] {
+  --op-accent: #A58AF8;
+  --op-accent-deep: #BBA6FF;
+  --op-accent-soft: rgba(165, 138, 248, 0.15);
+  --op-accent-soft-2: rgba(165, 138, 248, 0.23);
+  --op-on-accent: #FFFFFF;
+  --op-aura-a: rgba(139, 92, 246, 0.26);
+  --op-aura-b: rgba(192, 132, 252, 0.18);
+  --op-aura-c: rgba(167, 139, 250, 0.16);
+}
+html[data-dsh-prism="on"][data-dsh-prism-accent="iris"] body:not([data-ds-dark-theme]) {
+  --op-accent: #7C3AED;
+  --op-accent-deep: #6D28D9;
+  --op-accent-soft: rgba(124, 58, 237, 0.10);
+  --op-accent-soft-2: rgba(124, 58, 237, 0.17);
+  --op-on-accent: #FFFFFF;
+}
+
+html[data-dsh-prism="on"][data-dsh-prism-accent="amber"] body[data-ds-dark-theme] {
+  --op-accent: #F2B84B;
+  --op-accent-deep: #F6CB75;
+  --op-accent-soft: rgba(242, 184, 75, 0.15);
+  --op-accent-soft-2: rgba(242, 184, 75, 0.24);
+  --op-on-accent: #14120E;
+  --op-aura-a: rgba(245, 158, 11, 0.24);
+  --op-aura-b: rgba(234, 88, 12, 0.16);
+  --op-aura-c: rgba(251, 191, 36, 0.15);
+}
+html[data-dsh-prism="on"][data-dsh-prism-accent="amber"] body:not([data-ds-dark-theme]) {
+  --op-accent: #D97706;
+  --op-accent-deep: #B45309;
+  --op-accent-soft: rgba(217, 119, 6, 0.11);
+  --op-accent-soft-2: rgba(217, 119, 6, 0.18);
+  --op-on-accent: #FFFFFF;
+}
+
+html[data-dsh-prism="on"][data-dsh-prism-accent="mono"] body[data-ds-dark-theme] {
+  --op-accent: #D4D7E0;
+  --op-accent-deep: #E2E5EE;
+  --op-accent-soft: rgba(212, 215, 224, 0.12);
+  --op-accent-soft-2: rgba(212, 215, 224, 0.20);
+  --op-on-accent: #0E0F14;
+  --op-accent-mul: 0.36;
+  --op-aura-a: rgba(226, 232, 240, 0.14);
+  --op-aura-b: rgba(148, 163, 184, 0.10);
+  --op-aura-c: rgba(203, 213, 225, 0.10);
+}
+html[data-dsh-prism="on"][data-dsh-prism-accent="mono"] body:not([data-ds-dark-theme]) {
+  --op-accent: #334155;
+  --op-accent-deep: #1E293B;
+  --op-accent-soft: rgba(51, 65, 85, 0.10);
+  --op-accent-soft-2: rgba(51, 65, 85, 0.16);
+  --op-on-accent: #F8FAFC;
+  --op-accent-mul: 0.36;
+}
+
+/* --------------------------------------------------------------------------
+ * Three Corner Geometry Scales
+ * -------------------------------------------------------------------------- */
+html[data-dsh-prism="on"][data-dsh-prism-corners="sharp"] {
+  --op-r-xs: 2px;
+  --op-r-sm: 4px;
+  --op-r-md: 8px;
+  --op-r-lg: 10px;
+  --op-r-xl: 14px;
+}
+html[data-dsh-prism="on"][data-dsh-prism-corners="balanced"] {
+  --op-r-xs: 4px;
+  --op-r-sm: 8px;
+  --op-r-md: 12px;
+  --op-r-lg: 16px;
+  --op-r-xl: 20px;
+}
+html[data-dsh-prism="on"][data-dsh-prism-corners="soft"] {
+  --op-r-xs: 6px;
+  --op-r-sm: 10px;
+  --op-r-md: 15px;
+  --op-r-lg: 20px;
+  --op-r-xl: 24px;
+}
+
+/* --------------------------------------------------------------------------
+ * Ambient & Dark Aura Multipliers
+ * -------------------------------------------------------------------------- */
+html[data-dsh-prism="on"][data-dsh-prism-ambient="0"] { --op-ambient-mul: 0; }
+html[data-dsh-prism="on"][data-dsh-prism-ambient="35"] { --op-ambient-mul: 0.42; }
+html[data-dsh-prism="on"][data-dsh-prism-ambient="70"] { --op-ambient-mul: 0.74; }
+html[data-dsh-prism="on"][data-dsh-prism-ambient="100"] { --op-ambient-mul: 1; }
+
+html[data-dsh-prism="on"][data-dsh-prism-aura="subtle"] { --op-aura-opacity: 0.34; }
+html[data-dsh-prism="on"][data-dsh-prism-aura="balanced"] { --op-aura-opacity: 0.56; }
+html[data-dsh-prism="on"][data-dsh-prism-aura="vivid"] { --op-aura-opacity: 0.85; }
+
+/* --------------------------------------------------------------------------
+ * Semantic Mapping onto DeepSeek Harness `--dsw-*` Design Tokens
+ * (Extra attribute specificity ensures clean takeover over other DSH skins
+ * when Prism is active; skipped when palette="host")
+ * -------------------------------------------------------------------------- */
+html[data-dsh-prism="on"][data-dsh-prism-palette]:not([data-dsh-prism-palette="host"]) body {
+  --dsw-alias-bg-base: var(--op-surface-0);
+  --dsw-alias-bg-layer-1: var(--op-surface-1);
+  --dsw-alias-bg-layer-2: var(--op-surface-1);
+  --dsw-alias-bg-layer-3: var(--op-surface-2);
+  --dsw-alias-bg-module-platform: var(--op-surface-2);
+  --dsw-alias-bg-multi-select: var(--op-accent-soft);
+  --dsw-alias-bg-overlay: var(--op-overlay);
+  --dsw-alias-bg-skeleton: var(--op-hover);
+  --dsw-alias-bg-document-preview: var(--op-surface-2);
+  --dsw-alias-bg-document-selection: var(--op-selection);
+  --dsw-alias-label-document-preview: var(--op-ink-2);
+
+  --dsw-alias-label-primary: var(--op-ink-1);
+  --dsw-alias-label-primary-dimmed: var(--op-ink-1);
+  --dsw-alias-label-primary-bluish: var(--op-accent-deep);
+  --dsw-alias-label-primary-foreground: var(--op-on-accent);
+  --dsw-alias-label-primary-inverted: var(--op-surface-0);
+  --dsw-alias-label-secondary: var(--op-ink-2);
+  --dsw-alias-label-tertiary: var(--op-ink-3);
+  --dsw-alias-label-caption: var(--op-ink-4);
+  --dsw-alias-label-dimmed: var(--op-ink-dim);
+  --dsw-alias-label-deep-diving: var(--op-accent);
+  --dsw-alias-label-deep-diving-shimmer: var(--op-accent-deep);
+
+  --dsw-alias-border-l1: var(--op-line-1);
+  --dsw-alias-border-l2: var(--op-line-2);
+  --dsw-alias-border-l2-darkmode-thin: var(--op-line-1);
+  --dsw-alias-border-l3: var(--op-line-3);
+  --dsw-alias-border-l4: var(--op-line-4);
+
+  --dsw-alias-brand-primary: var(--op-accent);
+  --dsw-alias-brand-text: var(--op-ink-1);
+  --dsw-alias-brand-primary-invert: var(--op-surface-0);
+  --dsw-alias-button-primary-fill: var(--op-accent);
+  --dsw-alias-button-primary-hover: var(--op-accent-deep);
+  --dsw-alias-button-primary-dimmed: var(--op-accent-soft);
+  --dsw-alias-button-info-fill: var(--op-accent);
+  --dsw-alias-button-info-hover: var(--op-accent-deep);
+  --dsw-alias-state-business-primary: var(--op-accent);
+  --dsw-alias-state-business-tertiary: var(--op-accent-soft);
+  --dsw-alias-link: var(--op-accent-deep);
+  --dsw-alias-menu-icon: var(--op-ink-2);
+
+  --dsw-alias-interactive-bg-hover: var(--op-hover);
+  --dsw-alias-interactive-bg-hover-solid: var(--op-surface-2);
+  --dsw-alias-interactive-bg-hover-accent: var(--op-active);
+  --dsw-alias-interactive-bg-active: var(--op-active);
+
+  --dsw-menu-surface-fill: var(--op-menu);
+  --dsw-specific-menu: var(--op-menu);
+  --dsw-alias-menu-group-header-fill: var(--op-menu-head);
+  --dsw-alias-toast-bg: var(--op-toast-bg);
+  --dsw-alias-toast-label: var(--op-toast-ink);
+  --dsw-alias-tooltip-bg: var(--op-tooltip-bg);
+  --dsw-alias-switch-thumb: var(--op-switch-thumb);
+  --dsw-alias-settings-card-fill: var(--op-surface-1);
+
+  --dsw-specific-sidebar-fill: var(--op-sidebar);
+  --dsw-specific-sidebar-nav-item-active: var(--op-accent-soft);
+  --dsw-specific-sidebar-nav-item-active-accent: var(--op-accent-soft-2);
+  --dsw-specific-sidebar-nav-item-hover: var(--op-hover);
+  --dsw-specific-input-major: var(--op-surface-1);
+  --dsw-specific-selector: var(--op-surface-2);
+  --dsw-specific-tip: var(--op-surface-2);
+  --dsw-specific-bubble: var(--op-bubble);
+  --dsw-specific-bubble-highlight: var(--op-bubble-hl);
+
+  --dsw-alias-markdown-code-block: var(--op-code-bg);
+  --dsw-alias-markdown-code-block-banner: var(--op-code-banner);
+  --dsw-alias-markdown-inline-code: var(--op-code-inline);
+  --dsw-alias-markdown-tag: var(--op-surface-2);
+  --dsw-alias-markdown-placeholder: var(--op-surface-2);
+  --dsw-alias-markdown-citation: var(--op-surface-2);
+
+  --dsh-scrollbar-thumb: var(--op-scroll);
+  --dsh-scrollbar-thumb-hover: var(--op-scroll-hover);
+  --dsw-elevation-stroke-color: var(--op-line-2);
+  --dsw-shadow-lv1: var(--op-shadow-1);
+  --dsw-shadow-lv1-blur: var(--op-shadow-1);
+  --dsw-shadow-lv2: var(--op-shadow-2);
+  --dsw-shadow-lv3: var(--op-shadow-3);
+}
+
+/* Radii apply across all palettes including Follow Host */
+html[data-dsh-prism="on"] body {
+  --dsw-radius-xs: var(--op-r-xs);
+  --dsw-radius-sm: var(--op-r-sm);
+  --dsw-radius-md: var(--op-r-md);
+  --dsw-radius-lg: var(--op-r-lg);
+  --dsw-radius-xl: var(--op-r-xl);
+}
+
+/* --------------------------------------------------------------------------
+ * Typography Overrides (Chat & Code Fonts + Ligatures)
+ * -------------------------------------------------------------------------- */
+html[data-dsh-prism="on"][data-dsh-prism-chat-font="system-sans"] body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI Variable', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei UI', system-ui, sans-serif;
+}
+html[data-dsh-prism="on"][data-dsh-prism-chat-font="noto-sans"] body {
+  font-family: 'Noto Sans SC', 'Noto Sans', 'PingFang SC', 'Microsoft YaHei UI', system-ui, sans-serif;
+}
+html[data-dsh-prism="on"][data-dsh-prism-chat-font="inter"] body {
+  font-family: 'Inter', 'Segoe UI Variable', 'PingFang SC', 'Noto Sans SC', system-ui, sans-serif;
+}
+html[data-dsh-prism="on"][data-dsh-prism-chat-font="harmony"] body {
+  font-family: 'HarmonyOS Sans SC', 'HarmonyOS Sans', 'PingFang SC', 'Microsoft YaHei UI', system-ui, sans-serif;
+}
+
+html[data-dsh-prism="on"][data-dsh-prism-code-font="jetbrains"] {
+  --op-code-stack: 'JetBrains Mono', 'Cascadia Code', 'Fira Code', Consolas, ui-monospace, monospace;
+}
+html[data-dsh-prism="on"][data-dsh-prism-code-font="cascadia"] {
+  --op-code-stack: 'Cascadia Code', 'Cascadia Mono', 'Fira Code', Consolas, ui-monospace, monospace;
+}
+html[data-dsh-prism="on"][data-dsh-prism-code-font="sfmono"] {
+  --op-code-stack: 'SF Mono', SFMono-Regular, Menlo, Monaco, Consolas, ui-monospace, monospace;
+}
+html[data-dsh-prism="on"][data-dsh-prism-code-font="jetbrains"] pre,
+html[data-dsh-prism="on"][data-dsh-prism-code-font="jetbrains"] code,
+html[data-dsh-prism="on"][data-dsh-prism-code-font="cascadia"] pre,
+html[data-dsh-prism="on"][data-dsh-prism-code-font="cascadia"] code,
+html[data-dsh-prism="on"][data-dsh-prism-code-font="sfmono"] pre,
+html[data-dsh-prism="on"][data-dsh-prism-code-font="sfmono"] code {
+  font-family: var(--op-code-stack);
+}
+
+html[data-dsh-prism="on"][data-dsh-prism-ligatures="1"] pre,
+html[data-dsh-prism="on"][data-dsh-prism-ligatures="1"] code {
+  font-variant-ligatures: contextual common-ligatures;
+  font-feature-settings: "calt" 1, "liga" 1;
+}
+html[data-dsh-prism="on"][data-dsh-prism-ligatures="0"] pre,
+html[data-dsh-prism="on"][data-dsh-prism-ligatures="0"] code {
+  font-variant-ligatures: none;
+  font-feature-settings: "calt" 0, "liga" 0;
+}

@@ -1,0 +1,150 @@
+/* ============================================================================
+ * Prism Optical for DSH — Phases 3, 4 & 5 Feature Styles
+ * Refined visual hierarchy, theme-adaptive ink highlights (Dark & Light safe),
+ * unobtrusive compact vial capsule, and clean composer framing. Zero `:has()`.
+ * ========================================================================== */
+
+/* --- Phase 3: Custom Static / Video Wallpaper --- */
+#dsh-prism-wallpaper-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  display: none;
+}
+
+#dsh-prism-wallpaper-layer .op-wp-media {
+  position: absolute;
+  inset: -12px;
+  width: calc(100% + 24px);
+  height: calc(100% + 24px);
+  object-fit: cover;
+  opacity: var(--op-wp-opacity, 0.45);
+  filter: blur(var(--op-wp-blur, 4px));
+  transform: translateZ(0);
+}
+
+#dsh-prism-wallpaper-layer .op-wp-scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--op-surface-0, #0B0B0E);
+  opacity: var(--op-wp-scrim, 0.35);
+}
+
+html[data-dsh-prism="on"][data-dsh-prism-wallpaper="on"] body {
+  --dsw-alias-bg-base: color-mix(in srgb, var(--op-surface-0, #0B0B0E) calc(var(--op-wp-conv-overlay, 0.4) * 100%), transparent);
+}
+
+/* --- Phase 4: Free-Floating Pixel Mascot Stage (Zero Constraint Box) --- */
+#dsh-prism-mascot-stage {
+  position: fixed;
+  z-index: 42;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  line-height: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  display: none;
+}
+
+#dsh-prism-mascot-stage:active {
+  cursor: grabbing;
+}
+
+#dsh-prism-mascot-stage canvas {
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* --- Phase 4: Compact Shallow-Water Context Vial HUD --- */
+#dsh-prism-vial-hud {
+  position: fixed;
+  right: 14px;
+  bottom: 76px;
+  z-index: 42;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 5px 5px 4px;
+  border-radius: 12px;
+  background: var(--op-popover, rgba(23, 24, 30, 0.86));
+  border: 1px solid var(--op-line-2, rgba(218, 228, 255, 0.14));
+  box-shadow: inset 0 1px 0 var(--op-specular, rgba(255, 255, 255, 0.10)), var(--op-shadow-1, 0 2px 8px rgba(0, 0, 0, 0.28));
+  opacity: 0.76;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 150ms var(--op-ease-spring, ease), opacity 160ms ease;
+}
+
+#dsh-prism-vial-hud:hover {
+  opacity: 1;
+  transform: translateY(-2px);
+}
+
+#dsh-prism-vial-hud .op-vial-label {
+  font-size: 9.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+  color: var(--op-ink-2, var(--dsw-alias-label-secondary));
+  line-height: 1;
+}
+
+/* --- Phase 5: Theme-Adaptive 5-Level Ink Stream Fade-In (Dark & Light safe) --- */
+::highlight(op-stream-f0) { color: color-mix(in srgb, var(--op-ink-1, currentColor) 22%, transparent); }
+::highlight(op-stream-f1) { color: color-mix(in srgb, var(--op-ink-1, currentColor) 44%, transparent); }
+::highlight(op-stream-f2) { color: color-mix(in srgb, var(--op-ink-1, currentColor) 68%, transparent); }
+::highlight(op-stream-f3) { color: color-mix(in srgb, var(--op-ink-1, currentColor) 86%, transparent); }
+::highlight(op-stream-f4) { color: color-mix(in srgb, var(--op-ink-1, currentColor) 95%, transparent); }
+
+/* --- Phase 5: Collapsible Long Code Blocks --- */
+html[data-dsh-prism="on"][data-dsh-prism-code-fold="1"] pre[data-dsh-prism-long-code="1"] {
+  position: relative;
+}
+
+html[data-dsh-prism="on"][data-dsh-prism-code-fold="1"] pre[data-dsh-prism-long-code="1"][data-dsh-prism-collapsed="1"] {
+  max-height: 260px;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 74%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 74%, transparent 100%);
+}
+
+.op-code-fold-btn {
+  position: sticky;
+  bottom: 8px;
+  float: right;
+  margin: 6px 8px 6px 0;
+  padding: 3px 9px;
+  font-size: 11px;
+  font-weight: 500;
+  border-radius: 999px;
+  border: 1px solid var(--op-line-3, var(--dsw-alias-border-l2));
+  background: var(--op-popover, var(--dsw-alias-bg-layer-1));
+  color: var(--op-ink-2, var(--dsw-alias-label-secondary));
+  cursor: pointer;
+  z-index: 3;
+  box-shadow: var(--op-shadow-1, none);
+}
+
+.op-code-fold-btn:hover {
+  color: var(--op-ink-1, var(--dsw-alias-label-primary));
+  border-color: var(--op-accent, var(--dsw-alias-brand-primary));
+}
+
+/* --- Phase 5: Targeted DSH Studio Composer Polish (strictly DSH `_seat`, never generic `<form>`) --- */
+html[data-dsh-prism="on"][data-dsh-prism-studio-composer="1"] [class*="_seat"] {
+  box-shadow: inset 0 1px 0 var(--op-specular, rgba(255, 255, 255, 0.08)), var(--op-shadow-1, none);
+  transition: box-shadow 180ms var(--op-ease-out, ease), border-color 180ms var(--op-ease-out, ease);
+}
+
+html[data-dsh-prism="on"][data-dsh-prism-studio-composer="1"] [class*="_seat"]:focus-within {
+  box-shadow:
+    inset 0 1px 0 var(--op-specular, rgba(255, 255, 255, 0.12)),
+    0 0 0 1px var(--op-accent-soft-2, rgba(102, 157, 246, 0.28)),
+    var(--op-shadow-2, none);
+}

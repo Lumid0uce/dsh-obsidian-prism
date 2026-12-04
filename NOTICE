@@ -1,0 +1,56 @@
+Prism Optical for DSH (`dsh-obsidian-prism`)
+Community DeepSeek Harness (DSH) Port Derived From Obsidian Prism
+Copyright (C) 2026 DSH Obsidian Prism Contributors
+Original Upstream Work: Obsidian Prism (黑曜棱镜)
+Copyright (C) 2026 RMvdesi (https://github.com/RMvdesi/obsidian-prism)
+
+================================================================================
+1. PROMINENT MODIFICATION NOTICE (GPL-3.0 Sections 5(a) & 7(b)-(e))
+================================================================================
+
+This repository (`dsh-obsidian-prism`) is an independent community port and
+derivative work created on 2026-12-04 to bring the optical design language,
+color palettes, smoked glass surfaces, ambient aura, and motion concepts of
+Obsidian Prism to DeepSeek Harness (DSH).
+
+Key architectural modifications from upstream Obsidian Prism:
+  - Re-architected for the DeepSeek Harness Cordis Web Bundle plugin model
+    (`index.js`, `client.js`, `cordis.patch.yml`, `skin.json`, `locale/*.json`)
+    instead of Antigravity Electron CDP injection and sidecar daemons.
+  - Mapped Obsidian Prism's four optical palettes (`obsidian`, `warm`,
+    `crystal`, `alabaster`), five industrial accent tones, three corner styles,
+    typography controls, and dark aura presets onto DSH `--dsw-*` design tokens.
+  - Replaced Antigravity-specific controls with native DSH `settings.general.item`
+    slot controls and a Shadow-DOM live Control Studio drawer (`Ctrl+Alt+O`).
+  - Intentionally omitted the Periodic Model Picker module per project scope.
+
+This project is NOT an official release of RMvdesi / Obsidian Prism, and is NOT
+affiliated with or endorsed by RMvdesi, DeepSeek, or Google LLC.
+
+================================================================================
+2. LICENSE & RECIPROCAL OBLIGATIONS (GPL-3.0-only)
+================================================================================
+
+Pursuant to GNU General Public License v3.0 (see `LICENSE`), this combined work
+and all derivative works distributed in source or bundled form MUST:
+  (a) Remain licensed as a whole under GNU GPL-3.0-only with complete source;
+  (b) Preserve this `NOTICE`, `LICENSE`, `THIRD_PARTY_NOTICES.md`, and visible
+      attribution to:
+        - Original Project: Obsidian Prism (黑曜棱镜)
+        - Original Author:  RMvdesi
+        - Upstream Source:  https://github.com/RMvdesi/obsidian-prism
+  (c) Mark any further modifications prominently with dates and avoid implying
+      endorsement by RMvdesi or upstream authors.
+
+================================================================================
+3. PRESERVED UPSTREAM CREDITS
+================================================================================
+
+Upstream MIT-licensed components and design inspirations acknowledged by
+Obsidian Prism are preserved in full in `THIRD_PARTY_NOTICES.md`, including:
+  - 0DNANCY/agy-claude-style (MIT)
+  - ATtacK030130/antigrative-dashboard (MIT)
+  - LLYSH-HANNARI/antigravity-Codex-Claude-effort-slider (MIT)
+  - yiheng8023/antigravity-chinese (MIT)
+  - Nwflower/dsh-claude-style (DSH skin architecture & editorial inspiration)
+  - wp3171216237/dsh-TUI (Deepy mascot reference, MIT)

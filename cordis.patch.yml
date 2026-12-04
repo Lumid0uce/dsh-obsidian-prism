@@ -1,0 +1,6 @@
+# Prism Optical theme bundle patch for DeepSeek Harness (DSH).
+# Inserts the plugin into the desktop/web Cordis roster without disabling official brand slots,
+# allowing clean coexistence with stock DSH and other plugins.
+- insert:
+    - id: ui-obsidian-prism
+      name: 'dsh-obsidian-prism'

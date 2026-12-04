@@ -1,0 +1,102 @@
+/**
+ * Single source of truth for Prism Optical for DSH (`dsh-obsidian-prism`) preferences.
+ * Zero external dependencies, shared by client runtime and unit tests.
+ *
+ * Modified / ported for DeepSeek Harness on 2026-12-04 (GPL-3.0-only).
+ * Upstream inspiration: Obsidian Prism (https://github.com/RMvdesi/obsidian-prism).
+ */
+
+export const STORAGE_KEY = 'dsh.obsidianPrism.v1'
+export const SCHEMA_VERSION = 1
+
+export const CONFIG_SCHEMA = Object.freeze({
+  enabled: Object.freeze({ type: 'boolean', default: true }),
+  language: Object.freeze({ type: 'enum', values: Object.freeze(['auto', 'zh-CN', 'en']), default: 'auto' }),
+  palette: Object.freeze({ type: 'enum', values: Object.freeze(['obsidian', 'warm', 'host']), default: 'obsidian' }),
+  lightPreset: Object.freeze({ type: 'enum', values: Object.freeze(['crystal', 'alabaster']), default: 'crystal' }),
+  accentTone: Object.freeze({ type: 'enum', values: Object.freeze(['follow', 'cobalt', 'iris', 'amber', 'mono']), default: 'follow' }),
+  darkAuraStyle: Object.freeze({ type: 'enum', values: Object.freeze(['prism', 'neon']), default: 'prism' }),
+  darkAura: Object.freeze({ type: 'enum', values: Object.freeze(['subtle', 'balanced', 'vivid']), default: 'balanced' }),
+  ambientIntensity: Object.freeze({ type: 'enum', values: Object.freeze(['0', '35', '70', '100']), default: '100' }),
+  cornerStyle: Object.freeze({ type: 'enum', values: Object.freeze(['sharp', 'balanced', 'soft']), default: 'balanced' }),
+  chatFont: Object.freeze({ type: 'enum', values: Object.freeze(['default', 'system-sans', 'noto-sans', 'inter', 'harmony']), default: 'default' }),
+  codeFont: Object.freeze({ type: 'enum', values: Object.freeze(['default', 'jetbrains', 'cascadia', 'sfmono']), default: 'default' }),
+  codeLigatures: Object.freeze({ type: 'boolean', default: false }),
+  glassSurfaces: Object.freeze({ type: 'boolean', default: true }),
+  cjkReading: Object.freeze({ type: 'boolean', default: true }),
+  motionLevel: Object.freeze({ type: 'enum', values: Object.freeze(['off', 'subtle', 'standard', 'ultra']), default: 'standard' }),
+  rippleMode: Object.freeze({ type: 'enum', values: Object.freeze(['off', 'subtle', 'medium', 'full']), default: 'off' }),
+  prismRim: Object.freeze({ type: 'boolean', default: true }),
+  smoothCaret: Object.freeze({ type: 'boolean', default: true }),
+  springMotion: Object.freeze({ type: 'boolean', default: true }),
+  wallpaperEnabled: Object.freeze({ type: 'boolean', default: false }),
+  wallpaperOpacity: Object.freeze({ type: 'integer', min: 10, max: 100, default: 45 }),
+  wallpaperBlur: Object.freeze({ type: 'integer', min: 0, max: 24, default: 4 }),
+  wallpaperScrim: Object.freeze({ type: 'integer', min: 0, max: 85, default: 35 }),
+  wallpaperConvOverlay: Object.freeze({ type: 'integer', min: 0, max: 100, default: 40 }),
+  mascot: Object.freeze({ type: 'enum', values: Object.freeze(['off', 'deepy', 'crab', 'quad']), default: 'off' }),
+  vialEnabled: Object.freeze({ type: 'boolean', default: true }),
+  vialCeilingK: Object.freeze({ type: 'enum', values: Object.freeze(['128', '200', '512']), default: '200' }),
+  streamFade: Object.freeze({ type: 'boolean', default: true }),
+  codeFold: Object.freeze({ type: 'boolean', default: true }),
+  studioComposer: Object.freeze({ type: 'boolean', default: true }),
+  unifiedModelPicker: Object.freeze({ type: 'boolean', default: true }),
+  chromeMatch: Object.freeze({ type: 'enum', values: Object.freeze(['sidebar', 'canvas']), default: 'sidebar' }),
+  toggleShortcut: Object.freeze({ type: 'string', default: 'ctrl+alt+x', maxLength: 40 }),
+  panelShortcut: Object.freeze({ type: 'string', default: 'ctrl+alt+o', maxLength: 40 }),
+})
+
+export const DEFAULT_CONFIG = Object.freeze(
+  Object.fromEntries(Object.entries(CONFIG_SCHEMA).map(([k, spec]) => [k, spec.default]))
+)
+
+export function validateEntry(key, value) {
+  if (!Object.prototype.hasOwnProperty.call(CONFIG_SCHEMA, key)) return false
+  const spec = CONFIG_SCHEMA[key]
+  if (spec.type === 'boolean') return typeof value === 'boolean'
+  if (spec.type === 'integer') {
+    return typeof value === 'number' && Number.isInteger(value) && value >= spec.min && value <= spec.max
+  }
+  if (spec.type === 'enum') return typeof value === 'string' && spec.values.includes(value)
+  if (spec.type === 'string') {
+    return typeof value === 'string' && value.length > 0 && value.length <= (spec.maxLength || 64) && !/[\0\r\n]/.test(value)
+  }
+  return false
+}
+
+export function normalizeConfig(raw) {
+  const out = { ...DEFAULT_CONFIG }
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out
+  for (const [key, spec] of Object.entries(CONFIG_SCHEMA)) {
+    if (!Object.prototype.hasOwnProperty.call(raw, key)) continue
+    let val = raw[key]
+    if (key === 'palette' && val === 'claude') val = 'warm'
+    if (spec.type === 'enum' && typeof val === 'number') val = String(val)
+    if (spec.type === 'integer' && typeof val === 'string' && /^-?\d+$/.test(val.trim())) val = Number(val.trim())
+    if (validateEntry(key, val)) out[key] = val
+  }
+  return out
+}
+
+export function exportConfigJson(config) {
+  const normalized = normalizeConfig(config)
+  return JSON.stringify({
+    $schema: 'dsh-obsidian-prism/config/v1',
+    schemaVersion: SCHEMA_VERSION,
+    config: normalized,
+  }, null, 2)
+}
+
+export function importConfigJson(text) {
+  if (typeof text !== 'string' || text.trim() === '') {
+    throw new Error('Empty configuration payload')
+  }
+  const parsed = JSON.parse(text)
+  const payload = parsed && typeof parsed === 'object' && parsed.config && typeof parsed.config === 'object'
+    ? parsed.config
+    : parsed
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+    throw new Error('Invalid configuration object')
+  }
+  return normalizeConfig(payload)
+}

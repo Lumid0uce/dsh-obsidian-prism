@@ -1,0 +1,71 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const tokensCss = fs.readFileSync(path.join(ROOT, 'src/client/styles/tokens.css'), 'utf8')
+const surfacesCss = fs.readFileSync(path.join(ROOT, 'src/client/styles/surfaces.css'), 'utf8')
+const motionCss = fs.readFileSync(path.join(ROOT, 'src/client/styles/motion.css'), 'utf8')
+const workbenchCss = fs.readFileSync(path.join(ROOT, 'src/client/styles/workbench.css'), 'utf8')
+const modelPickerCss = fs.readFileSync(path.join(ROOT, 'src/client/styles/model-picker.css'), 'utf8')
+const telemetryCss = fs.readFileSync(path.join(ROOT, 'src/client/styles/telemetry.css'), 'utf8')
+const settingsCss = fs.readFileSync(path.join(ROOT, 'src/client/styles/settings-ui.css'), 'utf8')
+const allCss = [tokensCss, surfacesCss, motionCss, workbenchCss, modelPickerCss, telemetryCss, settingsCss].join('\n')
+
+test('CSS includes all 4 optical themes and DSH --dsw-* token mappings', () => {
+  assert.match(tokensCss, /\[data-dsh-prism-palette="obsidian"\]\[data-dsh-prism-light="crystal"\] body:not\(\[data-ds-dark-theme\]\)/)
+  assert.match(tokensCss, /\[data-dsh-prism-palette="obsidian"\] body\[data-ds-dark-theme\]/)
+  assert.match(tokensCss, /\[data-dsh-prism-palette="warm"\] body:not\(\[data-ds-dark-theme\]\)/)
+  assert.match(tokensCss, /\[data-dsh-prism-palette="warm"\] body\[data-ds-dark-theme\]/)
+
+  for (const token of [
+    '--dsw-alias-bg-base',
+    '--dsw-alias-bg-layer-1',
+    '--dsw-alias-label-primary',
+    '--dsw-alias-border-l1',
+    '--dsw-alias-brand-primary',
+    '--dsw-specific-sidebar-fill',
+    '--dsw-specific-bubble',
+    '--dsw-alias-markdown-code-block',
+    '--dsw-radius-md',
+    '--dsw-shadow-lv3',
+  ]) {
+    assert.ok(tokensCss.includes(token), `Missing DSH token mapping: ${token}`)
+  }
+})
+
+test('CSS includes all 5 accent overrides and 3 corner scales', () => {
+  for (const accent of ['cobalt', 'iris', 'amber', 'mono']) {
+    assert.ok(tokensCss.includes(`[data-dsh-prism-accent="${accent}"]`), `Missing accent: ${accent}`)
+  }
+  for (const corner of ['sharp', 'balanced', 'soft']) {
+    assert.ok(tokensCss.includes(`[data-dsh-prism-corners="${corner}"]`), `Missing corner: ${corner}`)
+  }
+})
+
+test('CSS forbids :has() performance traps', () => {
+  const withoutComments = allCss.replace(/\/\*[\s\S]*?\*\//g, '')
+  assert.equal(/:has\s*\(/.test(withoutComments), false, 'Found forbidden :has() selector in CSS')
+  assert.match(modelPickerCss, /\.op-mp-knob[\s\S]*corner-shape:\s*round\s*!important/)
+  assert.match(modelPickerCss, /--dsw-menu-backdrop-filter:\s*none\s*!important/)
+  assert.match(modelPickerCss, /\[data-op-mp-enhanced="1"\]\s*>\s*div\[aria-hidden="true"\][\s\S]*display:\s*none\s*!important/)
+  assert.equal(/\[data-composer-card\]::before/.test(withoutComments), false, 'Composer must not have a permanent static rainbow ::before hairline when pointer is away')
+})
+
+test('Source files contain zero innerHTML assignments', () => {
+  const walk = (dir) => {
+    const out = []
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name)
+      if (entry.isDirectory()) out.push(...walk(full))
+      else if (entry.name.endsWith('.js')) out.push(full)
+    }
+    return out
+  }
+  for (const file of walk(path.join(ROOT, 'src'))) {
+    const content = fs.readFileSync(file, 'utf8')
+    assert.equal(/\binnerHTML\b/.test(content), false, `Found innerHTML in ${file}`)
+  }
+})

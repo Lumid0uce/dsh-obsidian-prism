@@ -1,0 +1,11 @@
+{
+  "id": "obsidian-prism",
+  "name": "Prism Optical (Obsidian Prism Port)",
+  "tagline": "黑曜棱镜光学主题套件 · 四套深浅主题与烟熏毛玻璃（DSH 社区移植版）",
+  "accent": "#669DF6",
+  "bodyAttr": "data-dsh-prism",
+  "package": "dsh-obsidian-prism",
+  "wiring": {
+    "id": "ui-obsidian-prism"
+  }
+}

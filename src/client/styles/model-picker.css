@@ -1,0 +1,1011 @@
+/* ============================================================================
+ * Prism Optical for DSH — Unified Obsidian Prism Model Selector & Effort Slider
+ * Zero-blur high-contrast smoked obsidian glass surface (avoids Chromium
+ * backdrop-filter stall during 120fps slider drag & starfield flow).
+ * Strictly scoped under `html[data-dsh-prism="on"]`, zero `:has()`.
+ * ========================================================================== */
+
+/* Enhanced DSH model popover container — strictly bounded, zero backdrop-blur drag stall */
+html[data-dsh-prism="on"][data-dsh-prism-model-picker="1"] [role="menu"][data-op-mp-enhanced="1"] {
+  --dsw-menu-backdrop-filter: none !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+  min-width: 288px !important;
+  max-width: 344px !important;
+  padding: 8px !important;
+  border-radius: var(--op-radius-lg, 13px) !important;
+  background-color: var(--op-popover, rgba(14, 15, 20, 0.98)) !important;
+  background-image:
+    radial-gradient(110% 48px at 50% 0, rgba(168, 200, 255, 0.065), transparent 72%),
+    var(--op-menu-sheen, linear-gradient(180deg, rgba(182, 206, 255, 0.045), rgba(255, 255, 255, 0.012) 22%, transparent 54%)) !important;
+  border: 1px solid var(--op-line-2, rgba(220, 230, 255, 0.14)) !important;
+  box-shadow:
+    inset 0 1px 0 var(--op-specular, rgba(235, 243, 255, 0.15)),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.03),
+    0 20px 46px -14px rgba(0, 0, 0, 0.76),
+    0 2px 10px -2px rgba(0, 0, 0, 0.45) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  box-sizing: border-box !important;
+}
+
+/* CRITICAL (DSH MenuSurface): hide DSH's inner `_material` div (`blur(40px) saturate(150%)`)
+   so Chromium never runs a full-menu 40px Gaussian backdrop readback during 120fps slider drag! */
+html[data-dsh-prism="on"][data-dsh-prism-model-picker="1"] [role="menu"][data-op-mp-enhanced="1"] > div[aria-hidden="true"] {
+  display: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html[data-dsh-prism="on"][data-dsh-prism-model-picker="1"] body:not([data-ds-dark-theme]) [role="menu"][data-op-mp-enhanced="1"] {
+  background-color: var(--op-popover, rgba(252, 253, 255, 0.985)) !important;
+  border-color: var(--op-line-2, rgba(15, 23, 42, 0.12)) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 18px 40px -14px rgba(15, 23, 42, 0.18),
+    0 2px 8px rgba(15, 23, 42, 0.08) !important;
+}
+
+/* Keep remaining official sibling rows (e.g. dsh-codex-effort-slider or team toggle) neatly aligned */
+html[data-dsh-prism="on"][data-dsh-prism-model-picker="1"] [role="menu"][data-op-mp-enhanced="1"] > button[role="menuitem"]:not([data-op-mp-hidden="1"]) {
+  flex-shrink: 0;
+  border-radius: 9px !important;
+  margin-top: 2px;
+}
+
+.op-mp-root {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
+  font-family: var(--op-font-sans, inherit);
+  color: var(--op-ink-1, var(--dsw-alias-label-primary));
+  user-select: none;
+}
+
+.op-mp-section-title {
+  padding: 2px 8px 0;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));
+}
+
+/* Obsidian Prism recessed search bar (matches .agy-fastpick / slash-command-menu) */
+.op-mp-search {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  margin: 0 2px;
+  padding: 0 8px 0 9px;
+  border-radius: 8px;
+  corner-shape: round !important;
+  background: var(--op-surface-0, rgba(9, 10, 14, 0.78));
+  border: 1px solid var(--op-line-1, rgba(220, 230, 255, 0.11));
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.36);
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.op-mp-search:focus-within {
+  border-color: color-mix(in srgb, var(--op-accent, #669DF6) 54%, transparent);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.36),
+    0 0 0 2px color-mix(in srgb, var(--op-accent, #669DF6) 18%, transparent);
+}
+
+body:not([data-ds-dark-theme]) .op-mp-search {
+  background: rgba(15, 23, 42, 0.035);
+  border-color: rgba(15, 23, 42, 0.11);
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.06);
+}
+
+.op-mp-search-icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+.op-mp-search:focus-within .op-mp-search-icon {
+  color: var(--op-accent, #669DF6);
+  opacity: 1;
+}
+
+.op-mp-search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0 !important;
+  outline: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--op-ink-1, var(--dsw-alias-label-primary));
+  font: inherit;
+  font-size: 12px;
+  line-height: 1;
+}
+
+.op-mp-search-input::placeholder {
+  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));
+  opacity: 0.72;
+}
+
+.op-mp-search-clear {
+  appearance: none;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  corner-shape: round !important;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));
+  cursor: pointer;
+  transition: background-color 110ms ease, color 110ms ease;
+}
+
+.op-mp-search-clear:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--op-ink-1, var(--dsw-alias-label-primary));
+}
+
+body:not([data-ds-dark-theme]) .op-mp-search-clear {
+  background: rgba(15, 23, 42, 0.07);
+}
+
+body:not([data-ds-dark-theme]) .op-mp-search-clear:hover {
+  background: rgba(15, 23, 42, 0.13);
+}
+
+.op-mp-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 22px 12px;
+  text-align: center;
+}
+
+.op-mp-empty-text {
+  font-size: 12px;
+  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));
+}
+
+.op-mp-empty-action {
+  appearance: none;
+  padding: 4px 10px;
+  border-radius: 999px;
+  corner-shape: round !important;
+  border: 1px solid var(--op-line-2, rgba(220, 230, 255, 0.16));
+  background: rgba(156, 192, 255, 0.10);
+  color: var(--op-ink-1, var(--dsw-alias-label-primary));
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.op-mp-empty-action:hover {
+  background: rgba(156, 192, 255, 0.18);
+  border-color: rgba(156, 192, 255, 0.34);
+}
+
+/* Compact horizontal provider filter pills */
+.op-mp-providers {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.op-mp-providers::-webkit-scrollbar {
+  display: none;
+}
+
+.op-mp-provider-pill {
+  appearance: none;
+  flex: 0 0 auto;
+  padding: 3px 9px;
+  border-radius: 999px;
+  corner-shape: round !important;
+  border: 1px solid var(--op-line-1, rgba(220, 230, 255, 0.10));
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));
+  font: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.op-mp-provider-pill:hover {
+  color: var(--op-ink-1, var(--dsw-alias-label-primary));
+  background: rgba(218, 228, 255, 0.08);
+}
+
+.op-mp-provider-pill[data-active="1"] {
+  background: rgba(156, 192, 255, 0.16);
+  border-color: rgba(156, 192, 255, 0.34);
+  color: var(--op-ink-1, var(--dsw-alias-label-primary));
+}
+
+body:not([data-ds-dark-theme]) .op-mp-provider-pill {
+  background: rgba(15, 23, 42, 0.035);
+  border-color: rgba(15, 23, 42, 0.10);
+}
+
+body:not([data-ds-dark-theme]) .op-mp-provider-pill[data-active="1"] {
+  background: rgba(37, 99, 235, 0.11);
+  border-color: rgba(37, 99, 235, 0.28);
+  color: #1D4ED8;
+}
+
+.op-mp-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-height: min(236px, 38vh);
+  overflow-y: auto;
+  padding: 2px 2px 4px;
+}
+
+.op-mp-provider-tag {
+  padding: 9px 10px 3px;
+  margin-top: 4px;
+  border-top: 1px solid rgba(220, 232, 255, 0.07);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));
+  opacity: 0.72;
+}
+
+.op-mp-provider-tag.is-first {
+  padding-top: 2px;
+  margin-top: 0;
+  border-top: 0;
+}
+
+body:not([data-ds-dark-theme]) .op-mp-provider-tag {
+  border-top-color: rgba(15, 23, 42, 0.07);
+}
+
+.op-mp-row {
+  appearance: none;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 34px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--op-ink-2, var(--dsw-alias-label-secondary));
+  font: inherit;
+  font-size: 12.5px;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease, box-shadow 120ms ease, transform 90ms ease;
+}
+
+.op-mp-row:hover {
+  background: rgba(218, 228, 255, 0.065);
+  box-shadow: inset 0 0 0 1px rgba(226, 236, 255, 0.075), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  color: var(--op-ink-1, var(--dsw-alias-label-primary));
+}
+
+body:not([data-ds-dark-theme]) .op-mp-row:hover {
+  background: rgba(15, 23, 42, 0.045);
+  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.06);
+}
+
+.op-mp-row[data-selected="true"] {
+  background: rgba(156, 192, 255, 0.11);
+  color: var(--op-ink-1, var(--dsw-alias-label-primary));
+  font-weight: 500;
+  box-shadow: inset 0 0 0 1px rgba(196, 218, 255, 0.12), inset 0 1px 0 rgba(238, 245, 255, 0.10);
+}
+
+body:not([data-ds-dark-theme]) .op-mp-row[data-selected="true"] {
+  background: rgba(59, 130, 246, 0.085);
+  box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.18);
+}
+
+/* Signature 2px left vertical glowing accent bar on selected model */
+.op-mp-row[data-selected="true"]::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 7px;
+  bottom: 7px;
+  width: 2px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--op-accent, #669DF6), var(--op-prism-iris, #9B72CB));
+  box-shadow: 0 0 8px var(--op-accent-soft-2, rgba(102, 157, 246, 0.45));
+  pointer-events: none;
+}
+
+.op-mp-row:active {
+  transform: scale(0.988);
+}
+
+.op-mp-row-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.op-mp-row-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.op-mp-row-effort {
+  flex: 0 0 auto;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  opacity: 0.94;
+}
+
+.op-mp-row-effort[data-tier="max"] { color: #A855F7; }
+.op-mp-row-effort[data-tier="high"] { color: #8B5CF6; }
+.op-mp-row-effort[data-tier="medium"] { color: #669DF6; }
+.op-mp-row-effort[data-tier="low"] { color: #60A5FA; }
+
+body:not([data-ds-dark-theme]) .op-mp-row-effort[data-tier="max"] { color: #7C3AED; }
+body:not([data-ds-dark-theme]) .op-mp-row-effort[data-tier="high"] { color: #6D28D9; }
+body:not([data-ds-dark-theme]) .op-mp-row-effort[data-tier="medium"] { color: #2563EB; }
+body:not([data-ds-dark-theme]) .op-mp-row-effort[data-tier="low"] { color: #0284C7; }
+
+.op-mp-row-check {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--op-ink-1, #E8ECF6);
+  opacity: 0.92;
+}
+
+/* Brand SVG glyphs (model rows & collapsed trigger) */
+.op-mp-glyph {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  opacity: 0.82;
+  transition: opacity 120ms ease, transform 120ms ease;
+}
+
+.op-mp-glyph[data-brand="deepseek"] { color: #669DF6; }
+.op-mp-glyph[data-brand="gemini"]   { color: #669DF6; }
+.op-mp-glyph[data-brand="claude"]   { color: #D97757; }
+.op-mp-glyph[data-brand="openai"]   { color: #CBD5E1; }
+.op-mp-glyph[data-brand="zcode"]    { color: #7C8CFF; }
+.op-mp-glyph[data-brand="qwen"]     { color: #A78BFA; }
+.op-mp-glyph[data-brand="kimi"]     { color: #38BDF8; }
+.op-mp-glyph[data-brand="xiaomi"]   { color: #FF6900; }
+.op-mp-glyph[data-brand="spark"]    { color: var(--op-accent, #669DF6); }
+
+body:not([data-ds-dark-theme]) .op-mp-glyph[data-brand="openai"] { color: #334155; }
+body:not([data-ds-dark-theme]) .op-mp-glyph[data-brand="deepseek"],
+body:not([data-ds-dark-theme]) .op-mp-glyph[data-brand="gemini"] { color: #2563EB; }
+
+html[data-dsh-prism="on"][data-dsh-prism-accent="mono"] .op-mp-glyph {
+  color: var(--op-ink-2, #CBD5E1) !important;
+  filter: none !important;
+}
+
+.op-mp-row:hover .op-mp-glyph,
+.op-mp-row[data-selected="true"] .op-mp-glyph,
+.op-mp-trigger-glyph {
+  opacity: 1;
+}
+
+.op-mp-row[data-selected="true"] .op-mp-glyph,
+.op-mp-trigger-glyph {
+  filter: drop-shadow(0 0 4px color-mix(in srgb, currentColor 45%, transparent));
+}
+
+.op-mp-trigger-glyph {
+  margin-right: 5px;
+}
+
+/* Hairline gradient separator */
+.op-mp-divider {
+  height: 1px;
+  margin: 4px 6px;
+  border: 0;
+  background: linear-gradient(90deg, transparent, rgba(220, 232, 255, 0.14) 14%, rgba(220, 232, 255, 0.14) 86%, transparent);
+}
+
+.op-mp-trailing-divider {
+  margin: 4px 6px 2px;
+}
+
+body:not([data-ds-dark-theme]) .op-mp-divider {
+  background: linear-gradient(90deg, transparent, rgba(15, 23, 42, 0.10) 14%, rgba(15, 23, 42, 0.10) 86%, transparent);
+}
+
+/* ============================================================================
+ * Built-in GPU-Composited Reasoning Effort Slider (120fps zero-layout drag)
+ * ========================================================================== */
+.op-mp-effort {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 7px 9px 9px;
+  border-radius: 10px;
+  corner-shape: round !important;
+  contain: layout style;
+}
+
+/* Per-Brand Max-Tier Glowing Card Aura */
+.op-mp-effort[data-max="1"] {
+  box-shadow:
+    inset 0 0 0 1px rgba(139, 92, 246, 0.44),
+    0 0 14px -4px rgba(139, 92, 246, 0.45);
+  background: rgba(139, 92, 246, 0.06);
+}
+
+.op-mp-effort[data-theme="gemini"][data-max="1"] {
+  box-shadow:
+    inset 0 0 0 1px rgba(155, 114, 203, 0.52),
+    -4px 0 14px -4px rgba(66, 133, 244, 0.42),
+    4px 0 14px -4px rgba(251, 188, 4, 0.36);
+  background: linear-gradient(90deg, rgba(66, 133, 244, 0.07), rgba(155, 114, 203, 0.07) 40%, rgba(234, 67, 53, 0.06) 72%, rgba(52, 168, 83, 0.07));
+}
+
+.op-mp-effort[data-theme="deepseek"][data-max="1"] {
+  box-shadow:
+    inset 0 0 0 1px rgba(56, 189, 248, 0.48),
+    0 0 15px -4px rgba(14, 165, 233, 0.48);
+  background: rgba(14, 165, 233, 0.065);
+}
+
+.op-mp-effort[data-theme="xiaomi"][data-max="1"] {
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 105, 0, 0.50),
+    0 0 15px -4px rgba(255, 105, 0, 0.46);
+  background: rgba(255, 105, 0, 0.065);
+}
+
+.op-mp-effort[data-theme="qwen"][data-max="1"] {
+  box-shadow:
+    inset 0 0 0 1px rgba(124, 58, 237, 0.46),
+    4px 0 14px -4px rgba(34, 211, 238, 0.40);
+  background: linear-gradient(90deg, rgba(124, 58, 237, 0.07), rgba(34, 211, 238, 0.06));
+}
+
+.op-mp-effort[data-theme="openai"][data-max="1"] {
+  box-shadow:
+    inset 0 0 0 1px rgba(16, 185, 129, 0.48),
+    0 0 14px -4px rgba(16, 185, 129, 0.42);
+  background: rgba(16, 185, 129, 0.06);
+}
+
+.op-mp-effort[data-theme="kimi"][data-max="1"] {
+  box-shadow:
+    inset 0 0 0 1px rgba(186, 230, 253, 0.42),
+    0 0 14px -4px rgba(148, 163, 184, 0.42);
+  background: rgba(148, 163, 184, 0.07);
+}
+
+.op-mp-effort[data-theme="zcode"][data-max="1"] {
+  box-shadow:
+    inset 0 0 0 1px rgba(59, 130, 246, 0.48),
+    0 0 15px -4px rgba(59, 130, 246, 0.45);
+  background: rgba(59, 130, 246, 0.065);
+}
+
+body:not([data-ds-dark-theme]) .op-mp-effort[data-max="1"] {
+  box-shadow:
+    inset 0 0 0 1px rgba(124, 58, 237, 0.36),
+    0 0 12px -4px rgba(124, 58, 237, 0.28);
+  background: rgba(124, 58, 237, 0.05);
+}
+
+.op-mp-effort-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  overflow-y: clip;
+  overflow-clip-margin: 8px;
+}
+
+.op-mp-effort-title {
+  color: var(--op-ink-2, var(--dsw-alias-label-secondary));
+  font-weight: 500;
+}
+
+.op-mp-effort-value {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+  color: var(--op-ink-2, var(--dsw-alias-label-secondary));
+  transition: color 150ms ease;
+}
+
+@keyframes op-mp-text-rise {
+  0% { transform: translateY(20%) scale(0.98); opacity: 0.2; }
+  60% { opacity: 1; }
+  85% { transform: translateY(-2%) scale(1.01); }
+  100% { transform: none; opacity: 1; }
+}
+
+.op-mp-effort-value.is-rising {
+  animation: op-mp-text-rise 220ms cubic-bezier(0.2, 0.85, 0.25, 1);
+}
+
+.op-mp-track {
+  position: relative;
+  width: 100%;
+  height: 28px;
+  border-radius: 999px;
+  corner-shape: round !important;
+  background: var(--dsw-alias-border-l1, rgba(255, 255, 255, 0.09));
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.52),
+    inset 0 0 0 1px rgba(212, 224, 248, 0.12);
+  cursor: pointer;
+  touch-action: none;
+  outline: none;
+  isolation: isolate;
+  contain: layout style paint;
+}
+
+.op-mp-track:focus-visible {
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.52),
+    0 0 0 2px var(--op-accent, #669DF6);
+}
+
+body:not([data-ds-dark-theme]) .op-mp-track {
+  background: linear-gradient(180deg, #E2E9F5, #D5DFEE);
+  box-shadow:
+    inset 0 1px 2px rgba(15, 23, 42, 0.16),
+    inset 0 0 0 1px rgba(30, 58, 138, 0.16);
+}
+
+/* Pre-rasterized GPU-only glow halo modulated strictly by opacity (never re-rasters shadow) */
+.op-mp-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  corner-shape: round !important;
+  box-shadow:
+    0 0 16px rgba(168, 85, 247, 0.50),
+    inset 0 0 0 1px rgba(196, 181, 253, 0.26);
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+  z-index: 0;
+}
+
+/* Full-width fill layer: canvas themes clip directly in 2D context (zero CSS clip-path thrash),
+   default `codex` clips via inline pixel `clipPath` without parent `--p` cascade */
+.op-mp-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  corner-shape: round !important;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+  background-repeat: no-repeat;
+}
+
+/* Violet nebula overlay + smooth continuous sweep */
+.op-mp-nebula {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #3B1178 0%, #6D28D9 30%, #9333EA 62%, #C084FC 100%);
+  background-repeat: no-repeat;
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+}
+
+.op-mp-sweep {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(102deg, transparent 16%, rgba(255, 255, 255, 0.34) 50%, transparent 84%);
+  transform: translate3d(100%, 0, 0);
+  animation: op-mp-sweep-anim 2.2s linear infinite;
+  will-change: transform;
+  pointer-events: none;
+}
+
+@keyframes op-mp-sweep-anim {
+  0% { transform: translate3d(100%, 0, 0); }
+  100% { transform: translate3d(-100%, 0, 0); }
+}
+
+/* Flowing starfield layer: 16 GPU-composited particles sweeping seamlessly across the filled track */
+.op-mp-stars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  will-change: opacity;
+}
+
+.op-mp-star-lane {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  margin-top: -1.5px;
+  pointer-events: none;
+  animation-name: op-mp-star-sweep;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+.op-mp-star-dot {
+  position: absolute;
+  left: 100%;
+  top: 0;
+  width: 3px;
+  height: 3px;
+  margin-left: -1.5px;
+  border-radius: 50%;
+  corner-shape: round !important;
+  background: #F5F3FF;
+  box-shadow: 0 0 5px rgba(216, 180, 254, 0.95);
+}
+
+@keyframes op-mp-star-sweep {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  7% { opacity: 1; }
+  93% { opacity: 1; }
+  100% { transform: translate3d(-100%, 0, 0); opacity: 0; }
+}
+
+/* Pause only when Off tier or user explicitly sets Prism motionLevel="off" */
+.op-mp-effort[data-energy="0"] .op-mp-sweep,
+.op-mp-effort[data-energy="0"] .op-mp-star-lane,
+html[data-dsh-prism-motion="off"] .op-mp-sweep,
+html[data-dsh-prism-motion="off"] .op-mp-star-lane {
+  animation-play-state: paused;
+}
+
+.op-mp-ticks-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.op-mp-tick {
+  position: absolute;
+  top: 50%;
+  width: 3px;
+  height: 3px;
+  margin: -1.5px 0 0 -1.5px;
+  border-radius: 50%;
+  corner-shape: round !important;
+  background: rgba(216, 224, 240, 0.30);
+  pointer-events: none;
+  z-index: 2;
+  transition: opacity 120ms ease, background-color 120ms ease;
+}
+
+/* Codex / Gemini mode hides reached ticks so nebula + starfield stay clean */
+.op-mp-tick[data-on="1"] {
+  opacity: 0;
+}
+
+/* Claude Pixel-Matrix & OpenAI Harmonic keep crisp luminous tick dots visible */
+.op-mp-effort[data-theme="claude"] .op-mp-tick[data-on="1"],
+.op-mp-effort[data-theme="openai"] .op-mp-tick[data-on="1"] {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.72);
+}
+
+/* Unified Procedural Brand FX Canvas (active for all 8 brand-specific slider themes) */
+.op-mp-fx-canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: none;
+  pointer-events: none;
+  border-radius: 14px 0 0 14px;
+  corner-shape: round !important;
+}
+
+.op-mp-effort[data-canvas-fx="1"] .op-mp-nebula,
+.op-mp-effort[data-canvas-fx="1"] .op-mp-stars {
+  display: none !important;
+}
+
+.op-mp-effort[data-canvas-fx="1"] .op-mp-fx-canvas {
+  display: block;
+}
+
+/* Per-Brand Track Glow Halo */
+.op-mp-effort[data-theme="gemini"] .op-mp-glow {
+  box-shadow:
+    -4px 0 16px rgba(66, 133, 244, 0.46),
+    0 0 16px rgba(234, 67, 53, 0.38),
+    4px 0 16px rgba(251, 188, 4, 0.42),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.24);
+}
+
+.op-mp-effort[data-theme="claude"] .op-mp-glow {
+  box-shadow:
+    0 0 16px rgba(167, 139, 250, 0.48),
+    inset 0 0 0 1px rgba(196, 181, 253, 0.24);
+}
+
+.op-mp-effort[data-theme="deepseek"] .op-mp-glow {
+  box-shadow:
+    0 0 16px rgba(56, 189, 248, 0.50),
+    inset 0 0 0 1px rgba(125, 211, 252, 0.28);
+}
+
+.op-mp-effort[data-theme="xiaomi"] .op-mp-glow {
+  box-shadow:
+    0 0 16px rgba(255, 105, 0, 0.52),
+    inset 0 0 0 1px rgba(254, 215, 170, 0.26);
+}
+
+.op-mp-effort[data-theme="qwen"] .op-mp-glow {
+  box-shadow:
+    -3px 0 15px rgba(124, 58, 237, 0.48),
+    3px 0 15px rgba(34, 211, 238, 0.44),
+    inset 0 0 0 1px rgba(165, 243, 252, 0.24);
+}
+
+.op-mp-effort[data-theme="openai"] .op-mp-glow {
+  box-shadow:
+    0 0 16px rgba(16, 185, 129, 0.46),
+    inset 0 0 0 1px rgba(167, 243, 208, 0.24);
+}
+
+.op-mp-effort[data-theme="kimi"] .op-mp-glow {
+  box-shadow:
+    0 0 16px rgba(186, 230, 253, 0.42),
+    inset 0 0 0 1px rgba(241, 245, 249, 0.26);
+}
+
+.op-mp-effort[data-theme="zcode"] .op-mp-glow {
+  box-shadow:
+    0 0 16px rgba(59, 130, 246, 0.50),
+    inset 0 0 0 1px rgba(191, 219, 254, 0.28);
+}
+
+/* 100% GPU-composited knob rail (morphs smoothly across all 9 brand silhouettes) */
+.op-mp-knob-rail {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 14px;
+  right: 14px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.op-mp-knob-slide {
+  position: absolute;
+  inset: 0;
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+}
+
+.op-mp-knob {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  border-radius: 50% !important;
+  corner-shape: round !important;
+  background: #FFFFFF;
+  box-shadow:
+    0 1px 5px rgba(0, 0, 0, 0.34),
+    0 0 0 0.5px rgba(0, 0, 0, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  transition:
+    width 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    margin 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 160ms ease,
+    box-shadow 180ms ease;
+}
+
+.op-mp-knob-ornament {
+  display: none;
+  box-sizing: border-box;
+  pointer-events: none;
+  transition: all 150ms ease;
+}
+
+/* 1. Gemini: pure-white circular orb with subtle chromatic prism rim + jewel dot */
+.op-mp-effort[data-theme="gemini"] .op-mp-knob {
+  box-shadow:
+    0 1px 6px rgba(0, 0, 0, 0.34),
+    -1.5px 0 6px rgba(66, 133, 244, 0.42),
+    1.5px 0 6px rgba(251, 188, 4, 0.38),
+    0 0 0 1px rgba(255, 255, 255, 0.72);
+}
+
+.op-mp-effort[data-theme="gemini"] .op-mp-knob-ornament {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  corner-shape: round !important;
+  background: conic-gradient(from 45deg, #4285F4, #9B72CB, #EA4335, #FBBC04, #34A853, #4285F4);
+  opacity: 0.78;
+}
+
+/* 2. Claude: 24x30 rounded-rect grip thumb + vertical center notch `|` */
+.op-mp-effort[data-theme="claude"] .op-mp-knob {
+  width: 24px;
+  height: 30px;
+  margin: -15px 0 0 -12px;
+  border-radius: 7px !important;
+  corner-shape: round !important;
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.40),
+    0 0 0 0.5px rgba(0, 0, 0, 0.12);
+}
+
+.op-mp-effort[data-theme="claude"] .op-mp-knob-ornament {
+  display: block;
+  width: 2px;
+  height: 10px;
+  border-radius: 999px;
+  corner-shape: round !important;
+  background: rgba(0, 0, 0, 0.28);
+}
+
+/* 3. DeepSeek: 28x28 circular orb + abyssal glowing cyan core dot */
+.op-mp-effort[data-theme="deepseek"] .op-mp-knob {
+  box-shadow:
+    0 1px 6px rgba(0, 0, 0, 0.36),
+    0 0 8px rgba(56, 189, 248, 0.42);
+}
+
+.op-mp-effort[data-theme="deepseek"] .op-mp-knob-ornament {
+  display: block;
+  width: 6.5px;
+  height: 6.5px;
+  border-radius: 50%;
+  corner-shape: round !important;
+  background: radial-gradient(circle at 35% 35%, #7DD3FC, #0284C7);
+  box-shadow: 0 0 5px rgba(14, 165, 233, 0.65);
+}
+
+/* 4. Xiaomi / MiMo: 24x30 rounded pill thumb + Hyper Orange indicator dot */
+.op-mp-effort[data-theme="xiaomi"] .op-mp-knob {
+  width: 24px;
+  height: 30px;
+  margin: -15px 0 0 -12px;
+  border-radius: 9px !important;
+  corner-shape: round !important;
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.38),
+    0 0 8px rgba(255, 105, 0, 0.36);
+}
+
+.op-mp-effort[data-theme="xiaomi"] .op-mp-knob-ornament {
+  display: block;
+  width: 5.5px;
+  height: 5.5px;
+  border-radius: 50%;
+  corner-shape: round !important;
+  background: #FF6900;
+  box-shadow: 0 0 4px rgba(255, 105, 0, 0.65);
+}
+
+/* 5. Qwen: 26x28 soft rounded thumb + astral violet-cyan hollow ring */
+.op-mp-effort[data-theme="qwen"] .op-mp-knob {
+  width: 26px;
+  height: 28px;
+  margin: -14px 0 0 -13px;
+  border-radius: 11px !important;
+  corner-shape: round !important;
+  box-shadow:
+    0 1px 6px rgba(0, 0, 0, 0.36),
+    0 0 8px rgba(124, 58, 237, 0.36);
+}
+
+.op-mp-effort[data-theme="qwen"] .op-mp-knob-ornament {
+  display: block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  corner-shape: round !important;
+  border: 1.7px solid #7C3AED;
+  box-shadow: 0 0 4px rgba(34, 211, 238, 0.55);
+}
+
+/* 6. OpenAI / GPT: 24x30 precision vernier-caliper thumb + dual notches `||` */
+.op-mp-effort[data-theme="openai"] .op-mp-knob {
+  width: 24px;
+  height: 30px;
+  margin: -15px 0 0 -12px;
+  border-radius: 7px !important;
+  corner-shape: round !important;
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.40),
+    0 0 7px rgba(16, 185, 129, 0.30);
+}
+
+.op-mp-effort[data-theme="openai"] .op-mp-knob-ornament {
+  display: block;
+  width: 6px;
+  height: 10px;
+  border-left: 1.6px solid rgba(6, 78, 59, 0.55);
+  border-right: 1.6px solid rgba(6, 78, 59, 0.55);
+}
+
+/* 7. Kimi / Moonshot: 28x28 full-moon orb + cool silver outer halo ring */
+.op-mp-effort[data-theme="kimi"] .op-mp-knob {
+  box-shadow:
+    0 1px 6px rgba(0, 0, 0, 0.36),
+    0 0 0 2px rgba(186, 230, 253, 0.45),
+    0 0 10px rgba(226, 232, 240, 0.45);
+}
+
+.op-mp-effort[data-theme="kimi"] .op-mp-knob-ornament {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  corner-shape: round !important;
+  box-shadow: inset 2.5px -1.5px 0 0 rgba(71, 85, 105, 0.42);
+}
+
+/* 8. GLM / Zhipu (`zcode`): 25x29 crisp beveled prism thumb + rotated diamond facet */
+.op-mp-effort[data-theme="zcode"] .op-mp-knob {
+  width: 25px;
+  height: 29px;
+  margin: -14.5px 0 0 -12.5px;
+  border-radius: 6px !important;
+  corner-shape: round !important;
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.38),
+    0 0 8px rgba(59, 130, 246, 0.36);
+}
+
+.op-mp-effort[data-theme="zcode"] .op-mp-knob-ornament {
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: 1.5px;
+  background: linear-gradient(135deg, #60A5FA, #1D4ED8);
+  transform: rotate(45deg);
+}

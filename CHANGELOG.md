@@ -1,0 +1,196 @@
+# Changelog
+
+All notable changes to `dsh-obsidian-prism` will be documented in this file.
+
+## [1.0.0-preview.7] - 2026-12-04 (Two-Stage Model Brand Detection for Relay/Proxy Providers)
+
+### Fixed
+- **Model identity now takes strict precedence over provider/relay names** (`src/client/features/model-picker.js`):
+  - Refactored `detectModelBrand()` into a two-stage matcher: stage 1 inspects the model name & ID exclusively so models hosted under protocol/proxy providers (e.g. `Gemini 4 Neon · Antigravity` under `MAGPIE · ANTHROPIC`, or `DeepSeek` / `MiMo` under `openai-compatible`) always receive their true brand SVG glyph and signature slider theme.
+  - Stage 2 falls back to provider aliases only when the model name/ID carries no recognizable family token.
+  - Added regression test cases in `test/model-picker.test.mjs`.
+
+## [1.0.0-preview.6] - 2026-12-04 (Neutralize DSH Inner 40px Menu Blur & 120fps Window-Capture Drag)
+
+### Fixed
+- **Eliminated hidden 40px Gaussian backdrop blur stall inside DSH `MenuSurface`** (`src/client/styles/model-picker.css`, `src/client/styles/surfaces.css`):
+  - DSH's `MenuSurface` renders an inner `<div aria-hidden="true" class="_material_*">` with `backdrop-filter: var(--dsw-menu-backdrop-filter)` (`blur(40px) saturate(150%)`), forcing full-menu GPU readback blurs on every animated slider frame.
+  - Neutralized `--dsw-menu-backdrop-filter: none !important` and hid the redundant inner `_material` layer on `[role="menu"][data-op-mp-enhanced="1"]`, eliminating compositor stalls during slider drag and auto-snap.
+- **Fixed-width cached Canvas2D painting & zero CSS `clip-path` mask thrashing** (`src/client/features/model-picker.js`):
+  - Canvas FX themes now paint at fixed full track width inside a 2D clip rect (`0..filledW`), keeping `washCache` and `getMergeMap` 100% hot with zero horizontal stretching and zero Blink `clip-path` mask reallocations.
+- **Window-level capture drag, sign-safe smooth auto-snap & single-instance guard** (`src/client/features/model-picker.js`, `src/client/main.js`, `src/client/features/prism-rim.js`, `src/client/features/smooth-caret.js`):
+  - Added capture-phase `window` drag listeners + `lostpointercapture` fallback, fixed overshoot clamp sign check (`v * e > 0`), tuned smooth `MOTION_SNAP` deceleration (`K=20, A=120`), deferred out-of-containment list badge writes during drag, yielded `prism-rim`/`smooth-caret`/`scan()` while menu is open or dragging, and added a `window.__dshObsidianPrismOwner` singleton guard against double-load conflicts on restart.
+
+## [1.0.0-preview.5] - 2026-12-04 (120fps Lockstep Slider Engine & Zero-Jank Auto-Snap)
+
+### Fixed
+- **Eliminated drag stutter & auto-snap tearing inside DSH Desktop** (`src/client/features/model-picker.js`, `src/client/styles/model-picker.css`, `src/client/features/prism-rim.js`):
+  - Merged the spring tracker and procedural FX canvas into **one single lockstep `requestAnimationFrame` loop** (eliminating dual-rAF / `setTimeout(46ms)` desync during auto-snap).
+  - Eliminated per-frame parent `--p` CSS variable cascade across 30+ child nodes: knob moves directly via pixel `knobSlide.style.transform = translate3d(Xpx, 0, 0)`, fill clips directly via pixel `fill.style.clipPath`, canvas themes skip redundant CSS gradient re-rasterization, and `.op-mp-track` isolates repaints with `contain: layout style paint`.
+  - Cached track pixel width/height once on mount/`pointerdown` (zero `clientWidth`/`clientHeight` forced synchronous layout during drag or snap).
+  - Deferred `dirAccess.select()` commit until the ~140ms auto-snap glide completes (with synchronous flush on menu close) and skipped rebuilding `.op-mp-list` / `clampMenuAboveTrigger()` on effort-only updates, removing the React/layout freeze right at pointer release.
+  - Yielded `prism-rim.js` while the model picker menu is open so background canvas draws never compete with slider dragging.
+
+## [1.0.0-preview.4] - 2026-12-04 (9-Brand Signature Effort Slider Suite + Rainbow Gemini & Xiaomi Glyph)
+
+### Added
+- **Full 9-brand signature Reasoning Effort slider system** (`src/client/features/slider-themes.js`, `src/client/features/model-picker.js`, `src/client/styles/model-picker.css`):
+  - **Gemini (`gemini`)**: upgraded to an iconic Google 4-color chromatic prism rainbow spectrum (`#4285F4 → #9B72CB → #EA4335 → #FBBC04 → #34A853`), diagonal caustic sheen, twinkling 4-point Gemini stars, chromatic orb rim, and rainbow max-tier card aura.
+  - **Claude (`claude`)**: Ultracode 6-row pixel-matrix dithering + `24×30` grip thumb with vertical notch (`|`).
+  - **DeepSeek (`deepseek`)**: Abyssal bioluminescence — deep indigo-to-cyan caustic water waves, rising fluorescent micro-bubbles, and glowing cyan-core white orb.
+  - **Xiaomi / MiMo (`xiaomi`)**: added Xiaomi brand detection (`MiMo-V2.5`, `MiMo-V2.5-Pro`, `Xiaomi`) + custom Xiaomi SVG glyph + Hyper Orange kinetic speed streaks + orange-dot rounded pill thumb.
+  - **Qwen (`qwen`)**: intertwined violet/cyan dual-helix sinusoidal energy ribbons + astral-ring thumb.
+  - **OpenAI / GPT (`openai`)**: precision emerald harmonic vertical equalizer bars + dual-notch vernier-caliper thumb (`||`).
+  - **Kimi (`kimi`)**: midnight lunar moonlight tide + breathing silver halo + crescent-orb thumb.
+  - **GLM / Zhipu (`zcode`)**: diagonal royal-blue crystal facet lattice + beveled diamond-facet prism thumb.
+  - **Other / Fallback models (`codex`)**: classic blue-to-violet cosmic starfield with `28×28` pure-white circular orb and 22 flowing stars.
+
+## [1.0.0-preview.3] - 2026-12-04 (Dual-Theme Effort Slider: Gemini/Codex Nebula & Claude Pixel Matrix)
+
+### Added
+- **Antigravity-parity dual-theme Reasoning Effort slider** (`src/client/features/model-picker.js`, `src/client/styles/model-picker.css`):
+  - **Gemini / DeepSeek / OpenAI / Default (`data-theme="codex"`)**: `28×28` pure-white circular orb, blue-to-violet cosmic nebula gradient, specular sweep beam, and 22 flowing starfield particles accelerating with `playbackRate`.
+  - **Claude / Anthropic (`data-theme="claude"`)**: smoothly morphs into a `24×30` rounded-rectangle white grip thumb with vertical center notch, full 6-row Ultracode Pixel-Matrix Dithering canvas (`CLAUDE_DITHER.paint`, dark & light mode LUTs, 1.6s left-to-right sweep-in, multi-frequency horizontal shimmer waves), Claude slate-to-lavender violet palette, and visible crisp tick markers.
+  - **Max-tier glowing card aura (`data-max="1"`)** and **value text rise animation (`op-mp-text-rise`)** on effort tier transitions.
+
+## [1.0.0-preview.2] - 2026-12-04 (In-Place Model Picker & Silky Effort Slider Physics)
+
+### Fixed
+- **Zero slider style changes / flicker on model switch** (`src/client/features/model-picker.js`, `src/client/styles/model-picker.css`):
+  - Refactored the unified model panel into a persistent in-place skeleton so switching models or committing effort levels NEVER destroys the slider DOM, never resets the 22 flowing starfield animations, and preserves search focus & list scroll position.
+  - Re-hides newly mounted native DSH `模型` / `推理等级` menu rows on every scan, caches per-model efforts against transient empty snapshots, and holds optimistic pending state until the live snapshot confirms it.
+  - Fixed a bug where `data-energy` was gated on discrete tier index changes (causing star & nebula animations to stay paused after dragging/clicking from Off/Low to High/Max).
+  - Mapped fill & nebula gradients cleanly to the filled width (`background-size: calc(14px + var(--p) * (100% - 28px)) 100%`) while preserving GPU `clip-path` zero-reflow rendering.
+- **Refined slider drag & snap tactile feel**:
+  - Adopted proven stable critically-damped `MOTION_DRAG` / `MOTION_SNAP` kinematics (`amax / 60 <= 0.5 * vmax`), stray post-release `ev.buttons === 0` guard, live midpoint detent feedback, smooth per-star reveal opacity, Web Animations `playbackRate` speed scaling without rewind, and uninterrupted snap-to-tick glide on release/click/keyboard.
+
+## [1.0.0-preview.1] - 2026-12-04 (Preview Channel Reset)
+
+### Changed
+- Switched package version to prerelease preview channel (`1.0.0-preview.1`) during active polish and live DSH Desktop testing; will graduate to formal `1.0.0` once all visual and interactive details are finalized.
+
+## [1.0.12] - 2026-12-04 (Full WebGL2 Optical Physical Water Vial)
+
+### Upgraded
+- **Ported full WebGL2 `#version 300 es` optical physical water vial** (`src/client/features/vial-core.js`, adapted under GPL-3.0-only from `RMvdesi/obsidian-prism`):
+  - Exact `96×220` borosilicate / dark-obsidian SDF glass capsule with Fresnel air-chamber refraction, dome specular, animated iridescent glass rim, and vertical refraction thread.
+  - 3D perspective elliptical meniscus & laser wave blade, capillary wall climb, 3-octave FBM ionized plasma column, weightless drifting micrometer stardust halftone matrix, rising 3D glowing bubbles, falling ionized droplets, and residual wall wetting films.
+  - Dynamic right-hand laser graduated token scale ruler (`250k / 500k / 750k` scaled to real DSH `contextWindow`), interactive pointer finger-poke / click droplet splash / drag-to-slosh, hover-slice optical focus ring, automatic 2D high-craft fallback, and clean WebGL2 context teardown on popover close.
+
+## [1.0.11] - 2026-12-04 (Remove Static Composer Rainbow Hairline)
+
+### Fixed
+- **Removed always-on rainbow top border on composer** (`src/client/styles/model-picker.css`, `src/client/features/prism-rim.js`): removed the static `[data-composer-card]::before` prismatic gradient hairline so the composer top edge stays clean when the cursor is not hovering near it; tightened pointer-proximity Prism Rim canvas reach (`130px`) and added `mouseleave` / `pointercancel` cleanup so the iridescent rim only appears on active pointer proximity.
+
+## [1.0.10] - 2026-12-04 (Bulletproof 3-Item Footer Intercept & Unified Overview + Potion Vial)
+
+### Improved
+- **Window-level capture click interception & 5-level / geometric footer discovery** (`src/client/features/session-telemetry.js`): guarantees clicking ANY of DSH's 3 native bottom status items (`轮/步 · tok/s`, `tok · 缓存命中`, `17%`) reliably opens the single unified **Session Overview + Shallow-Water Potion Vial** popover right above them without DSH's separate mini-popovers competing.
+
+## [1.0.9] - 2026-12-04 (Direct Native Bottom Telemetry Strip Integration)
+
+### Changed
+- **Zero extra toolbar pill**: removed the redundant telemetry pill inside `conversation.input.right` and bound our unified Obsidian Prism Context Vial & Session Telemetry popover **directly onto DSH's own bottom 3-item status strip** (`2 轮 7 步 · 307 tok/s | 1.3M tok · 缓存命中 72% | 17%`). Clicking any of those three native items now immediately opens the unified Obsidian Prism smoked-glass popover right above them.
+
+## [1.0.8] - 2026-12-04 (Obsidian Prism Context Vial & Session Telemetry HUD)
+
+### Added
+- **Obsidian Prism Context Vial & Session Telemetry HUD** (`src/client/features/session-telemetry.js`, `src/client/styles/telemetry.css`):
+  - Injects a compact smoked-glass telemetry pill into DSH's `conversation.input.right` toolbar (mini liquid bar + live context % + throughput / cache hit rate), matching Antigravity Obsidian Prism's inline status bar.
+  - Clicking opens a smoked-glass telemetry popover above the composer with two tabs:
+    - **Current Context (`当前上下文`)**: 24-node shallow-water physical glass vial (`实体试管` / `极简长条` mode switcher, click & drag-to-slosh), real DSH `contextPressure` & `contextBreakdown` 3-segment stacked bar (`System & Rules` / `Messages` / `Tool Output`) with 85% auto-compact line and interactive hover inspection, one-click `/compact` insert/copy, 4 live KPI cards (Billed Tokens, Cache Hit Rate, Throughput/Turns, Free Window), and Obsidian Prism literary book equivalent.
+    - **All Sessions (`全部会话统计`)**: cross-session rollup from DSH `sessions.list` with range filter pills (`全部` / `30天` / `7天` / `今天`), global KPI cards, book equivalent, and clickable top sessions list (`uiWorkspace.openSession`).
+- Retired the old standalone floating `#dsh-prism-vial-hud` capsule so it no longer overlaps `dsh-pet`.
+
+## [1.0.7] - 2026-12-04 (In-Place Model Search Bar)
+
+### Added
+- **Obsidian Prism Recessed Search Bar** in the unified model selector (`src/client/features/model-picker.js`, `src/client/styles/model-picker.css`):
+  - Instant multi-token fuzzy filtering across model names, IDs, providers, and brands (e.g., `v4 flash`, `xiaomi`, `tokenharbor`) with a one-click clear button and empty-state recovery action.
+  - Updates `.op-mp-list` strictly in-place so typing never drops `<input>` focus (CJK IME safe) and never resets the Reasoning Effort slider's flowing starfield animations.
+  - Keyboard ergonomics: `Enter` selects the first matched model, `ArrowDown` focuses the first row, `Escape` clears non-empty search text (or closes the menu natively when empty), and typing keys never leak to DSH's menu typeahead.
+
+## [1.0.6] - 2026-12-04 (True Circular Effort Knob & Unified Spring Tracking)
+
+### Fixed
+- **Fixed squircle/rounded-square slider knob under DSH Desktop** (`src/client/styles/model-picker.css`): DSH Desktop applies a global `* { corner-shape: superellipse(1.5) }` rule in Chromium/Electron, turning `border-radius: 50%` knobs into squircles. Explicitly added `corner-shape: round !important;` to `.op-mp-knob`, `.op-mp-track`, `.op-mp-fill`, `.op-mp-glow`, `.op-mp-star-dot`, `.op-mp-tick`, and `.op-mp-provider-pill`, and matched the `28px` track + `28px` pure-white circular knob ("ball-in-a-tube") geometry of `dsh-codex-effort-slider`.
+- **Unified fill + knob spring tracking** (`src/client/features/model-picker.js`): replaced mismatched CSS knob transitions with a single critically-damped rAF spring-follower driving both the GPU fill clip and circular knob on the same `--p` variable, plus 22 continuously flowing starfield particles scaled by energy level.
+
+## [1.0.5] - 2026-12-04 (120fps GPU Effort Slider & Auto-Playing Starfield Nebula)
+
+### Fixed
+- **Eliminated slider animation reset & background rebuild thrashing** (`src/client/features/model-picker.js`): memoized panel render signatures and filtered `MutationObserver` to menu-relevant mutations only, preventing background updates (e.g. `dsh-pet` or chat streaming) from tearing down the slider DOM and resetting live CSS animations back to `t=0`.
+- **Upgraded Reasoning Effort slider to 120fps GPU-only dragging** (`src/client/features/model-picker.js`, `src/client/styles/model-picker.css`):
+  - Caches `track.getBoundingClientRect()` once on `pointerdown` (zero layout reads on `pointermove`), coalesces pointer moves per `requestAnimationFrame`, and animates purely with GPU `transform: translate3d(...)`, `clip-path: inset(...)`, and `opacity` (zero `width`/`left` reflows, zero dynamic `box-shadow` re-rasterization, zero `backdrop-filter` drag stall).
+  - Upgraded to 16 continuously flowing starfield particles + luminous purple nebula sweep that auto-plays immediately on menu open (never frozen by Windows `prefers-reduced-motion`, pausing only on `Off` tier or explicit Studio `motionLevel: 'off'`).
+
+## [1.0.4] - 2026-12-04 (Model Panel Layout, `dsh-codex-effort-slider` Coexistence & Ghost Rim Fix)
+
+### Fixed
+- **Eliminated ghost rainbow lines after menus close** (`src/client/features/prism-rim.js`): scoped the pointer-proximity rim canvas strictly to persistent composer shells (`[data-composer-card]`, `[class*="_seat"]`) with live `isConnected` checks and immediate clear on `pointerdown`/`keydown`/`scroll`, preventing stale menu borders from lingering in mid-air.
+- **Fixed model panel cramping and composer overlap** (`src/client/features/model-picker.js`, `src/client/styles/model-picker.css`): added automatic upward viewport clamping above the trigger button, bounded scrollable model list (`overflow: hidden` outer frame), compact horizontal provider filter pills for multi-provider setups, spacious 34px row padding, and clean trailing dividers.
+- **Seamless `dsh-codex-effort-slider` coexistence**: automatically detects `dsh-codex-effort-slider` and yields ownership of the official `推理等级` slider row and trigger effort text color (never duplicating sliders or fighting over trigger styles), while still rendering the built-in glowing slider when `dsh-codex-effort-slider` is not installed.
+
+## [1.0.3] - 2026-12-04 (Obsidian Prism Unified Model Selector)
+
+### Added
+- **Unified Obsidian Prism Model Selector & Reasoning Effort Panel** (`src/client/features/model-picker.js`, `src/client/styles/model-picker.css`):
+  - Transforms DSH's 2-level nested model menu into a single smoked-glass Obsidian Prism popover using DSH's public `ctx.modelDirectories.directoryFor(sessionId)` + `directory.select()` API (loaded via non-blocking Cordis `ctx.inject(...)`, 100% fail-open).
+  - Direct flat model list with brand SVG glyphs (DeepSeek, Gemini, Claude, OpenAI, GLM/Zhipu, Qwen, Kimi), colored effort tier tags, frosted selected row with 2px left vertical glowing accent bar, and checkmark.
+  - Integrated blue-to-violet glowing Reasoning Effort slider right below in the same panel (smooth local drag preview with single commit on release/keyboard to avoid DSH full-UI re-renders); safely hides only official Model & Effort rows so extra menu items stay intact and `dsh-codex-effort-slider` never double-renders.
+  - Collapsed composer model trigger pill receives matching brand SVG glyph + effort color, plus signature subtle prismatic top-edge hairline on `[data-composer-card]`.
+  - Toggleable live in Control Studio (`unifiedModelPicker`, default `true`) with lossless restoration on close/disable.
+
+## [1.0.2] - 2026-12-04 (`dsh-pet` Coexistence & Free-Float Mascots)
+
+### Changed
+- **Native `dsh-pet` coexistence**: detects [PC2005-cloud/dsh-pet](https://github.com/PC2005-cloud/dsh-pet) via Cordis client service `ctx.get('petApi7340')` (zero network) and auto-yields built-in mascots with zero bounding/constraint boxes.
+- **No constraint box**: removed composer-box locking from built-in pixel mascots; defaulted `mascot` to `'off'` (recommended to pair with `dsh-pet`), and made optional built-in pixel mascots freely draggable anywhere on screen with persisted position.
+
+## [1.0.1] - 2026-12-04 (Performance & DSH Visual Polish)
+
+### Performance
+- **Eliminated main-thread & GPU lag**:
+  - Removed full-screen `filter: blur(36px/44px)` and continuous aura keyframe animations from `#dsh-prism-aura`, replacing them with zero-cost pure multi-stop radial gradients.
+  - Restricted `backdrop-filter` glass blur to small popovers/menus (`[role="menu"]`, `[role="listbox"]`) instead of full-screen `[role="dialog"]` modals.
+  - Changed `rippleMode` default to `'off'` (matching Obsidian Prism's zero-cost baseline), reduced cell count 5× (`24×30` at `dpr=1`), batched static fill draws into 1 state change, capped active wave rendering at 30fps, and removed `pointermove` wave storms (click-only excitation).
+  - Kept `#dsh-prism-rim-overlay` persistent at `dpr=1` (no 32MB GPU texture thrashing on idle), removed `getComputedStyle` from pointer hot paths, and scoped targeting strictly to DSH `[class*="_seat"]` + open menus (max 6 boxes).
+  - Converted pixel mascots from a continuous 150ms reflow loop to event-driven idle blinking (~0.25fps when idle) with zero `offsetParent`/`getBoundingClientRect` calls per tick.
+  - Removed full `<main>` `textContent` serialization from the liquid vial; now samples at most 32 markdown/article blocks on a 6s timer.
+
+### Visual Polish
+- Fixed Light-mode `::highlight(op-stream-f0..f4)` ink colors using theme-adaptive `color-mix(in srgb, var(--op-ink-1) ..., transparent)`.
+- Aligned `#dsh-prism-aura` to `z-index: 1` (proven DSH layering without washing out text) and dialed back default aura opacity for crisp contrast.
+- Anchored pixel mascots cleanly to DSH's `[class*="_seat"]` composer lip and auto-hid them on non-chat views (Settings/Market).
+- Slimmed the shallow-water context vial HUD to a compact `26×48px` optical capsule tucked cleanly at `bottom: 76px; right: 14px` so it never collides with bottom-right controls.
+- Scoped Studio composer focus ring strictly to DSH `[class*="_seat"]` (no generic `<form>` shadows) and prevented button transition conflicts with `dsh-motion`.
+
+## [1.0.0] - 2026-12-04 (Phases 3, 4 & 5 Complete)
+
+### Added
+- **Phase 3 — Custom Static & Video Wallpaper** (`src/client/features/wallpaper.js`, `src/host/index.js`): local IndexedDB image/video storage (`JPG/PNG/WebP/GIF/AVIF/MP4/WebM`) + optional host `webServer` read-only media route with HTTP `Range` streaming & strict path/symlink guards; opacity, blur, eye-care scrim, and conversation overlay sliders; `0fps` auto-pause on blur/hide and automatic ripple-canvas yielding.
+- **Phase 4 — Desktop Pixel Mascots** (`src/client/features/pixel-mascots.js`): composer-docked `16×10` zero-outline pixel companions (`deepy`, `crab` dual, `quad` Deepy+Crab+Cat+Dragon) synced to DSH idle / typing / thinking / sleeping states with interactive click-hop.
+- **Phase 4 — Shallow-Water Context Vial** (`src/client/features/liquid-vial.js`): 24-node 1D damped shallow-water physics + damped gravity pendulum + rising micro-bubbles visualizing live DSH context utilization (`128K` / `200K` / `512K` ceiling).
+- **Phase 5 — Workbench & Reading Enhancements** (`src/client/features/workbench-enhancer.js`, `src/client/styles/workbench.css`): 5-level `CSS.highlights` ink streaming fade-in (observing `childList` only), collapsible long code blocks (`>= 48` lines), and minimalist Studio composer framing.
+- Full Studio drawer controls for all Phase 3–5 settings and comprehensive physics/security/contract test suite (`test/phase3-5-features.test.mjs`).
+
+## [0.2.0] - 2026-12-04 (Phase 2)
+
+### Added
+- **Character Matrix Ripple Canvas** (`src/client/features/matrix-ripple.js`): monospace glyph matrix with fractal cloud masking, 2D damped wave PDE propagation on clicks/pointer glides, palette-aware spectral prism colors, and automatic `0fps` idle sleep.
+- **Pointer-Proximity Prism Rim Overlay** (`src/client/features/prism-rim.js`): single non-invasive viewport overlay rendering iridescent `1.6px` border highlights on composer containers, dialogs, and menus within pointer proximity with `1.6s` idle shrink.
+- **FastDOM Smooth Typing Caret** (`src/client/features/smooth-caret.js`): fluid optical caret glide supporting both `<textarea>` (cached offscreen mirror) and `[contenteditable="true"]` editors with clean blur/dispose restoration.
+- **4-Tier Damped-Spring Choreography** (`src/client/features/motion-engine.js`): analytical damped harmonic oscillator (`springLinear` / `SPRING_PRESETS`) with WAAPI driver and delegated tactile press/rebound feedback on interactive controls.
+- Phase 2 motion controls inside the Shadow-DOM Prism Optical Studio (`motionLevel`, `rippleMode`, `prismRim`, `smoothCaret`, `springMotion`).
+- Dedicated Phase 2 physics & contract test suite (`test/phase2-motion.test.mjs`).
+
+## [0.1.0] - 2026-12-04 (Phase 1)
+
+### Added
+- Initial GPL-3.0-only DSH Cordis Web Bundle plugin scaffold (`package.json`, `cordis.patch.yml`, `skin.json`, `icon.svg`, `locale/zh.json`, `locale/en.json`, `LICENSE`, `NOTICE`, `THIRD_PARTY_NOTICES.md`).
+- Zero-dependency deterministic build pipeline (`scripts/build.mjs`) producing root `index.js` and `client.js`.
+- Four Obsidian Prism optical themes mapped onto DeepSeek Harness `--dsw-*` design tokens (`obsidian` dark, `warm` dark, `crystal` light, `alabaster` light) with automatic `body[data-ds-dark-theme]` sync.
+- Five industrial accent tones (`follow`, `cobalt`, `iris`, `amber`, `mono`), three corner geometry scales (`sharp`, `balanced`, `soft`), chat/code font stacks, code ligatures toggle, smoked glass overlays, CJK reading rhythm, and GPU-composited bottom aura layer (`prism` / `neon`).
+- Native `settings.general.item` controls and Shadow-DOM **Prism Optical Studio** drawer (`Ctrl+Alt+O`) with JSON export/import, bilingual `zh-CN`/`en` UI, and instant lossless toggle (`Ctrl+Alt+X`).
+- Anti-FOUC host boot style hook via `webserver/index-inject`.
+- Automated unit and contract tests (`npm test`).

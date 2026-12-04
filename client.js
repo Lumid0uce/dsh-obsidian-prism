@@ -1,0 +1,10218 @@
+/**
+ * dsh-obsidian-prism v1.0.0-preview.7 — Built Browser Entry (do not edit directly; run `npm run build`)
+ * Community DeepSeek Harness (DSH) port inspired by Obsidian Prism (RMvdesi/obsidian-prism).
+ * License: GPL-3.0-only — see LICENSE, NOTICE, and THIRD_PARTY_NOTICES.md.
+ */
+
+const MODULE_ID = "dsh-obsidian-prism"
+const VERSION = "1.0.0-preview.7"
+
+window.__ModuleLoader__.load({
+  id: MODULE_ID,
+  factory(require) {
+    'use strict'
+
+    let React = null
+    try {
+      React = require('react')
+    } catch {
+      React = null
+    }
+
+    const BUNDLED_CSS = "/* --- src/client/styles/tokens.css --- */\n/* ============================================================================\n * Prism Optical for DSH (`dsh-obsidian-prism`) — Design Tokens & DSH Mapping\n * Phase 1: Four optical themes + 5 industrial accents + 3 corner scales + fonts\n *\n * Strictly scoped under `html[data-dsh-prism=\"on\"]` so disabling the theme\n * restores stock DeepSeek Harness visuals instantaneously and losslessly.\n * Zero `:has()` selectors to protect Blink style recalculation budgets.\n *\n * Ported for DeepSeek Harness on 2026-12-04 (GPL-3.0-only).\n * Upstream design tokens: Obsidian Prism (https://github.com/RMvdesi/obsidian-prism).\n * ========================================================================== */\n\nhtml[data-dsh-prism=\"on\"] {\n  --op-ease-out: cubic-bezier(0.16, 1, 0.3, 1);\n  --op-ease-standard: cubic-bezier(0.2, 0, 0, 1);\n  --op-ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);\n\n  --op-prism-cobalt: #4285F4;\n  --op-prism-iris: #9B72CB;\n  --op-prism-coral: #EA4335;\n  --op-prism-amber: #FBBC04;\n  --op-ambient-mul: 1;\n  --op-accent-mul: 1;\n  --op-aura-opacity: 0.72;\n\n  /* Default balanced radii */\n  --op-r-xs: 4px;\n  --op-r-sm: 8px;\n  --op-r-md: 12px;\n  --op-r-lg: 16px;\n  --op-r-xl: 20px;\n\n  /* Typography defaults (inherit host unless explicitly selected) */\n  --op-font-sans-default: 'Inter', 'Segoe UI Variable', 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei UI', system-ui, sans-serif;\n  --op-font-mono-default: 'Cascadia Code', 'JetBrains Mono', Consolas, ui-monospace, monospace;\n}\n\n/* --------------------------------------------------------------------------\n * Theme 1: Daylight Crystal (obsidian + crystal + light)\n * -------------------------------------------------------------------------- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"obsidian\"][data-dsh-prism-light=\"crystal\"] body:not([data-ds-dark-theme]) {\n  color-scheme: light;\n  --op-surface-0: #F4F7FB;\n  --op-surface-1: #FFFFFF;\n  --op-surface-2: #ECF1F9;\n  --op-surface-3: #E3ECF8;\n  --op-sidebar: #E8EEF6;\n  --op-overlay: rgba(15, 23, 42, 0.36);\n\n  --op-ink-1: #0F172A;\n  --op-ink-2: #334155;\n  --op-ink-3: #4B5B73;\n  --op-ink-4: #596880;\n  --op-ink-dim: #94A3B8;\n\n  --op-line-1: rgba(15, 23, 42, 0.11);\n  --op-line-2: rgba(15, 23, 42, 0.15);\n  --op-line-3: rgba(15, 23, 42, 0.20);\n  --op-line-4: rgba(15, 23, 42, 0.28);\n\n  --op-accent: #2563EB;\n  --op-accent-deep: #1D4ED8;\n  --op-accent-soft: rgba(37, 99, 235, 0.10);\n  --op-accent-soft-2: rgba(37, 99, 235, 0.16);\n  --op-on-accent: #FFFFFF;\n\n  --op-hover: rgba(15, 23, 42, 0.055);\n  --op-active: rgba(37, 99, 235, 0.12);\n  --op-menu: rgba(252, 253, 255, 0.94);\n  --op-menu-head: rgba(244, 247, 251, 0.96);\n  --op-popover: rgba(255, 255, 255, 0.94);\n  --op-toast-bg: #0F172A;\n  --op-toast-ink: #F8FAFC;\n  --op-tooltip-bg: #1E293B;\n  --op-switch-thumb: #FFFFFF;\n\n  --op-code-bg: #EDF2FA;\n  --op-code-banner: #E5EDF8;\n  --op-code-inline: #E9EFF8;\n  --op-bubble: #EAF1FB;\n  --op-bubble-hl: #DCE8FA;\n  --op-selection: rgba(37, 99, 235, 0.22);\n  --op-scroll: rgba(75, 91, 115, 0.34);\n  --op-scroll-hover: rgba(37, 99, 235, 0.56);\n\n  --op-specular: rgba(255, 255, 255, 0.94);\n  --op-menu-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(241, 246, 255, 0.45) 42%, transparent);\n  --op-shadow-1: 0 1px 3px rgba(15, 23, 42, 0.07), 0 1px 2px rgba(15, 23, 42, 0.04);\n  --op-shadow-2: 0 6px 18px -4px rgba(15, 23, 42, 0.10), 0 2px 6px rgba(15, 23, 42, 0.05);\n  --op-shadow-3: 0 0 0 1px rgba(15, 23, 42, 0.08), 0 16px 38px -10px rgba(30, 58, 138, 0.18);\n  --op-aura-a: rgba(37, 99, 235, 0.12);\n  --op-aura-b: rgba(124, 58, 237, 0.09);\n  --op-aura-c: rgba(14, 165, 233, 0.10);\n}\n\n/* --------------------------------------------------------------------------\n * Theme 2: Obsidian Deep Space (obsidian + dark)\n * -------------------------------------------------------------------------- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"obsidian\"] body[data-ds-dark-theme] {\n  color-scheme: dark;\n  --op-surface-0: #0B0B0E;\n  --op-surface-1: #141418;\n  --op-surface-2: #1C1C22;\n  --op-surface-3: #22232B;\n  --op-sidebar: #09090B;\n  --op-overlay: rgba(9, 9, 11, 0.74);\n\n  --op-ink-1: #F2F2F5;\n  --op-ink-2: #C4C4CE;\n  --op-ink-3: #8A8A98;\n  --op-ink-4: #626270;\n  --op-ink-dim: #464652;\n\n  --op-line-1: rgba(218, 228, 255, 0.055);\n  --op-line-2: rgba(218, 228, 255, 0.085);\n  --op-line-3: rgba(218, 228, 255, 0.13);\n  --op-line-4: rgba(218, 228, 255, 0.20);\n\n  --op-accent: #669DF6;\n  --op-accent-deep: #8AB4F8;\n  --op-accent-soft: rgba(102, 157, 246, 0.13);\n  --op-accent-soft-2: rgba(102, 157, 246, 0.21);\n  --op-on-accent: #FFFFFF;\n\n  --op-hover: rgba(255, 255, 255, 0.055);\n  --op-active: rgba(102, 157, 246, 0.16);\n  --op-menu: rgba(13, 14, 18, 0.92);\n  --op-menu-head: rgba(19, 20, 25, 0.96);\n  --op-popover: rgba(23, 24, 30, 0.92);\n  --op-toast-bg: #1A1E29;\n  --op-toast-ink: #F2F2F5;\n  --op-tooltip-bg: #1A1E29;\n  --op-switch-thumb: #F2F2F5;\n\n  --op-code-bg: #101218;\n  --op-code-banner: #151821;\n  --op-code-inline: #1A1E29;\n  --op-bubble: rgba(255, 255, 255, 0.055);\n  --op-bubble-hl: rgba(102, 157, 246, 0.16);\n  --op-selection: rgba(102, 157, 246, 0.28);\n  --op-scroll: rgba(146, 148, 156, 0.34);\n  --op-scroll-hover: rgba(214, 218, 228, 0.54);\n\n  --op-specular: rgba(255, 255, 255, 0.11);\n  --op-menu-sheen: linear-gradient(180deg, rgba(182, 206, 255, 0.06), rgba(255, 255, 255, 0.02) 24%, transparent 56%);\n  --op-shadow-1: 0 2px 6px rgba(0, 0, 0, 0.36);\n  --op-shadow-2: 0 8px 22px -6px rgba(0, 0, 0, 0.56), 0 2px 6px rgba(0, 0, 0, 0.34);\n  --op-shadow-3: 0 0 0 1px rgba(220, 230, 255, 0.09), 0 18px 44px -12px rgba(0, 0, 0, 0.72);\n  --op-aura-a: rgba(66, 133, 244, 0.24);\n  --op-aura-b: rgba(155, 114, 203, 0.18);\n  --op-aura-c: rgba(92, 198, 252, 0.16);\n}\n\n/* --------------------------------------------------------------------------\n * Theme 3: Warm Alabaster Light (warm light OR obsidian + alabaster light)\n * -------------------------------------------------------------------------- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"warm\"] body:not([data-ds-dark-theme]),\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"obsidian\"][data-dsh-prism-light=\"alabaster\"] body:not([data-ds-dark-theme]) {\n  color-scheme: light;\n  --op-surface-0: #F6F4EE;\n  --op-surface-1: #FFFFFF;\n  --op-surface-2: #F1EEE6;\n  --op-surface-3: #EAE4D8;\n  --op-sidebar: #EBE6DC;\n  --op-overlay: rgba(32, 24, 16, 0.34);\n\n  --op-ink-1: #1C1814;\n  --op-ink-2: #3F3830;\n  --op-ink-3: #574F45;\n  --op-ink-4: #645B50;\n  --op-ink-dim: #9D9385;\n\n  --op-line-1: rgba(42, 32, 20, 0.11);\n  --op-line-2: rgba(42, 32, 20, 0.16);\n  --op-line-3: rgba(42, 32, 20, 0.22);\n  --op-line-4: rgba(42, 32, 20, 0.30);\n\n  --op-accent: #C25934;\n  --op-accent-deep: #B54D28;\n  --op-accent-soft: rgba(194, 89, 52, 0.11);\n  --op-accent-soft-2: rgba(194, 89, 52, 0.18);\n  --op-on-accent: #FFFFFF;\n\n  --op-hover: rgba(42, 32, 20, 0.055);\n  --op-active: rgba(194, 89, 52, 0.13);\n  --op-menu: rgba(253, 251, 247, 0.96);\n  --op-menu-head: rgba(246, 244, 238, 0.97);\n  --op-popover: rgba(255, 255, 255, 0.95);\n  --op-toast-bg: #2B241D;\n  --op-toast-ink: #FAF8F5;\n  --op-tooltip-bg: #2B241D;\n  --op-switch-thumb: #FFFFFF;\n\n  --op-code-bg: #EFECE3;\n  --op-code-banner: #E8E3D8;\n  --op-code-inline: #EFEBE1;\n  --op-bubble: #EFECE2;\n  --op-bubble-hl: #E7DFD1;\n  --op-selection: rgba(194, 89, 52, 0.22);\n  --op-scroll: rgba(102, 92, 78, 0.34);\n  --op-scroll-hover: rgba(194, 89, 52, 0.56);\n\n  --op-specular: rgba(255, 255, 255, 0.95);\n  --op-menu-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(250, 246, 238, 0.54) 42%, transparent);\n  --op-shadow-1: 0 1px 3px rgba(42, 32, 20, 0.07), 0 1px 2px rgba(42, 32, 20, 0.04);\n  --op-shadow-2: 0 6px 18px -4px rgba(68, 52, 32, 0.10), 0 2px 6px rgba(42, 32, 20, 0.05);\n  --op-shadow-3: 0 0 0 1px rgba(42, 32, 20, 0.08), 0 14px 32px -10px rgba(68, 52, 32, 0.16);\n  --op-aura-a: rgba(194, 89, 52, 0.10);\n  --op-aura-b: rgba(217, 119, 6, 0.08);\n  --op-aura-c: rgba(234, 88, 12, 0.08);\n}\n\n/* --------------------------------------------------------------------------\n * Theme 4: Alabaster Warm Charcoal Dark (warm + dark)\n * -------------------------------------------------------------------------- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"warm\"] body[data-ds-dark-theme] {\n  color-scheme: dark;\n  --op-surface-0: #141413;\n  --op-surface-1: #1B1A18;\n  --op-surface-2: #22201D;\n  --op-surface-3: #2B2723;\n  --op-sidebar: #10100F;\n  --op-overlay: rgba(0, 0, 0, 0.64);\n\n  --op-ink-1: #F2EFE9;\n  --op-ink-2: #CEC8BC;\n  --op-ink-3: #A39E93;\n  --op-ink-4: #6E6A61;\n  --op-ink-dim: #524E47;\n\n  --op-line-1: rgba(245, 240, 230, 0.06);\n  --op-line-2: rgba(245, 240, 230, 0.09);\n  --op-line-3: rgba(245, 240, 230, 0.14);\n  --op-line-4: rgba(245, 240, 230, 0.22);\n\n  --op-accent: #D97757;\n  --op-accent-deep: #E59377;\n  --op-accent-soft: rgba(217, 119, 87, 0.14);\n  --op-accent-soft-2: rgba(217, 119, 87, 0.22);\n  --op-on-accent: #FFFFFF;\n\n  --op-hover: rgba(245, 240, 230, 0.055);\n  --op-active: rgba(217, 119, 87, 0.17);\n  --op-menu: rgba(24, 22, 20, 0.94);\n  --op-menu-head: rgba(27, 25, 23, 0.96);\n  --op-popover: rgba(25, 24, 22, 0.93);\n  --op-toast-bg: #23201D;\n  --op-toast-ink: #F2EFE9;\n  --op-tooltip-bg: #23201D;\n  --op-switch-thumb: #F2EFE9;\n\n  --op-code-bg: #171614;\n  --op-code-banner: #1E1C19;\n  --op-code-inline: #23201D;\n  --op-bubble: rgba(245, 240, 230, 0.06);\n  --op-bubble-hl: rgba(217, 119, 87, 0.17);\n  --op-selection: rgba(217, 119, 87, 0.28);\n  --op-scroll: rgba(180, 174, 162, 0.34);\n  --op-scroll-hover: rgba(217, 119, 87, 0.56);\n\n  --op-specular: rgba(255, 248, 236, 0.10);\n  --op-menu-sheen: linear-gradient(180deg, rgba(240, 180, 140, 0.07), rgba(255, 248, 236, 0.02) 24%, transparent 56%);\n  --op-shadow-1: 0 2px 6px rgba(0, 0, 0, 0.38);\n  --op-shadow-2: 0 10px 26px -6px rgba(0, 0, 0, 0.54), 0 2px 6px rgba(0, 0, 0, 0.34);\n  --op-shadow-3: 0 0 0 1px rgba(245, 235, 220, 0.10), 0 18px 42px -12px rgba(0, 0, 0, 0.72);\n  --op-aura-a: rgba(217, 119, 87, 0.24);\n  --op-aura-b: rgba(246, 189, 96, 0.16);\n  --op-aura-c: rgba(229, 147, 119, 0.15);\n}\n\n/* --------------------------------------------------------------------------\n * Five Industrial Accent Overrides (Dark & Light)\n * -------------------------------------------------------------------------- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-accent=\"cobalt\"] body[data-ds-dark-theme] {\n  --op-accent: #669DF6;\n  --op-accent-deep: #8AB4F8;\n  --op-accent-soft: rgba(102, 157, 246, 0.14);\n  --op-accent-soft-2: rgba(102, 157, 246, 0.22);\n  --op-on-accent: #FFFFFF;\n  --op-aura-a: rgba(59, 130, 246, 0.25);\n  --op-aura-b: rgba(56, 189, 248, 0.18);\n  --op-aura-c: rgba(96, 165, 250, 0.16);\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-accent=\"cobalt\"] body:not([data-ds-dark-theme]) {\n  --op-accent: #2563EB;\n  --op-accent-deep: #1D4ED8;\n  --op-accent-soft: rgba(37, 99, 235, 0.10);\n  --op-accent-soft-2: rgba(37, 99, 235, 0.17);\n  --op-on-accent: #FFFFFF;\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-accent=\"iris\"] body[data-ds-dark-theme] {\n  --op-accent: #A58AF8;\n  --op-accent-deep: #BBA6FF;\n  --op-accent-soft: rgba(165, 138, 248, 0.15);\n  --op-accent-soft-2: rgba(165, 138, 248, 0.23);\n  --op-on-accent: #FFFFFF;\n  --op-aura-a: rgba(139, 92, 246, 0.26);\n  --op-aura-b: rgba(192, 132, 252, 0.18);\n  --op-aura-c: rgba(167, 139, 250, 0.16);\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-accent=\"iris\"] body:not([data-ds-dark-theme]) {\n  --op-accent: #7C3AED;\n  --op-accent-deep: #6D28D9;\n  --op-accent-soft: rgba(124, 58, 237, 0.10);\n  --op-accent-soft-2: rgba(124, 58, 237, 0.17);\n  --op-on-accent: #FFFFFF;\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-accent=\"amber\"] body[data-ds-dark-theme] {\n  --op-accent: #F2B84B;\n  --op-accent-deep: #F6CB75;\n  --op-accent-soft: rgba(242, 184, 75, 0.15);\n  --op-accent-soft-2: rgba(242, 184, 75, 0.24);\n  --op-on-accent: #14120E;\n  --op-aura-a: rgba(245, 158, 11, 0.24);\n  --op-aura-b: rgba(234, 88, 12, 0.16);\n  --op-aura-c: rgba(251, 191, 36, 0.15);\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-accent=\"amber\"] body:not([data-ds-dark-theme]) {\n  --op-accent: #D97706;\n  --op-accent-deep: #B45309;\n  --op-accent-soft: rgba(217, 119, 6, 0.11);\n  --op-accent-soft-2: rgba(217, 119, 6, 0.18);\n  --op-on-accent: #FFFFFF;\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-accent=\"mono\"] body[data-ds-dark-theme] {\n  --op-accent: #D4D7E0;\n  --op-accent-deep: #E2E5EE;\n  --op-accent-soft: rgba(212, 215, 224, 0.12);\n  --op-accent-soft-2: rgba(212, 215, 224, 0.20);\n  --op-on-accent: #0E0F14;\n  --op-accent-mul: 0.36;\n  --op-aura-a: rgba(226, 232, 240, 0.14);\n  --op-aura-b: rgba(148, 163, 184, 0.10);\n  --op-aura-c: rgba(203, 213, 225, 0.10);\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-accent=\"mono\"] body:not([data-ds-dark-theme]) {\n  --op-accent: #334155;\n  --op-accent-deep: #1E293B;\n  --op-accent-soft: rgba(51, 65, 85, 0.10);\n  --op-accent-soft-2: rgba(51, 65, 85, 0.16);\n  --op-on-accent: #F8FAFC;\n  --op-accent-mul: 0.36;\n}\n\n/* --------------------------------------------------------------------------\n * Three Corner Geometry Scales\n * -------------------------------------------------------------------------- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-corners=\"sharp\"] {\n  --op-r-xs: 2px;\n  --op-r-sm: 4px;\n  --op-r-md: 8px;\n  --op-r-lg: 10px;\n  --op-r-xl: 14px;\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-corners=\"balanced\"] {\n  --op-r-xs: 4px;\n  --op-r-sm: 8px;\n  --op-r-md: 12px;\n  --op-r-lg: 16px;\n  --op-r-xl: 20px;\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-corners=\"soft\"] {\n  --op-r-xs: 6px;\n  --op-r-sm: 10px;\n  --op-r-md: 15px;\n  --op-r-lg: 20px;\n  --op-r-xl: 24px;\n}\n\n/* --------------------------------------------------------------------------\n * Ambient & Dark Aura Multipliers\n * -------------------------------------------------------------------------- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-ambient=\"0\"] { --op-ambient-mul: 0; }\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-ambient=\"35\"] { --op-ambient-mul: 0.42; }\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-ambient=\"70\"] { --op-ambient-mul: 0.74; }\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-ambient=\"100\"] { --op-ambient-mul: 1; }\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-aura=\"subtle\"] { --op-aura-opacity: 0.34; }\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-aura=\"balanced\"] { --op-aura-opacity: 0.56; }\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-aura=\"vivid\"] { --op-aura-opacity: 0.85; }\n\n/* --------------------------------------------------------------------------\n * Semantic Mapping onto DeepSeek Harness `--dsw-*` Design Tokens\n * (Extra attribute specificity ensures clean takeover over other DSH skins\n * when Prism is active; skipped when palette=\"host\")\n * -------------------------------------------------------------------------- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette]:not([data-dsh-prism-palette=\"host\"]) body {\n  --dsw-alias-bg-base: var(--op-surface-0);\n  --dsw-alias-bg-layer-1: var(--op-surface-1);\n  --dsw-alias-bg-layer-2: var(--op-surface-1);\n  --dsw-alias-bg-layer-3: var(--op-surface-2);\n  --dsw-alias-bg-module-platform: var(--op-surface-2);\n  --dsw-alias-bg-multi-select: var(--op-accent-soft);\n  --dsw-alias-bg-overlay: var(--op-overlay);\n  --dsw-alias-bg-skeleton: var(--op-hover);\n  --dsw-alias-bg-document-preview: var(--op-surface-2);\n  --dsw-alias-bg-document-selection: var(--op-selection);\n  --dsw-alias-label-document-preview: var(--op-ink-2);\n\n  --dsw-alias-label-primary: var(--op-ink-1);\n  --dsw-alias-label-primary-dimmed: var(--op-ink-1);\n  --dsw-alias-label-primary-bluish: var(--op-accent-deep);\n  --dsw-alias-label-primary-foreground: var(--op-on-accent);\n  --dsw-alias-label-primary-inverted: var(--op-surface-0);\n  --dsw-alias-label-secondary: var(--op-ink-2);\n  --dsw-alias-label-tertiary: var(--op-ink-3);\n  --dsw-alias-label-caption: var(--op-ink-4);\n  --dsw-alias-label-dimmed: var(--op-ink-dim);\n  --dsw-alias-label-deep-diving: var(--op-accent);\n  --dsw-alias-label-deep-diving-shimmer: var(--op-accent-deep);\n\n  --dsw-alias-border-l1: var(--op-line-1);\n  --dsw-alias-border-l2: var(--op-line-2);\n  --dsw-alias-border-l2-darkmode-thin: var(--op-line-1);\n  --dsw-alias-border-l3: var(--op-line-3);\n  --dsw-alias-border-l4: var(--op-line-4);\n\n  --dsw-alias-brand-primary: var(--op-accent);\n  --dsw-alias-brand-text: var(--op-ink-1);\n  --dsw-alias-brand-primary-invert: var(--op-surface-0);\n  --dsw-alias-button-primary-fill: var(--op-accent);\n  --dsw-alias-button-primary-hover: var(--op-accent-deep);\n  --dsw-alias-button-primary-dimmed: var(--op-accent-soft);\n  --dsw-alias-button-info-fill: var(--op-accent);\n  --dsw-alias-button-info-hover: var(--op-accent-deep);\n  --dsw-alias-state-business-primary: var(--op-accent);\n  --dsw-alias-state-business-tertiary: var(--op-accent-soft);\n  --dsw-alias-link: var(--op-accent-deep);\n  --dsw-alias-menu-icon: var(--op-ink-2);\n\n  --dsw-alias-interactive-bg-hover: var(--op-hover);\n  --dsw-alias-interactive-bg-hover-solid: var(--op-surface-2);\n  --dsw-alias-interactive-bg-hover-accent: var(--op-active);\n  --dsw-alias-interactive-bg-active: var(--op-active);\n\n  --dsw-menu-surface-fill: var(--op-menu);\n  --dsw-specific-menu: var(--op-menu);\n  --dsw-alias-menu-group-header-fill: var(--op-menu-head);\n  --dsw-alias-toast-bg: var(--op-toast-bg);\n  --dsw-alias-toast-label: var(--op-toast-ink);\n  --dsw-alias-tooltip-bg: var(--op-tooltip-bg);\n  --dsw-alias-switch-thumb: var(--op-switch-thumb);\n  --dsw-alias-settings-card-fill: var(--op-surface-1);\n\n  --dsw-specific-sidebar-fill: var(--op-sidebar);\n  --dsw-specific-sidebar-nav-item-active: var(--op-accent-soft);\n  --dsw-specific-sidebar-nav-item-active-accent: var(--op-accent-soft-2);\n  --dsw-specific-sidebar-nav-item-hover: var(--op-hover);\n  --dsw-specific-input-major: var(--op-surface-1);\n  --dsw-specific-selector: var(--op-surface-2);\n  --dsw-specific-tip: var(--op-surface-2);\n  --dsw-specific-bubble: var(--op-bubble);\n  --dsw-specific-bubble-highlight: var(--op-bubble-hl);\n\n  --dsw-alias-markdown-code-block: var(--op-code-bg);\n  --dsw-alias-markdown-code-block-banner: var(--op-code-banner);\n  --dsw-alias-markdown-inline-code: var(--op-code-inline);\n  --dsw-alias-markdown-tag: var(--op-surface-2);\n  --dsw-alias-markdown-placeholder: var(--op-surface-2);\n  --dsw-alias-markdown-citation: var(--op-surface-2);\n\n  --dsh-scrollbar-thumb: var(--op-scroll);\n  --dsh-scrollbar-thumb-hover: var(--op-scroll-hover);\n  --dsw-elevation-stroke-color: var(--op-line-2);\n  --dsw-shadow-lv1: var(--op-shadow-1);\n  --dsw-shadow-lv1-blur: var(--op-shadow-1);\n  --dsw-shadow-lv2: var(--op-shadow-2);\n  --dsw-shadow-lv3: var(--op-shadow-3);\n}\n\n/* Radii apply across all palettes including Follow Host */\nhtml[data-dsh-prism=\"on\"] body {\n  --dsw-radius-xs: var(--op-r-xs);\n  --dsw-radius-sm: var(--op-r-sm);\n  --dsw-radius-md: var(--op-r-md);\n  --dsw-radius-lg: var(--op-r-lg);\n  --dsw-radius-xl: var(--op-r-xl);\n}\n\n/* --------------------------------------------------------------------------\n * Typography Overrides (Chat & Code Fonts + Ligatures)\n * -------------------------------------------------------------------------- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-chat-font=\"system-sans\"] body {\n  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI Variable', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei UI', system-ui, sans-serif;\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-chat-font=\"noto-sans\"] body {\n  font-family: 'Noto Sans SC', 'Noto Sans', 'PingFang SC', 'Microsoft YaHei UI', system-ui, sans-serif;\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-chat-font=\"inter\"] body {\n  font-family: 'Inter', 'Segoe UI Variable', 'PingFang SC', 'Noto Sans SC', system-ui, sans-serif;\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-chat-font=\"harmony\"] body {\n  font-family: 'HarmonyOS Sans SC', 'HarmonyOS Sans', 'PingFang SC', 'Microsoft YaHei UI', system-ui, sans-serif;\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-code-font=\"jetbrains\"] {\n  --op-code-stack: 'JetBrains Mono', 'Cascadia Code', 'Fira Code', Consolas, ui-monospace, monospace;\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-code-font=\"cascadia\"] {\n  --op-code-stack: 'Cascadia Code', 'Cascadia Mono', 'Fira Code', Consolas, ui-monospace, monospace;\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-code-font=\"sfmono\"] {\n  --op-code-stack: 'SF Mono', SFMono-Regular, Menlo, Monaco, Consolas, ui-monospace, monospace;\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-code-font=\"jetbrains\"] pre,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-code-font=\"jetbrains\"] code,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-code-font=\"cascadia\"] pre,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-code-font=\"cascadia\"] code,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-code-font=\"sfmono\"] pre,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-code-font=\"sfmono\"] code {\n  font-family: var(--op-code-stack);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-ligatures=\"1\"] pre,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-ligatures=\"1\"] code {\n  font-variant-ligatures: contextual common-ligatures;\n  font-feature-settings: \"calt\" 1, \"liga\" 1;\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-ligatures=\"0\"] pre,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-ligatures=\"0\"] code {\n  font-variant-ligatures: none;\n  font-feature-settings: \"calt\" 0, \"liga\" 0;\n}\n\n\n/* --- src/client/styles/surfaces.css --- */\n/* ============================================================================\n * Prism Optical for DSH — Smoked Glass Surfaces, Scrollbars, Reading & Aura\n * Zero `filter: blur()` full-screen passes, zero continuous aura animations,\n * zero `:has()` selectors. Strictly scoped under `html[data-dsh-prism=\"on\"]`.\n * ========================================================================== */\n\nhtml[data-dsh-prism=\"on\"] ::selection {\n  background: var(--op-selection, rgba(102, 157, 246, 0.25));\n  color: inherit;\n}\n\nhtml[data-dsh-prism=\"on\"] ::-webkit-scrollbar {\n  width: 6px;\n  height: 6px;\n}\n\nhtml[data-dsh-prism=\"on\"] ::-webkit-scrollbar-track {\n  background: transparent;\n}\n\nhtml[data-dsh-prism=\"on\"] ::-webkit-scrollbar-thumb {\n  background-color: var(--op-scroll, rgba(146, 148, 156, 0.34));\n  border-radius: 999px;\n}\n\nhtml[data-dsh-prism=\"on\"] ::-webkit-scrollbar-thumb:hover {\n  background-color: var(--op-scroll-hover, rgba(214, 218, 228, 0.54));\n}\n\n/* Windows title strip continuity */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-chrome=\"canvas\"]:not([data-dsh-prism-palette=\"host\"]) body > span[style*=\"--dsw-specific-sidebar-fill\"] {\n  background-color: var(--op-surface-0) !important;\n}\n\n/* Smoked Glass popovers & dropdown menus ONLY (never heavy blur on full-screen dialogs or enhanced slider menu) */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-glass=\"1\"] [role=\"menu\"]:not([data-op-mp-enhanced=\"1\"]),\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-glass=\"1\"] [role=\"listbox\"] {\n  backdrop-filter: blur(12px) saturate(125%);\n  -webkit-backdrop-filter: blur(12px) saturate(125%);\n  box-shadow: inset 0 1px 0 var(--op-specular, rgba(255, 255, 255, 0.1)), var(--dsw-shadow-lv3);\n  background-image: var(--op-menu-sheen, none);\n}\n\n/* Crisp specular hairline on dialogs without expensive full-screen backdrop blur */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-glass=\"1\"] [role=\"dialog\"] {\n  box-shadow: inset 0 1px 0 var(--op-specular, rgba(255, 255, 255, 0.1)), var(--dsw-shadow-lv3);\n}\n\n/* Subtle DSH hero & empty-state typography tint matching active palette */\nhtml[data-dsh-prism=\"on\"]:not([data-dsh-prism-palette=\"host\"]) [class*=\"_composerHero\"] [class*=\"_headline\"] {\n  letter-spacing: -0.015em;\n}\n\n/* CJK prose reading rhythm */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-cjk=\"1\"] article p,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-cjk=\"1\"] article li,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-cjk=\"1\"] .markdown-body p,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-cjk=\"1\"] .markdown-body li {\n  line-height: 1.72;\n  letter-spacing: 0.006em;\n}\n\n/* --------------------------------------------------------------------------\n * Zero-Cost Composited Ambient Aura Layer (`#dsh-prism-aura`)\n * Uses pure multi-stop radial gradients at z-index: 1 (same proven DSH layer\n * convention as dsh-theme-cyrene) — NO `filter: blur()`, NO continuous keyframes,\n * ZERO per-frame GPU cost, crisp unobstructed text contrast.\n * -------------------------------------------------------------------------- */\n#dsh-prism-aura {\n  position: fixed;\n  inset: 0;\n  pointer-events: none;\n  z-index: 1;\n  overflow: hidden;\n  opacity: calc(var(--op-ambient-mul, 1) * var(--op-accent-mul, 1) * var(--op-aura-opacity, 0.52));\n  transition: opacity 240ms var(--op-ease-out, ease);\n  will-change: opacity;\n}\n\nhtml[data-dsh-prism=\"off\"] #dsh-prism-aura,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-ambient=\"0\"] #dsh-prism-aura,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-wallpaper=\"on\"] #dsh-prism-aura {\n  opacity: 0;\n  visibility: hidden;\n}\n\n/* Polar Silk (prism) — refined horizon spectrum wash (pure gradients, 0 blur cost) */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-aura-style=\"prism\"] #dsh-prism-aura {\n  background:\n    radial-gradient(44% 34% at 22% 102%, var(--op-aura-a, rgba(66, 133, 244, 0.14)), transparent 74%),\n    radial-gradient(40% 30% at 54% 104%, var(--op-aura-b, rgba(155, 114, 203, 0.11)), transparent 76%),\n    radial-gradient(36% 28% at 84% 100%, var(--op-aura-c, rgba(92, 198, 252, 0.10)), transparent 76%);\n}\n\n/* Abyssal Glow (neon) — deeper horizon glow + crisp bottom hairline */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-aura-style=\"neon\"] #dsh-prism-aura {\n  background:\n    radial-gradient(52% 40% at 32% 104%, var(--op-aura-a, rgba(66, 133, 244, 0.20)), transparent 72%),\n    radial-gradient(48% 36% at 72% 104%, var(--op-aura-b, rgba(155, 114, 203, 0.16)), transparent 74%);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-aura-style=\"neon\"] #dsh-prism-aura::after {\n  content: \"\";\n  position: absolute;\n  left: 20%;\n  right: 20%;\n  bottom: 0;\n  height: 1.5px;\n  background: linear-gradient(90deg, transparent, var(--op-accent, #669DF6) 35%, var(--op-prism-iris, #9B72CB) 65%, transparent);\n  opacity: 0.42;\n}\n\n/* Keep daylight aura crisp and subtle */\nhtml[data-dsh-prism=\"on\"] body:not([data-ds-dark-theme]) #dsh-prism-aura {\n  opacity: calc(var(--op-ambient-mul, 1) * var(--op-accent-mul, 1) * 0.36);\n}\n\n\n/* --- src/client/styles/motion.css --- */\n/* ============================================================================\n * Prism Optical for DSH — Phase 2 Motion, Ripple, Rim & Smooth Caret Styles\n * Strictly scoped to plugin-owned nodes so we never fight DSH or `dsh-motion`.\n * ========================================================================== */\n\n#dsh-prism-ripple {\n  position: fixed;\n  inset: 0;\n  z-index: 1;\n  pointer-events: none;\n  display: none;\n}\n\n#dsh-prism-rim-overlay {\n  position: fixed;\n  inset: 0;\n  z-index: 60;\n  pointer-events: none;\n  display: none;\n}\n\n#dsh-prism-caret {\n  position: fixed;\n  top: 0;\n  left: 0;\n  width: 2px;\n  height: 18px;\n  border-radius: 999px;\n  pointer-events: none;\n  z-index: 99999;\n  opacity: 0;\n  background: var(--op-accent, var(--dsw-alias-brand-primary, #669DF6));\n  box-shadow: 0 0 6px var(--op-accent, rgba(102, 157, 246, 0.55));\n  will-change: transform, opacity;\n  transition:\n    transform 70ms cubic-bezier(0.16, 1, 0.3, 1),\n    height 80ms ease,\n    opacity 110ms ease;\n}\n\n#dsh-prism-caret[data-visible=\"1\"] {\n  opacity: 1;\n  animation: dsh-prism-caret-blink 1.06s cubic-bezier(0.4, 0, 0.2, 1) infinite;\n}\n\n#dsh-prism-caret[data-visible=\"1\"][data-typing=\"1\"] {\n  animation: none;\n  opacity: 1;\n}\n\n[data-dsh-prism-caret-active=\"1\"] {\n  caret-color: transparent !important;\n}\n\n@keyframes dsh-prism-caret-blink {\n  0%, 42% { opacity: 1; }\n  58%, 92% { opacity: 0.12; }\n  100% { opacity: 1; }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  #dsh-prism-ripple,\n  #dsh-prism-rim-overlay,\n  #dsh-prism-caret {\n    display: none !important;\n  }\n  [data-dsh-prism-caret-active=\"1\"] {\n    caret-color: auto !important;\n  }\n}\n\n\n/* --- src/client/styles/workbench.css --- */\n/* ============================================================================\n * Prism Optical for DSH — Phases 3, 4 & 5 Feature Styles\n * Refined visual hierarchy, theme-adaptive ink highlights (Dark & Light safe),\n * unobtrusive compact vial capsule, and clean composer framing. Zero `:has()`.\n * ========================================================================== */\n\n/* --- Phase 3: Custom Static / Video Wallpaper --- */\n#dsh-prism-wallpaper-layer {\n  position: fixed;\n  inset: 0;\n  z-index: 0;\n  pointer-events: none;\n  overflow: hidden;\n  display: none;\n}\n\n#dsh-prism-wallpaper-layer .op-wp-media {\n  position: absolute;\n  inset: -12px;\n  width: calc(100% + 24px);\n  height: calc(100% + 24px);\n  object-fit: cover;\n  opacity: var(--op-wp-opacity, 0.45);\n  filter: blur(var(--op-wp-blur, 4px));\n  transform: translateZ(0);\n}\n\n#dsh-prism-wallpaper-layer .op-wp-scrim {\n  position: absolute;\n  inset: 0;\n  background: var(--op-surface-0, #0B0B0E);\n  opacity: var(--op-wp-scrim, 0.35);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-wallpaper=\"on\"] body {\n  --dsw-alias-bg-base: color-mix(in srgb, var(--op-surface-0, #0B0B0E) calc(var(--op-wp-conv-overlay, 0.4) * 100%), transparent);\n}\n\n/* --- Phase 4: Free-Floating Pixel Mascot Stage (Zero Constraint Box) --- */\n#dsh-prism-mascot-stage {\n  position: fixed;\n  z-index: 42;\n  cursor: grab;\n  user-select: none;\n  touch-action: none;\n  line-height: 0;\n  border: 0;\n  background: transparent;\n  box-shadow: none;\n  display: none;\n}\n\n#dsh-prism-mascot-stage:active {\n  cursor: grabbing;\n}\n\n#dsh-prism-mascot-stage canvas {\n  display: block;\n  image-rendering: pixelated;\n  image-rendering: crisp-edges;\n}\n\n/* --- Phase 4: Compact Shallow-Water Context Vial HUD --- */\n#dsh-prism-vial-hud {\n  position: fixed;\n  right: 14px;\n  bottom: 76px;\n  z-index: 42;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  gap: 3px;\n  padding: 5px 5px 4px;\n  border-radius: 12px;\n  background: var(--op-popover, rgba(23, 24, 30, 0.86));\n  border: 1px solid var(--op-line-2, rgba(218, 228, 255, 0.14));\n  box-shadow: inset 0 1px 0 var(--op-specular, rgba(255, 255, 255, 0.10)), var(--op-shadow-1, 0 2px 8px rgba(0, 0, 0, 0.28));\n  opacity: 0.76;\n  cursor: pointer;\n  user-select: none;\n  transition: transform 150ms var(--op-ease-spring, ease), opacity 160ms ease;\n}\n\n#dsh-prism-vial-hud:hover {\n  opacity: 1;\n  transform: translateY(-2px);\n}\n\n#dsh-prism-vial-hud .op-vial-label {\n  font-size: 9.5px;\n  font-weight: 600;\n  font-variant-numeric: tabular-nums;\n  letter-spacing: 0.01em;\n  color: var(--op-ink-2, var(--dsw-alias-label-secondary));\n  line-height: 1;\n}\n\n/* --- Phase 5: Theme-Adaptive 5-Level Ink Stream Fade-In (Dark & Light safe) --- */\n::highlight(op-stream-f0) { color: color-mix(in srgb, var(--op-ink-1, currentColor) 22%, transparent); }\n::highlight(op-stream-f1) { color: color-mix(in srgb, var(--op-ink-1, currentColor) 44%, transparent); }\n::highlight(op-stream-f2) { color: color-mix(in srgb, var(--op-ink-1, currentColor) 68%, transparent); }\n::highlight(op-stream-f3) { color: color-mix(in srgb, var(--op-ink-1, currentColor) 86%, transparent); }\n::highlight(op-stream-f4) { color: color-mix(in srgb, var(--op-ink-1, currentColor) 95%, transparent); }\n\n/* --- Phase 5: Collapsible Long Code Blocks --- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-code-fold=\"1\"] pre[data-dsh-prism-long-code=\"1\"] {\n  position: relative;\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-code-fold=\"1\"] pre[data-dsh-prism-long-code=\"1\"][data-dsh-prism-collapsed=\"1\"] {\n  max-height: 260px;\n  overflow: hidden;\n  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 74%, transparent 100%);\n  mask-image: linear-gradient(180deg, #000 0%, #000 74%, transparent 100%);\n}\n\n.op-code-fold-btn {\n  position: sticky;\n  bottom: 8px;\n  float: right;\n  margin: 6px 8px 6px 0;\n  padding: 3px 9px;\n  font-size: 11px;\n  font-weight: 500;\n  border-radius: 999px;\n  border: 1px solid var(--op-line-3, var(--dsw-alias-border-l2));\n  background: var(--op-popover, var(--dsw-alias-bg-layer-1));\n  color: var(--op-ink-2, var(--dsw-alias-label-secondary));\n  cursor: pointer;\n  z-index: 3;\n  box-shadow: var(--op-shadow-1, none);\n}\n\n.op-code-fold-btn:hover {\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n  border-color: var(--op-accent, var(--dsw-alias-brand-primary));\n}\n\n/* --- Phase 5: Targeted DSH Studio Composer Polish (strictly DSH `_seat`, never generic `<form>`) --- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-studio-composer=\"1\"] [class*=\"_seat\"] {\n  box-shadow: inset 0 1px 0 var(--op-specular, rgba(255, 255, 255, 0.08)), var(--op-shadow-1, none);\n  transition: box-shadow 180ms var(--op-ease-out, ease), border-color 180ms var(--op-ease-out, ease);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-studio-composer=\"1\"] [class*=\"_seat\"]:focus-within {\n  box-shadow:\n    inset 0 1px 0 var(--op-specular, rgba(255, 255, 255, 0.12)),\n    0 0 0 1px var(--op-accent-soft-2, rgba(102, 157, 246, 0.28)),\n    var(--op-shadow-2, none);\n}\n\n\n/* --- src/client/styles/model-picker.css --- */\n/* ============================================================================\n * Prism Optical for DSH — Unified Obsidian Prism Model Selector & Effort Slider\n * Zero-blur high-contrast smoked obsidian glass surface (avoids Chromium\n * backdrop-filter stall during 120fps slider drag & starfield flow).\n * Strictly scoped under `html[data-dsh-prism=\"on\"]`, zero `:has()`.\n * ========================================================================== */\n\n/* Enhanced DSH model popover container — strictly bounded, zero backdrop-blur drag stall */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-model-picker=\"1\"] [role=\"menu\"][data-op-mp-enhanced=\"1\"] {\n  --dsw-menu-backdrop-filter: none !important;\n  display: flex !important;\n  flex-direction: column !important;\n  gap: 2px !important;\n  min-width: 288px !important;\n  max-width: 344px !important;\n  padding: 8px !important;\n  border-radius: var(--op-radius-lg, 13px) !important;\n  background-color: var(--op-popover, rgba(14, 15, 20, 0.98)) !important;\n  background-image:\n    radial-gradient(110% 48px at 50% 0, rgba(168, 200, 255, 0.065), transparent 72%),\n    var(--op-menu-sheen, linear-gradient(180deg, rgba(182, 206, 255, 0.045), rgba(255, 255, 255, 0.012) 22%, transparent 54%)) !important;\n  border: 1px solid var(--op-line-2, rgba(220, 230, 255, 0.14)) !important;\n  box-shadow:\n    inset 0 1px 0 var(--op-specular, rgba(235, 243, 255, 0.15)),\n    inset 0 0 0 1px rgba(255, 255, 255, 0.03),\n    0 20px 46px -14px rgba(0, 0, 0, 0.76),\n    0 2px 10px -2px rgba(0, 0, 0, 0.45) !important;\n  backdrop-filter: none !important;\n  -webkit-backdrop-filter: none !important;\n  overflow-x: hidden !important;\n  overflow-y: auto !important;\n  box-sizing: border-box !important;\n}\n\n/* CRITICAL (DSH MenuSurface): hide DSH's inner `_material` div (`blur(40px) saturate(150%)`)\n   so Chromium never runs a full-menu 40px Gaussian backdrop readback during 120fps slider drag! */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-model-picker=\"1\"] [role=\"menu\"][data-op-mp-enhanced=\"1\"] > div[aria-hidden=\"true\"] {\n  display: none !important;\n  backdrop-filter: none !important;\n  -webkit-backdrop-filter: none !important;\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-model-picker=\"1\"] body:not([data-ds-dark-theme]) [role=\"menu\"][data-op-mp-enhanced=\"1\"] {\n  background-color: var(--op-popover, rgba(252, 253, 255, 0.985)) !important;\n  border-color: var(--op-line-2, rgba(15, 23, 42, 0.12)) !important;\n  box-shadow:\n    inset 0 1px 0 rgba(255, 255, 255, 0.9),\n    0 18px 40px -14px rgba(15, 23, 42, 0.18),\n    0 2px 8px rgba(15, 23, 42, 0.08) !important;\n}\n\n/* Keep remaining official sibling rows (e.g. dsh-codex-effort-slider or team toggle) neatly aligned */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-model-picker=\"1\"] [role=\"menu\"][data-op-mp-enhanced=\"1\"] > button[role=\"menuitem\"]:not([data-op-mp-hidden=\"1\"]) {\n  flex-shrink: 0;\n  border-radius: 9px !important;\n  margin-top: 2px;\n}\n\n.op-mp-root {\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n  flex-shrink: 0;\n  font-family: var(--op-font-sans, inherit);\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n  user-select: none;\n}\n\n.op-mp-section-title {\n  padding: 2px 8px 0;\n  font-size: 11px;\n  font-weight: 500;\n  letter-spacing: 0.02em;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n}\n\n/* Obsidian Prism recessed search bar (matches .agy-fastpick / slash-command-menu) */\n.op-mp-search {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  height: 30px;\n  margin: 0 2px;\n  padding: 0 8px 0 9px;\n  border-radius: 8px;\n  corner-shape: round !important;\n  background: var(--op-surface-0, rgba(9, 10, 14, 0.78));\n  border: 1px solid var(--op-line-1, rgba(220, 230, 255, 0.11));\n  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.36);\n  transition: border-color 140ms ease, box-shadow 140ms ease;\n}\n\n.op-mp-search:focus-within {\n  border-color: color-mix(in srgb, var(--op-accent, #669DF6) 54%, transparent);\n  box-shadow:\n    inset 0 1px 2px rgba(0, 0, 0, 0.36),\n    0 0 0 2px color-mix(in srgb, var(--op-accent, #669DF6) 18%, transparent);\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-search {\n  background: rgba(15, 23, 42, 0.035);\n  border-color: rgba(15, 23, 42, 0.11);\n  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.06);\n}\n\n.op-mp-search-icon {\n  flex: 0 0 auto;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n  opacity: 0.8;\n  pointer-events: none;\n}\n\n.op-mp-search:focus-within .op-mp-search-icon {\n  color: var(--op-accent, #669DF6);\n  opacity: 1;\n}\n\n.op-mp-search-input {\n  flex: 1 1 auto;\n  min-width: 0;\n  height: 100%;\n  padding: 0;\n  border: 0 !important;\n  outline: none !important;\n  background: transparent !important;\n  box-shadow: none !important;\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n  font: inherit;\n  font-size: 12px;\n  line-height: 1;\n}\n\n.op-mp-search-input::placeholder {\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n  opacity: 0.72;\n}\n\n.op-mp-search-clear {\n  appearance: none;\n  flex: 0 0 auto;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 18px;\n  height: 18px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  corner-shape: round !important;\n  background: rgba(255, 255, 255, 0.07);\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n  cursor: pointer;\n  transition: background-color 110ms ease, color 110ms ease;\n}\n\n.op-mp-search-clear:hover {\n  background: rgba(255, 255, 255, 0.14);\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-search-clear {\n  background: rgba(15, 23, 42, 0.07);\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-search-clear:hover {\n  background: rgba(15, 23, 42, 0.13);\n}\n\n.op-mp-empty {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  gap: 8px;\n  padding: 22px 12px;\n  text-align: center;\n}\n\n.op-mp-empty-text {\n  font-size: 12px;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n}\n\n.op-mp-empty-action {\n  appearance: none;\n  padding: 4px 10px;\n  border-radius: 999px;\n  corner-shape: round !important;\n  border: 1px solid var(--op-line-2, rgba(220, 230, 255, 0.16));\n  background: rgba(156, 192, 255, 0.10);\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n  font: inherit;\n  font-size: 11px;\n  cursor: pointer;\n  transition: background-color 120ms ease, border-color 120ms ease;\n}\n\n.op-mp-empty-action:hover {\n  background: rgba(156, 192, 255, 0.18);\n  border-color: rgba(156, 192, 255, 0.34);\n}\n\n/* Compact horizontal provider filter pills */\n.op-mp-providers {\n  display: flex;\n  align-items: center;\n  gap: 4px;\n  padding: 2px 4px 4px;\n  overflow-x: auto;\n  scrollbar-width: none;\n}\n\n.op-mp-providers::-webkit-scrollbar {\n  display: none;\n}\n\n.op-mp-provider-pill {\n  appearance: none;\n  flex: 0 0 auto;\n  padding: 3px 9px;\n  border-radius: 999px;\n  corner-shape: round !important;\n  border: 1px solid var(--op-line-1, rgba(220, 230, 255, 0.10));\n  background: rgba(255, 255, 255, 0.03);\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n  font: inherit;\n  font-size: 11px;\n  font-weight: 500;\n  cursor: pointer;\n  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;\n}\n\n.op-mp-provider-pill:hover {\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n  background: rgba(218, 228, 255, 0.08);\n}\n\n.op-mp-provider-pill[data-active=\"1\"] {\n  background: rgba(156, 192, 255, 0.16);\n  border-color: rgba(156, 192, 255, 0.34);\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-provider-pill {\n  background: rgba(15, 23, 42, 0.035);\n  border-color: rgba(15, 23, 42, 0.10);\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-provider-pill[data-active=\"1\"] {\n  background: rgba(37, 99, 235, 0.11);\n  border-color: rgba(37, 99, 235, 0.28);\n  color: #1D4ED8;\n}\n\n.op-mp-list {\n  display: flex;\n  flex-direction: column;\n  gap: 3px;\n  max-height: min(236px, 38vh);\n  overflow-y: auto;\n  padding: 2px 2px 4px;\n}\n\n.op-mp-provider-tag {\n  padding: 9px 10px 3px;\n  margin-top: 4px;\n  border-top: 1px solid rgba(220, 232, 255, 0.07);\n  font-size: 10px;\n  font-weight: 600;\n  letter-spacing: 0.05em;\n  text-transform: uppercase;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n  opacity: 0.72;\n}\n\n.op-mp-provider-tag.is-first {\n  padding-top: 2px;\n  margin-top: 0;\n  border-top: 0;\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-provider-tag {\n  border-top-color: rgba(15, 23, 42, 0.07);\n}\n\n.op-mp-row {\n  appearance: none;\n  position: relative;\n  display: flex;\n  align-items: center;\n  gap: 9px;\n  width: 100%;\n  min-height: 34px;\n  padding: 6px 10px;\n  border: 0;\n  border-radius: 8px;\n  background: transparent;\n  color: var(--op-ink-2, var(--dsw-alias-label-secondary));\n  font: inherit;\n  font-size: 12.5px;\n  line-height: 1.35;\n  text-align: left;\n  cursor: pointer;\n  transition: background-color 120ms ease, color 120ms ease, box-shadow 120ms ease, transform 90ms ease;\n}\n\n.op-mp-row:hover {\n  background: rgba(218, 228, 255, 0.065);\n  box-shadow: inset 0 0 0 1px rgba(226, 236, 255, 0.075), inset 0 1px 0 rgba(255, 255, 255, 0.06);\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-row:hover {\n  background: rgba(15, 23, 42, 0.045);\n  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.06);\n}\n\n.op-mp-row[data-selected=\"true\"] {\n  background: rgba(156, 192, 255, 0.11);\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n  font-weight: 500;\n  box-shadow: inset 0 0 0 1px rgba(196, 218, 255, 0.12), inset 0 1px 0 rgba(238, 245, 255, 0.10);\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-row[data-selected=\"true\"] {\n  background: rgba(59, 130, 246, 0.085);\n  box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.18);\n}\n\n/* Signature 2px left vertical glowing accent bar on selected model */\n.op-mp-row[data-selected=\"true\"]::before {\n  content: \"\";\n  position: absolute;\n  left: 3px;\n  top: 7px;\n  bottom: 7px;\n  width: 2px;\n  border-radius: 999px;\n  background: linear-gradient(180deg, var(--op-accent, #669DF6), var(--op-prism-iris, #9B72CB));\n  box-shadow: 0 0 8px var(--op-accent-soft-2, rgba(102, 157, 246, 0.45));\n  pointer-events: none;\n}\n\n.op-mp-row:active {\n  transform: scale(0.988);\n}\n\n.op-mp-row-main {\n  flex: 1 1 auto;\n  min-width: 0;\n  display: inline-flex;\n  align-items: baseline;\n  gap: 6px;\n}\n\n.op-mp-row-name {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.op-mp-row-effort {\n  flex: 0 0 auto;\n  font-size: 11px;\n  font-weight: 500;\n  letter-spacing: 0.01em;\n  opacity: 0.94;\n}\n\n.op-mp-row-effort[data-tier=\"max\"] { color: #A855F7; }\n.op-mp-row-effort[data-tier=\"high\"] { color: #8B5CF6; }\n.op-mp-row-effort[data-tier=\"medium\"] { color: #669DF6; }\n.op-mp-row-effort[data-tier=\"low\"] { color: #60A5FA; }\n\nbody:not([data-ds-dark-theme]) .op-mp-row-effort[data-tier=\"max\"] { color: #7C3AED; }\nbody:not([data-ds-dark-theme]) .op-mp-row-effort[data-tier=\"high\"] { color: #6D28D9; }\nbody:not([data-ds-dark-theme]) .op-mp-row-effort[data-tier=\"medium\"] { color: #2563EB; }\nbody:not([data-ds-dark-theme]) .op-mp-row-effort[data-tier=\"low\"] { color: #0284C7; }\n\n.op-mp-row-check {\n  flex: 0 0 auto;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  color: var(--op-ink-1, #E8ECF6);\n  opacity: 0.92;\n}\n\n/* Brand SVG glyphs (model rows & collapsed trigger) */\n.op-mp-glyph {\n  flex: 0 0 auto;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 15px;\n  height: 15px;\n  opacity: 0.82;\n  transition: opacity 120ms ease, transform 120ms ease;\n}\n\n.op-mp-glyph[data-brand=\"deepseek\"] { color: #669DF6; }\n.op-mp-glyph[data-brand=\"gemini\"]   { color: #669DF6; }\n.op-mp-glyph[data-brand=\"claude\"]   { color: #D97757; }\n.op-mp-glyph[data-brand=\"openai\"]   { color: #CBD5E1; }\n.op-mp-glyph[data-brand=\"zcode\"]    { color: #7C8CFF; }\n.op-mp-glyph[data-brand=\"qwen\"]     { color: #A78BFA; }\n.op-mp-glyph[data-brand=\"kimi\"]     { color: #38BDF8; }\n.op-mp-glyph[data-brand=\"xiaomi\"]   { color: #FF6900; }\n.op-mp-glyph[data-brand=\"spark\"]    { color: var(--op-accent, #669DF6); }\n\nbody:not([data-ds-dark-theme]) .op-mp-glyph[data-brand=\"openai\"] { color: #334155; }\nbody:not([data-ds-dark-theme]) .op-mp-glyph[data-brand=\"deepseek\"],\nbody:not([data-ds-dark-theme]) .op-mp-glyph[data-brand=\"gemini\"] { color: #2563EB; }\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-accent=\"mono\"] .op-mp-glyph {\n  color: var(--op-ink-2, #CBD5E1) !important;\n  filter: none !important;\n}\n\n.op-mp-row:hover .op-mp-glyph,\n.op-mp-row[data-selected=\"true\"] .op-mp-glyph,\n.op-mp-trigger-glyph {\n  opacity: 1;\n}\n\n.op-mp-row[data-selected=\"true\"] .op-mp-glyph,\n.op-mp-trigger-glyph {\n  filter: drop-shadow(0 0 4px color-mix(in srgb, currentColor 45%, transparent));\n}\n\n.op-mp-trigger-glyph {\n  margin-right: 5px;\n}\n\n/* Hairline gradient separator */\n.op-mp-divider {\n  height: 1px;\n  margin: 4px 6px;\n  border: 0;\n  background: linear-gradient(90deg, transparent, rgba(220, 232, 255, 0.14) 14%, rgba(220, 232, 255, 0.14) 86%, transparent);\n}\n\n.op-mp-trailing-divider {\n  margin: 4px 6px 2px;\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-divider {\n  background: linear-gradient(90deg, transparent, rgba(15, 23, 42, 0.10) 14%, rgba(15, 23, 42, 0.10) 86%, transparent);\n}\n\n/* ============================================================================\n * Built-in GPU-Composited Reasoning Effort Slider (120fps zero-layout drag)\n * ========================================================================== */\n.op-mp-effort {\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n  padding: 7px 9px 9px;\n  border-radius: 10px;\n  corner-shape: round !important;\n  contain: layout style;\n}\n\n/* Per-Brand Max-Tier Glowing Card Aura */\n.op-mp-effort[data-max=\"1\"] {\n  box-shadow:\n    inset 0 0 0 1px rgba(139, 92, 246, 0.44),\n    0 0 14px -4px rgba(139, 92, 246, 0.45);\n  background: rgba(139, 92, 246, 0.06);\n}\n\n.op-mp-effort[data-theme=\"gemini\"][data-max=\"1\"] {\n  box-shadow:\n    inset 0 0 0 1px rgba(155, 114, 203, 0.52),\n    -4px 0 14px -4px rgba(66, 133, 244, 0.42),\n    4px 0 14px -4px rgba(251, 188, 4, 0.36);\n  background: linear-gradient(90deg, rgba(66, 133, 244, 0.07), rgba(155, 114, 203, 0.07) 40%, rgba(234, 67, 53, 0.06) 72%, rgba(52, 168, 83, 0.07));\n}\n\n.op-mp-effort[data-theme=\"deepseek\"][data-max=\"1\"] {\n  box-shadow:\n    inset 0 0 0 1px rgba(56, 189, 248, 0.48),\n    0 0 15px -4px rgba(14, 165, 233, 0.48);\n  background: rgba(14, 165, 233, 0.065);\n}\n\n.op-mp-effort[data-theme=\"xiaomi\"][data-max=\"1\"] {\n  box-shadow:\n    inset 0 0 0 1px rgba(255, 105, 0, 0.50),\n    0 0 15px -4px rgba(255, 105, 0, 0.46);\n  background: rgba(255, 105, 0, 0.065);\n}\n\n.op-mp-effort[data-theme=\"qwen\"][data-max=\"1\"] {\n  box-shadow:\n    inset 0 0 0 1px rgba(124, 58, 237, 0.46),\n    4px 0 14px -4px rgba(34, 211, 238, 0.40);\n  background: linear-gradient(90deg, rgba(124, 58, 237, 0.07), rgba(34, 211, 238, 0.06));\n}\n\n.op-mp-effort[data-theme=\"openai\"][data-max=\"1\"] {\n  box-shadow:\n    inset 0 0 0 1px rgba(16, 185, 129, 0.48),\n    0 0 14px -4px rgba(16, 185, 129, 0.42);\n  background: rgba(16, 185, 129, 0.06);\n}\n\n.op-mp-effort[data-theme=\"kimi\"][data-max=\"1\"] {\n  box-shadow:\n    inset 0 0 0 1px rgba(186, 230, 253, 0.42),\n    0 0 14px -4px rgba(148, 163, 184, 0.42);\n  background: rgba(148, 163, 184, 0.07);\n}\n\n.op-mp-effort[data-theme=\"zcode\"][data-max=\"1\"] {\n  box-shadow:\n    inset 0 0 0 1px rgba(59, 130, 246, 0.48),\n    0 0 15px -4px rgba(59, 130, 246, 0.45);\n  background: rgba(59, 130, 246, 0.065);\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-effort[data-max=\"1\"] {\n  box-shadow:\n    inset 0 0 0 1px rgba(124, 58, 237, 0.36),\n    0 0 12px -4px rgba(124, 58, 237, 0.28);\n  background: rgba(124, 58, 237, 0.05);\n}\n\n.op-mp-effort-header {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  font-size: 11.5px;\n  overflow-y: clip;\n  overflow-clip-margin: 8px;\n}\n\n.op-mp-effort-title {\n  color: var(--op-ink-2, var(--dsw-alias-label-secondary));\n  font-weight: 500;\n}\n\n.op-mp-effort-value {\n  font-weight: 600;\n  font-variant-numeric: tabular-nums;\n  letter-spacing: 0.01em;\n  color: var(--op-ink-2, var(--dsw-alias-label-secondary));\n  transition: color 150ms ease;\n}\n\n@keyframes op-mp-text-rise {\n  0% { transform: translateY(20%) scale(0.98); opacity: 0.2; }\n  60% { opacity: 1; }\n  85% { transform: translateY(-2%) scale(1.01); }\n  100% { transform: none; opacity: 1; }\n}\n\n.op-mp-effort-value.is-rising {\n  animation: op-mp-text-rise 220ms cubic-bezier(0.2, 0.85, 0.25, 1);\n}\n\n.op-mp-track {\n  position: relative;\n  width: 100%;\n  height: 28px;\n  border-radius: 999px;\n  corner-shape: round !important;\n  background: var(--dsw-alias-border-l1, rgba(255, 255, 255, 0.09));\n  box-shadow:\n    inset 0 1px 2px rgba(0, 0, 0, 0.52),\n    inset 0 0 0 1px rgba(212, 224, 248, 0.12);\n  cursor: pointer;\n  touch-action: none;\n  outline: none;\n  isolation: isolate;\n  contain: layout style paint;\n}\n\n.op-mp-track:focus-visible {\n  box-shadow:\n    inset 0 1px 2px rgba(0, 0, 0, 0.52),\n    0 0 0 2px var(--op-accent, #669DF6);\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-track {\n  background: linear-gradient(180deg, #E2E9F5, #D5DFEE);\n  box-shadow:\n    inset 0 1px 2px rgba(15, 23, 42, 0.16),\n    inset 0 0 0 1px rgba(30, 58, 138, 0.16);\n}\n\n/* Pre-rasterized GPU-only glow halo modulated strictly by opacity (never re-rasters shadow) */\n.op-mp-glow {\n  position: absolute;\n  inset: 0;\n  border-radius: 999px;\n  corner-shape: round !important;\n  box-shadow:\n    0 0 16px rgba(168, 85, 247, 0.50),\n    inset 0 0 0 1px rgba(196, 181, 253, 0.26);\n  opacity: 0;\n  pointer-events: none;\n  will-change: opacity;\n  z-index: 0;\n}\n\n/* Full-width fill layer: canvas themes clip directly in 2D context (zero CSS clip-path thrash),\n   default `codex` clips via inline pixel `clipPath` without parent `--p` cascade */\n.op-mp-fill {\n  position: absolute;\n  inset: 0;\n  border-radius: 999px;\n  corner-shape: round !important;\n  overflow: hidden;\n  pointer-events: none;\n  z-index: 1;\n  background-repeat: no-repeat;\n}\n\n/* Violet nebula overlay + smooth continuous sweep */\n.op-mp-nebula {\n  position: absolute;\n  inset: 0;\n  background: linear-gradient(90deg, #3B1178 0%, #6D28D9 30%, #9333EA 62%, #C084FC 100%);\n  background-repeat: no-repeat;\n  opacity: 0;\n  pointer-events: none;\n  will-change: opacity;\n}\n\n.op-mp-sweep {\n  position: absolute;\n  inset: 0;\n  background: linear-gradient(102deg, transparent 16%, rgba(255, 255, 255, 0.34) 50%, transparent 84%);\n  transform: translate3d(100%, 0, 0);\n  animation: op-mp-sweep-anim 2.2s linear infinite;\n  will-change: transform;\n  pointer-events: none;\n}\n\n@keyframes op-mp-sweep-anim {\n  0% { transform: translate3d(100%, 0, 0); }\n  100% { transform: translate3d(-100%, 0, 0); }\n}\n\n/* Flowing starfield layer: 16 GPU-composited particles sweeping seamlessly across the filled track */\n.op-mp-stars {\n  position: absolute;\n  inset: 0;\n  pointer-events: none;\n  will-change: opacity;\n}\n\n.op-mp-star-lane {\n  position: absolute;\n  left: 0;\n  right: 0;\n  height: 3px;\n  margin-top: -1.5px;\n  pointer-events: none;\n  animation-name: op-mp-star-sweep;\n  animation-timing-function: linear;\n  animation-iteration-count: infinite;\n  will-change: transform, opacity;\n}\n\n.op-mp-star-dot {\n  position: absolute;\n  left: 100%;\n  top: 0;\n  width: 3px;\n  height: 3px;\n  margin-left: -1.5px;\n  border-radius: 50%;\n  corner-shape: round !important;\n  background: #F5F3FF;\n  box-shadow: 0 0 5px rgba(216, 180, 254, 0.95);\n}\n\n@keyframes op-mp-star-sweep {\n  0% { transform: translate3d(0, 0, 0); opacity: 0; }\n  7% { opacity: 1; }\n  93% { opacity: 1; }\n  100% { transform: translate3d(-100%, 0, 0); opacity: 0; }\n}\n\n/* Pause only when Off tier or user explicitly sets Prism motionLevel=\"off\" */\n.op-mp-effort[data-energy=\"0\"] .op-mp-sweep,\n.op-mp-effort[data-energy=\"0\"] .op-mp-star-lane,\nhtml[data-dsh-prism-motion=\"off\"] .op-mp-sweep,\nhtml[data-dsh-prism-motion=\"off\"] .op-mp-star-lane {\n  animation-play-state: paused;\n}\n\n.op-mp-ticks-layer {\n  position: absolute;\n  inset: 0;\n  pointer-events: none;\n  z-index: 2;\n}\n\n.op-mp-tick {\n  position: absolute;\n  top: 50%;\n  width: 3px;\n  height: 3px;\n  margin: -1.5px 0 0 -1.5px;\n  border-radius: 50%;\n  corner-shape: round !important;\n  background: rgba(216, 224, 240, 0.30);\n  pointer-events: none;\n  z-index: 2;\n  transition: opacity 120ms ease, background-color 120ms ease;\n}\n\n/* Codex / Gemini mode hides reached ticks so nebula + starfield stay clean */\n.op-mp-tick[data-on=\"1\"] {\n  opacity: 0;\n}\n\n/* Claude Pixel-Matrix & OpenAI Harmonic keep crisp luminous tick dots visible */\n.op-mp-effort[data-theme=\"claude\"] .op-mp-tick[data-on=\"1\"],\n.op-mp-effort[data-theme=\"openai\"] .op-mp-tick[data-on=\"1\"] {\n  opacity: 1;\n  background: rgba(255, 255, 255, 0.72);\n}\n\n/* Unified Procedural Brand FX Canvas (active for all 8 brand-specific slider themes) */\n.op-mp-fx-canvas {\n  position: absolute;\n  left: 0;\n  top: 0;\n  display: none;\n  pointer-events: none;\n  border-radius: 14px 0 0 14px;\n  corner-shape: round !important;\n}\n\n.op-mp-effort[data-canvas-fx=\"1\"] .op-mp-nebula,\n.op-mp-effort[data-canvas-fx=\"1\"] .op-mp-stars {\n  display: none !important;\n}\n\n.op-mp-effort[data-canvas-fx=\"1\"] .op-mp-fx-canvas {\n  display: block;\n}\n\n/* Per-Brand Track Glow Halo */\n.op-mp-effort[data-theme=\"gemini\"] .op-mp-glow {\n  box-shadow:\n    -4px 0 16px rgba(66, 133, 244, 0.46),\n    0 0 16px rgba(234, 67, 53, 0.38),\n    4px 0 16px rgba(251, 188, 4, 0.42),\n    inset 0 0 0 1px rgba(255, 255, 255, 0.24);\n}\n\n.op-mp-effort[data-theme=\"claude\"] .op-mp-glow {\n  box-shadow:\n    0 0 16px rgba(167, 139, 250, 0.48),\n    inset 0 0 0 1px rgba(196, 181, 253, 0.24);\n}\n\n.op-mp-effort[data-theme=\"deepseek\"] .op-mp-glow {\n  box-shadow:\n    0 0 16px rgba(56, 189, 248, 0.50),\n    inset 0 0 0 1px rgba(125, 211, 252, 0.28);\n}\n\n.op-mp-effort[data-theme=\"xiaomi\"] .op-mp-glow {\n  box-shadow:\n    0 0 16px rgba(255, 105, 0, 0.52),\n    inset 0 0 0 1px rgba(254, 215, 170, 0.26);\n}\n\n.op-mp-effort[data-theme=\"qwen\"] .op-mp-glow {\n  box-shadow:\n    -3px 0 15px rgba(124, 58, 237, 0.48),\n    3px 0 15px rgba(34, 211, 238, 0.44),\n    inset 0 0 0 1px rgba(165, 243, 252, 0.24);\n}\n\n.op-mp-effort[data-theme=\"openai\"] .op-mp-glow {\n  box-shadow:\n    0 0 16px rgba(16, 185, 129, 0.46),\n    inset 0 0 0 1px rgba(167, 243, 208, 0.24);\n}\n\n.op-mp-effort[data-theme=\"kimi\"] .op-mp-glow {\n  box-shadow:\n    0 0 16px rgba(186, 230, 253, 0.42),\n    inset 0 0 0 1px rgba(241, 245, 249, 0.26);\n}\n\n.op-mp-effort[data-theme=\"zcode\"] .op-mp-glow {\n  box-shadow:\n    0 0 16px rgba(59, 130, 246, 0.50),\n    inset 0 0 0 1px rgba(191, 219, 254, 0.28);\n}\n\n/* 100% GPU-composited knob rail (morphs smoothly across all 9 brand silhouettes) */\n.op-mp-knob-rail {\n  position: absolute;\n  top: 0;\n  bottom: 0;\n  left: 14px;\n  right: 14px;\n  pointer-events: none;\n  z-index: 3;\n}\n\n.op-mp-knob-slide {\n  position: absolute;\n  inset: 0;\n  transform: translate3d(0, 0, 0);\n  will-change: transform;\n}\n\n.op-mp-knob {\n  position: absolute;\n  left: 0;\n  top: 50%;\n  width: 28px;\n  height: 28px;\n  margin: -14px 0 0 -14px;\n  border-radius: 50% !important;\n  corner-shape: round !important;\n  background: #FFFFFF;\n  box-shadow:\n    0 1px 5px rgba(0, 0, 0, 0.34),\n    0 0 0 0.5px rgba(0, 0, 0, 0.06);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  pointer-events: none;\n  transition:\n    width 160ms cubic-bezier(0.22, 1, 0.36, 1),\n    height 160ms cubic-bezier(0.22, 1, 0.36, 1),\n    margin 160ms cubic-bezier(0.22, 1, 0.36, 1),\n    border-radius 160ms ease,\n    box-shadow 180ms ease;\n}\n\n.op-mp-knob-ornament {\n  display: none;\n  box-sizing: border-box;\n  pointer-events: none;\n  transition: all 150ms ease;\n}\n\n/* 1. Gemini: pure-white circular orb with subtle chromatic prism rim + jewel dot */\n.op-mp-effort[data-theme=\"gemini\"] .op-mp-knob {\n  box-shadow:\n    0 1px 6px rgba(0, 0, 0, 0.34),\n    -1.5px 0 6px rgba(66, 133, 244, 0.42),\n    1.5px 0 6px rgba(251, 188, 4, 0.38),\n    0 0 0 1px rgba(255, 255, 255, 0.72);\n}\n\n.op-mp-effort[data-theme=\"gemini\"] .op-mp-knob-ornament {\n  display: block;\n  width: 8px;\n  height: 8px;\n  border-radius: 50%;\n  corner-shape: round !important;\n  background: conic-gradient(from 45deg, #4285F4, #9B72CB, #EA4335, #FBBC04, #34A853, #4285F4);\n  opacity: 0.78;\n}\n\n/* 2. Claude: 24x30 rounded-rect grip thumb + vertical center notch `|` */\n.op-mp-effort[data-theme=\"claude\"] .op-mp-knob {\n  width: 24px;\n  height: 30px;\n  margin: -15px 0 0 -12px;\n  border-radius: 7px !important;\n  corner-shape: round !important;\n  box-shadow:\n    0 2px 6px rgba(0, 0, 0, 0.40),\n    0 0 0 0.5px rgba(0, 0, 0, 0.12);\n}\n\n.op-mp-effort[data-theme=\"claude\"] .op-mp-knob-ornament {\n  display: block;\n  width: 2px;\n  height: 10px;\n  border-radius: 999px;\n  corner-shape: round !important;\n  background: rgba(0, 0, 0, 0.28);\n}\n\n/* 3. DeepSeek: 28x28 circular orb + abyssal glowing cyan core dot */\n.op-mp-effort[data-theme=\"deepseek\"] .op-mp-knob {\n  box-shadow:\n    0 1px 6px rgba(0, 0, 0, 0.36),\n    0 0 8px rgba(56, 189, 248, 0.42);\n}\n\n.op-mp-effort[data-theme=\"deepseek\"] .op-mp-knob-ornament {\n  display: block;\n  width: 6.5px;\n  height: 6.5px;\n  border-radius: 50%;\n  corner-shape: round !important;\n  background: radial-gradient(circle at 35% 35%, #7DD3FC, #0284C7);\n  box-shadow: 0 0 5px rgba(14, 165, 233, 0.65);\n}\n\n/* 4. Xiaomi / MiMo: 24x30 rounded pill thumb + Hyper Orange indicator dot */\n.op-mp-effort[data-theme=\"xiaomi\"] .op-mp-knob {\n  width: 24px;\n  height: 30px;\n  margin: -15px 0 0 -12px;\n  border-radius: 9px !important;\n  corner-shape: round !important;\n  box-shadow:\n    0 2px 6px rgba(0, 0, 0, 0.38),\n    0 0 8px rgba(255, 105, 0, 0.36);\n}\n\n.op-mp-effort[data-theme=\"xiaomi\"] .op-mp-knob-ornament {\n  display: block;\n  width: 5.5px;\n  height: 5.5px;\n  border-radius: 50%;\n  corner-shape: round !important;\n  background: #FF6900;\n  box-shadow: 0 0 4px rgba(255, 105, 0, 0.65);\n}\n\n/* 5. Qwen: 26x28 soft rounded thumb + astral violet-cyan hollow ring */\n.op-mp-effort[data-theme=\"qwen\"] .op-mp-knob {\n  width: 26px;\n  height: 28px;\n  margin: -14px 0 0 -13px;\n  border-radius: 11px !important;\n  corner-shape: round !important;\n  box-shadow:\n    0 1px 6px rgba(0, 0, 0, 0.36),\n    0 0 8px rgba(124, 58, 237, 0.36);\n}\n\n.op-mp-effort[data-theme=\"qwen\"] .op-mp-knob-ornament {\n  display: block;\n  width: 10px;\n  height: 10px;\n  border-radius: 50%;\n  corner-shape: round !important;\n  border: 1.7px solid #7C3AED;\n  box-shadow: 0 0 4px rgba(34, 211, 238, 0.55);\n}\n\n/* 6. OpenAI / GPT: 24x30 precision vernier-caliper thumb + dual notches `||` */\n.op-mp-effort[data-theme=\"openai\"] .op-mp-knob {\n  width: 24px;\n  height: 30px;\n  margin: -15px 0 0 -12px;\n  border-radius: 7px !important;\n  corner-shape: round !important;\n  box-shadow:\n    0 2px 6px rgba(0, 0, 0, 0.40),\n    0 0 7px rgba(16, 185, 129, 0.30);\n}\n\n.op-mp-effort[data-theme=\"openai\"] .op-mp-knob-ornament {\n  display: block;\n  width: 6px;\n  height: 10px;\n  border-left: 1.6px solid rgba(6, 78, 59, 0.55);\n  border-right: 1.6px solid rgba(6, 78, 59, 0.55);\n}\n\n/* 7. Kimi / Moonshot: 28x28 full-moon orb + cool silver outer halo ring */\n.op-mp-effort[data-theme=\"kimi\"] .op-mp-knob {\n  box-shadow:\n    0 1px 6px rgba(0, 0, 0, 0.36),\n    0 0 0 2px rgba(186, 230, 253, 0.45),\n    0 0 10px rgba(226, 232, 240, 0.45);\n}\n\n.op-mp-effort[data-theme=\"kimi\"] .op-mp-knob-ornament {\n  display: block;\n  width: 8px;\n  height: 8px;\n  border-radius: 50%;\n  corner-shape: round !important;\n  box-shadow: inset 2.5px -1.5px 0 0 rgba(71, 85, 105, 0.42);\n}\n\n/* 8. GLM / Zhipu (`zcode`): 25x29 crisp beveled prism thumb + rotated diamond facet */\n.op-mp-effort[data-theme=\"zcode\"] .op-mp-knob {\n  width: 25px;\n  height: 29px;\n  margin: -14.5px 0 0 -12.5px;\n  border-radius: 6px !important;\n  corner-shape: round !important;\n  box-shadow:\n    0 2px 6px rgba(0, 0, 0, 0.38),\n    0 0 8px rgba(59, 130, 246, 0.36);\n}\n\n.op-mp-effort[data-theme=\"zcode\"] .op-mp-knob-ornament {\n  display: block;\n  width: 6px;\n  height: 6px;\n  border-radius: 1.5px;\n  background: linear-gradient(135deg, #60A5FA, #1D4ED8);\n  transform: rotate(45deg);\n}\n\n\n/* --- src/client/styles/telemetry.css --- */\n/* ============================================================================\n * Prism Optical for DSH — Context Vial & Session Telemetry HUD Styles\n * Visual parity with Obsidian Prism's `pulse-vial-bridge.js` & Home Studio\n * panel: compact composer chip + smoked-glass telemetry popover with 24-node\n * shallow-water glass vial, 3-segment context bar, and all-sessions rollup.\n * Strictly scoped under `html[data-dsh-prism=\"on\"]`, zero `:has()`,\n * explicit `corner-shape: round !important` for DSH superellipse safety.\n * ========================================================================== */\n\n/* Native DSH Bottom 3-Item Telemetry Strip (`2 轮 7 步 · 307 tok/s | 1.3M tok · 缓存命中 72% | 17%`) */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-vial=\"1\"] [data-op-pulse-footer=\"1\"] {\n  cursor: pointer !important;\n  border-radius: 999px !important;\n  corner-shape: round !important;\n  padding-inline: 10px;\n  transition: background-color 140ms ease, box-shadow 140ms ease, color 140ms ease;\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-vial=\"1\"] [data-op-pulse-footer=\"1\"] * {\n  cursor: pointer !important;\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-vial=\"1\"] [data-op-pulse-footer=\"1\"]:hover,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-vial=\"1\"] [data-op-pulse-footer=\"1\"][data-op-pulse-open=\"1\"] {\n  background-color: rgba(156, 192, 255, 0.08) !important;\n  box-shadow: inset 0 0 0 1px rgba(196, 218, 255, 0.14);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-vial=\"1\"] body:not([data-ds-dark-theme]) [data-op-pulse-footer=\"1\"]:hover,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-vial=\"1\"] body:not([data-ds-dark-theme]) [data-op-pulse-footer=\"1\"][data-op-pulse-open=\"1\"] {\n  background-color: rgba(37, 99, 235, 0.07) !important;\n  box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.18);\n}\n\n/* Smoked-Glass Telemetry Popover */\n#dsh-prism-pulse-popover {\n  position: fixed;\n  z-index: 95;\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n  padding: 12px;\n  border-radius: var(--op-radius-lg, 14px);\n  corner-shape: round !important;\n  background-color: var(--op-popover, rgba(14, 15, 20, 0.98));\n  background-image:\n    radial-gradient(110% 52px at 50% 0, rgba(168, 200, 255, 0.065), transparent 72%),\n    var(--op-menu-sheen, linear-gradient(180deg, rgba(182, 206, 255, 0.045), rgba(255, 255, 255, 0.012) 22%, transparent 54%));\n  border: 1px solid var(--op-line-2, rgba(220, 230, 255, 0.14));\n  box-shadow:\n    inset 0 1px 0 var(--op-specular, rgba(235, 243, 255, 0.15)),\n    inset 0 0 0 1px rgba(255, 255, 255, 0.03),\n    0 22px 50px -14px rgba(0, 0, 0, 0.78),\n    0 2px 10px -2px rgba(0, 0, 0, 0.45);\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n  font-family: var(--op-font-sans, inherit);\n  font-variant-numeric: tabular-nums;\n  user-select: none;\n  box-sizing: border-box;\n  animation: op-pulse-pop-in 150ms cubic-bezier(0.22, 1, 0.36, 1);\n}\n\n@keyframes op-pulse-pop-in {\n  0% { opacity: 0; transform: translate3d(0, 6px, 0) scale(0.985); }\n  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }\n}\n\nbody:not([data-ds-dark-theme]) #dsh-prism-pulse-popover {\n  background-color: var(--op-popover, rgba(252, 253, 255, 0.985));\n  border-color: rgba(15, 23, 42, 0.12);\n  box-shadow:\n    inset 0 1px 0 rgba(255, 255, 255, 0.92),\n    0 20px 44px -14px rgba(15, 23, 42, 0.20),\n    0 2px 8px rgba(15, 23, 42, 0.08);\n}\n\n/* Header: Tabs + Compact / Mode actions */\n.op-pulse-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  cursor: grab;\n}\n\n.op-pulse-head[data-dragging=\"1\"] {\n  cursor: grabbing;\n}\n\n.op-pulse-tabs {\n  display: inline-flex;\n  align-items: center;\n  gap: 2px;\n  padding: 2px;\n  border-radius: 9px;\n  corner-shape: round !important;\n  background: rgba(255, 255, 255, 0.04);\n  border: 1px solid var(--op-line-1, rgba(220, 230, 255, 0.09));\n}\n\nbody:not([data-ds-dark-theme]) .op-pulse-tabs {\n  background: rgba(15, 23, 42, 0.04);\n  border-color: rgba(15, 23, 42, 0.08);\n}\n\n.op-pulse-tab {\n  appearance: none;\n  padding: 4px 9px;\n  border: 0;\n  border-radius: 7px;\n  corner-shape: round !important;\n  background: transparent;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n  font: inherit;\n  font-size: 11.5px;\n  font-weight: 500;\n  cursor: pointer;\n  transition: background-color 120ms ease, color 120ms ease;\n}\n\n.op-pulse-tab:hover {\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n}\n\n.op-pulse-tab[data-active=\"1\"] {\n  background: rgba(156, 192, 255, 0.16);\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10);\n}\n\nbody:not([data-ds-dark-theme]) .op-pulse-tab[data-active=\"1\"] {\n  background: #FFFFFF;\n  color: #1D4ED8;\n  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.10);\n}\n\n.op-pulse-acts {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n}\n\n.op-pulse-act {\n  appearance: none;\n  height: 24px;\n  padding: 0 8px;\n  border-radius: 7px;\n  corner-shape: round !important;\n  border: 1px solid var(--op-line-1, rgba(220, 230, 255, 0.12));\n  background: rgba(255, 255, 255, 0.04);\n  color: var(--op-ink-2, var(--dsw-alias-label-secondary));\n  font: inherit;\n  font-size: 11px;\n  font-weight: 500;\n  cursor: pointer;\n  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;\n}\n\n.op-pulse-act:hover {\n  background: rgba(156, 192, 255, 0.14);\n  border-color: rgba(156, 192, 255, 0.30);\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n}\n\n.op-pulse-compact {\n  font-family: var(--op-font-mono, ui-monospace, monospace);\n  color: #60A5FA;\n}\n\nbody:not([data-ds-dark-theme]) .op-pulse-act {\n  background: rgba(15, 23, 42, 0.04);\n  border-color: rgba(15, 23, 42, 0.10);\n}\n\nbody:not([data-ds-dark-theme]) .op-pulse-compact {\n  color: #2563EB;\n}\n\n/* Current Session Grid (Left Vial Rail + Right Telemetry Column) */\n.op-pulse-grid {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr);\n  gap: 12px;\n  align-items: stretch;\n}\n\n.op-pulse-grid.has-vial {\n  grid-template-columns: 112px minmax(0, 1fr);\n}\n\n.op-pulse-rail {\n  display: flex;\n  flex-direction: column;\n  width: 112px;\n}\n\n.op-pulse-well {\n  flex: 1 1 auto;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: space-between;\n  gap: 2px;\n  padding: 7px 6px 6px;\n  border-radius: 12px;\n  corner-shape: round !important;\n  background: rgba(255, 255, 255, 0.025);\n  border: 1px solid var(--op-line-1, rgba(220, 230, 255, 0.09));\n  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);\n}\n\nbody:not([data-ds-dark-theme]) .op-pulse-well {\n  background: #EEF3FA;\n  border-color: rgba(30, 64, 175, 0.11);\n  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.05);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-light=\"alabaster\"] body:not([data-ds-dark-theme]) .op-pulse-well {\n  background: #F2EFE7;\n  border-color: rgba(68, 52, 32, 0.13);\n}\n\n.op-pulse-well-hd {\n  width: 100%;\n  display: flex;\n  align-items: baseline;\n  justify-content: space-between;\n  padding: 0 3px;\n  font-size: 9.5px;\n  letter-spacing: 0.05em;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n}\n\n.op-pulse-well-hd strong {\n  font-size: 11px;\n  font-weight: 700;\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n}\n\n.op-pulse-well-hd strong[data-warn=\"warn\"] { color: #F59E0B; }\n.op-pulse-well-hd strong[data-warn=\"crit\"] { color: #F87171; }\n\n.op-pulse-vial-slot {\n  width: 96px;\n  height: 220px;\n  flex: 0 0 auto;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n}\n\n.op-pulse-vial-cv {\n  display: block;\n  width: 96px;\n  height: 220px;\n  cursor: pointer;\n}\n\n.op-pulse-well-ft {\n  font-size: 10px;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n  text-align: center;\n  white-space: nowrap;\n}\n\n/* Right Main Column */\n.op-pulse-main {\n  display: flex;\n  flex-direction: column;\n  gap: 9px;\n  min-width: 0;\n}\n\n.op-pulse-hero {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n}\n\n.op-pulse-hero-pct {\n  font-size: 24px;\n  font-weight: 700;\n  letter-spacing: -0.03em;\n  line-height: 1;\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n}\n\n.op-pulse-hero-pct[data-warn=\"warn\"] { color: #F59E0B; }\n.op-pulse-hero-pct[data-warn=\"crit\"] { color: #F87171; }\n\n.op-pulse-hero-meta {\n  display: flex;\n  flex-direction: column;\n  align-items: flex-end;\n  gap: 3px;\n}\n\n.op-pulse-cap {\n  font-family: var(--op-font-mono, ui-monospace, monospace);\n  font-size: 11px;\n  color: var(--op-ink-2, var(--dsw-alias-label-secondary));\n}\n\n.op-pulse-pace {\n  padding: 2px 7px;\n  border-radius: 999px;\n  corner-shape: round !important;\n  font-size: 10px;\n  font-weight: 600;\n  background: rgba(52, 211, 153, 0.14);\n  color: #34D399;\n  border: 1px solid rgba(52, 211, 153, 0.28);\n}\n\n.op-pulse-pace[data-warn=\"warn\"] {\n  background: rgba(245, 158, 11, 0.14);\n  color: #F59E0B;\n  border-color: rgba(245, 158, 11, 0.34);\n}\n\n.op-pulse-pace[data-warn=\"crit\"] {\n  background: rgba(239, 68, 68, 0.16);\n  color: #F87171;\n  border-color: rgba(239, 68, 68, 0.36);\n}\n\n/* 3-Segment Stacked Context Breakdown Bar */\n.op-pulse-bar-wrap {\n  display: flex;\n  flex-direction: column;\n  gap: 5px;\n}\n\n.op-pulse-bar-trk {\n  position: relative;\n  display: flex;\n  width: 100%;\n  height: 8px;\n  border-radius: 999px;\n  corner-shape: round !important;\n  background: rgba(255, 255, 255, 0.08);\n  overflow: hidden;\n  gap: 1px;\n}\n\nbody:not([data-ds-dark-theme]) .op-pulse-bar-trk {\n  background: rgba(15, 23, 42, 0.09);\n}\n\n.op-pulse-seg {\n  display: block;\n  height: 100%;\n  min-width: 0;\n  cursor: pointer;\n  transition: width 220ms ease, filter 120ms ease;\n}\n\n.op-pulse-seg:hover {\n  filter: brightness(1.22);\n}\n\n.op-pulse-seg.is-s0,\n.op-pulse-dot.is-s0 { background: #3186FF; }\n.op-pulse-seg.is-s1,\n.op-pulse-dot.is-s1 { background: #5CC6FC; }\n.op-pulse-seg.is-s2,\n.op-pulse-dot.is-s2 { background: #9B72CB; }\n\n.op-pulse-thresh {\n  position: absolute;\n  left: 85%;\n  top: 0;\n  bottom: 0;\n  width: 1.5px;\n  background: rgba(245, 158, 11, 0.72);\n  pointer-events: none;\n}\n\n.op-pulse-legend {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 8px;\n  font-size: 10.5px;\n  color: var(--op-ink-2, var(--dsw-alias-label-secondary));\n}\n\n.op-pulse-legend-item {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  cursor: default;\n}\n\n.op-pulse-dot {\n  display: inline-block;\n  width: 6px;\n  height: 6px;\n  border-radius: 50%;\n  corner-shape: round !important;\n}\n\n.op-pulse-bar-cap {\n  font-size: 10.5px;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n}\n\n/* 4-Tile Session KPI Grid */\n.op-pulse-kpis {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 6px;\n}\n\n.op-pulse-kpi {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  padding: 7px 9px;\n  border-radius: 9px;\n  corner-shape: round !important;\n  background: rgba(255, 255, 255, 0.035);\n  border: 1px solid var(--op-line-1, rgba(220, 230, 255, 0.08));\n}\n\nbody:not([data-ds-dark-theme]) .op-pulse-kpi {\n  background: rgba(15, 23, 42, 0.03);\n  border-color: rgba(15, 23, 42, 0.08);\n}\n\n.op-pulse-kpi-lbl {\n  font-size: 10px;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n}\n\n.op-pulse-kpi-val {\n  font-size: 13.5px;\n  font-weight: 600;\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n}\n\n.op-pulse-kpi-sub {\n  font-size: 10px;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n\n/* Literary Book Equivalent Footer */\n.op-pulse-book {\n  padding: 6px 9px;\n  border-radius: 8px;\n  corner-shape: round !important;\n  background: linear-gradient(90deg, rgba(102, 157, 246, 0.09), rgba(155, 114, 203, 0.08));\n  border: 1px solid rgba(156, 192, 255, 0.14);\n  font-size: 11px;\n  color: var(--op-ink-2, var(--dsw-alias-label-secondary));\n}\n\n/* Tab 2: All-Sessions Range Pills & Clickable Session List */\n.op-pulse-ranges {\n  display: flex;\n  align-items: center;\n  gap: 5px;\n}\n\n.op-pulse-range-pill {\n  appearance: none;\n  padding: 3px 9px;\n  border-radius: 999px;\n  corner-shape: round !important;\n  border: 1px solid var(--op-line-1, rgba(220, 230, 255, 0.10));\n  background: rgba(255, 255, 255, 0.03);\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n  font: inherit;\n  font-size: 11px;\n  font-weight: 500;\n  cursor: pointer;\n}\n\n.op-pulse-range-pill[data-active=\"1\"] {\n  background: rgba(156, 192, 255, 0.16);\n  border-color: rgba(156, 192, 255, 0.34);\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n}\n\n.op-pulse-sessions {\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n  max-height: 200px;\n  overflow-y: auto;\n  padding-right: 2px;\n}\n\n.op-pulse-sess-row {\n  appearance: none;\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n  width: 100%;\n  padding: 6px 8px;\n  border-radius: 8px;\n  corner-shape: round !important;\n  border: 1px solid transparent;\n  background: rgba(255, 255, 255, 0.025);\n  color: var(--op-ink-2, var(--dsw-alias-label-secondary));\n  font: inherit;\n  text-align: left;\n  cursor: pointer;\n  transition: background-color 120ms ease, border-color 120ms ease;\n}\n\n.op-pulse-sess-row:hover {\n  background: rgba(218, 228, 255, 0.07);\n  border-color: rgba(220, 230, 255, 0.12);\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n}\n\n.op-pulse-sess-row[data-current=\"1\"] {\n  background: rgba(156, 192, 255, 0.10);\n  border-color: rgba(156, 192, 255, 0.22);\n}\n\n.op-pulse-sess-top {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  font-size: 11.5px;\n}\n\n.op-pulse-sess-title {\n  flex: 1 1 auto;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  font-weight: 500;\n}\n\n.op-pulse-sess-val {\n  flex: 0 0 auto;\n  font-family: var(--op-font-mono, ui-monospace, monospace);\n  font-size: 10.5px;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n}\n\n.op-pulse-sess-bar {\n  width: 100%;\n  height: 3.5px;\n  border-radius: 999px;\n  corner-shape: round !important;\n  background: rgba(255, 255, 255, 0.07);\n  overflow: hidden;\n}\n\n.op-pulse-sess-bar > i {\n  display: block;\n  height: 100%;\n  border-radius: 999px;\n  corner-shape: round !important;\n  background: linear-gradient(90deg, #3186FF, #9B72CB);\n}\n\n.op-pulse-empty {\n  padding: 18px 8px;\n  text-align: center;\n  font-size: 11.5px;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n}\n\n\n/* --- src/client/styles/settings-ui.css --- */\n/* ============================================================================\n * Prism Optical for DSH — Native `settings.general.item` Row Styles\n * Always uses `--dsw-*` fallbacks so rows look native even when theme is OFF.\n * ========================================================================== */\n\n.op-settings-row {\n  display: flex;\n  align-items: center;\n  gap: 16px;\n  padding: 16px 0;\n  color: var(--dsw-alias-label-primary);\n}\n\n.op-settings-text {\n  flex: 1;\n  min-width: 0;\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n}\n\n.op-settings-title {\n  font-size: 14px;\n  line-height: 22px;\n  font-weight: 500;\n}\n\n.op-settings-desc {\n  font-size: 12px;\n  line-height: 18px;\n  color: var(--dsw-alias-label-caption);\n}\n\n.op-segmented {\n  display: inline-flex;\n  flex: none;\n  gap: 2px;\n  padding: 2px;\n  border-radius: var(--dsw-radius-sm, 8px);\n  background: var(--dsw-alias-interactive-bg-hover);\n  border: 1px solid var(--dsw-alias-border-l1);\n}\n\n.op-seg-btn {\n  font: inherit;\n  font-size: 13px;\n  line-height: 18px;\n  padding: 4px 11px;\n  border: 0;\n  border-radius: calc(var(--dsw-radius-sm, 8px) - 2px);\n  background: transparent;\n  color: var(--dsw-alias-label-secondary);\n  cursor: pointer;\n  transition: background-color 140ms ease, color 140ms ease;\n}\n\n.op-seg-btn:hover {\n  color: var(--dsw-alias-label-primary);\n}\n\n.op-seg-btn[aria-pressed=\"true\"] {\n  background: var(--dsw-alias-bg-layer-1);\n  color: var(--dsw-alias-label-primary);\n  box-shadow: var(--dsw-shadow-lv1);\n}\n\n.op-action-btn {\n  font: inherit;\n  font-size: 13px;\n  line-height: 18px;\n  padding: 6px 13px;\n  border-radius: var(--dsw-radius-sm, 8px);\n  border: 1px solid var(--dsw-alias-border-l2);\n  background: var(--dsw-alias-bg-layer-1);\n  color: var(--dsw-alias-label-primary);\n  cursor: pointer;\n  transition: border-color 140ms ease, background-color 140ms ease;\n}\n\n.op-action-btn:hover {\n  border-color: var(--dsw-alias-brand-primary);\n  background: var(--dsw-alias-interactive-bg-hover);\n}\n"
+
+    // === src/shared/config-schema.js ===
+/**
+ * Single source of truth for Prism Optical for DSH (`dsh-obsidian-prism`) preferences.
+ * Zero external dependencies, shared by client runtime and unit tests.
+ *
+ * Modified / ported for DeepSeek Harness on 2026-12-04 (GPL-3.0-only).
+ * Upstream inspiration: Obsidian Prism (https://github.com/RMvdesi/obsidian-prism).
+ */
+
+const STORAGE_KEY = 'dsh.obsidianPrism.v1'
+const SCHEMA_VERSION = 1
+
+const CONFIG_SCHEMA = Object.freeze({
+  enabled: Object.freeze({ type: 'boolean', default: true }),
+  language: Object.freeze({ type: 'enum', values: Object.freeze(['auto', 'zh-CN', 'en']), default: 'auto' }),
+  palette: Object.freeze({ type: 'enum', values: Object.freeze(['obsidian', 'warm', 'host']), default: 'obsidian' }),
+  lightPreset: Object.freeze({ type: 'enum', values: Object.freeze(['crystal', 'alabaster']), default: 'crystal' }),
+  accentTone: Object.freeze({ type: 'enum', values: Object.freeze(['follow', 'cobalt', 'iris', 'amber', 'mono']), default: 'follow' }),
+  darkAuraStyle: Object.freeze({ type: 'enum', values: Object.freeze(['prism', 'neon']), default: 'prism' }),
+  darkAura: Object.freeze({ type: 'enum', values: Object.freeze(['subtle', 'balanced', 'vivid']), default: 'balanced' }),
+  ambientIntensity: Object.freeze({ type: 'enum', values: Object.freeze(['0', '35', '70', '100']), default: '100' }),
+  cornerStyle: Object.freeze({ type: 'enum', values: Object.freeze(['sharp', 'balanced', 'soft']), default: 'balanced' }),
+  chatFont: Object.freeze({ type: 'enum', values: Object.freeze(['default', 'system-sans', 'noto-sans', 'inter', 'harmony']), default: 'default' }),
+  codeFont: Object.freeze({ type: 'enum', values: Object.freeze(['default', 'jetbrains', 'cascadia', 'sfmono']), default: 'default' }),
+  codeLigatures: Object.freeze({ type: 'boolean', default: false }),
+  glassSurfaces: Object.freeze({ type: 'boolean', default: true }),
+  cjkReading: Object.freeze({ type: 'boolean', default: true }),
+  motionLevel: Object.freeze({ type: 'enum', values: Object.freeze(['off', 'subtle', 'standard', 'ultra']), default: 'standard' }),
+  rippleMode: Object.freeze({ type: 'enum', values: Object.freeze(['off', 'subtle', 'medium', 'full']), default: 'off' }),
+  prismRim: Object.freeze({ type: 'boolean', default: true }),
+  smoothCaret: Object.freeze({ type: 'boolean', default: true }),
+  springMotion: Object.freeze({ type: 'boolean', default: true }),
+  wallpaperEnabled: Object.freeze({ type: 'boolean', default: false }),
+  wallpaperOpacity: Object.freeze({ type: 'integer', min: 10, max: 100, default: 45 }),
+  wallpaperBlur: Object.freeze({ type: 'integer', min: 0, max: 24, default: 4 }),
+  wallpaperScrim: Object.freeze({ type: 'integer', min: 0, max: 85, default: 35 }),
+  wallpaperConvOverlay: Object.freeze({ type: 'integer', min: 0, max: 100, default: 40 }),
+  mascot: Object.freeze({ type: 'enum', values: Object.freeze(['off', 'deepy', 'crab', 'quad']), default: 'off' }),
+  vialEnabled: Object.freeze({ type: 'boolean', default: true }),
+  vialCeilingK: Object.freeze({ type: 'enum', values: Object.freeze(['128', '200', '512']), default: '200' }),
+  streamFade: Object.freeze({ type: 'boolean', default: true }),
+  codeFold: Object.freeze({ type: 'boolean', default: true }),
+  studioComposer: Object.freeze({ type: 'boolean', default: true }),
+  unifiedModelPicker: Object.freeze({ type: 'boolean', default: true }),
+  chromeMatch: Object.freeze({ type: 'enum', values: Object.freeze(['sidebar', 'canvas']), default: 'sidebar' }),
+  toggleShortcut: Object.freeze({ type: 'string', default: 'ctrl+alt+x', maxLength: 40 }),
+  panelShortcut: Object.freeze({ type: 'string', default: 'ctrl+alt+o', maxLength: 40 }),
+})
+
+const DEFAULT_CONFIG = Object.freeze(
+  Object.fromEntries(Object.entries(CONFIG_SCHEMA).map(([k, spec]) => [k, spec.default]))
+)
+
+function validateEntry(key, value) {
+  if (!Object.prototype.hasOwnProperty.call(CONFIG_SCHEMA, key)) return false
+  const spec = CONFIG_SCHEMA[key]
+  if (spec.type === 'boolean') return typeof value === 'boolean'
+  if (spec.type === 'integer') {
+    return typeof value === 'number' && Number.isInteger(value) && value >= spec.min && value <= spec.max
+  }
+  if (spec.type === 'enum') return typeof value === 'string' && spec.values.includes(value)
+  if (spec.type === 'string') {
+    return typeof value === 'string' && value.length > 0 && value.length <= (spec.maxLength || 64) && !/[\0\r\n]/.test(value)
+  }
+  return false
+}
+
+function normalizeConfig(raw) {
+  const out = { ...DEFAULT_CONFIG }
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out
+  for (const [key, spec] of Object.entries(CONFIG_SCHEMA)) {
+    if (!Object.prototype.hasOwnProperty.call(raw, key)) continue
+    let val = raw[key]
+    if (key === 'palette' && val === 'claude') val = 'warm'
+    if (spec.type === 'enum' && typeof val === 'number') val = String(val)
+    if (spec.type === 'integer' && typeof val === 'string' && /^-?\d+$/.test(val.trim())) val = Number(val.trim())
+    if (validateEntry(key, val)) out[key] = val
+  }
+  return out
+}
+
+function exportConfigJson(config) {
+  const normalized = normalizeConfig(config)
+  return JSON.stringify({
+    $schema: 'dsh-obsidian-prism/config/v1',
+    schemaVersion: SCHEMA_VERSION,
+    config: normalized,
+  }, null, 2)
+}
+
+function importConfigJson(text) {
+  if (typeof text !== 'string' || text.trim() === '') {
+    throw new Error('Empty configuration payload')
+  }
+  const parsed = JSON.parse(text)
+  const payload = parsed && typeof parsed === 'object' && parsed.config && typeof parsed.config === 'object'
+    ? parsed.config
+    : parsed
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+    throw new Error('Invalid configuration object')
+  }
+  return normalizeConfig(payload)
+}
+
+    // === src/shared/i18n.js ===
+/**
+ * Bilingual dictionary (`zh-CN` / `en`) for Prism Optical for DSH.
+ * Built cleanly for open-source distribution with zero external dependencies.
+ */
+
+const MESSAGES = Object.freeze({
+  'zh-CN': Object.freeze({
+    brandTitle: '黑曜棱镜 · Prism Optical',
+    brandSubtitle: 'Obsidian Prism 光学主题套件 · DSH 社区移植版',
+    statusOn: '已开启',
+    statusOff: '已关闭',
+    btnOpenStudio: '打开视觉面板',
+    btnClose: '关闭',
+    btnReset: '恢复默认',
+    btnExport: '导出配置',
+    btnImport: '导入配置',
+    msgExportCopied: '配置 JSON 已复制到剪贴板',
+    msgImportOk: '配置已导入并立即生效',
+    msgImportErr: '配置 JSON 格式无效，请检查后重试',
+    msgResetOk: '已恢复默认光学配置',
+    secCore: '基础开关与四套主题',
+    secOptics: '光学材质与极光氛围',
+    secMotion: '动效编排与微交互',
+    secWallpaper: '自定义静态 / 动态壁纸',
+    secCompanions: '像素宠物与浅水药水瓶',
+    secWorkbench: '工作台与阅读体验增强',
+    secTypography: '圆角与排版字体',
+    secConfig: '配置备份与快捷键',
+    secAbout: '开源声明与致谢',
+    lblEnabled: '启用黑曜棱镜主题',
+    descEnabled: '关闭后立即无损恢复 DSH 原生视觉（快捷键 Ctrl+Alt+X）',
+    lblPalette: '主题配色方案',
+    descPalette: '深空黑曜、Alabaster 暖岩或跟随 DSH 宿主主题，自动同步明暗模式',
+    optPaletteObsidian: 'Obsidian 深空',
+    optPaletteWarm: 'Alabaster 暖岩',
+    optPaletteHost: '跟随宿主',
+    lblLightPreset: '浅色表面质感',
+    descLightPreset: '浅色模式下在「白昼冷晶」与「暖白画册」间切换（暖岩自动启用暖白）',
+    optLightCrystal: '白昼冷晶',
+    optLightAlabaster: '暖白画册',
+    lblAccentTone: '工业强调色',
+    descAccentTone: '覆盖主按钮、链接、选区与光晕的主色调',
+    optAccentFollow: '跟随主题',
+    optAccentCobalt: '钴蓝',
+    optAccentIris: '鸢尾紫',
+    optAccentAmber: '琥珀金',
+    optAccentMono: '钛银单色',
+    lblDarkAuraStyle: '深色极光风格',
+    descDarkAuraStyle: '深色模式下窗口底部的折射极光材质',
+    optAuraPrism: '极夜琉纱',
+    optAuraNeon: '幽邃光晕',
+    lblDarkAura: '深色极光浓度',
+    descDarkAura: '控制底部极光的可见度与视野范围',
+    optAuraSubtle: '静谧',
+    optAuraBalanced: '均衡',
+    optAuraVivid: '绚丽',
+    lblAmbientIntensity: '环境光总量',
+    descAmbientIntensity: '总控底部极光与光学反射的强度（0% 为完全静默）',
+    lblGlassSurfaces: '烟熏毛玻璃浮层',
+    descGlassSurfaces: '为菜单、弹窗与卡片启用光学毛玻璃与顶边高光',
+    lblMotionLevel: '四级动效编排档位',
+    descMotionLevel: '统一控制字符波纹、近场流光与阻尼弹簧的丰富度（遵循系统减少动态）',
+    optMotionOff: '关闭',
+    optMotionSubtle: '克制',
+    optMotionStandard: '标准',
+    optMotionUltra: '极致',
+    lblRippleMode: '字符波纹矩阵',
+    descRippleMode: '背景字符点阵与点击扩散水波（空闲自动休眠，零高耗）',
+    optRippleOff: '关闭',
+    optRippleSubtle: '微光',
+    optRippleMedium: '标准',
+    optRippleFull: '鲜明',
+    lblPrismRim: '近场指针边框流光',
+    descPrismRim: '指针靠近输入框、弹窗与卡片边缘时点亮光谱棱镜高光',
+    lblSmoothCaret: '平滑输入光标',
+    descSmoothCaret: '为输入框与编辑器提供阻尼顺滑的光学跟随光标',
+    lblSpringMotion: '阻尼弹簧微交互',
+    descSpringMotion: '为按钮、标签与浮层启用物理阻尼弹簧回弹曲线',
+    lblWallpaperEnabled: '启用自定义壁纸',
+    descWallpaperEnabled: '支持本地图片（JPG/PNG/WebP/GIF/AVIF）与动态视频（MP4/WebM），失焦自动 0fps 暂停',
+    btnPickWallpaper: '选择本地图片 / 视频',
+    btnClearWallpaper: '清除壁纸',
+    msgWallpaperSaved: '壁纸已加载并本地持久化',
+    msgWallpaperCleared: '已清除自定义壁纸',
+    msgWallpaperErr: '不支持的媒体格式或读取失败',
+    lblWallpaperOpacity: '壁纸可见度',
+    lblWallpaperBlur: '背景高斯模糊',
+    lblWallpaperScrim: '护眼暗幕遮罩',
+    lblWallpaperConvOverlay: '对话区蒙版透明度',
+    lblMascot: '内置像素桌宠（自由悬浮）',
+    descMascot: '推荐直接安装独立透明桌宠 dsh-pet（检测到时自动退让）；开启内置像素宠后无约束框，可自由拖拽到任意位置',
+    optMascotOff: '关闭 / 用 dsh-pet',
+    optMascotDeepy: '小鲸 Deepy',
+    optMascotCrab: '双宠经典',
+    optMascotQuad: '四宠同台',
+    dshPetDetected: '已检测到 dsh-pet（petApi7340），已自动避让且不施加任何边框约束',
+    dshPetHint: '想用透明动态桌宠？运行：dsh plugin --profile desktop add dsh-pet',
+    lblVialEnabled: '浅水药水瓶上下文仪表',
+    descVialEnabled: '24 节点阻尼浅水波物理模拟，直观展示当前对话上下文估算水位（点击可晃动）',
+    lblVialCeiling: '上下文容量刻度',
+    descVialCeiling: '设定浅水药水瓶满刻度对应的上下文窗口大小',
+    lblStreamFade: '五级水墨流式淡入',
+    descStreamFade: '基于 CSS.highlights 对新生成的流式文本做柔和渐显（不支持时自动静默降级）',
+    lblCodeFold: '长代码块吸顶与折叠',
+    descCodeFold: '为代码顶栏启用吸顶，并给 ≥48 行的长代码块提供一键折叠/展开按钮',
+    lblStudioComposer: 'Studio 极简输入框质感',
+    descStudioComposer: '为对话输入容器应用柔和光学边框与聚焦微光',
+    lblUnifiedModelPicker: 'Obsidian Prism 统一模型面板',
+    descUnifiedModelPicker: '将 DSH 两级模型菜单整合为单层烟熏玻璃面板：直出品牌图标模型列表 + 同面板发光推理强度滑条',
+    mpSectionModels: '模型',
+    mpSectionEffort: '推理强度',
+    mpFilterAll: '全部',
+    mpSearchPlaceholder: '搜索模型或供应商…',
+    mpSearchClear: '清空搜索',
+    mpSearchEmpty: '未找到匹配的模型',
+    mpSearchShowAll: '在全部供应商中搜索',
+    pulseChipTip: '点击展开上下文试管与会话统计',
+    pulseChipCache: '缓存',
+    pulseTabCurrent: '会话总览',
+    pulseTabAll: '全部会话',
+    pulseCompactTip: '填入并复制 /compact 压缩上下文',
+    pulseInserted: '已填入',
+    pulseCopied: '已复制',
+    pulseModeVial: '实体试管',
+    pulseModeBar: '极简长条',
+    pulseSloshTip: '点击或拖动标题栏晃动浅水药水瓶',
+    pulseRunning: '运行中',
+    pulseIdle: '待命',
+    pulsePaceOk: '充裕',
+    pulsePaceWarn: '余量偏紧',
+    pulsePaceCrit: '建议压缩',
+    pulseSegSystem: '系统与规则',
+    pulseSegMessages: '对话消息',
+    pulseSegTools: '工具输出',
+    pulseFreeWindow: '剩余窗口',
+    pulseKpiBilled: '累计 Token',
+    pulseKpiCache: '缓存命中',
+    pulseKpiSpeed: '执行与速率',
+    pulseKpiFree: '上下文余量',
+    pulseIn: '入',
+    pulseOut: '出',
+    pulseNoData: '暂无统计数据',
+    pulseCacheRead: '命中读取',
+    pulseCacheEmpty: '未命中缓存',
+    pulseTurns: '轮',
+    pulseSteps: '步',
+    pulseWindow: '窗口',
+    pulseRangeAll: '全部',
+    pulseRange30d: '30 天',
+    pulseRange7d: '7 天',
+    pulseRangeToday: '今天',
+    pulseGlobalSessions: '本地会话数',
+    pulseGlobalTokens: '全会话 Token',
+    pulseGlobalOut: '累计输出',
+    pulseOfTotal: '占比',
+    pulseLocalNote: '本机已记录会话',
+    btnCodeCollapse: '折叠代码',
+    btnCodeExpand: '展开代码',
+    lblCornerStyle: '全局圆角比例',
+    descCornerStyle: '调节卡片、按钮、输入框与菜单的圆角锐度',
+    optCornerSharp: '利落',
+    optCornerBalanced: '均衡',
+    optCornerSoft: '柔和',
+    lblChatFont: '正文字体',
+    descChatFont: '调整界面与对话内容的无衬线字体栈',
+    optFontDefault: '系统默认',
+    optFontSystem: 'System Sans',
+    optFontNoto: 'Noto Sans SC',
+    optFontInter: 'Inter',
+    optFontHarmony: '鸿蒙黑体',
+    lblCodeFont: '代码等宽字体',
+    descCodeFont: '调整代码块与行内代码的等宽字体栈',
+    optCodeJetbrains: 'JetBrains Mono',
+    optCodeCascadia: 'Cascadia Code',
+    optCodeSfmono: 'SF Mono',
+    lblCodeLigatures: '代码编程连字',
+    descCodeLigatures: '为代码块启用 calt / liga 编程连字（需字体支持）',
+    lblCjkReading: '中文阅读韵律优化',
+    descCjkReading: '适度拉开正文行高与字距，提升长文阅读舒适度',
+    lblLanguage: '面板语言',
+    descLanguage: '切换 Prism Optical 控制面板显示语言',
+    optLangAuto: '跟随系统',
+    shortcutHint: '快捷键：Ctrl+Alt+O 打开/收起控制面板 · Ctrl+Alt+X 一键开关主题',
+    phaseNotice: '当前为 v1.0.0-preview.1 预览调试版：四套光学主题、统一模型选择与星云推理滑块、WebGL2 物理药水瓶与会话总览、字符波纹、近场边框流光、平滑光标、自定义动静态壁纸、桌面像素宠物与工作台阅读增强（调试完成后将发布 1.0.0 正式版）。',
+    aboutText: '本项目为独立社区开源移植版（GPL-3.0-only），致敬并衍生自 RMvdesi/obsidian-prism 及上游开源贡献者，与 RMvdesi、DeepSeek 或 Google LLC 无隶属或背书关系。',
+  }),
+  en: Object.freeze({
+    brandTitle: 'Prism Optical',
+    brandSubtitle: 'Community DSH Port of Obsidian Prism',
+    statusOn: 'Enabled',
+    statusOff: 'Disabled',
+    btnOpenStudio: 'Open Studio',
+    btnClose: 'Close',
+    btnReset: 'Reset Defaults',
+    btnExport: 'Export JSON',
+    btnImport: 'Import JSON',
+    msgExportCopied: 'Config JSON copied to clipboard',
+    msgImportOk: 'Configuration imported and applied live',
+    msgImportErr: 'Invalid configuration JSON',
+    msgResetOk: 'Restored default optical configuration',
+    secCore: 'Master Switch & Four Optical Themes',
+    secOptics: 'Optical Surfaces & Ambient Aura',
+    secMotion: 'Motion & Micro-Interactions',
+    secWallpaper: 'Custom Static & Video Wallpaper',
+    secCompanions: 'Pixel Mascots & Liquid Context Vial',
+    secWorkbench: 'Workbench & Reading Enhancements',
+    secTypography: 'Corners & Typography',
+    secConfig: 'Backup & Shortcuts',
+    secAbout: 'License & Attribution',
+    lblEnabled: 'Enable Prism Optical Theme',
+    descEnabled: 'Turn off anytime for instant lossless restoration (Ctrl+Alt+X)',
+    lblPalette: 'Color Palette',
+    descPalette: 'Obsidian Dark, Alabaster Warm, or Follow Host; auto-syncs light/dark mode',
+    optPaletteObsidian: 'Obsidian',
+    optPaletteWarm: 'Alabaster Warm',
+    optPaletteHost: 'Follow Host',
+    lblLightPreset: 'Daylight Surface Preset',
+    descLightPreset: 'Switch between Daylight Crystal and Warm Alabaster in Light mode',
+    optLightCrystal: 'Daylight Crystal',
+    optLightAlabaster: 'Warm Alabaster',
+    lblAccentTone: 'Industrial Accent Tone',
+    descAccentTone: 'Override primary controls, links, selection, and aura hue',
+    optAccentFollow: 'Follow Palette',
+    optAccentCobalt: 'Cobalt',
+    optAccentIris: 'Iris',
+    optAccentAmber: 'Amber',
+    optAccentMono: 'Titanium Mono',
+    lblDarkAuraStyle: 'Dark Aura Material',
+    descDarkAuraStyle: 'Bottom spectral aura refraction style in Dark mode',
+    optAuraPrism: 'Polar Silk',
+    optAuraNeon: 'Abyssal Glow',
+    lblDarkAura: 'Dark Aura Intensity',
+    descDarkAura: 'Control visibility and vertical reach of the bottom horizon aura',
+    optAuraSubtle: 'Subtle',
+    optAuraBalanced: 'Balanced',
+    optAuraVivid: 'Vivid',
+    lblAmbientIntensity: 'Master Ambient Level',
+    descAmbientIntensity: 'Global opacity multiplier for ambient aura layers (0% = silent)',
+    lblGlassSurfaces: 'Smoked Glass Overlays',
+    descGlassSurfaces: 'Enable translucent backdrop blur and top specular edge on menus & popovers',
+    lblMotionLevel: '4-Tier Motion Choreography',
+    descMotionLevel: 'Master tier for ripple matrix, prism rim, and spring animations',
+    optMotionOff: 'Off',
+    optMotionSubtle: 'Subtle',
+    optMotionStandard: 'Standard',
+    optMotionUltra: 'Ultra',
+    lblRippleMode: 'Character Matrix Ripple',
+    descRippleMode: 'Interactive glyph matrix wave field on background (auto-sleeps when idle)',
+    optRippleOff: 'Off',
+    optRippleSubtle: 'Subtle',
+    optRippleMedium: 'Medium',
+    optRippleFull: 'Full',
+    lblPrismRim: 'Pointer-Proximity Prism Rim',
+    descPrismRim: 'Iridescent specular border glow near pointer on composer, dialogs & cards',
+    lblSmoothCaret: 'Smooth Typing Caret',
+    descSmoothCaret: 'Fluid optical caret glide for textareas and rich editors',
+    lblSpringMotion: 'Damped-Spring Feedback',
+    descSpringMotion: 'Physical damped-spring press/rebound choreography on controls',
+    lblWallpaperEnabled: 'Enable Custom Wallpaper',
+    descWallpaperEnabled: 'Local images (JPG/PNG/WebP/GIF/AVIF) & videos (MP4/WebM) with 0fps auto-pause on blur',
+    btnPickWallpaper: 'Choose Image / Video',
+    btnClearWallpaper: 'Clear Wallpaper',
+    msgWallpaperSaved: 'Wallpaper saved locally and applied',
+    msgWallpaperCleared: 'Custom wallpaper cleared',
+    msgWallpaperErr: 'Unsupported media format or failed to load',
+    lblWallpaperOpacity: 'Wallpaper Opacity',
+    lblWallpaperBlur: 'Background Blur',
+    lblWallpaperScrim: 'Eye-Care Scrim',
+    lblWallpaperConvOverlay: 'Conversation Overlay',
+    lblMascot: 'Built-in Pixel Mascots (Free-Float)',
+    descMascot: 'Recommended to pair with standalone dsh-pet (auto-yields when detected); built-in sprites have no constraint box and drag freely anywhere',
+    optMascotOff: 'Off / Use dsh-pet',
+    optMascotDeepy: 'Deepy Whale',
+    optMascotCrab: 'Classic Dual',
+    optMascotQuad: 'All Four',
+    dshPetDetected: 'dsh-pet (petApi7340) detected — built-in mascots auto-yield with zero box constraints',
+    dshPetHint: 'For full transparent animated pets: dsh plugin --profile desktop add dsh-pet',
+    lblVialEnabled: 'Shallow-Water Context Vial',
+    descVialEnabled: '24-node damped shallow-water liquid simulation visualizing live session context fill',
+    lblVialCeiling: 'Context Window Scale',
+    descVialCeiling: 'Reference context capacity represented by a full liquid vial',
+    lblStreamFade: '5-Level Ink Stream Fade-In',
+    descStreamFade: 'Gentle CSS.highlights fade-in for newly streamed assistant text (graceful fallback)',
+    lblCodeFold: 'Sticky & Collapsible Code Blocks',
+    descCodeFold: 'Sticky code headers plus collapse/expand toggle on long blocks (>= 48 lines)',
+    lblStudioComposer: 'Studio Composer Framing',
+    descStudioComposer: 'Refined optical border and subtle focus halo on the chat composer',
+    lblUnifiedModelPicker: 'Obsidian Prism Unified Model Panel',
+    descUnifiedModelPicker: 'Unifies DSH model & effort menus into a single smoked-glass panel with brand glyphs and inline glowing effort slider',
+    mpSectionModels: 'Models',
+    mpSectionEffort: 'Reasoning Effort',
+    mpFilterAll: 'All',
+    mpSearchPlaceholder: 'Search models or providers…',
+    mpSearchClear: 'Clear search',
+    mpSearchEmpty: 'No matching models',
+    mpSearchShowAll: 'Search all providers',
+    pulseChipTip: 'Open Context Vial & Session Telemetry',
+    pulseChipCache: 'Cache',
+    pulseTabCurrent: 'Overview',
+    pulseTabAll: 'All Sessions',
+    pulseCompactTip: 'Insert & copy /compact',
+    pulseInserted: 'Inserted',
+    pulseCopied: 'Copied',
+    pulseModeVial: 'Vial',
+    pulseModeBar: 'Bar',
+    pulseSloshTip: 'Click vial or drag header to slosh',
+    pulseRunning: 'Running',
+    pulseIdle: 'Idle',
+    pulsePaceOk: 'Healthy',
+    pulsePaceWarn: 'Running Low',
+    pulsePaceCrit: 'Compact Soon',
+    pulseSegSystem: 'System & Rules',
+    pulseSegMessages: 'Messages',
+    pulseSegTools: 'Tool Output',
+    pulseFreeWindow: 'Free window',
+    pulseKpiBilled: 'Billed Tokens',
+    pulseKpiCache: 'Cache Hit',
+    pulseKpiSpeed: 'Turns & Speed',
+    pulseKpiFree: 'Free Context',
+    pulseIn: 'In',
+    pulseOut: 'Out',
+    pulseNoData: 'No usage yet',
+    pulseCacheRead: 'Read',
+    pulseCacheEmpty: 'No cache reads',
+    pulseTurns: 'turns',
+    pulseSteps: 'steps',
+    pulseWindow: 'Window',
+    pulseRangeAll: 'All',
+    pulseRange30d: '30d',
+    pulseRange7d: '7d',
+    pulseRangeToday: 'Today',
+    pulseGlobalSessions: 'Sessions',
+    pulseGlobalTokens: 'Total Tokens',
+    pulseGlobalOut: 'Total Output',
+    pulseOfTotal: 'of total',
+    pulseLocalNote: 'Local saved sessions',
+    btnCodeCollapse: 'Collapse',
+    btnCodeExpand: 'Expand',
+    lblCornerStyle: 'Corner Geometry',
+    descCornerStyle: 'Adjust global corner sharpness for cards, buttons, inputs, and menus',
+    optCornerSharp: 'Sharp',
+    optCornerBalanced: 'Balanced',
+    optCornerSoft: 'Soft',
+    lblChatFont: 'Interface Font',
+    descChatFont: 'Sans-serif font stack for UI and conversation prose',
+    optFontDefault: 'Host Default',
+    optFontSystem: 'System Sans',
+    optFontNoto: 'Noto Sans SC',
+    optFontInter: 'Inter',
+    optFontHarmony: 'HarmonyOS Sans',
+    lblCodeFont: 'Code Font',
+    descCodeFont: 'Monospace font stack for code blocks and inline code',
+    optCodeJetbrains: 'JetBrains Mono',
+    optCodeCascadia: 'Cascadia Code',
+    optCodeSfmono: 'SF Mono',
+    lblCodeLigatures: 'Code Ligatures',
+    descCodeLigatures: 'Enable calt / liga programming ligatures in code blocks',
+    lblCjkReading: 'CJK Reading Rhythm',
+    descCjkReading: 'Slightly increase line height and letter spacing for prose comfort',
+    lblLanguage: 'Panel Language',
+    descLanguage: 'Display language for the Prism Optical control studio',
+    optLangAuto: 'Auto',
+    shortcutHint: 'Shortcuts: Ctrl+Alt+O toggle Studio · Ctrl+Alt+X toggle Theme',
+    phaseNotice: 'Preview build v1.0.0-preview.1: 4 optical themes, unified model selector & nebula effort slider, WebGL2 physical context vial & session overview, ripple matrix, prism rim, smooth caret, custom static/video wallpaper, pixel mascots & workbench polish (formal 1.0.0 release pending polish).',
+    aboutText: 'Independent community port (GPL-3.0-only) derived from RMvdesi/obsidian-prism and upstream contributors. Not affiliated with or endorsed by RMvdesi, DeepSeek, or Google LLC.',
+  }),
+})
+
+function resolveLocale(setting = 'auto') {
+  if (setting === 'zh-CN' || setting === 'en') return setting
+  try {
+    const lang = (typeof document !== 'undefined' && document.documentElement?.lang)
+      || (typeof navigator !== 'undefined' && navigator.language)
+      || 'zh-CN'
+    return /^zh/i.test(lang) ? 'zh-CN' : 'en'
+  } catch {
+    return 'zh-CN'
+  }
+}
+
+function createTranslator(setting = 'auto') {
+  const locale = resolveLocale(setting)
+  const dict = MESSAGES[locale] || MESSAGES['zh-CN']
+  return {
+    locale,
+    t(key) {
+      return Object.prototype.hasOwnProperty.call(dict, key) ? dict[key] : key
+    },
+  }
+}
+
+    // === src/client/state.js ===
+/**
+ * Reactive preference store + `<html>` data-attribute synchronization.
+ * Respects `?prism=off` URL escape hatch and exposes clean teardown.
+ */
+
+const HTML_ATTRS = [
+  'data-dsh-prism',
+  'data-dsh-prism-boot',
+  'data-dsh-prism-palette',
+  'data-dsh-prism-light',
+  'data-dsh-prism-accent',
+  'data-dsh-prism-aura-style',
+  'data-dsh-prism-aura',
+  'data-dsh-prism-ambient',
+  'data-dsh-prism-corners',
+  'data-dsh-prism-chat-font',
+  'data-dsh-prism-code-font',
+  'data-dsh-prism-ligatures',
+  'data-dsh-prism-glass',
+  'data-dsh-prism-cjk',
+  'data-dsh-prism-motion',
+  'data-dsh-prism-ripple',
+  'data-dsh-prism-rim',
+  'data-dsh-prism-caret',
+  'data-dsh-prism-spring',
+  'data-dsh-prism-wallpaper',
+  'data-dsh-prism-mascot',
+  'data-dsh-prism-vial',
+  'data-dsh-prism-stream-fade',
+  'data-dsh-prism-code-fold',
+  'data-dsh-prism-studio-composer',
+  'data-dsh-prism-model-picker',
+  'data-dsh-prism-chrome',
+]
+
+function isForceDisabledByUrl() {
+  try {
+    return typeof location !== 'undefined' && /([?&])prism=off(&|$)/.test(location.search)
+  } catch {
+    return false
+  }
+}
+
+function loadStoredConfig() {
+  try {
+    const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(STORAGE_KEY) : null
+    if (!raw) return { ...DEFAULT_CONFIG }
+    return normalizeConfig(JSON.parse(raw))
+  } catch {
+    return { ...DEFAULT_CONFIG }
+  }
+}
+
+function saveStoredConfig(cfg) {
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg))
+    }
+  } catch {
+    // Storage quota or private mode: keep live state in memory.
+  }
+}
+
+function syncHtmlAttributes(cfg) {
+  const root = document.documentElement
+  if (!root) return
+  root.removeAttribute('data-dsh-prism-boot')
+  const active = Boolean(cfg.enabled) && !isForceDisabledByUrl()
+  root.setAttribute('data-dsh-prism', active ? 'on' : 'off')
+  if (!active) return
+  root.setAttribute('data-dsh-prism-palette', cfg.palette)
+  root.setAttribute('data-dsh-prism-light', cfg.lightPreset)
+  root.setAttribute('data-dsh-prism-accent', cfg.accentTone)
+  root.setAttribute('data-dsh-prism-aura-style', cfg.darkAuraStyle)
+  root.setAttribute('data-dsh-prism-aura', cfg.darkAura)
+  root.setAttribute('data-dsh-prism-ambient', cfg.ambientIntensity)
+  root.setAttribute('data-dsh-prism-corners', cfg.cornerStyle)
+  root.setAttribute('data-dsh-prism-chat-font', cfg.chatFont)
+  root.setAttribute('data-dsh-prism-code-font', cfg.codeFont)
+  root.setAttribute('data-dsh-prism-ligatures', cfg.codeLigatures ? '1' : '0')
+  root.setAttribute('data-dsh-prism-glass', cfg.glassSurfaces ? '1' : '0')
+  root.setAttribute('data-dsh-prism-cjk', cfg.cjkReading ? '1' : '0')
+  root.setAttribute('data-dsh-prism-motion', cfg.motionLevel)
+  root.setAttribute('data-dsh-prism-ripple', cfg.rippleMode)
+  root.setAttribute('data-dsh-prism-rim', cfg.prismRim ? '1' : '0')
+  root.setAttribute('data-dsh-prism-caret', cfg.smoothCaret ? '1' : '0')
+  root.setAttribute('data-dsh-prism-spring', cfg.springMotion ? '1' : '0')
+  root.setAttribute('data-dsh-prism-mascot', cfg.mascot)
+  root.setAttribute('data-dsh-prism-vial', cfg.vialEnabled ? '1' : '0')
+  root.setAttribute('data-dsh-prism-stream-fade', cfg.streamFade ? '1' : '0')
+  root.setAttribute('data-dsh-prism-code-fold', cfg.codeFold ? '1' : '0')
+  root.setAttribute('data-dsh-prism-studio-composer', cfg.studioComposer ? '1' : '0')
+  root.setAttribute('data-dsh-prism-model-picker', cfg.unifiedModelPicker ? '1' : '0')
+  root.setAttribute('data-dsh-prism-chrome', cfg.chromeMatch)
+}
+
+function clearHtmlAttributes() {
+  const root = document.documentElement
+  if (!root) return
+  for (const attr of HTML_ATTRS) {
+    root.removeAttribute(attr)
+  }
+}
+
+function createPrismStore() {
+  let state = loadStoredConfig()
+  const listeners = new Set()
+
+  const get = () => state
+
+  const notify = () => {
+    for (const fn of listeners) {
+      try {
+        fn(state)
+      } catch {
+        // Isolate subscriber errors.
+      }
+    }
+  }
+
+  const update = (patch) => {
+    const next = normalizeConfig({ ...state, ...(patch || {}) })
+    state = next
+    saveStoredConfig(state)
+    syncHtmlAttributes(state)
+    notify()
+    return state
+  }
+
+  const replace = (fullConfig) => {
+    state = normalizeConfig(fullConfig)
+    saveStoredConfig(state)
+    syncHtmlAttributes(state)
+    notify()
+    return state
+  }
+
+  const reset = () => replace(DEFAULT_CONFIG)
+
+  const subscribe = (fn) => {
+    listeners.add(fn)
+    return () => listeners.delete(fn)
+  }
+
+  return { get, update, replace, reset, subscribe }
+}
+
+    // === src/client/ambient.js ===
+/**
+ * Phase 1 GPU-composited bottom aura mount (`#dsh-prism-aura`).
+ * Zero JavaScript animation loops — cleanly removed on plugin dispose.
+ */
+
+const AURA_ID = 'dsh-prism-aura'
+
+function mountAmbientAura() {
+  if (typeof document === 'undefined' || !document.body) {
+    return () => {}
+  }
+  let node = document.getElementById(AURA_ID)
+  if (!node) {
+    node = document.createElement('div')
+    node.id = AURA_ID
+    node.setAttribute('aria-hidden', 'true')
+    document.body.appendChild(node)
+  }
+  return () => {
+    try {
+      const current = document.getElementById(AURA_ID)
+      if (current && current.parentNode) current.parentNode.removeChild(current)
+    } catch {
+      // ignore teardown errors
+    }
+  }
+}
+
+    // === src/client/features/motion-engine.js ===
+/**
+ * Phase 2 — 4-Tier Damped-Spring Choreography Engine
+ *
+ * Analytical damped harmonic oscillator solver + WAAPI spring driver adapted
+ * for DeepSeek Harness from Obsidian Prism's `motion-engine.js` (GPL-3.0-only,
+ * 2026-12-04). Computes CSS `linear(...)` spring curves with LRU caching and
+ * applies subtle delegated tactile press/rebound choreography to controls.
+ */
+
+const SPRING_PRESETS = Object.freeze({
+  snappy: Object.freeze({ stiffness: 420, damping: 30, mass: 0.9 }),
+  bouncy: Object.freeze({ stiffness: 380, damping: 20, mass: 1.0 }),
+  default: Object.freeze({ stiffness: 380, damping: 26, mass: 1.0 }),
+  gentle: Object.freeze({ stiffness: 260, damping: 26, mass: 1.05 }),
+  micro: Object.freeze({ stiffness: 440, damping: 24, mass: 0.85 }),
+  indicator: Object.freeze({ stiffness: 430, damping: 32, mass: 0.9 }),
+})
+
+const SPRING_CACHE = new Map()
+const FALLBACK_BEZIER = 'cubic-bezier(0.22, 1.25, 0.36, 1)'
+
+function clampNum(v, lo, hi) {
+  return Math.min(hi, Math.max(lo, v))
+}
+
+function springLinear(opts = {}) {
+  const preset = typeof opts === 'string'
+    ? SPRING_PRESETS[opts]
+    : (opts && opts.preset ? SPRING_PRESETS[opts.preset] : null)
+  const k = clampNum(Number((opts && opts.stiffness) ?? (preset && preset.stiffness) ?? 380), 20, 3000)
+  const c = clampNum(Number((opts && opts.damping) ?? (preset && preset.damping) ?? 26), 1, 400)
+  const m = clampNum(Number((opts && opts.mass) ?? (preset && preset.mass) ?? 1), 0.05, 20)
+  const v0 = clampNum(Number((opts && opts.velocity) ?? 0), -50, 50)
+  const n = Math.round(clampNum(Number((opts && opts.sampleCount) ?? 36), 12, 96))
+
+  const key = `${k}|${c}|${m}|${v0}|${n}`
+  if (SPRING_CACHE.has(key)) return SPRING_CACHE.get(key)
+
+  const w0 = Math.sqrt(k / m)
+  const zeta = c / (2 * Math.sqrt(k * m))
+  let pos
+  let vel
+  if (zeta < 1 - 1e-5) {
+    const wd = w0 * Math.sqrt(1 - zeta * zeta)
+    const b = (v0 - zeta * w0) / wd
+    pos = (t) => (t <= 0 ? 0 : 1 + Math.exp(-zeta * w0 * t) * (-Math.cos(wd * t) + b * Math.sin(wd * t)))
+    vel = (t) => {
+      if (t <= 0) return v0
+      const cv = Math.cos(wd * t)
+      const sv = Math.sin(wd * t)
+      return Math.exp(-zeta * w0 * t) * (-zeta * w0 * (-cv + b * sv) + wd * sv + b * wd * cv)
+    }
+  } else if (zeta > 1 + 1e-5) {
+    const g = w0 * Math.sqrt(zeta * zeta - 1)
+    const r1 = -zeta * w0 + g
+    const r2 = -zeta * w0 - g
+    const c1 = (v0 + r2) / (2 * g)
+    const c2 = -1 - c1
+    pos = (t) => (t <= 0 ? 0 : 1 + c1 * Math.exp(r1 * t) + c2 * Math.exp(r2 * t))
+    vel = (t) => (t <= 0 ? v0 : c1 * r1 * Math.exp(r1 * t) + c2 * r2 * Math.exp(r2 * t))
+  } else {
+    const b = v0 - w0
+    pos = (t) => (t <= 0 ? 0 : 1 + Math.exp(-w0 * t) * (-1 + b * t))
+    vel = (t) => (t <= 0 ? v0 : Math.exp(-w0 * t) * (-w0 * (-1 + b * t) + b))
+  }
+
+  const dt = 1 / 240
+  let endT = 0.08
+  for (let t = dt; t <= 3.0; t += dt) {
+    if (Math.abs(1 - pos(t)) > 0.001 || Math.abs(vel(t)) > 0.001) endT = t
+  }
+  const sec = clampNum(endT + dt, 0.08, 3.0)
+  const samples = new Array(n)
+  samples[0] = 0
+  for (let i = 1; i < n - 1; i++) {
+    samples[i] = Number(pos((i / (n - 1)) * sec).toFixed(4))
+  }
+  samples[n - 1] = 1
+
+  const result = Object.freeze({
+    easing: `linear(${samples.join(', ')})`,
+    durationMs: Math.round(sec * 1000),
+    samples: Object.freeze(samples),
+  })
+  if (SPRING_CACHE.size >= 64) SPRING_CACHE.delete(SPRING_CACHE.keys().next().value)
+  SPRING_CACHE.set(key, result)
+  return result
+}
+
+function supportsCssLinear() {
+  try {
+    return Boolean(typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('animation-timing-function', 'linear(0, 1)'))
+  } catch {
+    return false
+  }
+}
+
+function createSpringChoreography(store) {
+  const activeAnims = new WeakMap()
+
+  const reducedMotion = () => {
+    try {
+      return Boolean(typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+    } catch {
+      return false
+    }
+  }
+
+  const activeTier = () => {
+    const cfg = store.get()
+    if (!cfg.enabled || !cfg.springMotion || cfg.motionLevel === 'off' || reducedMotion()) return 'off'
+    return cfg.motionLevel
+  }
+
+  const spring = (el, keyframes, opts = {}) => {
+    const tier = activeTier()
+    if (!el || typeof el.animate !== 'function' || tier === 'off') return null
+    const prev = activeAnims.get(el)
+    if (prev) {
+      try { prev.cancel() } catch { /* ignore */ }
+    }
+    const solved = tier === 'subtle' ? null : springLinear(opts)
+    const duration = tier === 'subtle' ? 120 : (opts.durationMs || solved.durationMs)
+    const easing = tier === 'subtle' ? 'ease-out' : (supportsCssLinear() ? solved.easing : FALLBACK_BEZIER)
+    try {
+      const anim = el.animate(keyframes, { duration, easing, fill: opts.fill || 'none' })
+      activeAnims.set(el, anim)
+      return anim
+    } catch {
+      return null
+    }
+  }
+
+  if (typeof document === 'undefined') {
+    return { spring, springLinear, dispose() {} }
+  }
+
+  let pressedEl = null
+
+  const findControl = (target) => {
+    if (!target || typeof target.closest !== 'function') return null
+    const ctl = target.closest('button, [role="button"], [role="tab"]')
+    if (!ctl || ctl.disabled || ctl.getAttribute('aria-disabled') === 'true') return null
+    if (ctl.hasAttribute('data-dsh-motion-pop')) return null
+    return ctl
+  }
+
+  const onPointerDown = (ev) => {
+    if (ev.button !== 0 || activeTier() === 'off') return
+    const ctl = findControl(ev.target)
+    if (!ctl) return
+    pressedEl = ctl
+    spring(ctl, [{ scale: '1' }, { scale: '0.965' }], { preset: 'micro', durationMs: 95, fill: 'none' })
+  }
+
+  const releasePressed = () => {
+    if (!pressedEl) return
+    const ctl = pressedEl
+    pressedEl = null
+    if (activeTier() === 'off') return
+    spring(ctl, [{ scale: '0.965' }, { scale: '1' }], { preset: 'snappy' })
+  }
+
+  document.addEventListener('pointerdown', onPointerDown, { passive: true })
+  document.addEventListener('pointerup', releasePressed, { passive: true })
+  document.addEventListener('pointercancel', releasePressed, { passive: true })
+
+  return {
+    spring,
+    springLinear,
+    dispose() {
+      pressedEl = null
+      document.removeEventListener('pointerdown', onPointerDown)
+      document.removeEventListener('pointerup', releasePressed)
+      document.removeEventListener('pointercancel', releasePressed)
+    },
+  }
+}
+
+    // === src/client/features/matrix-ripple.js ===
+/**
+ * Phase 2 — High-Efficiency Character Matrix Ripple Canvas (`#dsh-prism-ripple`)
+ *
+ * Wave P3 optimized for DeepSeek Harness (v1.0.1, GPL-3.0-only):
+ * - Off by default (`rippleMode: 'off'`) for 0% baseline CPU/GPU cost.
+ * - Sparse 24x30 grid at dpr=1, batched base fillStyle, click-only ripple
+ *   excitation (no pointermove storm), 30fps cap, and automatic 0fps idle sleep.
+ */
+
+const RIPPLE_CANVAS_ID = 'dsh-prism-ripple'
+const RIPPLE_DIGITS = '0123456789'
+const RIPPLE_LETTERS = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'
+const RIPPLE_GLYPHS = RIPPLE_DIGITS + RIPPLE_LETTERS
+
+const RIPPLE_SPECTRA_DARK = Object.freeze({
+  default: [[66, 133, 244], [155, 114, 203], [234, 67, 53], [251, 188, 4]],
+  warm: [[148, 74, 52], [217, 119, 87], [238, 155, 122], [246, 189, 96]],
+  cobalt: [[27, 73, 178], [49, 134, 255], [92, 198, 252], [140, 224, 255]],
+  iris: [[91, 33, 182], [139, 92, 246], [165, 138, 248], [221, 214, 254]],
+  amber: [[146, 64, 14], [217, 119, 6], [242, 184, 75], [253, 230, 138]],
+  mono: [[100, 116, 139], [148, 163, 184], [203, 213, 225], [241, 245, 249]],
+})
+
+const RIPPLE_SPECTRA_LIGHT = Object.freeze({
+  default: [[37, 99, 235], [124, 58, 237], [234, 67, 53], [217, 119, 6]],
+  warm: [[154, 52, 18], [194, 89, 52], [217, 119, 87], [217, 119, 6]],
+  cobalt: [[29, 78, 216], [37, 99, 235], [2, 132, 199], [56, 189, 248]],
+  iris: [[76, 29, 149], [109, 40, 217], [124, 58, 237], [147, 51, 234]],
+  amber: [[120, 53, 15], [180, 83, 9], [217, 119, 6], [234, 88, 12]],
+  mono: [[30, 41, 59], [51, 65, 85], [71, 85, 105], [100, 116, 139]],
+})
+
+const RIPPLE_INTENSITY_SCALE = Object.freeze({
+  off: 0,
+  subtle: 0.45,
+  medium: 0.72,
+  full: 1.0,
+})
+
+function rippleHash(a, b) {
+  let h = (a * 374761393 + b * 668265263) | 0
+  h = Math.imul(h ^ (h >>> 13), 1274126177) | 0
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296
+}
+
+function rippleNoise(x, y) {
+  const x0 = Math.floor(x)
+  const y0 = Math.floor(y)
+  const fx = x - x0
+  const fy = y - y0
+  const sx = fx * fx * (3 - 2 * fx)
+  const sy = fy * fy * (3 - 2 * fy)
+  const top = rippleHash(x0, y0) + (rippleHash(x0 + 1, y0) - rippleHash(x0, y0)) * sx
+  const bot = rippleHash(x0, y0 + 1) + (rippleHash(x0 + 1, y0 + 1) - rippleHash(x0, y0 + 1)) * sx
+  return top + (bot - top) * sy
+}
+
+function rippleGlyphAt(col, row, tick) {
+  const isDigit = rippleHash(col * 7 + tick * 13, row * 11 + tick * 3) < 0.3
+  const pick = rippleHash(col * 131 + tick, row * 197 + tick * 7)
+  const idx = isDigit
+    ? Math.floor(pick * RIPPLE_DIGITS.length)
+    : RIPPLE_DIGITS.length + Math.floor(pick * RIPPLE_LETTERS.length)
+  return RIPPLE_GLYPHS.charAt(idx)
+}
+
+function rippleSpectrumColor(t, dark, key) {
+  const bank = dark ? RIPPLE_SPECTRA_DARK : RIPPLE_SPECTRA_LIGHT
+  const stops = bank[key] || bank.default
+  const wrapped = t - Math.floor(t)
+  const scaled = wrapped * 4
+  const i = Math.min(3, Math.floor(scaled))
+  const f = scaled - i
+  const a = stops[i]
+  const b = stops[(i + 1) & 3]
+  return `${Math.round(a[0] + (b[0] - a[0]) * f)},${Math.round(a[1] + (b[1] - a[1]) * f)},${Math.round(a[2] + (b[2] - a[2]) * f)}`
+}
+
+function createMatrixRippleController(store) {
+  if (typeof document === 'undefined' || !document.body) {
+    return { dispose() {} }
+  }
+
+  let canvas = null
+  let ctx = null
+  let cols = 0
+  let rows = 0
+  let width = 0
+  let height = 0
+  let curH = null
+  let prevH = null
+  let nextH = null
+  let mask = null
+  let baseGlyphs = null
+  let rafId = 0
+  let lastFrameAt = 0
+  let glyphTick = 0
+  let hasEnergy = false
+  let destroyed = false
+  let blurred = false
+
+  const CELL_W = 24
+  const CELL_H = 30
+
+  const reducedMotion = () => {
+    try {
+      return Boolean(typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+    } catch {
+      return false
+    }
+  }
+
+  const isDark = () => Boolean(document.body && document.body.hasAttribute('data-ds-dark-theme'))
+
+  const toneKeyOf = (cfg, dark) => {
+    if (cfg.accentTone && cfg.accentTone !== 'follow') return cfg.accentTone
+    if (cfg.palette === 'warm' || (!dark && cfg.palette === 'obsidian' && cfg.lightPreset === 'alabaster')) return 'warm'
+    return 'default'
+  }
+
+  const isEnabled = () => {
+    const cfg = store.get()
+    if (!cfg.enabled) return false
+    if (cfg.motionLevel === 'off' || cfg.rippleMode === 'off') return false
+    if (cfg.ambientIntensity === '0') return false
+    if (document.documentElement && document.documentElement.getAttribute('data-dsh-prism-wallpaper') === 'on') return false
+    if (reducedMotion()) return false
+    return true
+  }
+
+  const ambientScale = () => {
+    const cfg = store.get()
+    const amb = (Number(cfg.ambientIntensity) || 0) / 100
+    const modeScale = RIPPLE_INTENSITY_SCALE[cfg.rippleMode] || 0
+    const tierScale = cfg.motionLevel === 'subtle' ? 0.55 : cfg.motionLevel === 'standard' ? 0.82 : 1
+    return amb * modeScale * tierScale
+  }
+
+  const ensureCanvas = () => {
+    if (canvas && canvas.isConnected) return Boolean(ctx)
+    const existing = document.getElementById(RIPPLE_CANVAS_ID)
+    if (existing && existing.parentNode) existing.parentNode.removeChild(existing)
+    canvas = document.createElement('canvas')
+    canvas.id = RIPPLE_CANVAS_ID
+    canvas.setAttribute('aria-hidden', 'true')
+    document.body.appendChild(canvas)
+    ctx = canvas.getContext ? canvas.getContext('2d', { alpha: true }) : null
+    return Boolean(ctx)
+  }
+
+  const resize = () => {
+    if (!canvas || !ctx) return
+    width = Math.max(1, window.innerWidth || 1024)
+    height = Math.max(1, window.innerHeight || 768)
+    // dpr=1 keeps background glyph canvas fill-rate 4x lighter on HiDPI screens
+    canvas.width = width
+    canvas.height = height
+    canvas.style.width = `${width}px`
+    canvas.style.height = `${height}px`
+
+    const nextCols = Math.max(4, Math.ceil(width / CELL_W))
+    const nextRows = Math.max(4, Math.ceil(height / CELL_H))
+    if (nextCols !== cols || nextRows !== rows) {
+      cols = nextCols
+      rows = nextRows
+      const len = cols * rows
+      curH = new Float32Array(len)
+      prevH = new Float32Array(len)
+      nextH = new Float32Array(len)
+      mask = new Float32Array(len)
+      baseGlyphs = new Array(len)
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const i = r * cols + c
+          const cloud = rippleNoise((c * CELL_W) / 130, (r * CELL_H) / 130)
+          const edgeX = Math.min(c / 3, (cols - 1 - c) / 3, 1)
+          const edgeY = Math.min(r / 2, (rows - 1 - r) / 2, 1)
+          mask[i] = cloud > 0.36 ? (0.3 + 0.7 * cloud) * Math.min(edgeX, edgeY) : 0
+          baseGlyphs[i] = rippleGlyphAt(c, r, 0)
+        }
+      }
+    }
+  }
+
+  const injectPulse = (clientX, clientY, amplitude) => {
+    if (!curH || cols < 4 || rows < 4) return
+    const cx = clientX / CELL_W
+    const cy = clientY / CELL_H
+    const rad = 2.4
+    const c0 = Math.max(1, Math.floor(cx - rad))
+    const c1 = Math.min(cols - 2, Math.ceil(cx + rad))
+    const r0 = Math.max(1, Math.floor(cy - rad))
+    const r1 = Math.min(rows - 2, Math.ceil(cy + rad))
+    for (let r = r0; r <= r1; r++) {
+      for (let c = c0; c <= c1; c++) {
+        const dx = c - cx
+        const dy = r - cy
+        const d2 = dx * dx + dy * dy
+        if (d2 <= rad * rad) {
+          const idx = r * cols + c
+          curH[idx] = Math.max(-1.4, Math.min(1.4, curH[idx] + amplitude * Math.exp(-d2 / 2.2)))
+        }
+      }
+    }
+    hasEnergy = true
+    scheduleFrame()
+  }
+
+  const stepWave = () => {
+    if (!curH || !prevH || !nextH) return 0
+    let maxAbs = 0
+    const damping = 0.92
+    const spread = 0.22
+    for (let r = 1; r < rows - 1; r++) {
+      const rowOff = r * cols
+      for (let c = 1; c < cols - 1; c++) {
+        const i = rowOff + c
+        const lap = curH[i - 1] + curH[i + 1] + curH[i - cols] + curH[i + cols] - 4 * curH[i]
+        const val = (2 * curH[i] - prevH[i] + spread * lap) * damping
+        nextH[i] = val
+        const a = val < 0 ? -val : val
+        if (a > maxAbs) maxAbs = a
+      }
+    }
+    const tmp = prevH
+    prevH = curH
+    curH = nextH
+    nextH = tmp
+    return maxAbs
+  }
+
+  const drawFrame = () => {
+    if (!ctx || !canvas || !curH || !mask || !baseGlyphs) return
+    const cfg = store.get()
+    const scale = ambientScale()
+    ctx.clearRect(0, 0, width, height)
+    if (scale <= 0.001) return
+
+    const dark = isDark()
+    const toneKey = toneKeyOf(cfg, dark)
+    const baseRgb = dark
+      ? (cfg.palette === 'warm' ? '180,174,162' : '146,148,156')
+      : (cfg.palette === 'warm' || cfg.lightPreset === 'alabaster' ? '102,92,78' : '85,102,130')
+    const baseAlpha = ((dark ? 0.095 : 0.105) * scale).toFixed(3)
+
+    ctx.font = '10px Consolas, ui-monospace, monospace'
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+
+    // Pass 1: single batched fillStyle for all quiescent glyphs (1 state change total)
+    ctx.fillStyle = `rgba(${baseRgb},${baseAlpha})`
+    for (let r = 0; r < rows; r++) {
+      const y = r * CELL_H + CELL_H * 0.5
+      const rowOff = r * cols
+      for (let c = 0; c < cols; c++) {
+        const i = rowOff + c
+        if (mask[i] <= 0) continue
+        const w = curH[i]
+        if (w > 0.035 || w < -0.035) continue
+        ctx.fillText(baseGlyphs[i], c * CELL_W + CELL_W * 0.5, y)
+      }
+    }
+
+    // Pass 2: only active wave-excited glyphs get spectral tinting
+    if (!hasEnergy) return
+    glyphTick = (glyphTick + 1) & 255
+    for (let r = 0; r < rows; r++) {
+      const y = r * CELL_H + CELL_H * 0.5
+      const rowOff = r * cols
+      for (let c = 0; c < cols; c++) {
+        const i = rowOff + c
+        const m = mask[i]
+        if (m <= 0) continue
+        const w = curH[i]
+        const mag = w < 0 ? -w : w
+        if (mag <= 0.035) continue
+        const boost = Math.min(1, mag * 2.1)
+        const specRgb = rippleSpectrumColor(0.2 + (c / cols) * 0.5 + w * 0.4, dark, toneKey)
+        const alpha = Math.min(0.62, (0.1 + boost * 0.48 * scale) * m)
+        ctx.fillStyle = `rgba(${specRgb},${alpha.toFixed(2)})`
+        ctx.fillText(rippleGlyphAt(c, r, glyphTick), c * CELL_W + CELL_W * 0.5, y)
+      }
+    }
+  }
+
+  const cancelFrame = () => {
+    if (rafId && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId)
+    rafId = 0
+  }
+
+  const frame = (now) => {
+    rafId = 0
+    if (destroyed || document.hidden || blurred || !isEnabled()) return
+    if (now - lastFrameAt < 33) {
+      rafId = requestAnimationFrame(frame)
+      return
+    }
+    lastFrameAt = now
+    const maxAmp = hasEnergy ? stepWave() : 0
+    drawFrame()
+    if (maxAmp > 0.008) {
+      rafId = requestAnimationFrame(frame)
+    } else {
+      hasEnergy = false
+      drawFrame()
+    }
+  }
+
+  const scheduleFrame = () => {
+    if (destroyed || rafId || document.hidden || blurred || !isEnabled()) return
+    if (typeof requestAnimationFrame === 'function') rafId = requestAnimationFrame(frame)
+  }
+
+  const syncState = () => {
+    if (destroyed) return
+    if (!isEnabled()) {
+      cancelFrame()
+      if (canvas) {
+        canvas.style.display = 'none'
+        if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height)
+      }
+      return
+    }
+    if (!ensureCanvas()) return
+    canvas.style.display = 'block'
+    resize()
+    drawFrame()
+  }
+
+  // Click-only excitation: zero CPU work during normal mouse movement
+  const onPointerDown = (ev) => {
+    if (!isEnabled() || document.hidden || blurred) return
+    injectPulse(ev.clientX, ev.clientY, 1.1)
+  }
+
+  let resizeTimer = 0
+  const onResize = () => {
+    if (!isEnabled()) return
+    if (resizeTimer) clearTimeout(resizeTimer)
+    resizeTimer = setTimeout(() => {
+      resize()
+      drawFrame()
+    }, 180)
+  }
+
+  const onVis = () => {
+    if (document.hidden) cancelFrame()
+    else if (hasEnergy) scheduleFrame()
+  }
+  const onBlur = () => { blurred = true; cancelFrame() }
+  const onFocus = () => { blurred = false; if (hasEnergy) scheduleFrame() }
+
+  document.addEventListener('pointerdown', onPointerDown, { passive: true })
+  window.addEventListener('resize', onResize, { passive: true })
+  document.addEventListener('visibilitychange', onVis)
+  window.addEventListener('blur', onBlur)
+  window.addEventListener('focus', onFocus)
+
+  const unsub = store.subscribe(syncState)
+  syncState()
+
+  return {
+    sync: syncState,
+    dispose() {
+      destroyed = true
+      cancelFrame()
+      if (resizeTimer) clearTimeout(resizeTimer)
+      unsub()
+      document.removeEventListener('pointerdown', onPointerDown)
+      window.removeEventListener('resize', onResize)
+      document.removeEventListener('visibilitychange', onVis)
+      window.removeEventListener('blur', onBlur)
+      window.removeEventListener('focus', onFocus)
+      if (canvas && canvas.parentNode) canvas.parentNode.removeChild(canvas)
+      canvas = null
+      ctx = null
+      curH = prevH = nextH = mask = baseGlyphs = null
+    },
+  }
+}
+
+    // === src/client/features/prism-rim.js ===
+/**
+ * Phase 2 — Wave P3 Zero-Thrash Pointer-Proximity Prism Rim (`#dsh-prism-rim-overlay`)
+ *
+ * Optimized for DeepSeek Harness (v1.0.1, GPL-3.0-only):
+ * - Persistent dpr=1 viewport canvas (never thrashes GPU texture with width=0).
+ * - Targets strictly DSH composer (`[class*="_seat"]`) + open menus/dialogs (<= 6 boxes).
+ * - Rects cached for 1800ms and refreshed off hot path on debounced scroll/resize.
+ */
+
+const RIM_OVERLAY_ID = 'dsh-prism-rim-overlay'
+
+const RIM_PALETTES = Object.freeze({
+  default: Object.freeze({
+    dark: [[0, 'rgba(255,255,255,0.90)'], [0.26, '#4285F4'], [0.54, '#9B72CB'], [0.80, '#EA4335'], [1, 'rgba(251,188,4,0)']],
+    light: [[0, '#2563EB'], [0.35, '#7C3AED'], [0.70, '#EA4335'], [1, 'rgba(217,119,6,0)']],
+  }),
+  warm: Object.freeze({
+    dark: [[0, 'rgba(255,246,238,0.88)'], [0.30, '#F6BD60'], [0.62, '#D97757'], [1, 'rgba(217,119,87,0)']],
+    light: [[0, '#9A3412'], [0.38, '#C25934'], [0.74, '#D97757'], [1, 'rgba(217,119,6,0)']],
+  }),
+  cobalt: Object.freeze({
+    dark: [[0, 'rgba(240,249,255,0.90)'], [0.30, '#7CE2FF'], [0.65, '#4285F4'], [1, 'rgba(27,73,178,0)']],
+    light: [[0, '#1D4ED8'], [0.40, '#2563EB'], [0.75, '#0284C7'], [1, 'rgba(56,189,248,0)']],
+  }),
+  iris: Object.freeze({
+    dark: [[0, 'rgba(245,243,255,0.90)'], [0.30, '#DDD6FE'], [0.65, '#A58AF8'], [1, 'rgba(109,40,217,0)']],
+    light: [[0, '#5B21B6'], [0.40, '#7C3AED'], [0.75, '#8B5CF6'], [1, 'rgba(168,85,247,0)']],
+  }),
+  amber: Object.freeze({
+    dark: [[0, 'rgba(255,251,235,0.90)'], [0.30, '#FDE68A'], [0.65, '#F2B84B'], [1, 'rgba(217,119,6,0)']],
+    light: [[0, '#92400E'], [0.40, '#B45309'], [0.75, '#D97706'], [1, 'rgba(245,158,11,0)']],
+  }),
+  mono: Object.freeze({
+    dark: [[0, 'rgba(248,250,252,0.85)'], [0.35, '#E2E8F0'], [0.70, '#94A3B8'], [1, 'rgba(100,116,139,0)']],
+    light: [[0, '#1E293B'], [0.40, '#334155'], [0.75, '#64748B'], [1, 'rgba(148,163,184,0)']],
+  }),
+})
+
+function drawRoundedRectPath(ctx, x, y, w, h, r) {
+  const rad = Math.max(0, Math.min(r, w * 0.5, h * 0.5))
+  ctx.beginPath()
+  ctx.moveTo(x + rad, y)
+  ctx.arcTo(x + w, y, x + w, y + h, rad)
+  ctx.arcTo(x + w, y + h, x, y + h, rad)
+  ctx.arcTo(x, y + h, x, y, rad)
+  ctx.arcTo(x, y, x + w, y, rad)
+  ctx.closePath()
+}
+
+function createPrismRimController(store) {
+  if (typeof document === 'undefined' || !document.body) {
+    return { dispose() {} }
+  }
+
+  let canvas = null
+  let ctx = null
+  let width = 0
+  let height = 0
+  let rafId = 0
+  let idleTimer = 0
+  let destroyed = false
+  let blurred = false
+  let hasDrawn = false
+  let ptrX = -9999
+  let ptrY = -9999
+  let lastDrawX = -9999
+  let lastDrawY = -9999
+  let boxesCache = []
+  let boxesCacheAt = 0
+
+  const reducedMotion = () => {
+    try {
+      return Boolean(typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+    } catch {
+      return false
+    }
+  }
+
+  const isDark = () => Boolean(document.body && document.body.hasAttribute('data-ds-dark-theme'))
+
+  const isEnabled = () => {
+    const cfg = store.get()
+    if (!cfg.enabled || !cfg.prismRim) return false
+    if (cfg.motionLevel === 'off' || cfg.motionLevel === 'subtle') return false
+    if (cfg.ambientIntensity === '0') return false
+    if (reducedMotion()) return false
+    return true
+  }
+
+  const toneKeyOf = (cfg, dark) => {
+    if (cfg.accentTone && cfg.accentTone !== 'follow') return cfg.accentTone
+    if (cfg.palette === 'warm' || (!dark && cfg.palette === 'obsidian' && cfg.lightPreset === 'alabaster')) return 'warm'
+    return 'default'
+  }
+
+  const ensureCanvas = () => {
+    if (canvas && canvas.isConnected) return Boolean(ctx)
+    const existing = document.getElementById(RIM_OVERLAY_ID)
+    if (existing && existing.parentNode) existing.parentNode.removeChild(existing)
+    canvas = document.createElement('canvas')
+    canvas.id = RIM_OVERLAY_ID
+    canvas.setAttribute('aria-hidden', 'true')
+    document.body.appendChild(canvas)
+    ctx = canvas.getContext ? canvas.getContext('2d', { alpha: true }) : null
+    syncSize()
+    return Boolean(ctx)
+  }
+
+  const syncSize = () => {
+    if (!canvas) return
+    const nextW = Math.max(1, window.innerWidth || 1024)
+    const nextH = Math.max(1, window.innerHeight || 768)
+    if (width !== nextW || height !== nextH) {
+      width = nextW
+      height = nextH
+      canvas.width = width
+      canvas.height = height
+      canvas.style.width = `${width}px`
+      canvas.style.height = `${height}px`
+    }
+  }
+
+  const clearOverlay = () => {
+    if (idleTimer) {
+      clearTimeout(idleTimer)
+      idleTimer = 0
+    }
+    if (hasDrawn && ctx && width > 0 && height > 0) {
+      ctx.clearRect(0, 0, width, height)
+      hasDrawn = false
+    }
+    if (canvas) canvas.style.display = 'none'
+  }
+
+  const collectTargetBoxes = (now) => {
+    if (now - boxesCacheAt < 900 && boxesCache.length > 0) {
+      let allConnected = true
+      for (let i = 0; i < boxesCache.length; i++) {
+        const el = boxesCache[i].el
+        if (!el || !el.isConnected || el.offsetWidth === 0 || el.offsetHeight === 0) {
+          allConnected = false
+          break
+        }
+      }
+      if (allConnected) return boxesCache
+    }
+    boxesCacheAt = now
+    const seen = new Set()
+    const next = []
+
+    const addBox = (el, radius) => {
+      if (!el || seen.has(el) || !el.isConnected || !el.getBoundingClientRect) return
+      seen.add(el)
+      const rect = el.getBoundingClientRect()
+      if (rect.width < 160 || rect.height < 40) return
+      if (rect.bottom < 0 || rect.top > (window.innerHeight || 900)) return
+      next.push({ el, x: rect.left, y: rect.top, w: rect.width, h: rect.height, r: radius })
+    }
+
+    // Only target persistent composer shells — never ephemeral `[role="menu"]` popovers,
+    // which unmount abruptly and would otherwise leave stale ghost borders on the overlay canvas.
+    const seats = document.querySelectorAll('[data-composer-card], [class*="_seat"]')
+    for (let i = 0; i < seats.length && next.length < 4; i++) {
+      addBox(seats[i], 14)
+    }
+
+    boxesCache = next
+    return boxesCache
+  }
+
+  const draw = () => {
+    rafId = 0
+    if (destroyed || document.hidden || blurred || !isEnabled() || ptrX < -1000) {
+      clearOverlay()
+      return
+    }
+    // Yield frame budget completely while the interactive model picker popover is open
+    if ((typeof window !== 'undefined' && window.__dshPrismModelMenuOpen) || document.querySelector('[data-op-mp-enhanced="1"]')) {
+      clearOverlay()
+      return
+    }
+    if (!ensureCanvas()) return
+
+    const now = typeof performance !== 'undefined' ? performance.now() : Date.now()
+    const boxes = collectTargetBoxes(now)
+    if (boxes.length === 0) {
+      clearOverlay()
+      return
+    }
+
+    const cfg = store.get()
+    const dark = isDark()
+    const amb = (Number(cfg.ambientIntensity) || 100) / 100
+    const toneKey = toneKeyOf(cfg, dark)
+    const stops = (RIM_PALETTES[toneKey] || RIM_PALETTES.default)[dark ? 'dark' : 'light']
+    const reach = 130
+
+    let anyLit = false
+    for (let i = 0; i < boxes.length; i++) {
+      const b = boxes[i]
+      const cx = Math.max(b.x, Math.min(ptrX, b.x + b.w))
+      const cy = Math.max(b.y, Math.min(ptrY, b.y + b.h))
+      if (Math.hypot(ptrX - cx, ptrY - cy) <= reach) {
+        anyLit = true
+        break
+      }
+    }
+
+    if (!anyLit) {
+      clearOverlay()
+      return
+    }
+
+    canvas.style.display = 'block'
+    ctx.clearRect(0, 0, width, height)
+    hasDrawn = true
+    lastDrawX = ptrX
+    lastDrawY = ptrY
+
+    for (let i = 0; i < boxes.length; i++) {
+      const b = boxes[i]
+      const cx = Math.max(b.x, Math.min(ptrX, b.x + b.w))
+      const cy = Math.max(b.y, Math.min(ptrY, b.y + b.h))
+      const dist = Math.hypot(ptrX - cx, ptrY - cy)
+      if (dist > reach) continue
+      const strength = Math.pow(1 - dist / reach, 1.5) * amb * (dark ? 0.85 : 0.65)
+      if (strength < 0.025) continue
+
+      const grad = ctx.createRadialGradient(ptrX, ptrY, 0, ptrX, ptrY, reach)
+      for (let s = 0; s < stops.length; s++) grad.addColorStop(stops[s][0], stops[s][1])
+      ctx.save()
+      ctx.globalAlpha = strength
+      ctx.strokeStyle = grad
+      ctx.lineWidth = 1.5
+      drawRoundedRectPath(ctx, b.x + 0.75, b.y + 0.75, b.w - 1.5, b.h - 1.5, b.r)
+      ctx.stroke()
+      ctx.restore()
+    }
+
+    if (idleTimer) clearTimeout(idleTimer)
+    idleTimer = setTimeout(clearOverlay, 600)
+  }
+
+  const scheduleDraw = () => {
+    if (destroyed || rafId || document.hidden || blurred || !isEnabled()) return
+    if (typeof requestAnimationFrame === 'function') rafId = requestAnimationFrame(draw)
+  }
+
+  const invalidateCache = () => {
+    boxesCacheAt = 0
+    boxesCache = []
+  }
+
+  const invalidateAndClear = () => {
+    invalidateCache()
+    clearOverlay()
+  }
+
+  const onPointerMove = (ev) => {
+    if (typeof window !== 'undefined' && window.__dshPrismModelMenuOpen) {
+      if (hasDrawn) clearOverlay()
+      return
+    }
+    const dx = ev.clientX - lastDrawX
+    const dy = ev.clientY - lastDrawY
+    if (dx * dx + dy * dy < 4) return
+    ptrX = ev.clientX
+    ptrY = ev.clientY
+    scheduleDraw()
+  }
+
+  const onPointerLeave = () => {
+    ptrX = -9999
+    ptrY = -9999
+    clearOverlay()
+  }
+
+  const onResize = () => { syncSize(); invalidateCache() }
+  const onBlur = () => { blurred = true; clearOverlay() }
+  const onFocus = () => { blurred = false }
+  const onVis = () => { if (document.hidden) clearOverlay() }
+
+  document.addEventListener('pointermove', onPointerMove, { passive: true })
+  document.addEventListener('pointerdown', invalidateAndClear, { passive: true })
+  document.addEventListener('pointerleave', onPointerLeave, { passive: true })
+  document.addEventListener('pointercancel', onPointerLeave, { passive: true })
+  if (document.documentElement) {
+    document.documentElement.addEventListener('mouseleave', onPointerLeave, { passive: true })
+  }
+  document.addEventListener('keydown', invalidateAndClear, { passive: true })
+  window.addEventListener('scroll', invalidateAndClear, { capture: true, passive: true })
+  window.addEventListener('resize', onResize, { passive: true })
+  window.addEventListener('blur', onBlur)
+  window.addEventListener('focus', onFocus)
+  document.addEventListener('visibilitychange', onVis)
+
+  const unsub = store.subscribe(() => {
+    invalidateCache()
+    if (!isEnabled()) clearOverlay()
+  })
+
+  return {
+    dispose() {
+      destroyed = true
+      unsub()
+      if (rafId && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId)
+      rafId = 0
+      clearOverlay()
+      document.removeEventListener('pointermove', onPointerMove)
+      document.removeEventListener('pointerdown', invalidateAndClear)
+      document.removeEventListener('pointerleave', onPointerLeave)
+      document.removeEventListener('pointercancel', onPointerLeave)
+      if (document.documentElement) {
+        document.documentElement.removeEventListener('mouseleave', onPointerLeave)
+      }
+      document.removeEventListener('keydown', invalidateAndClear)
+      window.removeEventListener('scroll', invalidateAndClear, true)
+      window.removeEventListener('resize', onResize)
+      window.removeEventListener('blur', onBlur)
+      window.removeEventListener('focus', onFocus)
+      document.removeEventListener('visibilitychange', onVis)
+      if (canvas && canvas.parentNode) canvas.parentNode.removeChild(canvas)
+      canvas = null
+      ctx = null
+      boxesCache = []
+    },
+  }
+}
+
+    // === src/client/features/smooth-caret.js ===
+/**
+ * Phase 2 — FastDOM Smooth Typing Caret (`#dsh-prism-caret`)
+ *
+ * Adapted for DeepSeek Harness from Obsidian Prism's `smooth-caret.js`
+ * (GPL-3.0-only, 2026-12-04). Supports BOTH `<textarea>` (via cached offscreen
+ * mirror measurement) and `[contenteditable="true"]` editors (via Selection
+ * Range rects). Separates measure/mutate into rAF, glides smoothly via GPU
+ * `translate3d`, and restores native caret instantaneously on blur or dispose.
+ */
+
+const CARET_ID = 'dsh-prism-caret'
+const CARET_HOST_ATTR = 'data-dsh-prism-caret-active'
+const MIRROR_STYLES = [
+  'boxSizing', 'width', 'overflowX', 'overflowY', 'borderTopWidth', 'borderRightWidth',
+  'borderBottomWidth', 'borderLeftWidth', 'paddingTop', 'paddingRight', 'paddingBottom',
+  'paddingLeft', 'fontStyle', 'fontVariant', 'fontWeight', 'fontStretch', 'fontSize',
+  'lineHeight', 'fontFamily', 'textAlign', 'textTransform', 'textIndent', 'letterSpacing',
+  'wordSpacing', 'tabSize', 'whiteSpace', 'wordWrap', 'overflowWrap',
+]
+
+function createSmoothCaretController(store) {
+  if (typeof document === 'undefined' || !document.body) {
+    return { dispose() {} }
+  }
+
+  let caretEl = null
+  let mirrorEl = null
+  let activeEditor = null
+  let rafId = 0
+  let blinkTimer = 0
+  let destroyed = false
+  let pendingTyping = false
+
+  const reducedMotion = () => {
+    try {
+      return Boolean(typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+    } catch {
+      return false
+    }
+  }
+
+  const isEnabled = () => {
+    const cfg = store.get()
+    return Boolean(cfg.enabled && cfg.smoothCaret && cfg.motionLevel !== 'off' && !reducedMotion())
+  }
+
+  const isSupportedEditor = (el) => {
+    if (!el || el.nodeType !== 1) return false
+    if (el.tagName === 'TEXTAREA' && !el.readOnly && !el.disabled) return true
+    if (el.isContentEditable) return true
+    return false
+  }
+
+  const ensureCaret = () => {
+    if (caretEl && caretEl.isConnected) return caretEl
+    const existing = document.getElementById(CARET_ID)
+    if (existing && existing.parentNode) existing.parentNode.removeChild(existing)
+    caretEl = document.createElement('div')
+    caretEl.id = CARET_ID
+    caretEl.setAttribute('aria-hidden', 'true')
+    caretEl.setAttribute('data-visible', '0')
+    document.body.appendChild(caretEl)
+    return caretEl
+  }
+
+  const ensureMirror = () => {
+    if (mirrorEl && mirrorEl.isConnected) return mirrorEl
+    mirrorEl = document.createElement('div')
+    mirrorEl.setAttribute('aria-hidden', 'true')
+    const s = mirrorEl.style
+    s.position = 'fixed'
+    s.top = '-9999px'
+    s.left = '-9999px'
+    s.visibility = 'hidden'
+    s.pointerEvents = 'none'
+    s.whiteSpace = 'pre-wrap'
+    s.wordWrap = 'break-word'
+    document.body.appendChild(mirrorEl)
+    return mirrorEl
+  }
+
+  const releaseActiveEditor = () => {
+    if (activeEditor) {
+      try { activeEditor.removeAttribute(CARET_HOST_ATTR) } catch { /* ignore */ }
+      activeEditor = null
+    }
+    if (caretEl) {
+      caretEl.setAttribute('data-visible', '0')
+      caretEl.setAttribute('data-typing', '0')
+    }
+  }
+
+  const measureTextareaCaret = (ta) => {
+    if (ta.selectionStart !== ta.selectionEnd) return null
+    const pos = ta.selectionStart ?? 0
+    const rect = ta.getBoundingClientRect()
+    if (rect.width <= 0 || rect.height <= 0) return null
+
+    const cs = getComputedStyle(ta)
+    const mirror = ensureMirror()
+    for (let i = 0; i < MIRROR_STYLES.length; i++) {
+      const prop = MIRROR_STYLES[i]
+      mirror.style[prop] = cs[prop]
+    }
+    mirror.style.width = `${ta.clientWidth}px`
+
+    while (mirror.firstChild) mirror.removeChild(mirror.firstChild)
+    const before = ta.value.slice(0, pos)
+    mirror.appendChild(document.createTextNode(before))
+    const marker = document.createElement('span')
+    marker.textContent = '\u200b'
+    mirror.appendChild(marker)
+
+    const fontSize = parseFloat(cs.fontSize) || 14
+    const caretH = Math.max(15, Math.min(24, Math.round(fontSize * 1.28)))
+    const left = rect.left + marker.offsetLeft - ta.scrollLeft + (parseFloat(cs.borderLeftWidth) || 0)
+    const top = rect.top + marker.offsetTop - ta.scrollTop + (parseFloat(cs.borderTopWidth) || 0)
+
+    if (top < rect.top - 4 || top + caretH > rect.bottom + 6) return null
+    return { left, top, height: caretH }
+  }
+
+  const measureContentEditableCaret = (ed) => {
+    const sel = window.getSelection ? window.getSelection() : null
+    if (!sel || sel.rangeCount === 0 || !sel.isCollapsed) return null
+    if (!ed.contains(sel.anchorNode)) return null
+    const range = sel.getRangeAt(0).cloneRange()
+    range.collapse(true)
+    const rects = range.getClientRects()
+    const r = rects && rects.length ? rects[rects.length - 1] : range.getBoundingClientRect()
+    const edRect = ed.getBoundingClientRect()
+    if (!r || (r.left === 0 && r.top === 0 && r.height === 0)) {
+      const cs = getComputedStyle(ed)
+      const fs = parseFloat(cs.fontSize) || 14
+      const h = Math.max(15, Math.min(24, Math.round(fs * 1.28)))
+      return {
+        left: edRect.left + (parseFloat(cs.paddingLeft) || 8),
+        top: edRect.top + (parseFloat(cs.paddingTop) || 8),
+        height: h,
+      }
+    }
+    const h = Math.max(15, Math.min(24, Math.round(r.height || 18)))
+    if (r.top < edRect.top - 4 || r.top + h > edRect.bottom + 6) return null
+    return { left: r.left, top: r.top, height: h }
+  }
+
+  const syncNow = () => {
+    rafId = 0
+    if (destroyed || !isEnabled()) {
+      releaseActiveEditor()
+      return
+    }
+    const focused = document.activeElement
+    if (!isSupportedEditor(focused)) {
+      releaseActiveEditor()
+      return
+    }
+
+    const box = focused.tagName === 'TEXTAREA'
+      ? measureTextareaCaret(focused)
+      : measureContentEditableCaret(focused)
+
+    if (!box) {
+      releaseActiveEditor()
+      return
+    }
+
+    if (activeEditor && activeEditor !== focused) {
+      try { activeEditor.removeAttribute(CARET_HOST_ATTR) } catch { /* ignore */ }
+    }
+    activeEditor = focused
+    activeEditor.setAttribute(CARET_HOST_ATTR, '1')
+
+    const node = ensureCaret()
+    node.style.transform = `translate3d(${Math.round(box.left)}px, ${Math.round(box.top)}px, 0)`
+    node.style.height = `${box.height}px`
+    node.setAttribute('data-visible', '1')
+
+    if (pendingTyping) {
+      pendingTyping = false
+      node.setAttribute('data-typing', '1')
+      if (blinkTimer) clearTimeout(blinkTimer)
+      blinkTimer = setTimeout(() => {
+        if (caretEl) caretEl.setAttribute('data-typing', '0')
+      }, 480)
+    }
+  }
+
+  const schedule = (typing = false) => {
+    if (destroyed) return
+    if (typing) pendingTyping = true
+    if (!rafId && typeof requestAnimationFrame === 'function') {
+      rafId = requestAnimationFrame(syncNow)
+    }
+  }
+
+  const onInput = () => schedule(true)
+  const onKey = () => schedule(true)
+  const onSelection = () => {
+    if (typeof window !== 'undefined' && window.__dshPrismModelMenuOpen) return
+    schedule(false)
+  }
+  const onFocusOut = () => {
+    setTimeout(() => {
+      if (!isSupportedEditor(document.activeElement)) releaseActiveEditor()
+    }, 0)
+  }
+
+  document.addEventListener('input', onInput, true)
+  document.addEventListener('keydown', onKey, true)
+  document.addEventListener('keyup', onSelection, true)
+  document.addEventListener('pointerup', onSelection, true)
+  document.addEventListener('selectionchange', onSelection)
+  document.addEventListener('focusin', onSelection, true)
+  document.addEventListener('focusout', onFocusOut, true)
+  window.addEventListener('scroll', onSelection, { capture: true, passive: true })
+  window.addEventListener('resize', onSelection, { passive: true })
+
+  const unsub = store.subscribe(() => {
+    if (!isEnabled()) releaseActiveEditor()
+    else schedule(false)
+  })
+
+  return {
+    dispose() {
+      destroyed = true
+      unsub()
+      if (rafId && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId)
+      if (blinkTimer) clearTimeout(blinkTimer)
+      rafId = 0
+      blinkTimer = 0
+      releaseActiveEditor()
+      document.removeEventListener('input', onInput, true)
+      document.removeEventListener('keydown', onKey, true)
+      document.removeEventListener('keyup', onSelection, true)
+      document.removeEventListener('pointerup', onSelection, true)
+      document.removeEventListener('selectionchange', onSelection)
+      document.removeEventListener('focusin', onSelection, true)
+      document.removeEventListener('focusout', onFocusOut, true)
+      window.removeEventListener('scroll', onSelection, true)
+      window.removeEventListener('resize', onSelection)
+      if (caretEl && caretEl.parentNode) caretEl.parentNode.removeChild(caretEl)
+      if (mirrorEl && mirrorEl.parentNode) mirrorEl.parentNode.removeChild(mirrorEl)
+      caretEl = null
+      mirrorEl = null
+    },
+  }
+}
+
+    // === src/client/features/wallpaper.js ===
+/**
+ * Phase 3 — Custom Static & Video Wallpaper Controller (`#dsh-prism-wallpaper-layer`)
+ *
+ * Supports local JPG/PNG/WebP/GIF/AVIF images and MP4/WebM videos stored in
+ * browser IndexedDB (`dsh_obsidian_prism_media`) with automatic fallback to
+ * host-served `/api/dsh-obsidian-prism/wallpapers`. Pauses video at 0fps on
+ * tab hide / window blur / prefers-reduced-motion and auto-yields ripple canvas.
+ *
+ * Authored for DeepSeek Harness on 2026-12-04 (GPL-3.0-only).
+ * Upstream inspiration: Obsidian Prism Wallpaper Beta (`Ch7`).
+ */
+
+const WP_LAYER_ID = 'dsh-prism-wallpaper-layer'
+const WP_DB_NAME = 'dsh_obsidian_prism_media'
+const WP_STORE_NAME = 'wallpapers'
+const WP_RECORD_KEY = 'active'
+const WP_ALLOWED_EXT_RE = /\.(?:jpe?g|png|webp|gif|avif|mp4|webm)$/i
+const WP_VIDEO_EXT_RE = /\.(?:mp4|webm)$/i
+
+function openWallpaperDb() {
+  return new Promise((resolve, reject) => {
+    if (typeof indexedDB === 'undefined') {
+      reject(new Error('IndexedDB unavailable'))
+      return
+    }
+    const req = indexedDB.open(WP_DB_NAME, 1)
+    req.onupgradeneeded = () => {
+      const db = req.result
+      if (!db.objectStoreNames.contains(WP_STORE_NAME)) {
+        db.createObjectStore(WP_STORE_NAME)
+      }
+    }
+    req.onsuccess = () => resolve(req.result)
+    req.onerror = () => reject(req.error || new Error('Failed to open media DB'))
+  })
+}
+
+async function idbGetActive() {
+  const db = await openWallpaperDb()
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(WP_STORE_NAME, 'readonly')
+    const req = tx.objectStore(WP_STORE_NAME).get(WP_RECORD_KEY)
+    req.onsuccess = () => resolve(req.result || null)
+    req.onerror = () => reject(req.error)
+  })
+}
+
+async function idbPutActive(record) {
+  const db = await openWallpaperDb()
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(WP_STORE_NAME, 'readwrite')
+    tx.objectStore(WP_STORE_NAME).put(record, WP_RECORD_KEY)
+    tx.oncomplete = () => resolve()
+    tx.onerror = () => reject(tx.error)
+  })
+}
+
+async function idbDeleteActive() {
+  const db = await openWallpaperDb()
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(WP_STORE_NAME, 'readwrite')
+    tx.objectStore(WP_STORE_NAME).delete(WP_RECORD_KEY)
+    tx.oncomplete = () => resolve()
+    tx.onerror = () => reject(tx.error)
+  })
+}
+
+function createWallpaperController(store) {
+  if (typeof document === 'undefined' || !document.body) {
+    return {
+      async setFile() { return false },
+      async clearMedia() {},
+      getMeta() { return null },
+      dispose() {},
+    }
+  }
+
+  let layer = null
+  let mediaEl = null
+  let scrimEl = null
+  let currentObjectUrl = null
+  let currentMeta = null
+  let destroyed = false
+  let blurred = false
+
+  const reducedMotion = () => {
+    try {
+      return Boolean(typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+    } catch {
+      return false
+    }
+  }
+
+  const revokeUrl = () => {
+    if (currentObjectUrl && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
+      try { URL.revokeObjectURL(currentObjectUrl) } catch { /* ignore */ }
+    }
+    currentObjectUrl = null
+  }
+
+  const syncPlayback = () => {
+    if (!mediaEl || mediaEl.tagName !== 'VIDEO') return
+    const cfg = store.get()
+    const shouldPlay = cfg.enabled && cfg.wallpaperEnabled && !document.hidden && !blurred && !reducedMotion()
+    try {
+      if (shouldPlay) {
+        const p = mediaEl.play()
+        if (p && typeof p.catch === 'function') p.catch(() => {})
+      } else {
+        mediaEl.pause()
+      }
+    } catch {
+      // ignore autoplay restriction
+    }
+  }
+
+  const applyVisualVars = () => {
+    const cfg = store.get()
+    const root = document.documentElement
+    const active = Boolean(cfg.enabled && cfg.wallpaperEnabled && currentMeta)
+    if (root) {
+      if (active) root.setAttribute('data-dsh-prism-wallpaper', 'on')
+      else root.removeAttribute('data-dsh-prism-wallpaper')
+      root.style.setProperty('--op-wp-opacity', String((cfg.wallpaperOpacity || 45) / 100))
+      root.style.setProperty('--op-wp-blur', `${cfg.wallpaperBlur || 0}px`)
+      root.style.setProperty('--op-wp-scrim', String((cfg.wallpaperScrim || 35) / 100))
+      root.style.setProperty('--op-wp-conv-overlay', String((cfg.wallpaperConvOverlay || 40) / 100))
+    }
+    if (layer) {
+      layer.style.display = active ? 'block' : 'none'
+    }
+    syncPlayback()
+  }
+
+  const ensureLayer = () => {
+    if (layer && layer.isConnected) return
+    const existing = document.getElementById(WP_LAYER_ID)
+    if (existing && existing.parentNode) existing.parentNode.removeChild(existing)
+    layer = document.createElement('div')
+    layer.id = WP_LAYER_ID
+    layer.setAttribute('aria-hidden', 'true')
+    scrimEl = document.createElement('div')
+    scrimEl.className = 'op-wp-scrim'
+    layer.appendChild(scrimEl)
+    document.body.insertBefore(layer, document.body.firstChild)
+  }
+
+  const mountMedia = (src, kind, name) => {
+    if (destroyed) return
+    ensureLayer()
+    if (mediaEl && mediaEl.parentNode) {
+      if (mediaEl.tagName === 'VIDEO') {
+        try { mediaEl.pause() } catch { /* ignore */ }
+      }
+      mediaEl.parentNode.removeChild(mediaEl)
+      mediaEl = null
+    }
+    if (kind === 'video') {
+      const v = document.createElement('video')
+      v.className = 'op-wp-media'
+      v.src = src
+      v.muted = true
+      v.loop = true
+      v.playsInline = true
+      v.preload = 'auto'
+      mediaEl = v
+    } else {
+      const img = document.createElement('img')
+      img.className = 'op-wp-media'
+      img.alt = ''
+      img.decoding = 'async'
+      img.src = src
+      mediaEl = img
+    }
+    layer.insertBefore(mediaEl, scrimEl)
+    currentMeta = { kind, name: name || 'wallpaper' }
+    applyVisualVars()
+  }
+
+  const hydrateFromStorage = async () => {
+    try {
+      const rec = await idbGetActive()
+      if (destroyed) return
+      if (rec && rec.blob) {
+        revokeUrl()
+        currentObjectUrl = URL.createObjectURL(rec.blob)
+        mountMedia(currentObjectUrl, rec.kind || 'image', rec.name)
+        return
+      }
+    } catch {
+      // IndexedDB absent or empty; try optional host folder route.
+    }
+
+    if (typeof fetch !== 'function') return
+    try {
+      const resp = await fetch('/api/dsh-obsidian-prism/wallpapers', { cache: 'no-store' })
+      if (!resp.ok || destroyed) return
+      const data = await resp.json()
+      const first = data && Array.isArray(data.items) ? data.items[0] : null
+      if (first && first.url) {
+        mountMedia(first.url, first.kind || 'image', first.name)
+      }
+    } catch {
+      // No host wallpaper folder configured; stay silent.
+    }
+  }
+
+  const setFile = async (file) => {
+    if (!file || typeof file.name !== 'string') return false
+    const isVideo = (file.type && file.type.startsWith('video/')) || WP_VIDEO_EXT_RE.test(file.name)
+    const isAllowed = (file.type && (file.type.startsWith('image/') || file.type.startsWith('video/'))) || WP_ALLOWED_EXT_RE.test(file.name)
+    if (!isAllowed) return false
+    const kind = isVideo ? 'video' : 'image'
+    try {
+      await idbPutActive({ blob: file, kind, name: file.name, savedAt: Date.now() })
+    } catch {
+      // Still allow session-only preview even if IndexedDB is blocked
+    }
+    revokeUrl()
+    currentObjectUrl = URL.createObjectURL(file)
+    mountMedia(currentObjectUrl, kind, file.name)
+    store.update({ wallpaperEnabled: true })
+    return true
+  }
+
+  const clearMedia = async () => {
+    try { await idbDeleteActive() } catch { /* ignore */ }
+    revokeUrl()
+    currentMeta = null
+    if (mediaEl && mediaEl.parentNode) {
+      if (mediaEl.tagName === 'VIDEO') {
+        try { mediaEl.pause() } catch { /* ignore */ }
+      }
+      mediaEl.parentNode.removeChild(mediaEl)
+      mediaEl = null
+    }
+    store.update({ wallpaperEnabled: false })
+    applyVisualVars()
+  }
+
+  const onVis = () => syncPlayback()
+  const onBlur = () => { blurred = true; syncPlayback() }
+  const onFocus = () => { blurred = false; syncPlayback() }
+
+  document.addEventListener('visibilitychange', onVis)
+  window.addEventListener('blur', onBlur)
+  window.addEventListener('focus', onFocus)
+
+  const unsub = store.subscribe(() => {
+    const cfg = store.get()
+    if (cfg.enabled && cfg.wallpaperEnabled && !currentMeta) {
+      void hydrateFromStorage()
+    }
+    applyVisualVars()
+  })
+
+  if (store.get().wallpaperEnabled) {
+    void hydrateFromStorage()
+  }
+  applyVisualVars()
+
+  return {
+    setFile,
+    clearMedia,
+    getMeta: () => currentMeta,
+    dispose() {
+      destroyed = true
+      unsub()
+      document.removeEventListener('visibilitychange', onVis)
+      window.removeEventListener('blur', onBlur)
+      window.removeEventListener('focus', onFocus)
+      revokeUrl()
+      if (layer && layer.parentNode) layer.parentNode.removeChild(layer)
+      layer = null
+      mediaEl = null
+      scrimEl = null
+      currentMeta = null
+      if (document.documentElement) {
+        document.documentElement.removeAttribute('data-dsh-prism-wallpaper')
+      }
+    },
+  }
+}
+
+    // === src/client/features/pixel-mascots.js ===
+/**
+ * Phase 4 — Free-Floating Pixel Mascots & `dsh-pet` Coexistence (`#dsh-prism-mascot-stage`)
+ *
+ * v1.0.2 (GPL-3.0-only):
+ * - Auto-detects `PC2005-cloud/dsh-pet` via Cordis client service `ctx.get('petApi7340')`
+ *   (zero network) and yields cleanly without adding any bounding/constraint box.
+ * - Defaults to `mascot: 'off'` so `dsh-pet` works seamlessly out of the box.
+ * - When built-in pixel mascots (`deepy` / `crab` / `quad`) are turned on, they float
+ *   freely with ZERO constraint box and can be dragged anywhere on screen (position persisted).
+ */
+
+const MASCOT_STAGE_ID = 'dsh-prism-mascot-stage'
+const MASCOT_POS_KEY = 'dsh.obsidianPrism.mascotPos.v1'
+const MASCOT_PX = 2.5
+const MASCOT_SPRITE_W = 16
+const MASCOT_SPRITE_H = 10
+
+const MASCOT_PALETTES = Object.freeze({
+  deepy: Object.freeze({ '#': '#4e6fff', s: '#3450cf', o: '#141413', U: '#e5f0ff', X: '#38bdf8' }),
+  crab: Object.freeze({ '#': '#d97757', s: '#bf684c', o: '#141413', U: '#f1cbbb', X: '#f6bd60' }),
+  cat: Object.freeze({ '#': '#947fd6', s: '#735eb5', o: '#141413', U: '#d9cff6', X: '#cfe3ee' }),
+  dragon: Object.freeze({ '#': '#d7dfef', s: '#95a1c2', o: '#1e1936', U: '#edf1fc', X: '#818ab2' }),
+})
+
+const MASCOT_SPRITES = Object.freeze({
+  deepy: Object.freeze({
+    open: [
+      '.......XX.......',
+      '.....X....X.....',
+      '...##########...',
+      '..############..',
+      '.###o######o###.',
+      '.###o######o###.',
+      '################',
+      '.##UUUUUUUUUU##.',
+      '..ssUUUUUUUUss..',
+      '....ssssssss....',
+    ],
+    blink: [
+      '................',
+      '................',
+      '...##########...',
+      '..############..',
+      '.##############.',
+      '.##oo######oo##.',
+      '################',
+      '.##UUUUUUUUUU##.',
+      '..ssUUUUUUUUss..',
+      '....ssssssss....',
+    ],
+    spout: [
+      '.....X.XX.X.....',
+      '......XXXX......',
+      '...##########...',
+      '..############..',
+      '.###o######o###.',
+      '.###o######o###.',
+      '################',
+      '.##UUUUUUUUUU##.',
+      '..ssUUUUUUUUss..',
+      '....ssssssss....',
+    ],
+  }),
+  crab: Object.freeze({
+    open: [
+      '..############..',
+      '..############..',
+      '..##o######o##..',
+      '..##o######o##..',
+      '..############..',
+      '################',
+      '################',
+      '..ss########ss..',
+      '...s.s....s.s...',
+      '...s.s....s.s...',
+    ],
+    blink: [
+      '..############..',
+      '..############..',
+      '..############..',
+      '..##oo####oo##..',
+      '..############..',
+      '################',
+      '################',
+      '..ss########ss..',
+      '...s.s....s.s...',
+      '...s.s....s.s...',
+    ],
+  }),
+  cat: Object.freeze({
+    open: [
+      '..##........##..',
+      '..####....####..',
+      '..############..',
+      '..##o######o##..',
+      '..##o##UU##o##..',
+      '..############..',
+      '.###UUUUUUUU###.',
+      '..ss########ss..',
+      '...s.s....s.s...',
+      '...s.s....s.s...',
+    ],
+    blink: [
+      '..##........##..',
+      '..####....####..',
+      '..############..',
+      '..############..',
+      '..##oo#UU#oo##..',
+      '..############..',
+      '.###UUUUUUUU###.',
+      '..ss########ss..',
+      '...s.s....s.s...',
+      '...s.s....s.s...',
+    ],
+  }),
+  dragon: Object.freeze({
+    open: [
+      '..XX........XX..',
+      '..####....####..',
+      '.##############.',
+      '..##o######o##..',
+      '..##o######o##..',
+      'X.############.X',
+      'XX#UUUUUUUUUU#XX',
+      '..ss########ss..',
+      '...s.s....s.s...',
+      '...s.s....s.s...',
+    ],
+    blink: [
+      '..XX........XX..',
+      '..####....####..',
+      '.##############.',
+      '..############..',
+      '..##oo####oo##..',
+      'X.############.X',
+      'XX#UUUUUUUUUU#XX',
+      '..ss########ss..',
+      '...s.s....s.s...',
+      '...s.s....s.s...',
+    ],
+  }),
+})
+
+function getMascotRoster(mode) {
+  if (mode === 'deepy') return ['deepy']
+  if (mode === 'crab') return ['crab', 'cat']
+  if (mode === 'quad') return ['deepy', 'crab', 'cat', 'dragon']
+  return []
+}
+
+function detectDshPetService(ctx) {
+  try {
+    if (ctx && typeof ctx.get === 'function' && ctx.get('petApi7340')) return true
+  } catch {
+    // ignore Cordis lookup errors
+  }
+  try {
+    if (typeof document !== 'undefined' && document.querySelector('[id*="dsh-pet"], [data-dsh-pet]')) return true
+  } catch {
+    // ignore DOM lookup errors
+  }
+  return false
+}
+
+function loadSavedPos() {
+  try {
+    const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(MASCOT_POS_KEY) : null
+    if (!raw) return null
+    const p = JSON.parse(raw)
+    if (p && Number.isFinite(p.x) && Number.isFinite(p.y)) return { x: p.x, y: p.y }
+  } catch {
+    // ignore
+  }
+  return null
+}
+
+function savePos(x, y) {
+  try {
+    if (typeof localStorage !== 'undefined') localStorage.setItem(MASCOT_POS_KEY, JSON.stringify({ x, y }))
+  } catch {
+    // ignore
+  }
+}
+
+function createPixelMascotsController(store, hostCtx = null) {
+  if (typeof document === 'undefined' || !document.body) {
+    return { isDshPetPresent: () => false, dispose() {} }
+  }
+
+  let stage = null
+  let canvas = null
+  let ctx = null
+  let nextTimer = 0
+  let destroyed = false
+  let blurred = false
+  let tick = 0
+  let lastActivityAt = Date.now()
+  let lastTypingAt = 0
+  let hopUntil = 0
+  let pos = loadSavedPos()
+  let dragging = false
+  let movedDuringDrag = false
+  let dragOffX = 0
+  let dragOffY = 0
+
+  const reducedMotion = () => {
+    try {
+      return Boolean(typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+    } catch {
+      return false
+    }
+  }
+
+  const isDshPetPresent = () => detectDshPetService(hostCtx)
+
+  const isEnabled = () => {
+    const cfg = store.get()
+    if (!cfg.enabled || cfg.mascot === 'off') return false
+    if (isDshPetPresent()) return false
+    return getMascotRoster(cfg.mascot).length > 0
+  }
+
+  const resolveMood = (now) => {
+    if (now < hopUntil) return 'hop'
+    if (now - lastTypingAt < 1100) return 'typing'
+    try {
+      if (document.querySelector('[data-chat-running]')) return 'thinking'
+    } catch { /* ignore */ }
+    if (now - lastActivityAt > 45000) return 'sleeping'
+    return 'idle'
+  }
+
+  const applyPosition = () => {
+    if (!stage) return
+    const w = canvas ? canvas.width : 46
+    const h = canvas ? canvas.height : 33
+    const vw = window.innerWidth || 1280
+    const vh = window.innerHeight || 800
+    if (!pos) {
+      pos = { x: Math.max(12, vw - w - 72), y: Math.max(12, vh - h - 22) }
+    }
+    const clampedX = Math.max(4, Math.min(vw - w - 4, pos.x))
+    const clampedY = Math.max(4, Math.min(vh - h - 4, pos.y))
+    stage.style.left = `${Math.round(clampedX)}px`
+    stage.style.top = `${Math.round(clampedY)}px`
+  }
+
+  const ensureStage = (rosterLen) => {
+    const cellW = Math.round(MASCOT_SPRITE_W * MASCOT_PX)
+    const cellH = Math.round(MASCOT_SPRITE_H * MASCOT_PX)
+    const w = rosterLen * (cellW + 6)
+    const h = cellH + 8
+    if (!stage || !stage.isConnected) {
+      const existing = document.getElementById(MASCOT_STAGE_ID)
+      if (existing && existing.parentNode) existing.parentNode.removeChild(existing)
+      stage = document.createElement('div')
+      stage.id = MASCOT_STAGE_ID
+      stage.setAttribute('role', 'button')
+      stage.setAttribute('aria-label', 'Prism Pixel Mascots (drag freely)')
+
+      stage.addEventListener('pointerdown', (ev) => {
+        if (ev.button !== 0) return
+        dragging = true
+        movedDuringDrag = false
+        const rect = stage.getBoundingClientRect ? stage.getBoundingClientRect() : { left: pos?.x || 0, top: pos?.y || 0 }
+        dragOffX = ev.clientX - rect.left
+        dragOffY = ev.clientY - rect.top
+        if (typeof stage.setPointerCapture === 'function') {
+          try { stage.setPointerCapture(ev.pointerId) } catch { /* ignore */ }
+        }
+      })
+
+      stage.addEventListener('pointermove', (ev) => {
+        if (!dragging) return
+        movedDuringDrag = true
+        pos = { x: ev.clientX - dragOffX, y: ev.clientY - dragOffY }
+        applyPosition()
+      })
+
+      stage.addEventListener('pointerup', () => {
+        if (!dragging) return
+        dragging = false
+        if (movedDuringDrag && pos) {
+          savePos(Math.round(pos.x), Math.round(pos.y))
+        } else {
+          const now = Date.now()
+          lastActivityAt = now
+          hopUntil = now + 720
+          scheduleNext(0)
+        }
+      })
+
+      canvas = document.createElement('canvas')
+      stage.appendChild(canvas)
+      document.body.appendChild(stage)
+      ctx = canvas.getContext ? canvas.getContext('2d') : null
+    }
+    if (canvas && (canvas.width !== w || canvas.height !== h)) {
+      canvas.width = w
+      canvas.height = h
+      canvas.style.width = `${w}px`
+      canvas.style.height = `${h}px`
+    }
+    applyPosition()
+  }
+
+  const drawSprite = (species, xOff, yOff, mood, isBlink) => {
+    const pal = MASCOT_PALETTES[species] || MASCOT_PALETTES.deepy
+    const set = MASCOT_SPRITES[species] || MASCOT_SPRITES.deepy
+    let grid = isBlink ? set.blink : set.open
+    if (species === 'deepy' && (mood === 'thinking' || mood === 'hop') && set.spout && (tick % 4 < 2)) {
+      grid = set.spout
+    }
+    for (let r = 0; r < grid.length; r++) {
+      const row = grid[r]
+      for (let c = 0; c < row.length; c++) {
+        const ch = row[c]
+        if (ch === '.') continue
+        const color = pal[ch]
+        if (!color) continue
+        ctx.fillStyle = color
+        ctx.fillRect(Math.round(xOff + c * MASCOT_PX), Math.round(yOff + r * MASCOT_PX), Math.ceil(MASCOT_PX), Math.ceil(MASCOT_PX))
+      }
+    }
+  }
+
+  const clearTimers = () => {
+    if (nextTimer) { clearTimeout(nextTimer); nextTimer = 0 }
+  }
+
+  const renderAndPlan = () => {
+    nextTimer = 0
+    if (destroyed || document.hidden || blurred || !isEnabled()) return
+    const roster = getMascotRoster(store.get().mascot)
+    ensureStage(roster.length)
+    if (!ctx || !canvas) return
+
+    const now = Date.now()
+    const mood = resolveMood(now)
+    const rm = reducedMotion() || store.get().motionLevel === 'off'
+    const slotW = Math.round(MASCOT_SPRITE_W * MASCOT_PX) + 6
+    const isBlink = mood === 'sleeping' || (mood === 'idle' && (tick % 2 === 1))
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height)
+    for (let i = 0; i < roster.length; i++) {
+      let bob = 0
+      if (!rm) {
+        if (mood === 'hop') bob = -Math.round(Math.abs(Math.sin((tick + i) * 0.9)) * 6)
+        else if (mood === 'typing') bob = (tick + i) % 2 === 0 ? -2 : 0
+        else if (mood === 'thinking') bob = Math.round(Math.sin((tick + i * 2) * 0.5) * 2)
+      }
+      drawSprite(roster[i], i * slotW + 3, 6 + bob, mood, isBlink)
+    }
+
+    tick = (tick + 1) & 1023
+    if (rm) return
+    const delay = (mood === 'hop' || mood === 'typing' || mood === 'thinking')
+      ? 160
+      : (mood === 'sleeping' ? 8000 : (isBlink ? 180 : 3600))
+    nextTimer = setTimeout(renderAndPlan, delay)
+  }
+
+  const scheduleNext = (delayMs = 0) => {
+    clearTimers()
+    if (destroyed || document.hidden || blurred || !isEnabled()) return
+    nextTimer = setTimeout(renderAndPlan, delayMs)
+  }
+
+  const sync = () => {
+    if (destroyed) return
+    if (!isEnabled()) {
+      clearTimers()
+      if (stage) stage.style.display = 'none'
+      return
+    }
+    const roster = getMascotRoster(store.get().mascot)
+    ensureStage(roster.length)
+    if (stage) stage.style.display = 'block'
+    scheduleNext(0)
+  }
+
+  const onInput = () => {
+    const now = Date.now()
+    lastActivityAt = now
+    lastTypingAt = now
+    if (!destroyed && isEnabled()) scheduleNext(0)
+  }
+
+  const onResize = () => { if (stage && isEnabled()) applyPosition() }
+  const onVis = () => { if (document.hidden) clearTimers(); else sync() }
+  const onBlur = () => { blurred = true; clearTimers() }
+  const onFocus = () => { blurred = false; sync() }
+
+  document.addEventListener('input', onInput, true)
+  document.addEventListener('visibilitychange', onVis)
+  window.addEventListener('blur', onBlur)
+  window.addEventListener('focus', onFocus)
+  window.addEventListener('resize', onResize, { passive: true })
+
+  const unsub = store.subscribe(sync)
+  sync()
+
+  return {
+    isDshPetPresent,
+    dispose() {
+      destroyed = true
+      clearTimers()
+      unsub()
+      document.removeEventListener('input', onInput, true)
+      document.removeEventListener('visibilitychange', onVis)
+      window.removeEventListener('blur', onBlur)
+      window.removeEventListener('focus', onFocus)
+      window.removeEventListener('resize', onResize)
+      if (stage && stage.parentNode) stage.parentNode.removeChild(stage)
+      stage = null
+      canvas = null
+      ctx = null
+    },
+  }
+}
+
+    // === src/client/features/liquid-vial.js ===
+/**
+ * Phase 4 — Lightweight 24-Node Shallow-Water Context Vial (`#dsh-prism-vial-hud`)
+ *
+ * Wave P3 optimized for DeepSeek Harness (v1.0.1, GPL-3.0-only):
+ * - Compact 26x48px smoked-glass capsule tucked cleanly above bottom-right controls.
+ * - Zero `main.textContent` full-DOM serialization loops: reads lightweight
+ *   visible token counters or samples at most 32 message blocks on debounced updates.
+ * - Automatic 0fps sleep once damped wave energy settles.
+ */
+
+const VIAL_HUD_ID = 'dsh-prism-vial-hud'
+const VIAL_NODES = 24
+const VIAL_FIXED_DT = 1 / 120
+
+function createShallowWaterVialPhysics(initialFill = 0.16) {
+  const waveH = new Float32Array(VIAL_NODES)
+  const waveV = new Float32Array(VIAL_NODES)
+  let fill = Math.max(0.06, Math.min(0.95, Number.isFinite(initialFill) ? initialFill : 0.16))
+  let targetFill = fill
+  let tiltAngle = 0
+  let tiltVel = 0
+  let streaming = false
+  let streamClock = 0
+  let accumulator = 0
+  const bubbles = []
+
+  const spawnBubble = (normX = 0) => {
+    if (bubbles.length >= 6) bubbles.shift()
+    bubbles.push({
+      nx: Math.max(-0.72, Math.min(0.72, normX + (Math.random() - 0.5) * 0.3)),
+      ny: 0.90 - Math.random() * 0.12,
+      vy: -(0.24 + Math.random() * 0.20),
+      r: 0.9 + Math.random() * 0.9,
+      alpha: 0.78,
+    })
+  }
+
+  const injectSlosh = (impulse = 1.4) => {
+    const s = Math.max(-3.6, Math.min(3.6, Number(impulse) || 0))
+    tiltVel += s * 1.8
+    for (let i = 0; i < VIAL_NODES; i++) {
+      const nm = (i / (VIAL_NODES - 1)) * 2 - 1
+      waveV[i] += nm * s * 16.0 + Math.sin(nm * 4.0) * Math.abs(s) * 3.5
+    }
+    if (Math.abs(s) > 0.7) spawnBubble(s > 0 ? 0.25 : -0.25)
+  }
+
+  const subStep = (dt) => {
+    const df = targetFill - fill
+    fill = Math.abs(df) < 0.0002 ? targetFill : fill + df * Math.min(1, dt * 5.5)
+
+    const omega = 7.2
+    const zeta = 0.42
+    let torque = 0
+    if (streaming) {
+      streamClock += dt
+      torque = Math.sin(streamClock * 1.6) * 0.20 + Math.sin(streamClock * 2.8 + 1.0) * 0.08
+    }
+    const acc = -2 * zeta * omega * tiltVel - omega * omega * tiltAngle + torque
+    tiltVel += acc * dt
+    tiltAngle = Math.max(-0.44, Math.min(0.44, tiltAngle + tiltVel * dt))
+    if (!streaming && Math.abs(tiltAngle) < 0.0004 && Math.abs(tiltVel) < 0.0012) {
+      tiltAngle = 0
+      tiltVel = 0
+    }
+
+    const c2 = 360.0
+    const damp = 2.75
+    const restore = 26.0
+    const pump = -acc * 0.28
+    for (let i = 0; i < VIAL_NODES; i++) {
+      const hL = i > 0 ? waveH[i - 1] : waveH[0]
+      const hR = i < VIAL_NODES - 1 ? waveH[i + 1] : waveH[VIAL_NODES - 1]
+      const lap = hL + hR - 2 * waveH[i]
+      const norm = (i / (VIAL_NODES - 1)) * 2 - 1
+      const a = c2 * lap - damp * waveV[i] - restore * waveH[i] + pump * norm
+      waveV[i] = Math.max(-60, Math.min(60, waveV[i] + a * dt))
+    }
+    for (let i = 0; i < VIAL_NODES; i++) {
+      waveH[i] = Math.max(-14, Math.min(14, waveH[i] + waveV[i] * dt))
+    }
+
+    const surfaceNy = 1 - fill
+    for (let i = bubbles.length - 1; i >= 0; i--) {
+      const b = bubbles[i]
+      b.ny += b.vy * dt
+      b.alpha -= dt * 0.25
+      if (b.ny <= surfaceNy + 0.04 || b.alpha <= 0.05) bubbles.splice(i, 1)
+    }
+  }
+
+  const step = (dtSec) => {
+    const clamped = Math.max(0, Math.min(0.05, Number(dtSec) || 0))
+    accumulator += clamped
+    let steps = 0
+    while (accumulator >= VIAL_FIXED_DT && steps < 8) {
+      subStep(VIAL_FIXED_DT)
+      accumulator -= VIAL_FIXED_DT
+      steps++
+    }
+  }
+
+  const getEnergy = () => {
+    let e = Math.abs(tiltAngle) * 12 + Math.abs(tiltVel) * 2 + Math.abs(targetFill - fill) * 20
+    for (let i = 0; i < VIAL_NODES; i++) {
+      e += Math.abs(waveH[i]) + Math.abs(waveV[i]) * 0.05
+    }
+    return e + bubbles.length * 0.4
+  }
+
+  return {
+    waveH,
+    bubbles,
+    step,
+    injectSlosh,
+    spawnBubble,
+    getEnergy,
+    getFill: () => fill,
+    getTilt: () => tiltAngle,
+    setTargetFill: (v) => { targetFill = Math.max(0.06, Math.min(0.95, Number(v) || 0.06)) },
+    setStreaming: (v) => { streaming = Boolean(v) },
+    isStreaming: () => streaming,
+  }
+}
+
+function estimateDshContextTokens() {
+  if (typeof document === 'undefined' || !document.body) return { tokens: 0, exact: false }
+  try {
+    // 1. Check lightweight explicit token counters only (never full-DOM class wildcard scans)
+    const explicit = document.querySelectorAll('[data-testid*="token"], [data-testid*="context"]')
+    for (let i = 0; i < explicit.length && i < 8; i++) {
+      const txt = (explicit[i].textContent || '').trim()
+      const km = /(\d+(?:\.\d+)?)\s*k\b/i.exec(txt)
+      if (km) return { tokens: Math.round(parseFloat(km[1]) * 1000), exact: true }
+    }
+    // 2. Sample at most 32 markdown/article blocks instead of serializing all of <main>
+    const blocks = document.querySelectorAll('article, .markdown-body')
+    if (blocks.length > 0) {
+      let chars = 0
+      const limit = Math.min(blocks.length, 32)
+      for (let i = 0; i < limit; i++) chars += (blocks[i].textContent || '').length
+      if (blocks.length > limit) chars = Math.round((chars / limit) * blocks.length)
+      return { tokens: Math.max(400, Math.round(chars / 2.6)), exact: false }
+    }
+    return { tokens: 600, exact: false }
+  } catch {
+    return { tokens: 600, exact: false }
+  }
+}
+
+function createLiquidVialController(store) {
+  if (typeof document === 'undefined' || !document.body) {
+    return { dispose() {} }
+  }
+
+  const phys = createShallowWaterVialPhysics(0.14)
+  let hud = null
+  let canvas = null
+  let ctx = null
+  let labelEl = null
+  let rafId = 0
+  let pollTimer = 0
+  let lastFrameAt = 0
+  let destroyed = false
+  let blurred = false
+  let lastTokens = 600
+
+  const W = 26
+  const H = 48
+
+  const reducedMotion = () => {
+    try {
+      return Boolean(typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+    } catch {
+      return false
+    }
+  }
+
+  const isEnabled = () => {
+    const cfg = store.get()
+    return Boolean(cfg.enabled && cfg.vialEnabled)
+  }
+
+  const formatK = (tokens) => {
+    if (tokens >= 1000) return `${(tokens / 1000).toFixed(tokens >= 10000 ? 0 : 1)}K`
+    return `${tokens}`
+  }
+
+  const ensureHud = () => {
+    if (hud && hud.isConnected) return Boolean(ctx)
+    const existing = document.getElementById(VIAL_HUD_ID)
+    if (existing && existing.parentNode) existing.parentNode.removeChild(existing)
+    hud = document.createElement('div')
+    hud.id = VIAL_HUD_ID
+    hud.setAttribute('role', 'button')
+    hud.setAttribute('aria-label', 'Prism Shallow-Water Context Vial')
+    hud.addEventListener('click', () => {
+      phys.injectSlosh((Math.random() > 0.5 ? 1 : -1) * 1.9)
+      scheduleFrame()
+    })
+
+    canvas = document.createElement('canvas')
+    const dpr = Math.min(2, window.devicePixelRatio || 1)
+    canvas.width = Math.round(W * dpr)
+    canvas.height = Math.round(H * dpr)
+    canvas.style.width = `${W}px`
+    canvas.style.height = `${H}px`
+    ctx = canvas.getContext ? canvas.getContext('2d') : null
+
+    labelEl = document.createElement('div')
+    labelEl.className = 'op-vial-label'
+    labelEl.textContent = '0.6K'
+
+    hud.appendChild(canvas)
+    hud.appendChild(labelEl)
+    document.body.appendChild(hud)
+    return Boolean(ctx)
+  }
+
+  const pickLiquidColors = (fill) => {
+    const cfg = store.get()
+    if (fill > 0.82) return ['#F59E0B', '#EF4444', 'rgba(254, 215, 170, 0.85)']
+    if (fill > 0.60) return ['#8B5CF6', '#6366F1', 'rgba(221, 214, 254, 0.85)']
+    if (cfg.palette === 'warm') return ['#F0A37E', '#D97757', 'rgba(255, 237, 213, 0.85)']
+    return ['#5CC6FC', '#3186FF', 'rgba(224, 242, 254, 0.90)']
+  }
+
+  const draw = () => {
+    if (!ctx || !canvas) return
+    const dpr = Math.min(2, window.devicePixelRatio || 1)
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    ctx.clearRect(0, 0, W, H)
+
+    const padX = 4
+    const padY = 3
+    const tubeW = W - padX * 2
+    const tubeH = H - padY * 2
+    const rad = tubeW * 0.45
+
+    ctx.save()
+    ctx.beginPath()
+    ctx.moveTo(padX + rad, padY)
+    ctx.arcTo(padX + tubeW, padY, padX + tubeW, padY + tubeH, rad)
+    ctx.arcTo(padX + tubeW, padY + tubeH, padX, padY + tubeH, rad)
+    ctx.arcTo(padX, padY + tubeH, padX, padY, rad)
+    ctx.arcTo(padX, padY, padX + tubeW, padY, rad)
+    ctx.closePath()
+    ctx.clip()
+
+    const fill = phys.getFill()
+    const tilt = phys.getTilt()
+    const baseY = padY + tubeH * (1 - fill)
+    const [topCol, botCol, meniscusCol] = pickLiquidColors(fill)
+
+    const grad = ctx.createLinearGradient(0, baseY - 4, 0, padY + tubeH)
+    grad.addColorStop(0, topCol)
+    grad.addColorStop(1, botCol)
+
+    ctx.beginPath()
+    ctx.moveTo(padX - 2, padY + tubeH + 2)
+    for (let i = 0; i < VIAL_NODES; i++) {
+      const frac = i / (VIAL_NODES - 1)
+      const x = padX + frac * tubeW
+      const offsetX = (frac - 0.5) * tubeW
+      const y = baseY + Math.tan(tilt) * offsetX + phys.waveH[i] * 0.42
+      ctx.lineTo(x, y)
+    }
+    ctx.lineTo(padX + tubeW + 2, padY + tubeH + 2)
+    ctx.closePath()
+    ctx.fillStyle = grad
+    ctx.fill()
+
+    ctx.beginPath()
+    for (let i = 0; i < VIAL_NODES; i++) {
+      const frac = i / (VIAL_NODES - 1)
+      const x = padX + frac * tubeW
+      const offsetX = (frac - 0.5) * tubeW
+      const y = baseY + Math.tan(tilt) * offsetX + phys.waveH[i] * 0.42
+      if (i === 0) ctx.moveTo(x, y)
+      else ctx.lineTo(x, y)
+    }
+    ctx.strokeStyle = meniscusCol
+    ctx.lineWidth = 1.2
+    ctx.stroke()
+
+    for (let i = 0; i < phys.bubbles.length; i++) {
+      const b = phys.bubbles[i]
+      ctx.beginPath()
+      ctx.arc(padX + tubeW * (0.5 + b.nx * 0.4), padY + tubeH * b.ny, b.r, 0, Math.PI * 2)
+      ctx.fillStyle = `rgba(255,255,255,${(b.alpha * 0.65).toFixed(2)})`
+      ctx.fill()
+    }
+    ctx.restore()
+
+    ctx.beginPath()
+    ctx.moveTo(padX + rad, padY)
+    ctx.arcTo(padX + tubeW, padY, padX + tubeW, padY + tubeH, rad)
+    ctx.arcTo(padX + tubeW, padY + tubeH, padX, padY + tubeH, rad)
+    ctx.arcTo(padX, padY + tubeH, padX, padY, rad)
+    ctx.arcTo(padX, padY, padX + tubeW, padY, rad)
+    ctx.closePath()
+    ctx.strokeStyle = document.body.hasAttribute('data-ds-dark-theme')
+      ? 'rgba(218,228,255,0.26)'
+      : 'rgba(15,23,42,0.22)'
+    ctx.lineWidth = 1.1
+    ctx.stroke()
+
+    ctx.beginPath()
+    ctx.moveTo(padX + 3, padY + 7)
+    ctx.lineTo(padX + 3, padY + tubeH - 9)
+    ctx.strokeStyle = 'rgba(255,255,255,0.34)'
+    ctx.lineWidth = 1.1
+    ctx.lineCap = 'round'
+    ctx.stroke()
+  }
+
+  const cancelFrame = () => {
+    if (rafId && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId)
+    rafId = 0
+  }
+
+  const frame = (now) => {
+    rafId = 0
+    if (destroyed || document.hidden || blurred || !isEnabled()) return
+    const dt = lastFrameAt ? (now - lastFrameAt) / 1000 : 1 / 60
+    lastFrameAt = now
+    if (!reducedMotion() && store.get().motionLevel !== 'off') phys.step(dt)
+    draw()
+    if (!reducedMotion() && store.get().motionLevel !== 'off' && (phys.isStreaming() || phys.getEnergy() > 0.08)) {
+      rafId = requestAnimationFrame(frame)
+    }
+  }
+
+  const scheduleFrame = () => {
+    if (destroyed || rafId || document.hidden || blurred || !isEnabled()) return
+    lastFrameAt = typeof performance !== 'undefined' ? performance.now() : Date.now()
+    if (typeof requestAnimationFrame === 'function') rafId = requestAnimationFrame(frame)
+  }
+
+  const pollContext = () => {
+    if (destroyed || !isEnabled() || document.hidden || blurred) return
+    const cfg = store.get()
+    const ceiling = (Number(cfg.vialCeilingK) || 200) * 1000
+    const { tokens } = estimateDshContextTokens()
+    const fill = Math.max(0.08, Math.min(0.95, tokens / ceiling))
+    const activeStream = Boolean(document.querySelector('[data-chat-running]'))
+
+    phys.setStreaming(activeStream)
+    if (Math.abs(tokens - lastTokens) > 150) {
+      phys.injectSlosh(tokens > lastTokens ? 0.55 : -0.4)
+      lastTokens = tokens
+    }
+    phys.setTargetFill(fill)
+    if (labelEl) labelEl.textContent = formatK(tokens)
+    if (hud) hud.title = `Context ~${formatK(tokens)} / ${cfg.vialCeilingK}K`
+    scheduleFrame()
+  }
+
+  const sync = () => {
+    if (destroyed) return
+    if (!isEnabled()) {
+      cancelFrame()
+      if (hud) hud.style.display = 'none'
+      return
+    }
+    ensureHud()
+    if (hud) hud.style.display = 'flex'
+    pollContext()
+    draw()
+  }
+
+  const onInput = () => {
+    if (!isEnabled()) return
+    phys.injectSlosh(0.35)
+    scheduleFrame()
+  }
+
+  const onVis = () => { if (document.hidden) cancelFrame(); else scheduleFrame() }
+  const onBlur = () => { blurred = true; cancelFrame() }
+  const onFocus = () => { blurred = false; scheduleFrame() }
+
+  document.addEventListener('input', onInput, true)
+  document.addEventListener('visibilitychange', onVis)
+  window.addEventListener('blur', onBlur)
+  window.addEventListener('focus', onFocus)
+  pollTimer = setInterval(pollContext, 6000)
+
+  const unsub = store.subscribe(sync)
+  sync()
+
+  return {
+    physics: phys,
+    dispose() {
+      destroyed = true
+      cancelFrame()
+      if (pollTimer) clearInterval(pollTimer)
+      pollTimer = 0
+      unsub()
+      document.removeEventListener('input', onInput, true)
+      document.removeEventListener('visibilitychange', onVis)
+      window.removeEventListener('blur', onBlur)
+      window.removeEventListener('focus', onFocus)
+      if (hud && hud.parentNode) hud.parentNode.removeChild(hud)
+      hud = null
+      canvas = null
+      ctx = null
+      labelEl = null
+    },
+  }
+}
+
+    // === src/client/features/vial-core.js ===
+/**
+ * Optical WebGL2 Physical Water Vial Renderer & 24-Node Shallow-Water Physics.
+ *
+ * Adapted for DeepSeek Harness (DSH) from Obsidian Prism (`RMvdesi/obsidian-prism`,
+ * `vial-core.js`, GPL-3.0-only). Renders a 96x220 borosilicate / dark-obsidian glass
+ * capsule via a `#version 300 es` WebGL2 fragment shader (with automatic high-craft
+ * 2D fallback & context-loss recovery):
+ *   - Exact capsule SDF glass walls, Fresnel air-chamber backing & dome specular
+ *   - 24-node 1D damped shallow-water waves + gravity pendulum tilt physics
+ *   - 3D perspective elliptical meniscus, capillary wall climb & iridescent wave blade
+ *   - 3-octave FBM ionized plasma column + weightless drifting micrometer stardust
+ *   - Rising 3D bubbles, falling ionized droplets, and residual glass wetting films
+ *   - Right-side dynamic laser graduated token scale ruler (25% / 50% / 75%)
+ *   - Interactive pointer finger-poke, click splash droplet, and hover-slice focus ring
+ *
+ * License: GPL-3.0-only — see LICENSE, NOTICE, and THIRD_PARTY_NOTICES.md.
+ */
+
+const DSH_VIAL_CORE = (() => {
+  const WAVE_NODES = 24
+  const TUBE_X = 34
+  const TUBE_OUT_R = 21.6
+  const TUBE_IN_R = 19.6
+  const LIP_Y = 18.5
+  const TOP_OUT = 18.5
+  const TOP_IN = 20.5
+  const RC_TOP_OUT = 14.5
+  const RC_TOP_IN = 12.5
+  const HEM_Y = 175.0
+  const FLOOR_OUT = 198.0
+  const FLOOR_IN = 195.0
+  const RC_OUT = 14.5
+  const RC_IN = 12.5
+  const FIXED_DT = 1 / 120
+  const MAX_FRAME_DT = 0.05
+  const MAX_SUBSTEPS = 8
+  const GRAVITY = 460.0
+  const SETTLE_MIN_AGE_SEC = 1.1
+
+  const clampFillVal = (v) => Math.max(0.06, Math.min(0.95, Number.isFinite(+v) ? +v : 0.46))
+
+  function createWaterVialPhysics(initialOptions = {}) {
+    const waveH = new Float32Array(WAVE_NODES)
+    const waveV = new Float32Array(WAVE_NODES)
+    let fill = clampFillVal(initialOptions.fill ?? 0.46)
+    let targetFill = fill
+    let streaming = initialOptions.streaming !== false
+    let tiltAngle = 0
+    let tiltVel = 0
+    let wetLeft = 0
+    let wetRight = 0
+    let pendantProgress = 0
+    let dropCooldown = 0
+    let streamClock = 0
+    let dustCooldown = 0.42
+    let accumulator = 0
+    let tiltAcc = 0
+    const fallingDrops = []
+    const bubbles = []
+    const dropPool = []
+    const bubblePool = []
+
+    const getSurfaceYNormalized = () => 1 - fill
+    const getSurfacePixelY = () => (HEM_Y + 14) - fill * ((HEM_Y + 14) - (LIP_Y + 8))
+
+    const sampleWaveAt = (nx) => {
+      const t = Math.max(0, Math.min(1, (nx + 1) * 0.5)) * (WAVE_NODES - 1)
+      const i0 = Math.min(WAVE_NODES - 2, Math.floor(t))
+      const f = t - i0
+      return waveH[i0] * (1 - f) + waveH[i0 + 1] * f
+    }
+
+    const localSurfaceY = (xPx) => getSurfacePixelY() + Math.tan(tiltAngle) * xPx + sampleWaveAt(xPx / TUBE_IN_R)
+
+    const boreHalfWidthAt = (yPx) => {
+      if (yPx <= TOP_IN || yPx >= FLOOR_IN) return 0
+      const cyTop = TOP_IN + RC_TOP_IN
+      if (yPx < cyTop) {
+        const dt = cyTop - yPx
+        return TUBE_IN_R - RC_TOP_IN + Math.sqrt(Math.max(0, RC_TOP_IN * RC_TOP_IN - dt * dt))
+      }
+      const db = yPx - (FLOOR_IN - RC_IN)
+      return db <= 0
+        ? TUBE_IN_R
+        : db >= RC_IN
+          ? TUBE_IN_R - RC_IN
+          : TUBE_IN_R - RC_IN + Math.sqrt(Math.max(0, RC_IN * RC_IN - db * db))
+    }
+
+    const spawnSplashBubbles = (normX, count, gentle = false) => {
+      const surfY = getSurfacePixelY()
+      for (let i = 0; i < count; i += 1) {
+        if (bubbles.length >= 10) bubblePool.push(bubbles.shift())
+        const b = bubblePool.pop() || {}
+        const jx = (Math.random() - 0.5) * 8.0
+        b.y = gentle
+          ? Math.min(HEM_Y + 10, Math.max(surfY + 14, FLOOR_IN - 12 - Math.random() * 18))
+          : Math.min(HEM_Y + 11, surfY + 5 + Math.random() * 14)
+        b.r = gentle ? 0.95 + Math.random() * 0.65 : 1.3 + Math.random() * 1.45
+        const maxX = Math.max(2, boreHalfWidthAt(b.y) - b.r - 1.2)
+        b.x = Math.max(-maxX, Math.min(maxX, normX * (TUBE_IN_R - 4) + jx))
+        b.vx = (Math.random() - 0.5) * (gentle ? 3.5 : 9.0)
+        b.vy = gentle ? -(14 + Math.random() * 9) : -(22 + Math.random() * 24)
+        b.phase = Math.random() * Math.PI * 2
+        b.aspect = 1.0
+        b.alpha = gentle ? 0.72 : 0.92
+        b.gentle = gentle
+        bubbles.push(b)
+      }
+    }
+
+    const injectWaveRange = (cN, wN, aV) => {
+      const idxF = Math.max(0, Math.min(WAVE_NODES - 1, ((cN + 1) * 0.5) * (WAVE_NODES - 1)))
+      for (let i = 0; i < WAVE_NODES; i += 1) {
+        const d = Math.abs(i - idxF)
+        if (d <= wN) {
+          waveV[i] = Math.max(
+            -65,
+            Math.min(65, waveV[i] + aV * 0.5 * (1 + Math.cos((d / Math.max(1, wN)) * Math.PI)))
+          )
+        }
+      }
+    }
+
+    const injectSlosh = (impulse = 1.6) => {
+      const s = Math.max(-3.8, Math.min(3.8, Number(impulse) || 0))
+      tiltVel += s * 1.85
+      for (let i = 0; i < WAVE_NODES; i += 1) {
+        const nm = (i / (WAVE_NODES - 1)) * 2 - 1
+        waveV[i] += nm * s * 18.0 + Math.sin(nm * 4.2) * Math.abs(s) * 4.2
+      }
+      if (Math.abs(s) > 0.85) spawnSplashBubbles(s > 0 ? 0.25 : -0.25, 2, false)
+    }
+
+    const injectTilt = (angleOrImpulse = 0.18) => {
+      const s = Math.max(-1.6, Math.min(1.6, Number(angleOrImpulse) || 0))
+      tiltAngle = Math.max(-0.48, Math.min(0.48, tiltAngle + s * 0.45))
+      tiltVel += s * 2.2
+      for (let i = 0; i < WAVE_NODES; i += 1) {
+        waveV[i] += ((i / (WAVE_NODES - 1)) * 2 - 1) * s * 12.0
+      }
+    }
+
+    const injectFingerPoke = (normX = 0, normY = 0.5, vx = 0, vy = 0) => {
+      const nx = Math.max(-1, Math.min(1, normX))
+      const pushX = Math.max(-2.6, Math.min(2.6, vx * 0.14))
+      if (Math.abs(normY - getSurfaceYNormalized()) < 0.22) {
+        injectWaveRange(nx, 4.5, -24 + vy * 1.4)
+        tiltVel += pushX * 0.62
+        if (nx < -0.35) wetLeft = Math.min(0.42, wetLeft + 0.16)
+        if (nx > 0.35) wetRight = Math.min(0.42, wetRight + 0.16)
+        spawnSplashBubbles(nx * 0.7, 2, false)
+      } else {
+        injectWaveRange(nx, 3.2, -11.5)
+        tiltVel += (pushX !== 0 ? pushX : nx * 0.4) * 0.44
+      }
+    }
+
+    const spawnDropletNow = () => {
+      if (fallingDrops.length >= 4) return
+      pendantProgress = 0
+      dropCooldown = 0.72
+      const d = dropPool.pop() || {}
+      d.x = (Math.random() - 0.5) * 1.8
+      d.y = LIP_Y + 5.0
+      d.vx = 0
+      d.vy = 38.0
+      d.r = 2.55
+      fallingDrops.push(d)
+    }
+
+    const computeEnergy = () => {
+      let e = 0
+      for (let i = 0; i < WAVE_NODES; i += 1) e += Math.abs(waveH[i]) + Math.abs(waveV[i]) * 0.05
+      return e
+    }
+
+    const subStep = (dt) => {
+      const diffFill = targetFill - fill
+      if (Math.abs(diffFill) < 0.00018) {
+        fill = targetFill
+      } else {
+        fill += diffFill * Math.min(1, dt * 6.0)
+      }
+
+      // 1. Damped gravity pendulum
+      const omegaT = 7.2
+      const zetaT = 0.40
+      let streamTorque = 0
+      if (streaming) {
+        streamClock += dt
+        streamTorque = Math.sin(streamClock * 1.55) * 0.22 + Math.sin(streamClock * 2.7 + 1.1) * 0.09
+      }
+      const accT = -2 * zetaT * omegaT * tiltVel - omegaT * omegaT * tiltAngle + streamTorque
+      tiltAcc = accT
+      tiltVel += accT * dt
+      tiltAngle = Math.max(-0.48, Math.min(0.48, tiltAngle + tiltVel * dt))
+      if (!streaming && Math.abs(tiltAngle) < 0.00035 && Math.abs(tiltVel) < 0.0012) {
+        tiltAngle = 0
+        tiltVel = 0
+        tiltAcc = 0
+      }
+      const sinT = Math.sin(tiltAngle)
+      const cosT = Math.cos(tiltAngle)
+
+      if (tiltAngle < -0.11) wetLeft = Math.max(wetLeft, Math.min(0.42, (-tiltAngle - 0.08) * 1.15))
+      if (tiltAngle > 0.11) wetRight = Math.max(wetRight, Math.min(0.42, (tiltAngle - 0.08) * 1.15))
+
+      // 2. 24-node 1D damped shallow-water waves
+      const c2 = 380.0
+      const damp = 2.65
+      const restore = 26.0
+      const tiltPump = -tiltAcc * 0.30
+      for (let i = 0; i < WAVE_NODES; i += 1) {
+        const hL = i > 0 ? waveH[i - 1] : waveH[0]
+        const hR = i < WAVE_NODES - 1 ? waveH[i + 1] : waveH[WAVE_NODES - 1]
+        const lap = hL + hR - 2 * waveH[i]
+        const norm = (i / (WAVE_NODES - 1)) * 2 - 1
+        const acc = c2 * lap - damp * waveV[i] - restore * waveH[i] + tiltPump * norm
+        waveV[i] += acc * dt
+      }
+      let sumH = 0
+      for (let i = 0; i < WAVE_NODES; i += 1) {
+        waveH[i] = Math.max(-10, Math.min(10, waveH[i] + waveV[i] * dt))
+        sumH += waveH[i]
+      }
+      const meanFix = (sumH / WAVE_NODES) * 0.025
+      let restEnergy = 0
+      for (let i = 0; i < WAVE_NODES; i += 1) {
+        waveH[i] -= meanFix
+        restEnergy += Math.abs(waveH[i]) + Math.abs(waveV[i]) * 0.05
+      }
+      if (!streaming && tiltAngle === 0 && tiltVel === 0 && restEnergy < 0.05) {
+        waveH.fill(0)
+        waveV.fill(0)
+      }
+
+      const runL = -waveH[0] - 1.2
+      const runR = -waveH[WAVE_NODES - 1] - 1.2
+      if (runL > 0) wetLeft = Math.max(wetLeft, Math.min(0.42, runL * 0.035))
+      if (runR > 0) wetRight = Math.max(wetRight, Math.min(0.42, runR * 0.035))
+      wetLeft = Math.max(0, wetLeft - dt * 0.14)
+      wetRight = Math.max(0, wetRight - dt * 0.14)
+
+      // 3. Falling droplets & buoyant micro-bubbles
+      pendantProgress = Math.max(0, pendantProgress - dt * 2.0)
+      if (dropCooldown > 0) dropCooldown = Math.max(0, dropCooldown - dt)
+      if (streaming && fill > 0.10 && !fallingDrops.length) {
+        dustCooldown -= dt
+        if (dustCooldown <= 0 && bubbles.length < 4) {
+          dustCooldown = 0.62 + Math.random() * 0.45
+          spawnSplashBubbles((Math.random() - 0.5) * 1.1, 1, true)
+        }
+      }
+      for (let i = fallingDrops.length - 1; i >= 0; i -= 1) {
+        const d = fallingDrops[i]
+        d.vx += -GRAVITY * sinT * dt
+        d.vy += GRAVITY * cosT * dt
+        d.x += d.vx * dt
+        d.y += d.vy * dt
+        const limD = Math.max(0, boreHalfWidthAt(d.y) - d.r - 0.6)
+        if (d.x < -limD) {
+          d.x = -limD
+          d.vx = Math.abs(d.vx) * 0.12
+          wetLeft = Math.max(wetLeft, 0.12)
+        } else if (d.x > limD) {
+          d.x = limD
+          d.vx = -Math.abs(d.vx) * 0.12
+          wetRight = Math.max(wetRight, 0.12)
+        }
+        if (d.y >= localSurfaceY(d.x) - 1.5) {
+          const nx = d.x / TUBE_IN_R
+          injectWaveRange(nx, 4.2, -32.0)
+          spawnSplashBubbles(nx, 3, false)
+          dropPool.push(d)
+          fallingDrops.splice(i, 1)
+        }
+      }
+      for (let i = bubbles.length - 1; i >= 0; i -= 1) {
+        const b = bubbles[i]
+        b.phase += dt * (b.gentle ? 3.8 : 5.8 + 2.0 / b.r)
+        const rise = b.gentle ? 16 + b.r * 5 : 25 + b.r * 8
+        const relax = Math.min(1, dt * 3.0)
+        b.vx += (sinT * rise - b.vx) * relax
+        b.vy += (-cosT * rise - b.vy) * relax
+        const wob = Math.sin(b.phase) * (b.gentle ? 3.2 : 5.6 + b.r * 2.2)
+        b.x += (b.vx + cosT * wob) * dt
+        b.y += (b.vy + sinT * wob) * dt
+        b.aspect = 1 + (b.gentle ? 0.10 : 0.18) * Math.sin(b.phase * 2 + 0.6)
+        const limB = Math.max(0, boreHalfWidthAt(b.y) - b.r - 1.0)
+        b.x = Math.max(-limB, Math.min(limB, b.x))
+        b.y = Math.min(HEM_Y + 11, b.y)
+        if (b.y <= localSurfaceY(b.x) + 2.5) {
+          injectWaveRange(b.x / TUBE_IN_R, 2.0, b.gentle ? -0.6 : -4.4)
+          bubblePool.push(b)
+          bubbles.splice(i, 1)
+        }
+      }
+    }
+
+    const step = (dtRaw) => {
+      accumulator += Math.max(0.001, Math.min(MAX_FRAME_DT, Number(dtRaw || 0.016)))
+      let n = 0
+      while (accumulator >= FIXED_DT && n < MAX_SUBSTEPS) {
+        subStep(FIXED_DT)
+        accumulator -= FIXED_DT
+        n += 1
+      }
+      if (n >= MAX_SUBSTEPS) accumulator = 0
+    }
+
+    const isSettled = () => !streaming
+      && !fallingDrops.length
+      && !bubbles.length
+      && Math.abs(targetFill - fill) < 0.001
+      && Math.abs(tiltAngle) < 0.005
+      && Math.abs(tiltVel) < 0.015
+      && computeEnergy() < 0.24
+      && wetLeft < 0.06
+      && wetRight < 0.06
+
+    const readSnapshotInto = (out) => Object.assign(out, {
+      fill,
+      targetFill,
+      fillError: Math.abs(targetFill - fill),
+      tiltAngle,
+      tiltVel,
+      waveEnergy: computeEnergy(),
+      pendantSize: pendantProgress,
+      fallingCount: fallingDrops.length,
+      bubbleCount: bubbles.length,
+      wetLeft,
+      wetRight,
+      streaming,
+    })
+
+    const getSnapshot = () => {
+      const s = readSnapshotInto({})
+      s.waveEnergy = Number(s.waveEnergy.toFixed(3))
+      return s
+    }
+
+    return {
+      waveH,
+      fallingDrops,
+      bubbles,
+      readSnapshotInto,
+      setTargetFill(next) { targetFill = clampFillVal(next ?? 0.46) },
+      snapFillNow(next) { targetFill = fill = clampFillVal(next ?? targetFill) },
+      setStreaming(on) { streaming = Boolean(on) },
+      injectSlosh,
+      injectTilt,
+      injectFingerPoke,
+      spawnDropletNow,
+      getSurfacePixelY,
+      isSettled,
+      step,
+      getSnapshot,
+    }
+  }
+
+  const VERT_SRC = `#version 300 es
+    precision highp float;
+    in vec2 a_pos;
+    out highp vec2 v_uv;
+    void main() {
+      v_uv = a_pos * 0.5 + 0.5;
+      gl_Position = vec4(a_pos, 0.0, 1.0);
+    }
+  `
+
+  const FRAG_SRC = `#version 300 es
+    precision mediump float;
+    in highp vec2 v_uv;
+    out vec4 outColor;
+
+    uniform highp vec2 u_res;
+    uniform highp float u_time;
+    uniform float u_dark;
+    uniform float u_fill;
+    uniform float u_tilt;
+    uniform vec3 u_tiltTrig;
+    uniform vec3 u_tint;
+    uniform float u_camp;
+    uniform float u_accent;
+    uniform float u_critical;
+    uniform float u_pendant;
+    uniform float u_wetL;
+    uniform float u_wetR;
+    uniform float u_hoverSlice;
+    uniform sampler2D u_waveTex;
+    uniform sampler2D u_scaleTex;
+    uniform vec4 u_drops[4];
+    uniform vec4 u_bubbles[8];
+    uniform vec2 u_bubShape[8];
+    uniform vec3 u_ratios;
+
+    const highp float CX = 34.0;
+    const highp float R_OUT = 21.6;
+    const highp float R_IN = 19.6;
+    const highp float TOP_OUT = 18.5;
+    const highp float TOP_IN = 20.5;
+    const highp float LIP_Y = 18.5;
+    const highp float HEM_Y = 175.0;
+    const highp float FLOOR_OUT = 198.0;
+    const highp float FLOOR_IN = 195.0;
+    const highp float RC_OUT = 14.5;
+    const highp float RC_IN = 12.5;
+    const highp float H_BOX_OUT = 89.75;
+    const highp float Y_MID_OUT = 108.25;
+    const highp float H_BOX_IN = 87.25;
+    const highp float Y_MID_IN = 107.75;
+
+    const vec3 ION_DEEP = vec3(0.059, 0.090, 0.227);
+    const vec3 ION_SYS = vec3(0.106, 0.286, 0.698);
+    const vec3 ION_CONV = vec3(0.192, 0.525, 1.000);
+    const vec3 ION_TOOL = vec3(0.361, 0.776, 0.988);
+    const vec3 ION_HAZE = vec3(0.690, 0.875, 1.000);
+
+    const vec3 DAY_AIR = vec3(0.880, 0.920, 0.980);
+    const vec3 DAY_RIM_REF = vec3(0.118, 0.251, 0.686);
+    const vec3 DAY_ROYAL = vec3(0.114, 0.306, 0.847);
+    const vec3 DAY_COBALT = vec3(0.145, 0.388, 0.922);
+    const vec3 DAY_SKY = vec3(0.008, 0.518, 0.780);
+    const vec3 DAY_CROWN = vec3(0.055, 0.600, 0.885);
+    const vec3 DAY_MENISCUS = vec3(0.016, 0.275, 0.635);
+    const vec3 DAY_VIOLET = vec3(0.486, 0.227, 0.929);
+    const vec3 DAY_AMBER_RED = vec3(0.918, 0.345, 0.047);
+
+    const vec3 CLD_CONV = vec3(0.820, 0.490, 0.280);
+    const vec3 CAMP_INDIGO = vec3(0.165, 0.275, 0.725);
+    const vec3 CAMP_ASTRAL = vec3(0.395, 0.545, 0.980);
+    const vec3 CRIT_DEEP = vec3(0.360, 0.145, 0.035);
+    const vec3 CRIT_SYS = vec3(0.740, 0.330, 0.075);
+    const vec3 CRIT_CONV = vec3(0.945, 0.600, 0.070);
+    const vec3 CRIT_TOOL = vec3(0.995, 0.835, 0.310);
+
+    void layerOver(inout vec3 col, inout float alpha, vec3 srcCol, float srcA) {
+      float a = clamp(srcA, 0.0, 1.0);
+      if (a <= 1e-4) return;
+      float outA = a + alpha * (1.0 - a);
+      col = (srcCol * a + col * alpha * (1.0 - a)) / max(outA, 1e-4);
+      alpha = outA;
+    }
+
+    highp float roundedBoxSdf(highp vec2 p, highp vec2 halfExt, highp float r) {
+      highp vec2 d = abs(p) - (halfExt - vec2(r));
+      return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - r;
+    }
+
+    float waveAt(int idx) {
+      vec2 rg = texelFetch(u_waveTex, ivec2(idx, 0), 0).rg;
+      return (rg.r * 65280.0 + rg.g * 255.0) * (32.0 / 65535.0) - 16.0;
+    }
+
+    float sampleWave(float uNorm) {
+      float t = clamp((uNorm + 1.0) * 0.5, 0.0, 1.0) * 23.0;
+      int i1 = int(clamp(floor(t), 0.0, 22.0));
+      float f = t - float(i1);
+      float f2 = f * f;
+      float p0 = waveAt(max(i1 - 1, 0));
+      float p1 = waveAt(i1);
+      float p2 = waveAt(i1 + 1);
+      float p3 = waveAt(min(i1 + 2, 23));
+      return 0.5 * (2.0 * p1 + (-p0 + p2) * f + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * f2 + (-p0 + 3.0 * p1 - 3.0 * p2 + p3) * f2 * f);
+    }
+
+    float fastAsin(float x) {
+      float a = abs(x);
+      float r = 1.5707963 - sqrt(max(0.0, 1.0 - a)) * (1.5707288 + a * (-0.2121144 + a * (0.0742610 - 0.0187293 * a)));
+      return x < 0.0 ? -r : r;
+    }
+
+    float hash12(highp vec2 p) {
+      highp vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+      p3 += dot(p3, p3.yzx + 33.33);
+      return fract((p3.x + p3.y) * p3.z);
+    }
+
+    float vNoise(highp vec2 p) {
+      highp vec2 i = floor(p);
+      vec2 f = fract(p);
+      vec2 u = f * f * (3.0 - 2.0 * f);
+      return mix(mix(hash12(i), hash12(i + vec2(1.0, 0.0)), u.x),
+                 mix(hash12(i + vec2(0.0, 1.0)), hash12(i + vec2(1.0, 1.0)), u.x), u.y);
+    }
+
+    float fbm3(highp vec2 p) {
+      float v = 0.0;
+      float a = 0.5;
+      for (int i = 0; i < 3; i++) {
+        v += a * vNoise(p);
+        p = p * 2.04 + vec2(11.3, 7.9);
+        a *= 0.5;
+      }
+      return v;
+    }
+
+    highp float capsuleHalfWidth(highp float yPx, highp float topY, highp float botY, highp float rSide, highp float rc) {
+      if (yPx < topY || yPx > botY) return 0.0;
+      highp float cyT = topY + rc;
+      if (yPx < cyT) {
+        highp float dt = cyT - yPx;
+        return rSide - rc + sqrt(max(0.0, rc * rc - dt * dt));
+      }
+      highp float cyB = botY - rc;
+      if (yPx > cyB) {
+        highp float db = yPx - cyB;
+        return rSide - rc + sqrt(max(0.0, rc * rc - db * db));
+      }
+      return rSide;
+    }
+
+    vec3 evalHorizonSpectrum(float hFrac) {
+      float h = clamp(hFrac, 0.0, 1.0);
+      if (u_dark > 0.5) {
+        vec3 crit = mix(CRIT_DEEP, CRIT_SYS, smoothstep(0.0, 0.36, h));
+        crit = mix(crit, CRIT_CONV, smoothstep(0.30, 0.76, h));
+        crit = mix(crit, CRIT_TOOL, smoothstep(0.68, 1.00, h));
+        if (u_accent > 2.5) {
+          vec3 monoSea = mix(vec3(0.110, 0.115, 0.128), vec3(0.310, 0.320, 0.345), smoothstep(0.0, 0.40, h));
+          monoSea = mix(monoSea, vec3(0.580, 0.595, 0.625), smoothstep(0.34, 0.78, h));
+          monoSea = mix(monoSea, vec3(0.865, 0.875, 0.895), smoothstep(0.70, 1.00, h));
+          return mix(monoSea, crit, u_critical);
+        }
+        if (u_accent > 1.5) {
+          vec3 ambSea = mix(vec3(0.215, 0.095, 0.025), vec3(0.580, 0.270, 0.055), smoothstep(0.0, 0.40, h));
+          ambSea = mix(ambSea, vec3(0.851, 0.467, 0.024), smoothstep(0.34, 0.78, h));
+          ambSea = mix(ambSea, vec3(0.984, 0.749, 0.141), smoothstep(0.70, 1.00, h));
+          return mix(ambSea, crit, u_critical);
+        }
+        if (u_accent > 0.5) {
+          vec3 irisSea = mix(vec3(0.110, 0.055, 0.255), vec3(0.310, 0.165, 0.720), smoothstep(0.0, 0.40, h));
+          irisSea = mix(irisSea, vec3(0.545, 0.361, 0.965), smoothstep(0.34, 0.78, h));
+          irisSea = mix(irisSea, vec3(0.768, 0.620, 0.992), smoothstep(0.70, 1.00, h));
+          return mix(irisSea, crit, u_critical);
+        }
+        vec3 sea = mix(ION_DEEP, ION_SYS, smoothstep(0.0, 0.38, h));
+        sea = mix(sea, ION_CONV, smoothstep(0.30, 0.78, h));
+        sea = mix(sea, ION_TOOL, smoothstep(0.68, 1.00, h));
+        vec3 darkCamp = mix(CAMP_INDIGO, CAMP_ASTRAL, smoothstep(0.22, 0.96, h));
+        return mix(mix(sea, darkCamp, u_camp * 0.22), crit, u_critical);
+      }
+
+      vec3 dayCrit = mix(DAY_VIOLET * 0.86, DAY_VIOLET, smoothstep(0.0, 0.34, h));
+      dayCrit = mix(dayCrit, DAY_AMBER_RED, smoothstep(0.28, 0.80, h));
+      dayCrit = mix(dayCrit, vec3(0.960, 0.560, 0.065), smoothstep(0.76, 1.00, h));
+      if (u_accent > 2.5) {
+        vec3 dayMono = mix(vec3(0.153, 0.153, 0.165), vec3(0.322, 0.322, 0.357), smoothstep(0.0, 0.50, h));
+        return mix(mix(dayMono, vec3(0.455, 0.455, 0.490), smoothstep(0.45, 1.00, h)), dayCrit, u_critical);
+      }
+      if (u_accent > 1.5) {
+        vec3 dayAmb = mix(vec3(0.706, 0.325, 0.035), vec3(0.851, 0.467, 0.024), smoothstep(0.0, 0.50, h));
+        return mix(mix(dayAmb, vec3(0.961, 0.620, 0.043), smoothstep(0.45, 1.00, h)), dayCrit, u_critical);
+      }
+      if (u_accent > 0.5) {
+        vec3 dayIris = mix(vec3(0.357, 0.129, 0.714), vec3(0.486, 0.227, 0.929), smoothstep(0.0, 0.50, h));
+        return mix(mix(dayIris, vec3(0.659, 0.333, 0.969), smoothstep(0.45, 1.00, h)), dayCrit, u_critical);
+      }
+      vec3 daySea = mix(DAY_ROYAL, DAY_COBALT, smoothstep(0.0, 0.48, h));
+      daySea = mix(daySea, DAY_SKY, smoothstep(0.42, 0.88, h));
+      daySea = mix(daySea, DAY_CROWN, smoothstep(0.82, 1.00, h));
+      daySea = mix(daySea, mix(DAY_VIOLET, CLD_CONV, 0.32 * h), u_camp * 0.20);
+      float warnShift = smoothstep(0.68, 0.85, u_fill);
+      daySea = mix(daySea, mix(DAY_ROYAL, DAY_VIOLET, smoothstep(0.10, 0.78, h)), warnShift * 0.68);
+      return mix(daySea, dayCrit, u_critical);
+    }
+
+    void drawIonDroplet(inout vec3 col, inout float alpha, highp vec2 px, highp vec2 center, float rad, vec3 dropCol, float darkMode) {
+      vec2 p = px - center;
+      float rLim = rad * 2.2 + 2.0;
+      if (dot(p, p) > rLim * rLim) return;
+      vec2 q = vec2(p.x * 1.15, (p.y + 0.35 * rad) * 0.68);
+      float rn = length(q) / max(0.7, rad);
+      float halo = exp(-rn * rn * 2.4);
+      float coreDist = length(vec2(p.x * 1.05, p.y * 0.92)) / max(0.6, rad);
+      float core = 1.0 - smoothstep(0.35, 0.88, coreDist);
+      vec3 bodyTint = darkMode > 0.5 ? mix(dropCol, ION_HAZE, 0.45) : mix(DAY_ROYAL, DAY_SKY, 0.55);
+      layerOver(col, alpha, bodyTint, halo * mix(0.68, 0.62, darkMode));
+      if (darkMode <= 0.5) {
+        float rim = (1.0 - smoothstep(0.62, 1.02, coreDist)) * smoothstep(0.32, 0.68, coreDist);
+        layerOver(col, alpha, DAY_MENISCUS, rim * 0.82);
+      }
+      layerOver(col, alpha, mix(vec3(0.96, 0.99, 1.0), dropCol, 0.28), core * 0.92);
+    }
+
+    void main() {
+      highp vec2 scaleUv = vec2(v_uv.x, 1.0 - v_uv.y);
+      highp vec2 px = vec2(v_uv.x * 96.0, scaleUv.y * 220.0);
+      highp float dx = px.x - CX;
+
+      highp float sdfOut = roundedBoxSdf(vec2(dx, px.y - Y_MID_OUT), vec2(R_OUT, H_BOX_OUT), RC_OUT);
+      highp float distOut = -sdfOut;
+      if (distOut <= -0.8) {
+        outColor = texture(u_scaleTex, scaleUv);
+        return;
+      }
+
+      highp float sdfIn = roundedBoxSdf(vec2(dx, px.y - Y_MID_IN), vec2(R_IN, H_BOX_IN), RC_IN);
+      highp float distIn = -sdfIn;
+      highp float rOutAtY = capsuleHalfWidth(px.y, TOP_OUT, FLOOR_OUT, R_OUT, RC_OUT);
+      highp float rInAtY = capsuleHalfWidth(px.y, TOP_IN, FLOOR_IN, R_IN, RC_IN);
+      bool inInnerBore = distIn > -0.6;
+
+      vec3 col = vec3(0.0);
+      float alpha = 0.0;
+
+      highp float topChamber = LIP_Y + 8.0;
+      highp float botChamber = HEM_Y + 14.0;
+      highp float baseSurfY = botChamber - u_fill * (botChamber - topChamber);
+      float uIn = (rInAtY > 0.5) ? clamp(dx / rInAtY, -1.0, 1.0) : clamp(dx / R_IN, -1.0, 1.0);
+      float au = abs(uIn);
+      float slopeTilt = u_tiltTrig.z * dx;
+      float waveDisp = sampleWave(uIn);
+      float capillary = -1.55 * (au * au * au);
+
+      highp float surfCenterY = baseSurfY + slopeTilt + waveDisp + capillary;
+      float perspAmp = (rInAtY > 0.0) ? (0.205 * rInAtY * sqrt(max(0.0, 1.0 - uIn * uIn))) : 0.0;
+      highp float surfBackY = surfCenterY - perspAmp;
+      highp float surfFrontY = surfCenterY + perspAmp;
+
+      float sumR = max(1e-3, u_ratios.x + u_ratios.y + u_ratios.z);
+      float colH = max(12.0, FLOOR_IN - baseSurfY);
+      float hFrac = clamp((FLOOR_IN - (px.y - slopeTilt * 0.72 - waveDisp * 0.45)) / colH, 0.0, 1.0);
+      vec3 ionBase = evalHorizonSpectrum(hFrac);
+      vec3 surfTint = evalHorizonSpectrum(0.96);
+
+      float bodyAA = smoothstep(-0.55, 0.45, distOut);
+      float uOut = clamp(dx / max(1.0, rOutAtY), -1.0, 1.0);
+      float auOut = abs(uOut), auOut2 = auOut * auOut, auOutS = sqrt(auOut);
+      float lensCurve = auOut2 * auOutS;
+      vec3 airBackCol = u_dark > 0.5 ? vec3(0.045, 0.068, 0.125) : DAY_AIR;
+      float airBackA = u_dark > 0.5
+        ? 0.11 * (0.30 + 0.70 * (auOut2 * auOut * auOutS))
+        : mix(0.26, 0.42, lensCurve);
+      layerOver(col, alpha, airBackCol, airBackA * bodyAA);
+
+      if (u_dark <= 0.5) {
+        float wallBand = smoothstep(3.4, 0.8, distOut) * bodyAA;
+        float sideRefract = smoothstep(0.66, 0.98, auOut) * bodyAA;
+        float capArc = (smoothstep(TOP_OUT + 6.5, TOP_OUT + 1.2, px.y) + smoothstep(FLOOR_OUT - 7.5, FLOOR_OUT - 1.2, px.y)) * bodyAA;
+        float refractMask = clamp(max(wallBand * 0.85, sideRefract * 0.92) + capArc * 0.42, 0.0, 1.0);
+        layerOver(col, alpha, DAY_RIM_REF, refractMask * 0.28);
+      }
+
+      if (px.y < TOP_OUT + RC_OUT) {
+        float dDy = (px.y - (TOP_OUT + 2.8)) / 2.2, dDx = (dx + 5.0) / 10.5;
+        float domeGlow = exp(-dDy * dDy - dDx * dDx) * bodyAA;
+        vec3 domeCol = u_dark > 0.5 ? mix(ION_HAZE, vec3(1.0), 0.5) : mix(DAY_COBALT, DAY_SKY, 0.45);
+        layerOver(col, alpha, domeCol, domeGlow * mix(0.26, 0.32, u_dark));
+      }
+
+      if (inInnerBore && px.y >= surfBackY - 0.6) {
+        float boreMask = smoothstep(-0.45, 0.55, distIn) * smoothstep(-0.5, 0.5, px.y - surfBackY);
+        float depthPx = max(0.0, px.y - surfCenterY);
+        float nz = sqrt(max(0.0, 1.0 - uIn * uIn));
+
+        highp vec2 flowUv = vec2(dx / 25.0, (px.y + u_time * 10.5) / 38.0);
+        float plasma = fbm3(flowUv + vec2(sin(u_time * 0.38) * 0.22, 0.0));
+        float field = smoothstep(0.18, 0.84, plasma) * (0.42 + 0.58 * nz);
+
+        vec3 ionBody;
+        if (u_dark > 0.5) {
+          vec3 darkEdgeTint = mix(ION_DEEP * 0.84, CRIT_DEEP, u_critical);
+          vec3 deepBody = mix(darkEdgeTint, ionBase, 0.28 + 0.66 * nz);
+          ionBody = deepBody * (0.72 + 0.26 * nz) * (0.88 + 0.18 * field);
+          float horizonCrown = exp(-depthPx / 7.5) * (0.35 + 0.65 * nz);
+          ionBody += surfTint * horizonCrown * 0.15;
+          float subRim = smoothstep(2.4, 0.35, distIn) * smoothstep(-0.2, 0.5, distIn);
+          ionBody = mix(ionBody, mix(surfTint, ION_HAZE, 0.30), subRim * 0.38);
+          float bx = dx / 11.0, by = (px.y - (FLOOR_IN - 3.0)) / 3.6;
+          ionBody += mix(ION_CONV, CRIT_CONV, u_critical) * exp(-bx * bx - by * by) * 0.16;
+        } else {
+          vec3 lightEdge = mix(DAY_ROYAL * 0.72, DAY_VIOLET * 0.68, u_critical);
+          vec3 richBody = mix(lightEdge, ionBase, 0.32 + 0.68 * nz);
+          ionBody = richBody * (0.88 + 0.16 * nz) * (0.92 + 0.14 * field);
+          float horizonCrown = exp(-depthPx / 8.5) * (0.40 + 0.60 * nz);
+          ionBody = mix(ionBody, mix(surfTint, vec3(0.75, 0.92, 1.0), 0.36), horizonCrown * 0.28);
+          float subRim = smoothstep(2.6, 0.35, distIn) * smoothstep(-0.2, 0.5, distIn);
+          ionBody = mix(ionBody, mix(DAY_RIM_REF, DAY_MENISCUS, 0.45), subRim * 0.42);
+          float bx = dx / 11.5, by = (px.y - (FLOOR_IN - 3.2)) / 3.8;
+          ionBody += mix(DAY_COBALT, DAY_AMBER_RED, u_critical) * exp(-bx * bx - by * by) * 0.18;
+        }
+
+        layerOver(col, alpha, clamp(ionBody, 0.0, 1.0), boreMask * mix(0.93, 0.91, u_dark));
+
+        if (depthPx > 1.8) {
+          float arcX = fastAsin(clamp(uIn, -0.96, 0.96)) * R_IN;
+          float waveSyncY = slopeTilt * 0.85 + waveDisp * 0.75;
+          highp float pTime = px.y - waveSyncY + u_time * 6.2;
+          highp vec2 stardustUv = vec2(arcX / 6.0, pTime / 6.0);
+          highp vec2 cellId = floor(stardustUv);
+          vec2 cellF = fract(stardustUv) - 0.5;
+          float rnd = hash12(cellId + vec2(3.7, 9.1));
+          vec2 starOff = cellF - vec2((rnd - 0.5) * 0.28, sin(rnd * 6.283 + u_time * 1.2) * 0.12);
+          float dotRad = mix(0.09, 0.20, smoothstep(0.18, 0.95, rnd));
+          float dotMask = (1.0 - smoothstep(dotRad - 0.07, dotRad + 0.03, length(starOff)));
+          float upperBoost = 0.32 + 0.68 * exp(-depthPx / 54.0);
+          float twinkle = 0.65 + 0.35 * sin(u_time * 2.1 + rnd * 12.566);
+          float stardustVis = dotMask * step(0.36, rnd) * upperBoost * twinkle * nz * smoothstep(0.6, 2.5, distIn) * boreMask;
+          vec3 baseStar = u_dark > 0.5 ? mix(ION_TOOL, ION_HAZE, 0.62) : vec3(0.92, 0.98, 1.0);
+          vec3 starCol = mix(mix(baseStar, vec3(0.68, 0.75, 1.0), u_camp * 0.42), CRIT_TOOL, u_critical);
+          layerOver(col, alpha, min(starCol * 1.22, 1.0), stardustVis * mix(0.62, 0.70, u_dark));
+        }
+
+        if (px.y >= surfCenterY + 1.0) {
+          float ca = u_tiltTrig.x, sa = u_tiltTrig.y;
+          for (int i = 0; i < 8; i++) {
+            vec4 b = u_bubbles[i];
+            if (b.w <= 0.0) continue;
+            float bRad = b.z, bLim = bRad * 2.2 + 1.4;
+            vec2 bp0 = px - vec2(CX + b.x, b.y);
+            if (dot(bp0, bp0) > bLim * bLim) continue;
+            vec2 bpr = vec2(ca * bp0.x + sa * bp0.y, -sa * bp0.x + ca * bp0.y);
+            float asp = max(0.65, u_bubShape[i].x);
+            vec2 bp = vec2(bpr.x / asp, bpr.y * asp);
+            float bd = length(bp) / max(0.6, bRad);
+            float halo = exp(-bd * bd * 1.55) * b.w * boreMask;
+            float sparkCore = (1.0 - smoothstep(0.22, 0.76, bd)) * b.w * boreMask;
+            layerOver(col, alpha, mix(surfTint, ION_HAZE, 0.45), halo * 0.40);
+            if (u_dark <= 0.5) {
+              float bubRim = (1.0 - smoothstep(0.72, 1.08, bd)) * smoothstep(0.42, 0.76, bd) * b.w * boreMask;
+              layerOver(col, alpha, mix(DAY_MENISCUS, DAY_VIOLET, u_critical), bubRim * 0.85);
+            }
+            layerOver(col, alpha, vec3(0.95, 0.99, 1.0), sparkCore * 0.88);
+          }
+        }
+      }
+
+      if (inInnerBore) {
+        float boreMask = smoothstep(-0.35, 0.55, distIn);
+        float dFront = abs(px.y - surfFrontY);
+        bool inDisc = px.y >= surfBackY - 0.5 && px.y <= surfFrontY + 0.5;
+        bool needSlope = inDisc || (u_dark > 0.5 && dFront < 5.0);
+        float wSlopeAbs = 0.0, wCurvAbs = 0.0;
+        if (needSlope) {
+          float wR = sampleWave(min(1.0, uIn + 0.06));
+          float wL = sampleWave(max(-1.0, uIn - 0.06));
+          wSlopeAbs = abs(wR - wL);
+          wCurvAbs = abs(wL + wR - 2.0 * waveDisp);
+        }
+
+        if (inDisc) {
+          float discV = clamp((px.y - surfBackY) / max(0.8, surfFrontY - surfBackY), 0.0, 1.0);
+          float excite = smoothstep(0.08, 0.40, wSlopeAbs + wCurvAbs * 0.5 + abs(u_tilt) * 0.6);
+          vec3 discCol = u_dark > 0.5
+            ? mix(surfTint * 0.78, mix(surfTint, ION_HAZE, 0.42), 0.32 + 0.68 * discV)
+            : mix(mix(DAY_ROYAL, DAY_SKY, 0.58), mix(DAY_SKY, vec3(0.76, 0.93, 1.0), 0.52), 0.28 + 0.72 * discV);
+          discCol = mix(discCol, vec3(0.90, 0.96, 1.0), excite * 0.28);
+          float discMask = smoothstep(-0.45, 0.45, px.y - surfBackY) * smoothstep(-0.45, 0.45, surfFrontY - px.y) * boreMask;
+          layerOver(col, alpha, discCol, discMask * mix(0.68, 0.54, u_dark));
+        }
+
+        float dBack = abs(px.y - surfBackY);
+        float backArc = (1.0 - smoothstep(0.18, 0.82, dBack)) * boreMask;
+        vec3 backCol = u_dark > 0.5 ? mix(surfTint, ION_HAZE, 0.55) : mix(DAY_MENISCUS, DAY_SKY, 0.45);
+        layerOver(col, alpha, backCol, backArc * mix(0.64, 0.50, u_dark));
+
+        float dUnder = abs(px.y - (surfFrontY + 1.2));
+        float underShadow = (1.0 - smoothstep(0.2, 0.92, dUnder)) * boreMask * step(px.y, FLOOR_IN - 0.5);
+        layerOver(col, alpha, u_dark > 0.5 ? ION_DEEP : DAY_ROYAL * 0.58, underShadow * mix(0.52, 0.46, u_dark));
+
+        float dfS = dFront / 2.1;
+        float laserHalo = exp(-dfS * dfS) * boreMask;
+        float laserBlade = (1.0 - smoothstep(0.32, 0.95, dFront)) * boreMask;
+        if (u_dark > 0.5) {
+          float prismShift = smoothstep(0.05, 0.32, wSlopeAbs + abs(u_tilt) * 0.7);
+          vec3 baseBladeCol = mix(mix(ION_TOOL, ION_HAZE, 0.68), vec3(0.74, 0.82, 1.0), u_camp * 0.24);
+          vec3 prismBladeCol = mix(ION_CONV, mix(CAMP_ASTRAL, ION_TOOL, 0.5 + 0.5 * uIn), clamp((uIn + 1.0) * 0.5, 0.0, 1.0));
+          vec3 laserCol = mix(baseBladeCol, prismBladeCol, prismShift * (1.0 - u_critical) * 0.58);
+          if (u_critical > 0.5) laserCol = mix(CRIT_TOOL, vec3(1.0, 0.97, 0.86), 0.48);
+          layerOver(col, alpha, laserCol, laserHalo * 0.36);
+          layerOver(col, alpha, mix(laserCol, vec3(0.97, 0.99, 1.0), 0.44), laserBlade * 0.92);
+        } else {
+          vec3 dayBlade = u_critical > 0.5 ? mix(vec3(0.76, 0.25, 0.04), DAY_AMBER_RED, 0.5) : DAY_MENISCUS;
+          layerOver(col, alpha, dayBlade, laserHalo * 0.38);
+          layerOver(col, alpha, dayBlade, laserBlade * 0.95);
+          float specLine = (1.0 - smoothstep(0.15, 0.58, abs(px.y - (surfFrontY - 0.55)))) * boreMask * (1.0 - 0.45 * au);
+          layerOver(col, alpha, vec3(0.94, 0.99, 1.0), specLine * 0.72);
+        }
+      }
+
+      if (inInnerBore && px.y < surfCenterY) {
+        float wetSpan = 54.0;
+        vec3 wetCol = u_dark > 0.5 ? mix(surfTint, ION_HAZE, 0.48) : mix(DAY_COBALT, DAY_SKY, 0.5);
+        if (dx < 0.0 && u_wetL > 0.01 && px.y > surfCenterY - u_wetL * wetSpan) {
+          float wRatio = 1.0 - clamp((surfCenterY - px.y) / (u_wetL * wetSpan), 0.0, 1.0);
+          float wallMask = smoothstep(2.0, 0.3, distIn) * smoothstep(-0.2, 0.3, distIn);
+          layerOver(col, alpha, wetCol, wallMask * wRatio * 0.56);
+        }
+        if (dx > 0.0 && u_wetR > 0.01 && px.y > surfCenterY - u_wetR * wetSpan) {
+          float wRatio = 1.0 - clamp((surfCenterY - px.y) / (u_wetR * wetSpan), 0.0, 1.0);
+          float wallMask = smoothstep(2.0, 0.3, distIn) * smoothstep(-0.2, 0.3, distIn);
+          layerOver(col, alpha, wetCol, wallMask * wRatio * 0.56);
+        }
+      }
+
+      for (int i = 0; i < 4; i++) {
+        vec4 dr = u_drops[i];
+        if (dr.w <= 0.0) continue;
+        drawIonDroplet(col, alpha, px, vec2(CX + dr.x, dr.y), dr.z, surfTint, u_dark);
+      }
+
+      if (px.y > TOP_OUT + 9.0 && px.y < FLOOR_OUT - 9.0) {
+        bool submerged = px.y >= surfCenterY;
+        float fineAxisX = CX - R_OUT * 0.72 + (submerged ? 1.0 : 0.0);
+        float fineThread = (1.0 - smoothstep(0.18, 0.85, abs(px.x - fineAxisX)))
+          * smoothstep(TOP_OUT + 9.0, TOP_OUT + 22.0, px.y)
+          * (1.0 - smoothstep(FLOOR_OUT - 22.0, FLOOR_OUT - 9.0, px.y))
+          * smoothstep(0.8, 1.8, distOut);
+        vec3 threadCol = u_dark > 0.5
+          ? vec3(0.78, 0.89, 1.0)
+          : (submerged ? vec3(0.95, 0.99, 1.0) : mix(DAY_RIM_REF, DAY_COBALT, 0.42));
+        layerOver(col, alpha, threadCol, fineThread * (u_dark > 0.5 ? 0.32 : (submerged ? 0.56 : 0.34)));
+      }
+
+      if (u_hoverSlice >= -0.5) {
+        float midFrac = u_hoverSlice < 0.5
+          ? (u_ratios.x * 0.5) / sumR
+          : (u_hoverSlice < 1.5 ? (u_ratios.x + u_ratios.y * 0.5) / sumR : (u_ratios.x + u_ratios.y + u_ratios.z * 0.5) / sumR);
+        float sliceY = FLOOR_IN - colH * midFrac;
+        float sDist = abs(px.y - (sliceY + 0.14 * max(0.0, rOutAtY - abs(dx))));
+        float hRing = (1.0 - smoothstep(0.25, 1.15, sDist)) * bodyAA;
+        layerOver(col, alpha, u_dark > 0.5 ? ION_HAZE : vec3(1.0), hRing * 0.84);
+      }
+
+      float rimMask = smoothstep(1.65, 0.95, distOut) * smoothstep(-0.35, 0.35, distOut);
+      float prismGrad = 0.5 + 0.5 * sin(px.y * 0.032 - u_time * 0.40 + dx * 0.04);
+      vec3 darkRimLeft = mix(vec3(0.72, 0.85, 0.98), mix(vec3(0.22, 0.48, 0.92), vec3(0.48, 0.56, 0.92), prismGrad), 0.30);
+      vec3 lightRim = mix(DAY_RIM_REF, vec3(0.118, 0.161, 0.231), 0.52 + 0.25 * smoothstep(-0.6, 0.7, uOut));
+      vec3 rimCol = u_dark > 0.5 ? mix(darkRimLeft, vec3(0.20, 0.30, 0.46), smoothstep(-0.6, 0.7, uOut)) : lightRim;
+      layerOver(col, alpha, rimCol, rimMask * mix(0.82, 0.84, u_dark));
+
+      if (u_accent > 2.5 && u_critical < 0.5) {
+        float monoLum = dot(col, vec3(0.299, 0.587, 0.114));
+        col = mix(col, vec3(monoLum * 0.99, monoLum, monoLum * 1.01), 0.94);
+      } else if (u_accent > 0.5 && u_dark <= 0.5 && u_critical < 0.5) {
+        float lum = dot(col, vec3(0.299, 0.587, 0.114));
+        vec3 toneTint = u_accent > 1.5 ? vec3(lum * 1.24, lum * 0.88, lum * 0.52) : vec3(lum * 0.96, lum * 0.78, lum * 1.28);
+        col = mix(col, clamp(toneTint, 0.0, 1.0), 0.24 * (1.0 - step(surfBackY, px.y)));
+      }
+      float n1 = hash12(gl_FragCoord.xy + fract(u_time * 7.0) * 31.0);
+      float n2 = hash12(gl_FragCoord.xy + vec2(17.31, 41.7));
+      float dither = (n1 + n2 - 1.0) / 255.0;
+      vec3 vCol = clamp(col + vec3(dither), 0.0, 1.0);
+      float vA = clamp(alpha + dither * step(0.01, alpha), 0.0, 1.0);
+      vec4 sc = texture(u_scaleTex, scaleUv);
+      vec3 pmRgb = sc.rgb + vCol * vA * (1.0 - sc.a);
+      float pmA = sc.a + vA * (1.0 - sc.a);
+      outColor = clamp(vec4(pmRgb, pmA), 0.0, 1.0);
+    }
+  `
+
+  function compileProgram(gl, vSrc, fSrc) {
+    const compile = (type, src) => {
+      const sh = gl.createShader(type)
+      gl.shaderSource(sh, src)
+      gl.compileShader(sh)
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+        const log = gl.getShaderInfoLog(sh) || 'shader error'
+        gl.deleteShader(sh)
+        throw new Error(log)
+      }
+      return sh
+    }
+    const vs = compile(gl.VERTEX_SHADER, vSrc)
+    const fs = compile(gl.FRAGMENT_SHADER, fSrc)
+    const prog = gl.createProgram()
+    gl.attachShader(prog, vs)
+    gl.attachShader(prog, fs)
+    gl.linkProgram(prog)
+    gl.deleteShader(vs)
+    gl.deleteShader(fs)
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+      throw new Error(gl.getProgramInfoLog(prog) || 'link error')
+    }
+    return prog
+  }
+
+  function traceClosedCapsule(ctx, cx, rSide, topY, botY, rTop, rBot) {
+    const rt = Math.max(0, Math.min(rTop, rSide))
+    const rb = Math.max(0, Math.min(rBot, rSide))
+    const leftX = cx - rSide
+    const rightX = cx + rSide
+    ctx.beginPath()
+    ctx.moveTo(leftX + rt, topY)
+    ctx.lineTo(rightX - rt, topY)
+    ctx.arcTo(rightX, topY, rightX, topY + rt, rt)
+    ctx.lineTo(rightX, botY - rb)
+    ctx.arcTo(rightX, botY, rightX - rb, botY, rb)
+    ctx.lineTo(leftX + rb, botY)
+    ctx.arcTo(leftX, botY, leftX, botY - rb, rb)
+    ctx.lineTo(leftX, topY + rt)
+    ctx.arcTo(leftX, topY, leftX + rt, topY, rt)
+    ctx.closePath()
+  }
+
+  function traceCapsuleColumn(ctx, cx, rSide, topLeftY, topRightY, floorY, rCorner) {
+    const rc = Math.max(0, Math.min(rCorner, rSide))
+    const leftX = cx - rSide
+    const rightX = cx + rSide
+    const cornerStartL = Math.max(topLeftY, floorY - rc)
+    const cornerStartR = Math.max(topRightY, floorY - rc)
+    ctx.beginPath()
+    ctx.moveTo(leftX, topLeftY)
+    ctx.lineTo(leftX, cornerStartL)
+    ctx.arcTo(leftX, floorY, leftX + rc, floorY, rc)
+    ctx.lineTo(rightX - rc, floorY)
+    ctx.arcTo(rightX, floorY, rightX, cornerStartR, rc)
+    ctx.lineTo(rightX, topRightY)
+    ctx.closePath()
+  }
+
+  function formatTickTokens(v) {
+    if (v >= 1e6) {
+      const m = v / 1e6
+      return `${Number.isInteger(m) ? m : m.toFixed(1).replace(/\.0$/, '')}M`
+    }
+    if (v >= 1e3) {
+      const k = Math.round(v / 100) / 10
+      return `${Number.isInteger(k) ? k : k.toFixed(1)}k`
+    }
+    return String(Math.round(v))
+  }
+
+  function mountPhysicalWaterVial(canvas, options = {}) {
+    const cssW = 96
+    const cssH = 220
+    const reduceMotion = Boolean(options.reduceMotion)
+    let ctx2d = null
+    let manualFill = clampFillVal(options.fill ?? 0.46)
+    let useManualFill = false
+    let manualDark = options.isDark !== undefined ? Boolean(options.isDark) : true
+    let manualStreaming = options.streaming !== undefined ? Boolean(options.streaming) : false
+
+    const phys = createWaterVialPhysics({
+      fill: manualFill,
+      streaming: manualStreaming,
+    })
+
+    const userGetState = typeof options.getState === 'function' ? options.getState : null
+    const readExternalState = () => (userGetState
+      ? userGetState()
+      : {
+          isDark: manualDark,
+          camp: 'gemini',
+          critical: manualFill >= 0.85,
+          fill: manualFill,
+          maxTokens: Number(options.maxTokens) > 0 ? Number(options.maxTokens) : 512000,
+          hoveredSlice: -1,
+          streaming: manualStreaming,
+        })
+
+    let lastExtFill = clampFillVal(readExternalState().fill ?? manualFill)
+    const resolveEffectiveState = () => {
+      const raw = readExternalState() || {}
+      const extFill = clampFillVal(raw.fill ?? manualFill)
+      if (Math.abs(extFill - lastExtFill) > 1e-6) {
+        lastExtFill = extFill
+        useManualFill = false
+      }
+      const effFill = useManualFill ? manualFill : extFill
+      const docEl = typeof document !== 'undefined' ? document.documentElement : null
+      const rawTone = raw.accentTone || (docEl && docEl.getAttribute && docEl.getAttribute('data-dsh-prism-accent')) || 'follow'
+      const rawPal = raw.palette || (docEl && docEl.getAttribute && docEl.getAttribute('data-dsh-prism-palette')) || 'obsidian'
+      const effTone = (rawTone === 'iris' || rawTone === 'amber' || rawTone === 'mono' || rawTone === 'cobalt')
+        ? rawTone
+        : rawPal === 'warm'
+          ? 'amber'
+          : 'cobalt'
+      return {
+        isDark: raw.isDark !== undefined ? Boolean(raw.isDark) : manualDark,
+        lightPreset: raw.lightPreset || 'crystal',
+        accentTone: effTone,
+        camp: raw.camp === 'claude' ? 'claude' : 'gemini',
+        critical: raw.critical !== undefined ? Boolean(raw.critical) : effFill >= 0.85,
+        fill: effFill,
+        maxTokens: Number(raw.maxTokens) > 0 ? Number(raw.maxTokens) : 512000,
+        hoveredSlice: typeof raw.hoveredSlice === 'number' ? raw.hoveredSlice : -1,
+        streaming: raw.streaming !== undefined ? Boolean(raw.streaming) : manualStreaming,
+        ratios: Array.isArray(raw.ratios) ? raw.ratios : [0.08, 0.27, 0.12],
+      }
+    }
+
+    let glState = null
+    let glContextLost = false
+    let lastScaleSig = ''
+    let scaleCanvas = null
+    let scaleCtx = null
+    const glCanvas = canvas
+    let fbCanvas = null
+    let ptrToggle = null
+
+    const readVialPerf = () => {
+      const h = typeof document !== 'undefined' && document.documentElement
+      const m = (h && h.getAttribute && h.getAttribute('data-dsh-prism-motion')) || ''
+      if (m === 'off') return 'performance'
+      if (m === 'ultra') return 'quality'
+      return 'balanced'
+    }
+
+    const glOpts = () => ({
+      alpha: true,
+      antialias: readVialPerf() === 'quality',
+      premultipliedAlpha: true,
+      preserveDrawingBuffer: false,
+    })
+
+    const makeTex = (gl, unit, filter) => {
+      if (typeof gl.createTexture !== 'function') return null
+      const tex = gl.createTexture()
+      if (gl.activeTexture) gl.activeTexture((gl.TEXTURE0 || 0x84c0) + unit)
+      if (gl.bindTexture) gl.bindTexture(gl.TEXTURE_2D || 0x0de1, tex)
+      if (gl.texParameteri) {
+        gl.texParameteri(gl.TEXTURE_2D || 0x0de1, gl.TEXTURE_MIN_FILTER || 0x2801, filter)
+        gl.texParameteri(gl.TEXTURE_2D || 0x0de1, gl.TEXTURE_MAG_FILTER || 0x2800, filter)
+        gl.texParameteri(gl.TEXTURE_2D || 0x0de1, gl.TEXTURE_WRAP_S || 0x2802, gl.CLAMP_TO_EDGE || 0x812f)
+        gl.texParameteri(gl.TEXTURE_2D || 0x0de1, gl.TEXTURE_WRAP_T || 0x2803, gl.CLAMP_TO_EDGE || 0x812f)
+      }
+      return tex
+    }
+
+    const buildGlState = (gl) => {
+      const prog = compileProgram(gl, VERT_SRC, FRAG_SRC)
+      const buf = gl.createBuffer()
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf)
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW)
+      const locPos = gl.getAttribLocation(prog, 'a_pos')
+      gl.enableVertexAttribArray(locPos)
+      gl.vertexAttribPointer(locPos, 2, gl.FLOAT, false, 0, 0)
+      gl.useProgram(prog)
+      const waveTex = makeTex(gl, 0, gl.NEAREST || 0x2600)
+      const scaleTex = makeTex(gl, 1, gl.LINEAR || 0x2601)
+      if (waveTex && typeof gl.texImage2D === 'function') {
+        if (gl.activeTexture) gl.activeTexture(gl.TEXTURE0 || 0x84c0)
+        if (gl.bindTexture) gl.bindTexture(gl.TEXTURE_2D || 0x0de1, waveTex)
+        gl.texImage2D(gl.TEXTURE_2D || 0x0de1, 0, gl.RGBA || 0x1908, WAVE_NODES, 1, 0, gl.RGBA || 0x1908, gl.UNSIGNED_BYTE || 0x1401, new Uint8Array(WAVE_NODES * 4))
+      }
+      if (scaleTex && typeof gl.texImage2D === 'function') {
+        if (gl.activeTexture) gl.activeTexture((gl.TEXTURE0 || 0x84c0) + 1)
+        if (gl.bindTexture) gl.bindTexture(gl.TEXTURE_2D || 0x0de1, scaleTex)
+        gl.texImage2D(gl.TEXTURE_2D || 0x0de1, 0, gl.RGBA || 0x1908, 1, 1, 0, gl.RGBA || 0x1908, gl.UNSIGNED_BYTE || 0x1401, new Uint8Array(4))
+      }
+      const ul = (n) => gl.getUniformLocation(prog, n)
+      const uWaveTex = ul('u_waveTex')
+      const uScaleTex = ul('u_scaleTex')
+      if (uWaveTex != null && typeof gl.uniform1i === 'function') gl.uniform1i(uWaveTex, 0)
+      if (uScaleTex != null && typeof gl.uniform1i === 'function') gl.uniform1i(uScaleTex, 1)
+      return {
+        gl,
+        prog,
+        buf,
+        waveTex,
+        scaleTex,
+        u: {
+          res: ul('u_res'),
+          time: ul('u_time'),
+          dark: ul('u_dark'),
+          fill: ul('u_fill'),
+          tilt: ul('u_tilt'),
+          tiltTrig: ul('u_tiltTrig'),
+          tint: ul('u_tint'),
+          camp: ul('u_camp'),
+          accent: ul('u_accent'),
+          critical: ul('u_critical'),
+          pendant: ul('u_pendant'),
+          wetL: ul('u_wetL'),
+          wetR: ul('u_wetR'),
+          hoverSlice: ul('u_hoverSlice'),
+          drops: ul('u_drops[0]'),
+          bubbles: ul('u_bubbles[0]'),
+          bubShape: ul('u_bubShape[0]'),
+          ratios: ul('u_ratios'),
+        },
+      }
+    }
+
+    let cachedCanvasRect = null
+    let cachedCanvasRectAt = 0
+
+    const swapCanvasFor2D = () => {
+      const docRef = (canvas && canvas.ownerDocument) || (typeof document !== 'undefined' ? document : null)
+      const par = canvas && canvas.parentNode
+      if (!docRef || !docRef.createElement || !par || !par.replaceChild) return null
+      try {
+        const cv = docRef.createElement('canvas')
+        const c2 = cv && cv.getContext ? cv.getContext('2d') : null
+        if (!c2) return null
+        cv.width = canvas.width || 0
+        cv.height = canvas.height || 0
+        if (typeof canvas.className === 'string') cv.className = canvas.className
+        if (canvas.style && cv.style && typeof canvas.style.cssText === 'string') cv.style.cssText = canvas.style.cssText
+        if (ptrToggle) ptrToggle(canvas, false)
+        par.replaceChild(cv, canvas)
+        fbCanvas = canvas = cv
+        cachedCanvasRect = null
+        cachedCanvasRectAt = 0
+        if (ptrToggle) ptrToggle(canvas, true)
+        return c2
+      } catch {
+        return null
+      }
+    }
+
+    const restoreGlCanvas = () => {
+      if (!fbCanvas || !glCanvas) return
+      try {
+        if (ptrToggle) ptrToggle(fbCanvas, false)
+        if (fbCanvas.parentNode && fbCanvas.parentNode.replaceChild) {
+          fbCanvas.parentNode.replaceChild(glCanvas, fbCanvas)
+        }
+        fbCanvas.width = fbCanvas.height = 0
+      } catch { /* ignore */ }
+      fbCanvas = ctx2d = null
+      canvas = glCanvas
+      cachedCanvasRect = null
+      cachedCanvasRectAt = 0
+      if (ptrToggle) ptrToggle(canvas, true)
+    }
+
+    const ensure2dFallback = () => {
+      if (!ctx2d && canvas && canvas.getContext) {
+        try { ctx2d = canvas.getContext('2d') } catch { ctx2d = null }
+        if (!ctx2d && glContextLost) ctx2d = swapCanvasFor2D()
+      }
+      return ctx2d
+    }
+
+    let dirtyRender = false
+
+    const notifyWake = () => {
+      dirtyRender = true
+      if (typeof options.onWake === 'function') {
+        try { options.onWake() } catch { /* ignore */ }
+      }
+    }
+
+    const onGlLost = (ev) => {
+      if (ev && typeof ev.preventDefault === 'function') ev.preventDefault()
+      glContextLost = true
+      glState = null
+      lastScaleSig = ''
+      ensure2dFallback()
+      notifyWake()
+    }
+
+    const onGlRestored = () => {
+      if (!glCanvas) return
+      try {
+        const gl = glCanvas.getContext('webgl2', glOpts())
+        if (gl) {
+          restoreGlCanvas()
+          glState = buildGlState(gl)
+          glContextLost = false
+          lastScaleSig = ''
+          notifyWake()
+        }
+      } catch {
+        glState = null
+      }
+    }
+
+    if (canvas && typeof canvas.getContext === 'function') {
+      try {
+        const gl = canvas.getContext('webgl2', glOpts())
+        if (gl) {
+          glState = buildGlState(gl)
+          if (typeof canvas.addEventListener === 'function') {
+            canvas.addEventListener('webglcontextlost', onGlLost)
+            canvas.addEventListener('webglcontextrestored', onGlRestored)
+          }
+          const docRef = canvas.ownerDocument || (typeof document !== 'undefined' ? document : null)
+          if (docRef && typeof docRef.createElement === 'function') {
+            scaleCanvas = docRef.createElement('canvas')
+            scaleCtx = scaleCanvas && typeof scaleCanvas.getContext === 'function' ? scaleCanvas.getContext('2d') : null
+          }
+        }
+      } catch {
+        glState = null
+      }
+      if (!glState) ensure2dFallback()
+    }
+
+    const getRendererMode = () => (glState && !glContextLost ? 'webgl2' : '2d')
+    let lastPointer = null
+    let elapsedTime = 0
+    let settleClock = 0
+    let renderedSig = ''
+
+    const TINT_HORIZON = new Float32Array([0.192, 0.525, 1.0])
+    const TINT_ASTRAL = new Float32Array([0.325, 0.515, 0.98])
+    const TINT_CRITICAL = new Float32Array([0.96, 0.62, 0.07])
+    const dropArr = new Float32Array(16)
+    const bubArr = new Float32Array(32)
+    const bubShapeArr = new Float32Array(16)
+    const waveTexBuf = new Uint8Array(WAVE_NODES * 4)
+    const snapBuf = {}
+
+    const buildVisualSig = (st) =>
+      `${st.isDark ? 1 : 0}|${st.lightPreset}|${st.camp}|${st.critical ? 1 : 0}|${st.hoveredSlice}|${st.maxTokens}|${st.fill.toFixed(4)}|${st.accentTone}`
+
+    const readCanvasRect = (force = false) => {
+      const now = typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now()
+      if (!force && cachedCanvasRect && now - cachedCanvasRectAt < 250) return cachedCanvasRect
+      cachedCanvasRect = canvas.getBoundingClientRect()
+      cachedCanvasRectAt = now
+      return cachedCanvasRect
+    }
+
+    const onPointerMove = (evt) => {
+      const rect = readCanvasRect(false)
+      if (!rect || !rect.width || !rect.height) return
+      const rx = evt.clientX - rect.left
+      const ry = evt.clientY - rect.top
+      if (lastPointer) {
+        const vx = Math.max(-24, Math.min(24, evt.clientX - lastPointer.cx))
+        const vy = Math.max(-24, Math.min(24, evt.clientY - lastPointer.cy))
+        const normX = (rx - TUBE_X) / TUBE_IN_R
+        const normY = (ry - (LIP_Y + 8)) / (HEM_Y - LIP_Y + 6)
+        phys.injectFingerPoke(normX, normY, vx, vy)
+        notifyWake()
+      }
+      lastPointer = { x: rx, y: ry, cx: evt.clientX, cy: evt.clientY }
+    }
+
+    const onPointerDown = (evt) => {
+      const rect = readCanvasRect(true)
+      if (!rect || !rect.width || !rect.height) return
+      const rx = evt.clientX - rect.left
+      const ry = evt.clientY - rect.top
+      const normX = (rx - TUBE_X) / TUBE_IN_R
+      const normY = (ry - (LIP_Y + 8)) / (HEM_Y - LIP_Y + 6)
+      phys.injectFingerPoke(normX, normY, (Math.random() - 0.5) * 8, -4)
+      phys.injectSlosh(normX >= 0 ? 1.35 : -1.35)
+      phys.spawnDropletNow()
+      notifyWake()
+    }
+
+    const onPointerLeave = () => {
+      lastPointer = null
+      cachedCanvasRect = null
+      cachedCanvasRectAt = 0
+    }
+
+    ptrToggle = (el, on) => {
+      const m = on ? 'addEventListener' : 'removeEventListener'
+      if (!el || typeof el[m] !== 'function') return
+      el[m]('pointermove', onPointerMove)
+      el[m]('pointerdown', onPointerDown)
+      el[m]('pointerleave', onPointerLeave)
+    }
+    ptrToggle(canvas, true)
+
+    const drawScaleMarks = (ctx, st, curFill) => {
+      const isDark = Boolean(st.isDark)
+      const maxTok = Number(st.maxTokens) > 0 ? Number(st.maxTokens) : 512000
+      const tickX = TUBE_X + TUBE_OUT_R + 2.4
+      const topChamber = LIP_Y + 8
+      const botChamber = HEM_Y + 14
+      const hChamber = botChamber - topChamber
+
+      ctx.save()
+      ctx.font = '500 9px "JetBrains Mono", "Cascadia Code", ui-monospace, SFMono-Regular, monospace'
+      ctx.textBaseline = 'middle'
+
+      for (const subFrac of [0.125, 0.375, 0.625, 0.875]) {
+        const sy = Math.round(botChamber - subFrac * hChamber)
+        ctx.fillStyle = isDark ? 'rgba(168, 190, 224, 0.18)' : 'rgba(30, 41, 59, 0.24)'
+        ctx.fillRect(tickX, sy - 0.4, 2.0, 0.85)
+      }
+
+      const tone = st.accentTone || 'cobalt'
+      const activeCols = tone === 'mono'
+        ? (isDark ? ['#71717A', '#A1A1AA', '#E4E4E7'] : ['#3F3F46', '#52525B', '#71717A'])
+        : tone === 'amber'
+          ? (isDark ? ['#B45309', '#D97706', '#FBBF24'] : ['#92400E', '#B45309', '#D97706'])
+          : tone === 'iris'
+            ? (isDark ? ['#6D28D9', '#8B5CF6', '#C4B5FD'] : ['#5B21B6', '#7C3AED', '#9333EA'])
+            : [isDark ? '#2A6EE8' : '#1D4ED8', isDark ? '#3186FF' : '#2563EB', isDark ? '#5CC6FC' : '#0284C7']
+
+      const majorSpecs = [
+        { frac: 0.25, label: formatTickTokens(maxTok * 0.25), activeCol: activeCols[0] },
+        { frac: 0.5, label: formatTickTokens(maxTok * 0.5), activeCol: activeCols[1] },
+        { frac: 0.75, label: formatTickTokens(maxTok * 0.75), activeCol: activeCols[2] },
+      ]
+
+      for (const item of majorSpecs) {
+        const ty = Math.round(botChamber - item.frac * hChamber)
+        const reached = curFill >= item.frac - 0.012
+        const lineCol = reached
+          ? st.critical
+            ? (isDark ? '#F59E0B' : '#EA580C')
+            : item.activeCol
+          : isDark
+            ? 'rgba(172, 194, 228, 0.28)'
+            : 'rgba(30, 41, 59, 0.38)'
+
+        if (reached) {
+          ctx.fillStyle = st.critical
+            ? 'rgba(234, 88, 12, 0.20)'
+            : tone === 'mono'
+              ? 'rgba(161, 161, 170, 0.20)'
+              : tone === 'amber'
+                ? 'rgba(217, 119, 6, 0.18)'
+                : tone === 'iris'
+                  ? 'rgba(139, 92, 246, 0.18)'
+                  : isDark
+                    ? 'rgba(92, 198, 252, 0.18)'
+                    : 'rgba(37, 99, 235, 0.16)'
+          ctx.fillRect(tickX - 0.5, ty - 1.1, 4.5, 2.2)
+        }
+        ctx.fillStyle = lineCol
+        ctx.fillRect(tickX, ty - 0.5, 3.5, 1.0)
+
+        ctx.fillStyle = reached
+          ? (isDark ? 'rgba(222, 236, 252, 0.88)' : 'rgba(15, 23, 42, 0.90)')
+          : (isDark ? 'rgba(140, 154, 178, 0.58)' : 'rgba(30, 41, 59, 0.62)')
+        ctx.fillText(item.label, tickX + 5.6, ty + 0.3)
+      }
+      ctx.restore()
+    }
+
+    const gradCache = new Map()
+    const getIonCylGrad = (ctx, isDark, tone = 'cobalt') => {
+      const key = `${isDark ? 'd' : 'l'}:${tone}`
+      let g = gradCache.get(key)
+      if (g) return g
+      g = ctx.createLinearGradient(TUBE_X - TUBE_IN_R, 0, TUBE_X + TUBE_IN_R, 0)
+      const edgeL = tone === 'mono'
+        ? 'rgba(63, 63, 70, 0.30)'
+        : tone === 'amber'
+          ? 'rgba(146, 64, 14, 0.30)'
+          : tone === 'iris'
+            ? 'rgba(91, 33, 182, 0.30)'
+            : 'rgba(30, 64, 175, 0.32)'
+      const edgeD = tone === 'mono' ? 'rgba(24, 24, 27, 0.58)' : 'rgba(15, 23, 58, 0.58)'
+      g.addColorStop(0.0, isDark ? edgeD : edgeL)
+      g.addColorStop(0.24, 'rgba(255, 255, 255, 0.08)')
+      g.addColorStop(0.5, isDark ? (tone === 'mono' ? 'rgba(228, 228, 231, 0.14)' : 'rgba(168, 220, 255, 0.14)') : 'rgba(255, 255, 255, 0.22)')
+      g.addColorStop(0.82, isDark ? (tone === 'mono' ? 'rgba(24, 24, 27, 0.38)' : 'rgba(15, 23, 58, 0.38)') : (tone === 'cobalt' ? 'rgba(30, 64, 175, 0.20)' : edgeL))
+      g.addColorStop(1.0, isDark ? (tone === 'mono' ? 'rgba(24, 24, 27, 0.64)' : 'rgba(15, 23, 58, 0.64)') : (tone === 'cobalt' ? 'rgba(30, 64, 175, 0.34)' : edgeL))
+      gradCache.set(key, g)
+      return g
+    }
+
+    const getAirGlassGrad2D = (ctx, tone = 'cobalt') => {
+      const key = `airL:${tone}`
+      let g = gradCache.get(key)
+      if (g) return g
+      g = ctx.createLinearGradient(TUBE_X - TUBE_OUT_R, 0, TUBE_X + TUBE_OUT_R, 0)
+      const rim = tone === 'mono'
+        ? 'rgba(82, 82, 91, 0.28)'
+        : tone === 'amber'
+          ? 'rgba(146, 64, 14, 0.26)'
+          : tone === 'iris'
+            ? 'rgba(91, 33, 182, 0.26)'
+            : 'rgba(30, 64, 175, 0.28)'
+      const mid = tone === 'mono' ? 'rgba(244, 244, 245, 0.34)' : tone === 'amber' ? 'rgba(254, 243, 199, 0.32)' : 'rgba(224, 235, 250, 0.36)'
+      g.addColorStop(0.0, rim)
+      g.addColorStop(0.14, mid)
+      g.addColorStop(0.5, tone === 'mono' ? 'rgba(244, 244, 245, 0.26)' : 'rgba(224, 235, 250, 0.28)')
+      g.addColorStop(0.86, mid)
+      g.addColorStop(1.0, rim)
+      gradCache.set(key, g)
+      return g
+    }
+
+    const drawFallback2D = (ctx, st) => {
+      const isDark = Boolean(st.isDark)
+      const tone = st.accentTone || 'cobalt'
+      const snap = phys.readSnapshotInto(snapBuf)
+      const surfY = phys.getSurfacePixelY()
+      const tilt = snap.tiltAngle
+      const slope = Math.tan(tilt) * TUBE_IN_R
+      const isClaude = st.camp === 'claude'
+      const isCrit = Boolean(st.critical)
+      const tCol = (m, a, i, c) => (tone === 'mono' ? m : tone === 'amber' ? a : tone === 'iris' ? i : c)
+      const bladeCol = isCrit
+        ? (isDark ? 'rgba(255, 236, 168, 0.94)' : 'rgba(234, 88, 12, 0.96)')
+        : tCol(
+            isDark ? 'rgba(244, 244, 245, 0.94)' : 'rgba(39, 39, 42, 0.96)',
+            isDark ? 'rgba(253, 224, 71, 0.94)' : 'rgba(180, 83, 9, 0.96)',
+            isDark ? 'rgba(221, 214, 254, 0.94)' : 'rgba(109, 40, 217, 0.96)',
+            isDark ? 'rgba(176, 224, 255, 0.94)' : 'rgba(3, 105, 161, 0.96)'
+          )
+
+      ctx.save()
+
+      traceClosedCapsule(ctx, TUBE_X, TUBE_OUT_R, TOP_OUT, FLOOR_OUT, RC_OUT, RC_OUT)
+      ctx.fillStyle = isDark ? (tone === 'mono' ? 'rgba(24, 24, 27, 0.14)' : 'rgba(11, 16, 30, 0.12)') : getAirGlassGrad2D(ctx, tone)
+      ctx.fill()
+
+      if (surfY < FLOOR_IN - 0.5) {
+        const liqGrad = ctx.createLinearGradient(TUBE_X, FLOOR_IN, TUBE_X, Math.min(FLOOR_IN - 6, surfY))
+        const stops = isCrit
+          ? (isDark ? [[0, 'rgba(92, 37, 9, 0.92)'], [0.38, 'rgba(189, 84, 19, 0.90)'], [0.75, 'rgba(241, 153, 18, 0.90)'], [1, 'rgba(254, 213, 79, 0.90)']] : [[0, 'rgba(124, 58, 237, 0.94)'], [0.52, 'rgba(234, 88, 12, 0.93)'], [1, 'rgba(245, 158, 11, 0.94)']])
+          : tone === 'mono'
+            ? (isDark ? [[0, 'rgba(24, 24, 27, 0.92)'], [0.45, 'rgba(82, 82, 91, 0.90)'], [1, 'rgba(212, 212, 216, 0.90)']] : [[0, 'rgba(39, 39, 42, 0.94)'], [0.52, 'rgba(82, 82, 91, 0.93)'], [1, 'rgba(113, 113, 122, 0.94)']])
+            : tone === 'amber'
+              ? (isDark ? [[0, 'rgba(69, 26, 3, 0.92)'], [0.45, 'rgba(180, 83, 9, 0.90)'], [1, 'rgba(251, 191, 36, 0.90)']] : [[0, 'rgba(146, 64, 14, 0.94)'], [0.52, 'rgba(217, 119, 6, 0.93)'], [1, 'rgba(245, 158, 11, 0.94)']])
+              : tone === 'iris'
+                ? (isDark ? [[0, 'rgba(46, 16, 101, 0.92)'], [0.45, 'rgba(109, 40, 217, 0.90)'], [1, 'rgba(196, 181, 253, 0.90)']] : [[0, 'rgba(91, 33, 182, 0.94)'], [0.52, 'rgba(124, 58, 237, 0.93)'], [1, 'rgba(168, 85, 247, 0.94)']])
+                : isDark
+                  ? [[0, 'rgba(15, 23, 58, 0.92)'], [0.36, isClaude ? 'rgba(32, 72, 180, 0.90)' : 'rgba(27, 73, 178, 0.90)'], [0.74, isClaude ? 'rgba(64, 132, 252, 0.90)' : 'rgba(49, 134, 255, 0.90)'], [1, 'rgba(92, 198, 252, 0.90)']]
+                  : snap.fill >= 0.72
+                    ? [[0, '#1D4ED8'], [0.55, '#4F46E5'], [1, '#7C3AED']]
+                    : [[0, 'rgba(29, 78, 216, 0.94)'], [0.52, isClaude ? 'rgba(59, 102, 228, 0.93)' : 'rgba(37, 99, 235, 0.93)'], [1, 'rgba(2, 132, 199, 0.94)']]
+        for (const [o, c] of stops) liqGrad.addColorStop(o, c)
+        traceCapsuleColumn(ctx, TUBE_X, TUBE_IN_R, surfY - slope, surfY + slope, FLOOR_IN, RC_IN)
+        ctx.fillStyle = liqGrad
+        ctx.fill()
+        traceCapsuleColumn(ctx, TUBE_X, TUBE_IN_R, surfY - slope, surfY + slope, FLOOR_IN, RC_IN)
+        ctx.fillStyle = getIonCylGrad(ctx, isDark, tone)
+        ctx.fill()
+      }
+
+      ctx.fillStyle = isDark
+        ? (isClaude ? 'rgba(182, 198, 255, 0.50)' : 'rgba(176, 224, 255, 0.50)')
+        : 'rgba(255, 255, 255, 0.68)'
+      for (let sy = surfY + 7; sy < FLOOR_IN - 6; sy += 7.5) {
+        const half = Math.max(4, Math.min(TUBE_IN_R - 4, TUBE_IN_R - 3))
+        for (let sx = -half + 3; sx <= half - 3; sx += 6.2) {
+          if (((Math.round(sx + sy) * 37) & 3) === 0) continue
+          ctx.beginPath()
+          ctx.ellipse(TUBE_X + sx, sy, 0.7, 0.7, 0, 0, Math.PI * 2)
+          ctx.fill()
+        }
+      }
+
+      for (let i = 0; i < Math.min(8, phys.bubbles.length); i += 1) {
+        const b = phys.bubbles[i]
+        if (b.y <= surfY + 2) continue
+        const br = Math.max(0.85, b.r * 0.7)
+        ctx.fillStyle = isDark ? 'rgba(220, 242, 255, 0.84)' : 'rgba(240, 249, 255, 0.92)'
+        ctx.beginPath()
+        ctx.ellipse(TUBE_X + b.x, b.y, br, br, 0, 0, Math.PI * 2)
+        ctx.fill()
+        if (!isDark) {
+          ctx.strokeStyle = isCrit
+            ? 'rgba(194, 65, 12, 0.72)'
+            : tone === 'mono'
+              ? 'rgba(63, 63, 70, 0.68)'
+              : tone === 'amber'
+                ? 'rgba(180, 83, 9, 0.68)'
+                : tone === 'iris'
+                  ? 'rgba(109, 40, 217, 0.68)'
+                  : 'rgba(29, 78, 216, 0.68)'
+          ctx.lineWidth = 0.65
+          ctx.stroke()
+        }
+      }
+
+      for (let i = 0; i < Math.min(4, phys.fallingDrops.length); i += 1) {
+        const d = phys.fallingDrops[i]
+        ctx.fillStyle = bladeCol
+        ctx.beginPath()
+        ctx.ellipse(TUBE_X + d.x, d.y, d.r * 0.75, d.r * 1.15, 0, 0, Math.PI * 2)
+        ctx.fill()
+      }
+
+      ctx.save()
+      ctx.translate(TUBE_X, surfY)
+      ctx.rotate(tilt)
+      ctx.fillStyle = isCrit
+        ? 'rgba(234, 88, 12, 0.44)'
+        : tCol(
+            isDark ? 'rgba(212, 212, 216, 0.32)' : 'rgba(82, 82, 91, 0.48)',
+            isDark ? 'rgba(251, 191, 36, 0.36)' : 'rgba(217, 119, 6, 0.50)',
+            isDark ? 'rgba(196, 181, 253, 0.36)' : 'rgba(124, 58, 237, 0.50)',
+            isDark ? 'rgba(92, 198, 252, 0.36)' : 'rgba(2, 132, 199, 0.56)'
+          )
+      ctx.beginPath()
+      ctx.ellipse(0, 0, TUBE_IN_R - 0.3, 4.0, 0, 0, Math.PI * 2)
+      ctx.fill()
+      ctx.strokeStyle = tCol(
+        isDark ? 'rgba(228, 228, 231, 0.42)' : 'rgba(63, 63, 70, 0.56)',
+        isDark ? 'rgba(253, 224, 71, 0.42)' : 'rgba(180, 83, 9, 0.56)',
+        isDark ? 'rgba(221, 214, 254, 0.44)' : 'rgba(109, 40, 217, 0.56)',
+        isDark ? 'rgba(176, 224, 255, 0.44)' : 'rgba(29, 78, 216, 0.58)'
+      )
+      ctx.lineWidth = 0.75
+      ctx.beginPath()
+      ctx.ellipse(0, 0, TUBE_IN_R - 0.3, 4.0, 0, Math.PI, Math.PI * 2)
+      ctx.stroke()
+      ctx.strokeStyle = bladeCol
+      ctx.lineWidth = 1.15
+      ctx.beginPath()
+      ctx.ellipse(0, 0, TUBE_IN_R - 0.3, 4.0, 0, 0, Math.PI)
+      ctx.stroke()
+      ctx.restore()
+
+      if (typeof st.hoveredSlice === 'number' && st.hoveredSlice >= 0 && surfY < FLOOR_IN - 2) {
+        const rt = Array.isArray(st.ratios) ? st.ratios : [0.08, 0.27, 0.12]
+        const sumR = Math.max(1e-3, (Number(rt[0]) || 0) + (Number(rt[1]) || 0) + (Number(rt[2]) || 0))
+        const midFrac = st.hoveredSlice < 0.5
+          ? ((Number(rt[0]) || 0) * 0.5) / sumR
+          : st.hoveredSlice < 1.5
+            ? ((Number(rt[0]) || 0) + (Number(rt[1]) || 0) * 0.5) / sumR
+            : ((Number(rt[0]) || 0) + (Number(rt[1]) || 0) + (Number(rt[2]) || 0) * 0.5) / sumR
+        const colH = Math.max(12, FLOOR_IN - surfY)
+        const sliceY = FLOOR_IN - colH * midFrac
+        ctx.save()
+        ctx.strokeStyle = isDark ? 'rgba(176, 224, 255, 0.85)' : 'rgba(255, 255, 255, 0.92)'
+        ctx.lineWidth = 1.1
+        ctx.beginPath()
+        ctx.ellipse(TUBE_X, sliceY, TUBE_IN_R - 0.8, 2.8, 0, 0, Math.PI)
+        ctx.stroke()
+        ctx.restore()
+      }
+
+      const threadX = TUBE_X - TUBE_OUT_R * 0.72
+      const topThreadY = TOP_OUT + 16
+      const botThreadY = FLOOR_OUT - 16
+      if (isDark) {
+        ctx.fillStyle = 'rgba(200, 226, 255, 0.32)'
+        ctx.fillRect(threadX, topThreadY, 0.8, botThreadY - topThreadY)
+      } else {
+        const splitY = Math.max(topThreadY, Math.min(botThreadY, surfY))
+        if (splitY > topThreadY) {
+          ctx.fillStyle = tone === 'mono'
+            ? 'rgba(82, 82, 91, 0.34)'
+            : tone === 'amber'
+              ? 'rgba(180, 83, 9, 0.32)'
+              : tone === 'iris'
+                ? 'rgba(109, 40, 217, 0.32)'
+                : 'rgba(30, 64, 175, 0.34)'
+          ctx.fillRect(threadX, topThreadY, 0.85, splitY - topThreadY)
+        }
+        if (botThreadY > splitY) {
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.58)'
+          ctx.fillRect(threadX + 1.0, splitY, 0.85, botThreadY - splitY)
+        }
+      }
+
+      traceClosedCapsule(ctx, TUBE_X, TUBE_OUT_R, TOP_OUT, FLOOR_OUT, RC_OUT, RC_OUT)
+      ctx.strokeStyle = tCol(
+        isDark ? 'rgba(212, 212, 216, 0.68)' : 'rgba(82, 82, 91, 0.68)',
+        isDark ? 'rgba(251, 191, 36, 0.62)' : 'rgba(146, 64, 14, 0.68)',
+        isDark ? 'rgba(196, 181, 253, 0.64)' : 'rgba(91, 33, 182, 0.68)',
+        isDark ? 'rgba(172, 204, 248, 0.68)' : 'rgba(30, 64, 175, 0.68)'
+      )
+      ctx.lineWidth = isDark ? 1.0 : 1.15
+      ctx.stroke()
+      ctx.restore()
+    }
+
+    const stepInternal = (dtSec, isInitBoot) => {
+      if (!glState && !ctx2d) return
+      const dt = Math.max(0.001, Math.min(MAX_FRAME_DT, Number(dtSec || 0.016)))
+      const st = resolveEffectiveState()
+      phys.setStreaming(Boolean(st.streaming))
+      if (reduceMotion) {
+        phys.snapFillNow(st.fill)
+      } else {
+        phys.setTargetFill(st.fill)
+        if (!isInitBoot) {
+          elapsedTime += dt
+          settleClock += dt
+          phys.step(dt)
+        }
+      }
+
+      const pm = readVialPerf()
+      const maxDpr = pm === 'performance' ? 1 : 2
+      const dpr = Math.min((typeof window !== 'undefined' && window.devicePixelRatio) || 1, maxDpr)
+      const targetW = Math.round(cssW * dpr)
+      const targetH = Math.round(cssH * dpr)
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW
+        canvas.height = targetH
+        lastScaleSig = ''
+      }
+
+      const snap = phys.readSnapshotInto(snapBuf)
+      const glAlive = Boolean(glState && !glContextLost)
+        && (typeof glState.gl.isContextLost !== 'function' || !glState.gl.isContextLost())
+      if (glState && !glAlive) {
+        glContextLost = true
+        glState = null
+        lastScaleSig = ''
+        ensure2dFallback()
+      }
+
+      if (glAlive && glState) {
+        const { gl, prog, u, waveTex, scaleTex } = glState
+        gl.viewport(0, 0, targetW, targetH)
+        gl.clearColor(0, 0, 0, 0)
+        gl.clear(gl.COLOR_BUFFER_BIT)
+        gl.useProgram(prog)
+
+        const tintVec = st.critical ? TINT_CRITICAL : st.camp === 'claude' ? TINT_ASTRAL : TINT_HORIZON
+        dropArr.fill(0)
+        for (let i = 0; i < Math.min(4, phys.fallingDrops.length); i += 1) {
+          const d = phys.fallingDrops[i]
+          dropArr[i * 4] = d.x
+          dropArr[i * 4 + 1] = d.y
+          dropArr[i * 4 + 2] = d.r
+          dropArr[i * 4 + 3] = 1.0
+        }
+        bubArr.fill(0)
+        for (let i = 0; i < Math.min(8, phys.bubbles.length); i += 1) {
+          const b = phys.bubbles[i]
+          bubArr[i * 4] = b.x
+          bubArr[i * 4 + 1] = b.y
+          bubArr[i * 4 + 2] = b.r
+          bubArr[i * 4 + 3] = b.alpha
+          bubShapeArr[i * 2] = b.aspect || 1.0
+          bubShapeArr[i * 2 + 1] = 0
+        }
+        for (let j = 0; j < WAVE_NODES; j += 1) {
+          const norm = Math.max(0, Math.min(1, (phys.waveH[j] + 16) * (1 / 32)))
+          const q = (norm * 65535 + 0.5) | 0
+          const o = j << 2
+          waveTexBuf[o] = (q >> 8) & 255
+          waveTexBuf[o + 1] = q & 255
+          waveTexBuf[o + 2] = 0
+          waveTexBuf[o + 3] = 255
+        }
+        if (waveTex) {
+          if (gl.activeTexture) gl.activeTexture(gl.TEXTURE0 || 0x84c0)
+          if (gl.bindTexture) gl.bindTexture(gl.TEXTURE_2D || 0x0de1, waveTex)
+          if (typeof gl.texSubImage2D === 'function') {
+            gl.texSubImage2D(gl.TEXTURE_2D || 0x0de1, 0, 0, 0, WAVE_NODES, 1, gl.RGBA || 0x1908, gl.UNSIGNED_BYTE || 0x1401, waveTexBuf)
+          } else if (typeof gl.texImage2D === 'function') {
+            gl.texImage2D(gl.TEXTURE_2D || 0x0de1, 0, gl.RGBA || 0x1908, WAVE_NODES, 1, 0, gl.RGBA || 0x1908, gl.UNSIGNED_BYTE || 0x1401, waveTexBuf)
+          }
+        }
+        const sSig = `${st.isDark ? 1 : 0}|${st.accentTone}|${st.critical ? 1 : 0}|${st.maxTokens}|${snap.fill >= 0.238 ? 1 : 0}${snap.fill >= 0.488 ? 1 : 0}${snap.fill >= 0.738 ? 1 : 0}|${targetW}x${targetH}`
+        if (sSig !== lastScaleSig && scaleTex && scaleCanvas && scaleCtx) {
+          if (scaleCanvas.width !== targetW || scaleCanvas.height !== targetH) {
+            scaleCanvas.width = targetW
+            scaleCanvas.height = targetH
+          }
+          scaleCtx.setTransform(dpr, 0, 0, dpr, 0, 0)
+          scaleCtx.clearRect(0, 0, cssW, cssH)
+          drawScaleMarks(scaleCtx, st, snap.fill)
+          if (gl.activeTexture) gl.activeTexture((gl.TEXTURE0 || 0x84c0) + 1)
+          if (gl.bindTexture) gl.bindTexture(gl.TEXTURE_2D || 0x0de1, scaleTex)
+          if (gl.pixelStorei) gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL || 0x9241, true)
+          if (gl.texImage2D) gl.texImage2D(gl.TEXTURE_2D || 0x0de1, 0, gl.RGBA || 0x1908, gl.RGBA || 0x1908, gl.UNSIGNED_BYTE || 0x1401, scaleCanvas)
+          if (gl.pixelStorei) gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL || 0x9241, false)
+          lastScaleSig = sSig
+        }
+
+        gl.uniform2f(u.res, targetW, targetH)
+        gl.uniform1f(u.time, elapsedTime)
+        gl.uniform1f(u.dark, st.isDark ? 1.0 : 0.0)
+        gl.uniform1f(u.fill, snap.fill)
+        gl.uniform1f(u.tilt, snap.tiltAngle)
+        if (u.tiltTrig != null) gl.uniform3f(u.tiltTrig, Math.cos(snap.tiltAngle), Math.sin(snap.tiltAngle), Math.tan(snap.tiltAngle))
+        gl.uniform3fv(u.tint, tintVec)
+        gl.uniform1f(u.camp, st.camp === 'claude' ? 1.0 : 0.0)
+        const accentNum = st.accentTone === 'mono' ? 3.0 : st.accentTone === 'amber' ? 2.0 : st.accentTone === 'iris' ? 1.0 : 0.0
+        if (u.accent !== null && u.accent !== undefined) gl.uniform1f(u.accent, accentNum)
+        gl.uniform1f(u.critical, st.critical ? 1.0 : 0.0)
+        gl.uniform1f(u.pendant, snap.streaming ? snap.pendantSize : 0.0)
+        const rt = st.ratios
+        gl.uniform3f(u.ratios, Number(rt[0]) || 0, Number(rt[1]) || 0, Number(rt[2]) || 0)
+        gl.uniform1f(u.wetL, snap.wetLeft)
+        gl.uniform1f(u.wetR, snap.wetRight)
+        gl.uniform1f(u.hoverSlice, st.hoveredSlice)
+        gl.uniform4fv(u.drops, dropArr)
+        gl.uniform4fv(u.bubbles, bubArr)
+        gl.uniform2fv(u.bubShape, bubShapeArr)
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
+      } else if (ctx2d) {
+        lastScaleSig = ''
+        ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0)
+        ctx2d.clearRect(0, 0, cssW, cssH)
+        drawFallback2D(ctx2d, st)
+        drawScaleMarks(ctx2d, st, snap.fill)
+      }
+
+      renderedSig = buildVisualSig(st)
+      dirtyRender = false
+    }
+
+    const step = (dtSec) => stepInternal(dtSec, false)
+
+    const isSettled = () => {
+      if (dirtyRender) return false
+      const st = resolveEffectiveState()
+      if (buildVisualSig(st) !== renderedSig) return false
+      if (reduceMotion) return true
+      if (st.streaming) return false
+      if (settleClock < SETTLE_MIN_AGE_SEC) return false
+      const snap = phys.readSnapshotInto(snapBuf)
+      if (Math.abs(st.fill - snap.fill) >= 0.001) return false
+      return phys.isSettled()
+    }
+
+    stepInternal(0.016, true)
+
+    return {
+      step,
+      isSettled,
+      setLevel(nextFill) {
+        manualFill = clampFillVal(nextFill)
+        useManualFill = true
+        phys.setTargetFill(manualFill)
+        notifyWake()
+      },
+      agitate(strength = 1.6) {
+        phys.injectSlosh(strength)
+        notifyWake()
+      },
+      impulse(strength = 1.6) {
+        phys.injectSlosh(strength)
+        notifyWake()
+      },
+      tilt(angleOrImpulse = 0.18) {
+        phys.injectTilt(angleOrImpulse)
+        notifyWake()
+      },
+      setTheme(isDark) {
+        manualDark = Boolean(isDark)
+        notifyWake()
+      },
+      wake() {
+        notifyWake()
+      },
+      spawnDroplet() {
+        phys.spawnDropletNow()
+        notifyWake()
+      },
+      getDebugState() {
+        return {
+          rendererMode: getRendererMode(),
+          zeroCopy: Boolean(glState && !glContextLost),
+          singleCanvas: true,
+          settled: isSettled(),
+          settleClock: Number(settleClock.toFixed(3)),
+          ...phys.getSnapshot(),
+        }
+      },
+      dispose() {
+        if (ptrToggle) {
+          ptrToggle(canvas, false)
+          if (glCanvas && glCanvas !== canvas) ptrToggle(glCanvas, false)
+        }
+        if (glCanvas && glCanvas.removeEventListener) {
+          glCanvas.removeEventListener('webglcontextlost', onGlLost)
+          glCanvas.removeEventListener('webglcontextrestored', onGlRestored)
+        }
+        if (fbCanvas) {
+          try { fbCanvas.width = fbCanvas.height = 0 } catch { /* ignore */ }
+          fbCanvas = null
+        }
+        if (glState) {
+          const { gl, prog, buf, waveTex, scaleTex } = glState
+          try {
+            if (waveTex && gl.deleteTexture) gl.deleteTexture(waveTex)
+            if (scaleTex && gl.deleteTexture) gl.deleteTexture(scaleTex)
+            gl.deleteProgram(prog)
+            gl.deleteBuffer(buf)
+            const ext = gl.getExtension('WEBGL_lose_context')
+            if (ext) ext.loseContext()
+          } catch { /* ignore */ }
+          glState = null
+        }
+        if (scaleCanvas) {
+          try { scaleCanvas.width = scaleCanvas.height = 0 } catch { /* ignore */ }
+          scaleCanvas = scaleCtx = null
+        }
+        ctx2d = null
+      },
+    }
+  }
+
+  return {
+    WAVE_NODES,
+    RC_OUT,
+    RC_IN,
+    SETTLE_MIN_AGE_SEC,
+    createWaterVialPhysics,
+    mountPhysicalWaterVial,
+  }
+})()
+
+function createWaterVialPhysics(initialOptions = {}) {
+  return DSH_VIAL_CORE.createWaterVialPhysics(initialOptions)
+}
+
+function mountPhysicalWaterVial(canvas, options = {}) {
+  return DSH_VIAL_CORE.mountPhysicalWaterVial(canvas, options)
+}
+
+    // === src/client/features/workbench-enhancer.js ===
+/**
+ * Phase 5 — Workbench & Reading Enhancements
+ *
+ * 1. Five-level ink streaming fade-in via `CSS.highlights` (`op-stream-f0..f4`),
+ *    observing `childList` only (never full-page `characterData` broadcasts).
+ * 2. Manual Collapse / Expand toggle for long code blocks (`>= 48` lines).
+ *
+ * Authored for DeepSeek Harness on 2026-12-04 (GPL-3.0-only).
+ * Upstream inspiration: Obsidian Prism `stream-choreography.js` & `host-workbench-enhancer.js`.
+ */
+
+const HIGHLIGHT_BUCKETS = ['op-stream-f0', 'op-stream-f1', 'op-stream-f2', 'op-stream-f3', 'op-stream-f4']
+const STREAM_STEP_MS = 60
+const MAX_ACTIVE_RANGES = 48
+const LONG_CODE_LINE_THRESHOLD = 48
+const CODE_FOLD_BTN_CLASS = 'op-code-fold-btn'
+
+function countCodeLines(text) {
+  if (typeof text !== 'string' || text.length === 0) return 0
+  let count = 1
+  for (let i = 0; i < text.length; i++) {
+    if (text.charCodeAt(i) === 10) count++
+  }
+  return count
+}
+
+function createWorkbenchEnhancer(store) {
+  if (typeof document === 'undefined' || !document.body) {
+    return { dispose() {} }
+  }
+
+  let observer = null
+  let fadeTimer = 0
+  let scanTimer = 0
+  let destroyed = false
+  const activeRanges = []
+
+  const supportsHighlights = () => {
+    try {
+      return Boolean(typeof CSS !== 'undefined' && CSS.highlights && typeof Highlight === 'function' && typeof Range === 'function')
+    } catch {
+      return false
+    }
+  }
+
+  const reducedMotion = () => {
+    try {
+      return Boolean(typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+    } catch {
+      return false
+    }
+  }
+
+  const clearHighlights = () => {
+    activeRanges.length = 0
+    if (fadeTimer) {
+      clearInterval(fadeTimer)
+      fadeTimer = 0
+    }
+    if (!supportsHighlights()) return
+    for (let i = 0; i < HIGHLIGHT_BUCKETS.length; i++) {
+      try { CSS.highlights.delete(HIGHLIGHT_BUCKETS[i]) } catch { /* ignore */ }
+    }
+  }
+
+  const flushHighlights = () => {
+    if (!supportsHighlights()) return
+    const now = Date.now()
+    const buckets = [[], [], [], [], []]
+    for (let i = activeRanges.length - 1; i >= 0; i--) {
+      const item = activeRanges[i]
+      const age = now - item.born
+      const step = Math.floor(age / STREAM_STEP_MS)
+      if (step >= HIGHLIGHT_BUCKETS.length || !item.node || !item.node.isConnected) {
+        activeRanges.splice(i, 1)
+      } else {
+        buckets[step].push(item.range)
+      }
+    }
+    for (let b = 0; b < HIGHLIGHT_BUCKETS.length; b++) {
+      try {
+        if (buckets[b].length > 0) CSS.highlights.set(HIGHLIGHT_BUCKETS[b], new Highlight(...buckets[b]))
+        else CSS.highlights.delete(HIGHLIGHT_BUCKETS[b])
+      } catch {
+        // ignore invalid range
+      }
+    }
+    if (activeRanges.length === 0 && fadeTimer) {
+      clearInterval(fadeTimer)
+      fadeTimer = 0
+    }
+  }
+
+  const enqueueTextFade = (textNode) => {
+    const cfg = store.get()
+    if (!cfg.enabled || !cfg.streamFade || cfg.motionLevel === 'off' || reducedMotion() || !supportsHighlights()) return
+    if (!textNode || textNode.nodeType !== 3 || !textNode.data || !textNode.data.trim()) return
+    const parent = textNode.parentElement
+    if (!parent || parent.closest('textarea, input, script, style, #dsh-prism-studio-host')) return
+    if (!parent.closest('main, [role="main"], article, .markdown-body')) return
+    try {
+      const range = new Range()
+      range.selectNodeContents(textNode)
+      if (activeRanges.length >= MAX_ACTIVE_RANGES) activeRanges.shift()
+      activeRanges.push({ range, node: textNode, born: Date.now() })
+      flushHighlights()
+      if (!fadeTimer) {
+        fadeTimer = setInterval(flushHighlights, STREAM_STEP_MS)
+      }
+    } catch {
+      // ignore detached text nodes
+    }
+  }
+
+  const cleanupCodeFold = () => {
+    try {
+      const btns = document.querySelectorAll(`.${CODE_FOLD_BTN_CLASS}`)
+      for (let i = 0; i < btns.length; i++) {
+        if (btns[i].parentNode) btns[i].parentNode.removeChild(btns[i])
+      }
+      const pres = document.querySelectorAll('[data-dsh-prism-long-code]')
+      for (let i = 0; i < pres.length; i++) {
+        pres[i].removeAttribute('data-dsh-prism-long-code')
+        pres[i].removeAttribute('data-dsh-prism-collapsed')
+      }
+    } catch {
+      // ignore teardown errors
+    }
+  }
+
+  const decorateCodeBlocks = () => {
+    scanTimer = 0
+    if (destroyed) return
+    const cfg = store.get()
+    if (!cfg.enabled || !cfg.codeFold) {
+      cleanupCodeFold()
+      return
+    }
+    const { t } = createTranslator(cfg.language)
+    const pres = document.querySelectorAll('pre')
+    for (let i = 0; i < pres.length; i++) {
+      const pre = pres[i]
+      if (!pre || pre.hasAttribute('data-dsh-prism-long-code')) continue
+      if (pre.closest('#dsh-prism-studio-host')) continue
+      const lines = countCodeLines(pre.textContent || '')
+      if (lines < LONG_CODE_LINE_THRESHOLD) continue
+
+      pre.setAttribute('data-dsh-prism-long-code', '1')
+      pre.setAttribute('data-dsh-prism-collapsed', '0')
+
+      const btn = document.createElement('button')
+      btn.type = 'button'
+      btn.className = CODE_FOLD_BTN_CLASS
+      btn.textContent = `${t('btnCodeCollapse')} (${lines})`
+      btn.addEventListener('click', (ev) => {
+        ev.stopPropagation()
+        const collapsed = pre.getAttribute('data-dsh-prism-collapsed') === '1'
+        const nextCollapsed = !collapsed
+        pre.setAttribute('data-dsh-prism-collapsed', nextCollapsed ? '1' : '0')
+        const tr = createTranslator(store.get().language).t
+        btn.textContent = `${nextCollapsed ? tr('btnCodeExpand') : tr('btnCodeCollapse')} (${lines})`
+      })
+      pre.appendChild(btn)
+    }
+  }
+
+  const scheduleCodeScan = () => {
+    if (destroyed || scanTimer) return
+    scanTimer = setTimeout(decorateCodeBlocks, 260)
+  }
+
+  const startObserver = () => {
+    if (observer || typeof MutationObserver !== 'function') return
+    observer = new MutationObserver((records) => {
+      if (destroyed) return
+      let sawCode = false
+      for (let i = 0; i < records.length; i++) {
+        const added = records[i].addedNodes
+        if (!added || added.length === 0) continue
+        for (let j = 0; j < added.length; j++) {
+          const n = added[j]
+          if (n.nodeType === 3) {
+            enqueueTextFade(n)
+          } else if (n.nodeType === 1) {
+            if (n.tagName === 'PRE' || (typeof n.querySelector === 'function' && n.querySelector('pre'))) {
+              sawCode = true
+            }
+            if (n.childNodes && n.childNodes.length <= 6) {
+              for (let k = 0; k < n.childNodes.length; k++) {
+                if (n.childNodes[k].nodeType === 3) enqueueTextFade(n.childNodes[k])
+              }
+            }
+          }
+        }
+      }
+      if (sawCode) scheduleCodeScan()
+    })
+    observer.observe(document.body, { childList: true, subtree: true })
+  }
+
+  const sync = () => {
+    const cfg = store.get()
+    if (!cfg.enabled) {
+      clearHighlights()
+      cleanupCodeFold()
+      return
+    }
+    if (!cfg.streamFade) clearHighlights()
+    if (!cfg.codeFold) cleanupCodeFold()
+    else scheduleCodeScan()
+  }
+
+  startObserver()
+  const unsub = store.subscribe(sync)
+  sync()
+
+  return {
+    dispose() {
+      destroyed = true
+      unsub()
+      if (observer) {
+        observer.disconnect()
+        observer = null
+      }
+      if (scanTimer) {
+        clearTimeout(scanTimer)
+        scanTimer = 0
+      }
+      clearHighlights()
+      cleanupCodeFold()
+    },
+  }
+}
+
+    // === src/client/features/slider-themes.js ===
+/**
+ * Multi-Brand Effort Slider Theme & Procedural Canvas Engine.
+ *
+ * Gives every major model family in DeepSeek Harness its own signature tactile
+ * thumb silhouette, color spectrum, max-tier card aura, and animated track texture,
+ * while unknown/other models use the classic Codex blue->violet starfield:
+ *   - `gemini`   : Google 4-color chromatic prism spectrum + twinkling 4-point stars
+ *   - `claude`   : Ultracode 6-row pixel-matrix dithering (GPL-3.0 port from Obsidian Prism)
+ *   - `deepseek` : Abyssal bioluminescence (underwater caustic waves + rising micro-bubbles)
+ *   - `xiaomi`   : Hyper Orange kinetic speed streaks + molten gold pulse
+ *   - `qwen`     : Astral dual-helix violet/cyan sinusoidal energy ribbons
+ *   - `openai`   : Precision emerald/silver harmonic vertical spectrum bars
+ *   - `kimi`     : Midnight lunar tide + breathing moonlight halo & silver dust
+ *   - `zcode`    : Royal-blue crystal facet lattice + sweeping specular blades
+ *   - `codex`    : Classic blue->violet cosmic nebula + 22 flowing stars (default/other models)
+ *
+ * License: GPL-3.0-only — see LICENSE, NOTICE, and THIRD_PARTY_NOTICES.md.
+ */
+
+const SLIDER_THEMES_IMPL = (() => {
+  const SWEEP_MS = 1400
+  const CLAUDE_SWEEP_MS = 1600
+  const CANVAS_THEMES = new Set([
+    'gemini', 'claude', 'deepseek', 'xiaomi', 'qwen', 'openai', 'kimi', 'zcode',
+  ])
+
+  const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v)
+
+  const mixRgbArr = (a, b, t) => {
+    const k = clamp01(t)
+    const r = Math.round(a[0] + (b[0] - a[0]) * k)
+    const g = Math.round(a[1] + (b[1] - a[1]) * k)
+    const bl = Math.round(a[2] + (b[2] - a[2]) * k)
+    return `rgb(${r},${g},${bl})`
+  }
+
+  const hash01 = (a, b, c) => {
+    let h = ((a | 0) * 374761393 + (b | 0) * 668265263 + (c | 0) * 1274126177) | 0
+    h = Math.imul(h ^ (h >>> 13), 1274126177)
+    h ^= h >>> 16
+    return ((h >>> 0) % 100000) / 100000
+  }
+
+  const resolveSliderTheme = (brand) => {
+    const b = String(brand || '').toLowerCase()
+    if (CANVAS_THEMES.has(b)) return b
+    return 'codex'
+  }
+
+  const usesCanvasFx = (theme) => CANVAS_THEMES.has(theme)
+
+  const sweepDurationFor = (theme) => (theme === 'claude' ? CLAUDE_SWEEP_MS : SWEEP_MS)
+
+  // --- Claude Ultracode 6-row Pixel-Matrix precomputed tables ---
+  const claudeRowWaves = []
+  for (let r = 0; r < 6; r += 1) {
+    const w1 = 3 + ((hash01(0, r, 47) * 5) | 0)
+    const s1 = (5 + 10 * hash01(0, r, 43)) / 6.2831853
+    const w2 = 2 + ((hash01(0, r, 61) * 4) | 0)
+    claudeRowWaves.push([w1, s1, hash01(0, r, 53), w2, s1 * (w2 / w1), hash01(0, r, 71)])
+  }
+
+  let claudeLightLut = null
+  const getClaudeLightLut = () => {
+    if (claudeLightLut) return claudeLightLut
+    const lut = []
+    const cl = (v, a, b) => (v < a ? a : v > b ? b : (v + 0.5) | 0)
+    for (let i = 0; i < 256; i += 1) {
+      const tv = (i >> 5) / 7
+      const ov = -40 + (((i >> 2) & 7) / 7) * 96
+      const pv = (i & 3) / 3
+      lut.push(
+        `rgb(${cl(187 - 32 * tv + ov + 12 * pv, 124, 240)},${cl(184 - 46 * tv + (ov < 0 ? ov : ov * 1.05) + 12 * pv, 100, 232)},${cl(206 + 4 * tv + (ov < 0 ? ov : ov * 0.65) + 8 * pv, 180, 252)})`
+      )
+    }
+    claudeLightLut = lut
+    return lut
+  }
+
+  const valueNoise = (col, row, timeSec, speed, seed) => {
+    const tt = timeSec * speed + hash01(col, row, seed) * 17
+    const step = Math.floor(tt)
+    const f = tt - step
+    const e = f * f * (3 - 2 * f)
+    const a = hash01(col, row, (step % 997) + seed * 11)
+    const b = hash01(col, row, ((step + 1) % 997) + seed * 11)
+    return a + (b - a) * e
+  }
+
+  let mergeCache = null
+  let mergeCacheKey = ''
+  const getMergeMap = (cols, rows) => {
+    const key = `${cols}x${rows}`
+    if (mergeCache && mergeCacheKey === key) return mergeCache
+    const map = new Uint8Array(cols * rows)
+    for (let r = 0; r < rows; r += 1) {
+      for (let c = 0; c < cols; c += 1) {
+        const i = r * cols + c
+        if (map[i]) continue
+        const h = hash01(c, r, 91)
+        if (h < 0.02 && c + 1 < cols && r + 1 < rows && !map[i + 1] && !map[i + cols] && !map[i + cols + 1]) {
+          map[i] = 1; map[i + 1] = 2; map[i + cols] = 2; map[i + cols + 1] = 2
+        } else if (h < 0.06 && c + 1 < cols && !map[i + 1]) {
+          map[i] = 3; map[i + 1] = 2
+        } else if (h < 0.08 && r + 1 < rows && !map[i + cols]) {
+          map[i] = 4; map[i + cols] = 2
+        }
+      }
+    }
+    mergeCache = map
+    mergeCacheKey = key
+    return map
+  }
+
+  const washCache = typeof WeakMap === 'function' ? new WeakMap() : null
+
+  // 1. Claude: Ultracode 6-row Pixel-Matrix Dithering
+  const paintClaude = (ctx, w, h, dark, progress, timeSec, intensity) => {
+    const strength = clamp01(intensity)
+    const keepRatio = strength >= 1 ? 1 : 0.25 + 0.75 * strength
+    const alphaMul = 0.45 + 0.55 * strength
+
+    let wash = null
+    const wKey = progress >= 1 ? `cl|${w}|${dark ? 1 : 0}` : ''
+    if (wKey && washCache) {
+      const wc = washCache.get(ctx)
+      if (wc && wc.k === wKey) wash = wc.g
+    }
+    if (!wash) {
+      const k = 1 - progress
+      const s1 = Math.max(0, Math.min(1, k - 0.08))
+      const s2 = Math.max(s1, Math.min(1, k + 0.18))
+      wash = ctx.createLinearGradient(0, 0, w, 0)
+      const stops = dark
+        ? [[0, 'rgba(112,78,162,0)'], [s1, 'rgba(112,78,162,0)'], [s2, 'rgba(118,84,169,0.3)'], [1, 'rgba(116,84,170,0.75)']]
+        : [[0, 'rgba(142,118,192,0)'], [s1, 'rgba(142,118,192,0)'], [s2, 'rgba(142,118,192,0.45)'], [1, 'rgba(142,118,192,1)']]
+      for (let si = 0; si < 4; si += 1) wash.addColorStop(stops[si][0], stops[si][1])
+      if (wKey && washCache) washCache.set(ctx, { k: wKey, g: wash })
+    }
+    ctx.globalAlpha = strength
+    ctx.fillStyle = wash
+    ctx.fillRect(0, 0, w, h)
+
+    const purple = dark ? 'rgb(208,192,246)' : 'rgb(150,130,205)'
+    const rows = 6
+    const cell = h / rows > 0 ? h / rows : 28 / 6
+    const cols = Math.ceil(w / cell)
+    const front = 1 - progress
+    const lmap = !dark ? getMergeMap(cols, rows) : null
+    const lut = !dark ? getClaudeLightLut() : null
+    const size = cell * 0.72
+
+    for (let col = 0; col < cols; col += 1) {
+      const x = col * cell
+      const t = clamp01(x / Math.max(1, w))
+      const fade = clamp01((t - 0.02) / 0.48)
+      for (let row = 0; row < rows; row += 1) {
+        if (keepRatio < 1 && hash01(col, row, 101) > keepRatio) continue
+        const base = clamp01((0.92 + 0.08 * t) * (0.25 + 0.75 * hash01(col, row, 7))) * alphaMul
+        if (base < 0.05) continue
+        const edgeJit = (hash01(col, row, 31) - 0.5) * 0.05
+        if (t < front + edgeJit) continue
+        const appear = (0.35 + 0.65 * clamp01((t - front - edgeJit) / 0.04)) * (dark ? 1 : alphaMul)
+        const rw = claudeRowWaves[row]
+        let u1 = (t * rw[0] + timeSec * rw[1] + rw[2]) % 1
+        if (u1 < 0) u1 += 1
+        let u2 = (t * rw[3] + timeSec * rw[4] + rw[5]) % 1
+        if (u2 < 0) u2 += 1
+        const p1 = Math.pow(1 - u1, 2.6 + 3.4 * hash01(col, row, 17))
+        const p2 = Math.pow(1 - u2, 3.4)
+        const pulse = Math.max(p1, p2 * (0.55 + 0.45 * hash01(col, row, 19))) * 0.85
+        let wAmt = clamp01(pulse * (0.35 + 0.65 * t)) * (0.55 + 0.45 * hash01(col, row, 71))
+        if (progress < 0.999) {
+          wAmt = Math.max(wAmt, clamp01(1 - (t - front) / 0.16) * (0.55 + 0.45 * hash01(col, row, 73)))
+        }
+
+        if (!dark) {
+          const lt = clamp01((t - 0.05) / 0.2)
+          if (lt <= 0) continue
+          const mv = lmap[row * cols + col]
+          if (mv === 2 || hash01(col, row, 95) < 0.03) continue
+          const y2 = row * cell
+          let off = (hash01(col, row, 93) - 0.42) * (22 + 66 * t)
+          if (off > 0) off *= 1.1
+          const lw = cell * (mv === 3 || mv === 1 ? 2 : 1) * 0.88
+          const lh = cell * (mv === 4 || mv === 1 ? 2 : 1) * 0.88
+          const flicker = valueNoise(col, row, timeSec, 0.9, 83)
+          const density = clamp01((t - 0.12) / 0.35)
+          const presence = density > 0.9 ? 1 : clamp01((0.2 + 0.8 * density - flicker) / 0.2)
+          if (presence <= 0.01) continue
+          const lAlpha = clamp01(lt * appear * presence * (0.7 + 0.3 * (1 - flicker)) * (0.85 + 0.15 * hash01(col, row, 29)))
+          ctx.globalAlpha = lAlpha
+          const lutIdx = (Math.min(7, (t * 7.99) | 0) << 5)
+            | (Math.max(0, Math.min(7, (((off + 40) / 96) * 7.99) | 0)) << 2)
+            | Math.min(3, (pulse * 3.99) | 0)
+          ctx.fillStyle = lut[lutIdx]
+          ctx.fillRect(x + 0.5, y2 + 0.5, lw, lh)
+          if (wAmt > 0.03) {
+            ctx.globalAlpha = Math.min(1, (lAlpha / alphaMul) * (0.12 + 0.88 * wAmt))
+            ctx.fillStyle = 'rgb(247,243,255)'
+            const ins = lw * 0.14
+            ctx.fillRect(x + 0.5 + ins, y2 + 0.5 + ins, lw - ins * 2, lh - ins * 2)
+          }
+          continue
+        }
+
+        const flick = valueNoise(col, row, timeSec, 1.5, 5)
+        const gap = 0.6 + 0.4 * clamp01((flick - (1 - fade) * 0.5) / 0.3)
+        const vis = clamp01((t - 0.2) / 0.18)
+        const baseAlpha = 0.04 + 0.96 * vis + 0.06 * clamp01((flick - 0.5) / 0.5) * (1 - vis)
+        const gridAlpha = clamp01(base * baseAlpha * gap * appear * 1.15 * (0.9 + 0.1 * hash01(col, row, 29)))
+        if (gridAlpha < 0.008) continue
+        const y = row * cell
+        ctx.globalAlpha = Math.min(1, gridAlpha * 0.55)
+        ctx.fillStyle = purple
+        ctx.fillRect(x + 0.5, y + 0.5, size, size)
+        if (wAmt > 0.03) {
+          ctx.globalAlpha = Math.min(1, (gridAlpha / alphaMul) * (0.1 + 0.72 * wAmt))
+          ctx.fillStyle = 'rgb(220, 204, 255)'
+          ctx.fillRect(x + 0.5, y + 0.5, size, size)
+        }
+      }
+    }
+    ctx.globalAlpha = 1
+  }
+
+  // Helper: 4-point Gemini star sparkle
+  const drawFourPointStar = (ctx, cx, cy, r) => {
+    const inner = r * 0.26
+    ctx.beginPath()
+    ctx.moveTo(cx, cy - r)
+    ctx.quadraticCurveTo(cx + inner, cy - inner, cx + r, cy)
+    ctx.quadraticCurveTo(cx + inner, cy + inner, cx, cy + r)
+    ctx.quadraticCurveTo(cx - inner, cy + inner, cx - r, cy)
+    ctx.quadraticCurveTo(cx - inner, cy - inner, cx, cy - r)
+    ctx.closePath()
+    ctx.fill()
+  }
+
+  // 2. Gemini: Google 4-Color Chromatic Prism Rainbow + Twinkling 4-Point Stars
+  const GEMINI_SPARK_COLORS = ['#93C5FD', '#E9D5FF', '#FCA5A5', '#FDE68A', '#86EFAC', '#FFFFFF']
+  const paintGemini = (ctx, w, h, dark, progress, timeSec, intensity) => {
+    const str = clamp01(intensity)
+    const rev = clamp01(progress)
+
+    // Flowing chromatic rainbow prism gradient that slowly breathes & shifts phase
+    const shift = Math.sin(timeSec * 0.75) * 0.08
+    const g = ctx.createLinearGradient(0, 0, w, 0)
+    g.addColorStop(0, dark ? 'rgba(66,133,244,0.88)' : 'rgba(37,99,235,0.86)')
+    g.addColorStop(clamp01(0.28 + shift), dark ? 'rgba(155,114,203,0.92)' : 'rgba(124,58,237,0.88)')
+    g.addColorStop(clamp01(0.56 + shift * 0.7), dark ? 'rgba(234,67,53,0.88)' : 'rgba(220,38,38,0.84)')
+    g.addColorStop(clamp01(0.80 + shift * 0.5), dark ? 'rgba(251,188,4,0.90)' : 'rgba(217,119,6,0.86)')
+    g.addColorStop(1, dark ? 'rgba(52,168,83,0.90)' : 'rgba(22,163,74,0.88)')
+    ctx.globalAlpha = (0.35 + 0.65 * str) * rev
+    ctx.fillStyle = g
+    ctx.fillRect(0, 0, w, h)
+
+    // Diagonal prismatic caustic sheen sweeping smoothly
+    const sweepPos = ((timeSec * 0.42) % 1.6) - 0.3
+    const sx = sweepPos * w
+    const sg = ctx.createLinearGradient(sx - 34, 0, sx + 34, h)
+    sg.addColorStop(0, 'rgba(255,255,255,0)')
+    sg.addColorStop(0.5, dark ? 'rgba(255,255,255,0.34)' : 'rgba(255,255,255,0.46)')
+    sg.addColorStop(1, 'rgba(255,255,255,0)')
+    ctx.globalAlpha = str * rev
+    ctx.fillStyle = sg
+    ctx.fillRect(0, 0, w, h)
+
+    // Drifting chromatic dust + iconic 4-point Gemini sparkles
+    const count = Math.max(8, Math.round(8 + 14 * str))
+    for (let i = 0; i < count; i += 1) {
+      const sp = 0.24 + 0.34 * hash01(i, 1, 13)
+      const phase = hash01(i, 2, 29)
+      const u = 1 - ((timeSec * sp + phase) % 1)
+      const x = u * (w + 16) - 8
+      const y = (0.16 + 0.68 * hash01(i, 3, 41)) * h
+      const edgeFade = Math.min(1, u / 0.12) * Math.min(1, (1 - u) / 0.12)
+      const twinkle = 0.48 + 0.52 * Math.sin(timeSec * (3.1 + hash01(i, 4, 53) * 2.5) + i * 1.9)
+      ctx.globalAlpha = clamp01(edgeFade * twinkle * str * rev * 0.95)
+      ctx.fillStyle = GEMINI_SPARK_COLORS[i % GEMINI_SPARK_COLORS.length]
+      if (i % 3 === 0) {
+        drawFourPointStar(ctx, x, y, 2.5 + 1.8 * hash01(i, 5, 67))
+      } else {
+        const r = 0.8 + 0.9 * hash01(i, 6, 79)
+        ctx.beginPath()
+        ctx.arc(x, y, r, 0, Math.PI * 2)
+        ctx.fill()
+      }
+    }
+    ctx.globalAlpha = 1
+  }
+
+  // 3. DeepSeek: Abyssal Bioluminescence (underwater caustic waves + rising micro-bubbles)
+  const paintDeepSeek = (ctx, w, h, dark, progress, timeSec, intensity) => {
+    const str = clamp01(intensity)
+    const rev = clamp01(progress)
+
+    // Deep-sea indigo -> sapphire -> ionized ice-cyan base
+    const bg = ctx.createLinearGradient(0, 0, w, 0)
+    bg.addColorStop(0, dark ? 'rgba(15, 29, 74, 0.90)' : 'rgba(29, 78, 216, 0.84)')
+    bg.addColorStop(0.55, dark ? 'rgba(29, 98, 224, 0.92)' : 'rgba(37, 99, 235, 0.88)')
+    bg.addColorStop(1, dark ? 'rgba(56, 189, 248, 0.94)' : 'rgba(2, 132, 199, 0.92)')
+    ctx.globalAlpha = (0.45 + 0.55 * str) * rev
+    ctx.fillStyle = bg
+    ctx.fillRect(0, 0, w, h)
+
+    // Flowing underwater caustic light ribbons (2 gentle phase-shifted wave bands)
+    ctx.lineCap = 'round'
+    for (let band = 0; band < 2; band += 1) {
+      ctx.beginPath()
+      const freq = band === 0 ? 0.048 : 0.072
+      const speed = band === 0 ? 2.4 : -1.7
+      const amp = (band === 0 ? 4.2 : 3.0) * (0.5 + 0.5 * str)
+      const baseY = h * (band === 0 ? 0.42 : 0.62)
+      for (let x = 0; x <= w; x += 6) {
+        const y = baseY + Math.sin(x * freq - timeSec * speed + band * 1.8) * amp
+          + Math.cos(x * freq * 0.5 + timeSec * 1.1) * 1.6
+        if (x === 0) ctx.moveTo(x, y)
+        else ctx.lineTo(x, y)
+      }
+      ctx.strokeStyle = band === 0
+        ? (dark ? 'rgba(125, 211, 252, 0.42)' : 'rgba(224, 242, 254, 0.55)')
+        : (dark ? 'rgba(56, 189, 248, 0.28)' : 'rgba(186, 230, 253, 0.42)')
+      ctx.lineWidth = band === 0 ? 2.4 : 1.5
+      ctx.globalAlpha = str * rev
+      ctx.stroke()
+    }
+
+    // Gently rising bioluminescent deep-sea bubbles drifting slightly leftward
+    const bubCount = Math.max(6, Math.round(6 + 12 * str))
+    for (let i = 0; i < bubCount; i += 1) {
+      const riseSpeed = 0.28 + 0.34 * hash01(i, 7, 19)
+      const life = (timeSec * riseSpeed + hash01(i, 8, 31)) % 1
+      const baseX = (0.06 + 0.90 * hash01(i, 9, 43)) * w
+      const x = baseX - life * 10 + Math.sin(timeSec * 3 + i * 2.1) * 2.2
+      const y = h * (1.05 - life * 1.12)
+      const r = 0.8 + 1.35 * hash01(i, 10, 59)
+      const fade = Math.sin(life * Math.PI)
+      ctx.globalAlpha = clamp01(fade * str * rev * 0.88)
+      ctx.fillStyle = dark ? '#E0F2FE' : '#FFFFFF'
+      ctx.beginPath()
+      ctx.arc(x, y, r, 0, Math.PI * 2)
+      ctx.fill()
+      if (r > 1.35) {
+        ctx.strokeStyle = dark ? 'rgba(56, 189, 248, 0.55)' : 'rgba(14, 165, 233, 0.55)'
+        ctx.lineWidth = 0.7
+        ctx.stroke()
+      }
+    }
+    ctx.globalAlpha = 1
+  }
+
+  // 4. Xiaomi / MiMo: Hyper Orange Kinetic Speed Streaks + Molten Gold Pulse
+  const paintXiaomi = (ctx, w, h, dark, progress, timeSec, intensity) => {
+    const str = clamp01(intensity)
+    const rev = clamp01(progress)
+
+    const bg = ctx.createLinearGradient(0, 0, w, 0)
+    bg.addColorStop(0, dark ? 'rgba(92, 42, 18, 0.88)' : 'rgba(194, 65, 12, 0.84)')
+    bg.addColorStop(0.5, dark ? 'rgba(255, 105, 0, 0.94)' : 'rgba(234, 88, 12, 0.92)')
+    bg.addColorStop(1, dark ? 'rgba(255, 186, 48, 0.95)' : 'rgba(245, 158, 11, 0.94)')
+    ctx.globalAlpha = (0.45 + 0.55 * str) * rev
+    ctx.fillStyle = bg
+    ctx.fillRect(0, 0, w, h)
+
+    // High-speed diagonal kinetic light streaks racing rightward
+    const streakCount = Math.max(5, Math.round(5 + 9 * str))
+    ctx.lineCap = 'round'
+    for (let i = 0; i < streakCount; i += 1) {
+      const sp = (0.85 + 0.9 * hash01(i, 11, 23)) * (0.65 + 0.85 * str)
+      const u = (timeSec * sp + hash01(i, 12, 37)) % 1.35 - 0.18
+      const len = 14 + 22 * hash01(i, 13, 53)
+      const x1 = u * w
+      const y1 = (0.14 + 0.72 * hash01(i, 14, 71)) * h
+      const x2 = x1 + len
+      const y2 = y1 - len * 0.22
+      const lg = ctx.createLinearGradient(x1, y1, x2, y2)
+      lg.addColorStop(0, 'rgba(255, 237, 213, 0)')
+      lg.addColorStop(0.7, dark ? 'rgba(254, 215, 170, 0.72)' : 'rgba(255, 247, 237, 0.78)')
+      lg.addColorStop(1, 'rgba(255, 255, 255, 0.95)')
+      ctx.globalAlpha = clamp01(str * rev * 0.85)
+      ctx.strokeStyle = lg
+      ctx.lineWidth = 1.2 + 1.1 * hash01(i, 15, 89)
+      ctx.beginPath()
+      ctx.moveTo(x1, y1)
+      ctx.lineTo(x2, y2)
+      ctx.stroke()
+    }
+    ctx.globalAlpha = 1
+  }
+
+  // 5. Qwen / 通义千问: Intertwined Dual-Helix Astral Energy Ribbons
+  const paintQwen = (ctx, w, h, dark, progress, timeSec, intensity) => {
+    const str = clamp01(intensity)
+    const rev = clamp01(progress)
+
+    const bg = ctx.createLinearGradient(0, 0, w, 0)
+    bg.addColorStop(0, dark ? 'rgba(49, 26, 112, 0.92)' : 'rgba(67, 56, 202, 0.86)')
+    bg.addColorStop(0.55, dark ? 'rgba(124, 58, 237, 0.92)' : 'rgba(109, 40, 217, 0.88)')
+    bg.addColorStop(1, dark ? 'rgba(34, 211, 238, 0.92)' : 'rgba(8, 145, 178, 0.90)')
+    ctx.globalAlpha = (0.45 + 0.55 * str) * rev
+    ctx.fillStyle = bg
+    ctx.fillRect(0, 0, w, h)
+
+    // Intertwined sinusoidal dual ribbons
+    const midY = h * 0.5
+    const amp = h * 0.24 * (0.45 + 0.55 * str)
+    for (let rIdx = 0; rIdx < 2; rIdx += 1) {
+      const phase = rIdx * Math.PI
+      ctx.beginPath()
+      for (let x = 0; x <= w; x += 4) {
+        const y = midY + Math.sin(x * 0.055 - timeSec * 2.8 + phase) * amp
+        if (x === 0) ctx.moveTo(x, y)
+        else ctx.lineTo(x, y)
+      }
+      ctx.strokeStyle = rIdx === 0
+        ? (dark ? 'rgba(165, 243, 252, 0.72)' : 'rgba(224, 242, 254, 0.82)')
+        : (dark ? 'rgba(216, 180, 254, 0.65)' : 'rgba(243, 232, 255, 0.75)')
+      ctx.lineWidth = rIdx === 0 ? 1.8 : 1.4
+      ctx.globalAlpha = str * rev
+      ctx.stroke()
+    }
+
+    // Glowing phase-crossing star nodes
+    const step = 32
+    for (let x = 12; x < w - 4; x += step) {
+      const t = (x + timeSec * 42) % w
+      const y = midY + Math.sin(t * 0.055 - timeSec * 2.8) * amp
+      ctx.globalAlpha = clamp01(str * rev * 0.82)
+      ctx.fillStyle = '#F0FDFA'
+      ctx.beginPath()
+      ctx.arc(t, y, 1.5, 0, Math.PI * 2)
+      ctx.fill()
+    }
+    ctx.globalAlpha = 1
+  }
+
+  // 6. OpenAI / GPT: Precision Harmonic Vertical Equalizer Bars
+  const paintOpenAI = (ctx, w, h, dark, progress, timeSec, intensity) => {
+    const str = clamp01(intensity)
+    const rev = clamp01(progress)
+
+    const bg = ctx.createLinearGradient(0, 0, w, 0)
+    bg.addColorStop(0, dark ? 'rgba(15, 42, 38, 0.90)' : 'rgba(15, 118, 110, 0.82)')
+    bg.addColorStop(0.55, dark ? 'rgba(16, 185, 129, 0.88)' : 'rgba(5, 150, 105, 0.88)')
+    bg.addColorStop(1, dark ? 'rgba(110, 231, 183, 0.92)' : 'rgba(16, 185, 129, 0.92)')
+    ctx.globalAlpha = (0.40 + 0.60 * str) * rev
+    ctx.fillStyle = bg
+    ctx.fillRect(0, 0, w, h)
+
+    // Precision vertical harmonic bars pulsing around vertical centerline
+    const pitch = 5
+    const barW = 2.2
+    const cols = Math.floor(w / pitch)
+    const midY = h * 0.5
+    for (let c = 1; c < cols; c += 1) {
+      const x = c * pitch
+      const t = x / Math.max(1, w)
+      const w1 = Math.sin(c * 0.62 - timeSec * (3.2 + 2.4 * str) + hash01(c, 1, 11) * 3.1)
+      const w2 = Math.cos(c * 1.15 + timeSec * 2.1)
+      const env = (0.28 + 0.72 * t) * (0.35 + 0.65 * str)
+      const barH = Math.max(3, (0.22 + 0.56 * Math.abs(w1 * 0.65 + w2 * 0.35)) * h * env)
+      ctx.globalAlpha = clamp01((0.28 + 0.64 * t) * str * rev)
+      ctx.fillStyle = dark ? 'rgba(236, 253, 245, 0.88)' : 'rgba(255, 255, 255, 0.90)'
+      ctx.fillRect(x, midY - barH * 0.5, barW, barH)
+    }
+    ctx.globalAlpha = 1
+  }
+
+  // 7. Kimi / Moonshot: Midnight Lunar Tide + Breathing Moonlight Halo
+  const paintKimi = (ctx, w, h, dark, progress, timeSec, intensity) => {
+    const str = clamp01(intensity)
+    const rev = clamp01(progress)
+
+    const bg = ctx.createLinearGradient(0, 0, w, 0)
+    bg.addColorStop(0, dark ? 'rgba(15, 23, 42, 0.92)' : 'rgba(51, 65, 85, 0.85)')
+    bg.addColorStop(0.58, dark ? 'rgba(71, 85, 105, 0.92)' : 'rgba(100, 116, 139, 0.88)')
+    bg.addColorStop(1, dark ? 'rgba(203, 213, 225, 0.95)' : 'rgba(148, 163, 184, 0.94)')
+    ctx.globalAlpha = (0.45 + 0.55 * str) * rev
+    ctx.fillStyle = bg
+    ctx.fillRect(0, 0, w, h)
+
+    // Soft breathing moonlight aura gliding near the leading edge
+    const moonX = w * (0.82 + 0.08 * Math.sin(timeSec * 1.4))
+    const rg = ctx.createRadialGradient(moonX, h * 0.5, 2, moonX, h * 0.5, Math.max(26, w * 0.38))
+    rg.addColorStop(0, dark ? 'rgba(241, 245, 249, 0.62)' : 'rgba(255, 255, 255, 0.70)')
+    rg.addColorStop(0.5, 'rgba(186, 230, 253, 0.24)')
+    rg.addColorStop(1, 'rgba(186, 230, 253, 0)')
+    ctx.globalAlpha = str * rev
+    ctx.fillStyle = rg
+    ctx.fillRect(0, 0, w, h)
+
+    // Fine silver-blue lunar stardust tide slowly drifting
+    const count = Math.max(8, Math.round(8 + 12 * str))
+    for (let i = 0; i < count; i += 1) {
+      const sp = 0.14 + 0.18 * hash01(i, 21, 17)
+      const u = 1 - ((timeSec * sp + hash01(i, 22, 31)) % 1)
+      const x = u * w
+      const y = h * (0.5 + 0.34 * Math.sin(u * 5.2 + i * 1.7 + timeSec * 0.8))
+      const twinkle = 0.4 + 0.6 * Math.sin(timeSec * 2.2 + i * 2.4)
+      ctx.globalAlpha = clamp01(twinkle * str * rev * 0.88)
+      ctx.fillStyle = i % 2 === 0 ? '#F8FAFC' : '#BAE6FD'
+      ctx.beginPath()
+      ctx.arc(x, y, 0.7 + 0.85 * hash01(i, 23, 47), 0, Math.PI * 2)
+      ctx.fill()
+    }
+    ctx.globalAlpha = 1
+  }
+
+  // 8. GLM / Zhipu (`zcode`): Diagonal Crystal Facet Lattice + Razor Specular Blades
+  const paintZcode = (ctx, w, h, dark, progress, timeSec, intensity) => {
+    const str = clamp01(intensity)
+    const rev = clamp01(progress)
+
+    const bg = ctx.createLinearGradient(0, 0, w, 0)
+    bg.addColorStop(0, dark ? 'rgba(23, 37, 84, 0.92)' : 'rgba(30, 64, 175, 0.86)')
+    bg.addColorStop(0.55, dark ? 'rgba(37, 99, 235, 0.92)' : 'rgba(59, 130, 246, 0.90)')
+    bg.addColorStop(1, dark ? 'rgba(147, 197, 253, 0.94)' : 'rgba(96, 165, 250, 0.92)')
+    ctx.globalAlpha = (0.45 + 0.55 * str) * rev
+    ctx.fillStyle = bg
+    ctx.fillRect(0, 0, w, h)
+
+    // Geometric diamond / crystal facet tessellation
+    const cellW = 14
+    const cols = Math.ceil(w / cellW) + 2
+    const sweepU = (timeSec * 0.52) % 1.4 - 0.2
+    for (let c = -1; c < cols; c += 1) {
+      const x0 = c * cellW
+      const t = clamp01(x0 / Math.max(1, w))
+      const glint = Math.exp(-Math.pow((t - sweepU) / 0.14, 2))
+      const baseFacet = 0.06 + 0.14 * hash01(c, 3, 71) + 0.34 * glint
+      ctx.globalAlpha = clamp01(baseFacet * str * rev)
+      ctx.fillStyle = c % 2 === 0 ? '#DBEAFE' : '#93C5FD'
+      ctx.beginPath()
+      ctx.moveTo(x0, h)
+      ctx.lineTo(x0 + cellW * 0.65, 0)
+      ctx.lineTo(x0 + cellW * 1.15, 0)
+      ctx.lineTo(x0 + cellW * 0.5, h)
+      ctx.closePath()
+      ctx.fill()
+
+      // Crisp diagonal facet edge hairline
+      ctx.globalAlpha = clamp01((0.18 + 0.58 * glint) * str * rev)
+      ctx.strokeStyle = '#EFF6FF'
+      ctx.lineWidth = 0.75
+      ctx.beginPath()
+      ctx.moveTo(x0, h)
+      ctx.lineTo(x0 + cellW * 0.65, 0)
+      ctx.stroke()
+    }
+    ctx.globalAlpha = 1
+  }
+
+  const paintThemedSliderCanvas = (theme, ctx, w, h, dark, progress, timeSec, intensity) => {
+    if (!ctx) return
+    ctx.clearRect(0, 0, w, h)
+    if (intensity <= 0 || w <= 0 || h <= 0) return
+    switch (theme) {
+      case 'claude': paintClaude(ctx, w, h, dark, progress, timeSec, intensity); break
+      case 'gemini': paintGemini(ctx, w, h, dark, progress, timeSec, intensity); break
+      case 'deepseek': paintDeepSeek(ctx, w, h, dark, progress, timeSec, intensity); break
+      case 'xiaomi': paintXiaomi(ctx, w, h, dark, progress, timeSec, intensity); break
+      case 'qwen': paintQwen(ctx, w, h, dark, progress, timeSec, intensity); break
+      case 'openai': paintOpenAI(ctx, w, h, dark, progress, timeSec, intensity); break
+      case 'kimi': paintKimi(ctx, w, h, dark, progress, timeSec, intensity); break
+      case 'zcode': paintZcode(ctx, w, h, dark, progress, timeSec, intensity); break
+      default: break
+    }
+  }
+
+  const computeThemedVisuals = (pct, level, isOffFn, starTotal, opts = null) => {
+    const clamped = clamp01(Number.isFinite(pct) ? pct : 0)
+    const theme = opts && opts.theme
+      ? resolveSliderTheme(opts.theme)
+      : (opts && opts.isClaude ? 'claude' : 'codex')
+    const count = opts && Number.isFinite(opts.count) ? opts.count : 0
+    const hasOffFirst = Boolean(opts && opts.hasOffFirst)
+
+    if (isOffFn(level)) {
+      return {
+        pct: clamped,
+        energy: 0,
+        fxIntensity: 0,
+        fxSpeed: 0,
+        claudeIntensity: 0,
+        claudeSpeed: 0,
+        starOpacity: 0,
+        starCount: 0,
+        speedRate: 0.35,
+        fillGradient: theme === 'claude'
+          ? 'linear-gradient(90deg, rgba(142,118,192,0.15), rgba(142,118,192,0.15))'
+          : 'linear-gradient(90deg, rgb(77,147,248), rgb(77,147,248))',
+        textColor: '',
+        tier: 'off',
+        theme,
+      }
+    }
+
+    const isCanvas = CANVAS_THEMES.has(theme)
+    const energyStart = isCanvas
+      ? (hasOffFirst && count > 1 ? 1 / (count - 1) : 0)
+      : 1 / 3
+    const energyEnd = isCanvas ? (energyStart + 1) / 2 : 2 / 3
+
+    const energy = clamped <= energyStart
+      ? 0
+      : clamped >= 1
+        ? 1
+        : clamp01((clamped - energyStart) / Math.max(1e-6, 1 - energyStart))
+
+    const tier = clamped >= 0.85 ? 'max' : clamped >= 0.55 ? 'high' : clamped >= 0.25 ? 'medium' : 'low'
+
+    if (theme === 'claude') {
+      const SLATE = [113, 113, 122]
+      const LAV = [167, 139, 250]
+      const DEEP = [112, 78, 162]
+      const endColor = clamped <= energyStart + 1e-6
+        ? 'rgb(113,113,122)'
+        : clamped <= energyEnd + 1e-6
+          ? mixRgbArr(SLATE, LAV, (clamped - energyStart) / Math.max(1e-6, energyEnd - energyStart))
+          : mixRgbArr(LAV, DEEP, (clamped - energyEnd) / Math.max(1e-6, 1 - energyEnd))
+      const fillGradient = clamped <= 0.05
+        ? 'linear-gradient(90deg, rgba(142,118,192,0.16), rgba(142,118,192,0.16))'
+        : `linear-gradient(90deg, rgba(142,118,192,0.25), ${endColor})`
+      const textColor = clamped >= 0.85
+        ? '#C4B5FD'
+        : clamped >= 0.35
+          ? '#A78BFA'
+          : mixRgbArr([148, 163, 184], [196, 181, 253], energy)
+      const fxIntensity = energy <= 0 ? 0 : Math.round(Math.pow(energy, 1.5) * 1000) / 1000
+      const fxSpeed = Math.min(1, Math.max(0.18, energy))
+      return {
+        pct: clamped,
+        energy,
+        fxIntensity,
+        fxSpeed,
+        claudeIntensity: fxIntensity,
+        claudeSpeed: fxSpeed,
+        starOpacity: 0,
+        starCount: 0,
+        speedRate: Math.min(2, Math.max(0.35, 2 * energy)),
+        fillGradient,
+        textColor,
+        tier,
+        theme,
+      }
+    }
+
+    if (theme === 'gemini') {
+      // Iconic Google 4-color chromatic prism spectrum
+      const fillGradient = 'linear-gradient(90deg, #4285F4 0%, #9B72CB 34%, #EA4335 66%, #FBBC04 88%, #34A853 100%)'
+      const textColor = clamped >= 0.85
+        ? '#FBBF24'
+        : clamped >= 0.55
+          ? '#F472B6'
+          : clamped >= 0.25
+            ? '#A78BFA'
+            : '#60A5FA'
+      const fxIntensity = Math.max(0.28, Math.pow(Math.max(0.15, energy), 0.85))
+      const fxSpeed = 0.45 + 0.95 * energy
+      return {
+        pct: clamped,
+        energy: Math.max(0.25, energy),
+        fxIntensity,
+        fxSpeed,
+        claudeIntensity: fxIntensity,
+        claudeSpeed: fxSpeed,
+        starOpacity: 0,
+        starCount: 0,
+        speedRate: 0.7 + 1.3 * energy,
+        fillGradient,
+        textColor,
+        tier,
+        theme,
+      }
+    }
+
+    if (theme === 'deepseek') {
+      const endCol = mixRgbArr([29, 78, 216], [56, 189, 248], clamped)
+      const fillGradient = `linear-gradient(90deg, #1E3A8A, ${endCol})`
+      const textColor = mixRgbArr([96, 165, 250], [56, 189, 248], clamped)
+      const fxIntensity = Math.max(0.25, Math.pow(Math.max(0.15, energy), 0.9))
+      const fxSpeed = 0.45 + 0.95 * energy
+      return {
+        pct: clamped,
+        energy: Math.max(0.20, energy),
+        fxIntensity,
+        fxSpeed,
+        claudeIntensity: fxIntensity,
+        claudeSpeed: fxSpeed,
+        starOpacity: 0,
+        starCount: 0,
+        speedRate: 0.65 + 1.2 * energy,
+        fillGradient,
+        textColor,
+        tier,
+        theme,
+      }
+    }
+
+    if (theme === 'xiaomi') {
+      const endCol = mixRgbArr([234, 88, 12], [251, 191, 36], clamped)
+      const fillGradient = `linear-gradient(90deg, #7C2D12, ${endCol})`
+      const textColor = mixRgbArr([251, 146, 60], [251, 191, 36], clamped)
+      const fxIntensity = Math.max(0.26, Math.pow(Math.max(0.15, energy), 0.9))
+      const fxSpeed = 0.55 + 1.25 * energy
+      return {
+        pct: clamped,
+        energy: Math.max(0.22, energy),
+        fxIntensity,
+        fxSpeed,
+        claudeIntensity: fxIntensity,
+        claudeSpeed: fxSpeed,
+        starOpacity: 0,
+        starCount: 0,
+        speedRate: 0.8 + 1.2 * energy,
+        fillGradient,
+        textColor,
+        tier,
+        theme,
+      }
+    }
+
+    if (theme === 'qwen') {
+      const endCol = mixRgbArr([124, 58, 237], [34, 211, 238], clamped)
+      const fillGradient = `linear-gradient(90deg, #312E81, ${endCol})`
+      const textColor = mixRgbArr([167, 139, 250], [34, 211, 238], clamped)
+      const fxIntensity = Math.max(0.26, Math.pow(Math.max(0.15, energy), 0.9))
+      const fxSpeed = 0.48 + 0.95 * energy
+      return {
+        pct: clamped,
+        energy: Math.max(0.22, energy),
+        fxIntensity,
+        fxSpeed,
+        claudeIntensity: fxIntensity,
+        claudeSpeed: fxSpeed,
+        starOpacity: 0,
+        starCount: 0,
+        speedRate: 0.7 + 1.2 * energy,
+        fillGradient,
+        textColor,
+        tier,
+        theme,
+      }
+    }
+
+    if (theme === 'openai') {
+      const endCol = mixRgbArr([16, 185, 129], [110, 231, 183], clamped)
+      const fillGradient = `linear-gradient(90deg, #064E3B, ${endCol})`
+      const textColor = mixRgbArr([52, 211, 153], [110, 231, 183], clamped)
+      const fxIntensity = Math.max(0.26, Math.pow(Math.max(0.15, energy), 0.9))
+      const fxSpeed = 0.50 + 1.0 * energy
+      return {
+        pct: clamped,
+        energy: Math.max(0.22, energy),
+        fxIntensity,
+        fxSpeed,
+        claudeIntensity: fxIntensity,
+        claudeSpeed: fxSpeed,
+        starOpacity: 0,
+        starCount: 0,
+        speedRate: 0.7 + 1.2 * energy,
+        fillGradient,
+        textColor,
+        tier,
+        theme,
+      }
+    }
+
+    if (theme === 'kimi') {
+      const endCol = mixRgbArr([100, 116, 139], [226, 232, 240], clamped)
+      const fillGradient = `linear-gradient(90deg, #1E293B, ${endCol})`
+      const textColor = mixRgbArr([148, 163, 184], [226, 232, 240], clamped)
+      const fxIntensity = Math.max(0.26, Math.pow(Math.max(0.15, energy), 0.9))
+      const fxSpeed = 0.40 + 0.75 * energy
+      return {
+        pct: clamped,
+        energy: Math.max(0.20, energy),
+        fxIntensity,
+        fxSpeed,
+        claudeIntensity: fxIntensity,
+        claudeSpeed: fxSpeed,
+        starOpacity: 0,
+        starCount: 0,
+        speedRate: 0.6 + 1.0 * energy,
+        fillGradient,
+        textColor,
+        tier,
+        theme,
+      }
+    }
+
+    if (theme === 'zcode') {
+      const endCol = mixRgbArr([37, 99, 235], [147, 197, 253], clamped)
+      const fillGradient = `linear-gradient(90deg, #172554, ${endCol})`
+      const textColor = mixRgbArr([96, 165, 250], [147, 197, 253], clamped)
+      const fxIntensity = Math.max(0.26, Math.pow(Math.max(0.15, energy), 0.9))
+      const fxSpeed = 0.45 + 0.95 * energy
+      return {
+        pct: clamped,
+        energy: Math.max(0.20, energy),
+        fxIntensity,
+        fxSpeed,
+        claudeIntensity: fxIntensity,
+        claudeSpeed: fxSpeed,
+        starOpacity: 0,
+        starCount: 0,
+        speedRate: 0.65 + 1.15 * energy,
+        fillGradient,
+        textColor,
+        tier,
+        theme,
+      }
+    }
+
+    // Default / Other models (`codex`): Classic Blue -> Violet Cosmic Nebula + 22 Flowing Stars
+    const BLUE = [77, 147, 248]
+    const VIOLET = [147, 51, 234]
+    const DEEP = [76, 29, 149]
+    const TEXT_VIOLET = [139, 92, 246]
+    let endColor
+    if (clamped <= energyStart) {
+      endColor = 'rgb(77,147,248)'
+    } else if (clamped <= energyEnd) {
+      endColor = mixRgbArr(BLUE, VIOLET, (clamped - energyStart) / (1 / 3))
+    } else {
+      endColor = mixRgbArr(VIOLET, DEEP, (clamped - energyEnd) / (1 / 3))
+    }
+    const fillGradient = `linear-gradient(90deg, rgb(77,147,248), ${endColor})`
+    const textColor = clamped <= energyStart
+      ? '#4D93F8'
+      : mixRgbArr(BLUE, TEXT_VIOLET, energy)
+    const starOpacity = energy <= 0 ? 0 : Math.min(1, 0.60 + energy * 0.40)
+    const starCount = energy <= 0 ? 0 : Math.max(1, Math.round(energy * starTotal))
+    const speedRate = Math.min(2, Math.max(0.55, 3 * clamped - 1))
+    return {
+      pct: clamped,
+      energy,
+      fxIntensity: 0,
+      fxSpeed: 0,
+      claudeIntensity: 0,
+      claudeSpeed: 0,
+      starOpacity,
+      starCount,
+      speedRate,
+      fillGradient,
+      textColor,
+      tier,
+      theme: 'codex',
+    }
+  }
+
+  return {
+    resolveSliderTheme,
+    usesCanvasFx,
+    sweepDurationFor,
+    paintThemedSliderCanvas,
+    computeThemedVisuals,
+  }
+})()
+
+function resolveSliderTheme(brand) {
+  return SLIDER_THEMES_IMPL.resolveSliderTheme(brand)
+}
+
+function usesCanvasFxTheme(theme) {
+  return SLIDER_THEMES_IMPL.usesCanvasFx(theme)
+}
+
+function sweepDurationForTheme(theme) {
+  return SLIDER_THEMES_IMPL.sweepDurationFor(theme)
+}
+
+function paintThemedSliderCanvas(theme, ctx, w, h, dark, progress, timeSec, intensity) {
+  return SLIDER_THEMES_IMPL.paintThemedSliderCanvas(theme, ctx, w, h, dark, progress, timeSec, intensity)
+}
+
+function computeThemedSliderVisuals(pct, level, isOffFn, starTotal, opts = null) {
+  return SLIDER_THEMES_IMPL.computeThemedVisuals(pct, level, isOffFn, starTotal, opts)
+}
+
+    // === src/client/features/model-picker.js ===
+/**
+ * Phase 5+: Unified Obsidian Prism Model Selector & Reasoning Effort Slider for DSH.
+ *
+ * Transforms DSH's nested 2-level model menu into an Obsidian Prism single-surface
+ * smoked-glass popover:
+ *   - Direct flat model list with brand SVG glyphs, provider filter pills when
+ *     multiple providers exist, 2px left accent bar on active model, and checkmark
+ *   - Smart coexistence with `dsh-codex-effort-slider`: when detected, yields
+ *     ownership of the Reasoning Effort row & trigger effort color; otherwise
+ *     renders the built-in 120fps GPU-composited blue->violet Reasoning Effort
+ *     slider with continuously flowing starfield nebula
+ *   - Render signature memoization so background mutations (e.g. `dsh-pet` or
+ *     streaming messages) never tear down/reset live slider CSS animations
+ *   - Upward viewport clamping so the enhanced menu floats cleanly above the
+ *     composer bar without overlapping the input box or bottom controls
+ *   - 100% fail-open: hooks DSH's public `ctx.modelDirectories.directoryFor(sessionId)`
+ *     via a Cordis `ctx.inject(...)` sub-plugin and restores all official DOM nodes
+ *     and inline styles losslessly on close, disable, or plugin dispose.
+ *
+ * Security & performance invariants:
+ *   - No raw HTML string injection (all SVG/DOM nodes constructed via createElement / createElementNS)
+ *   - Zero `:has()` selectors
+ *   - Zero `getBoundingClientRect()` calls during `pointermove` (cached once on `pointerdown`
+ *     and coalesced via rAF with GPU-only `transform` / `clip-path` / `opacity`)
+ */
+
+
+const SVG_NS = 'http://www.w3.org/2000/svg'
+
+const MODEL_ROW_LABELS = [
+  '模型', 'Model', 'モデル', 'Modelo', 'Modèle', 'Modell', 'Модель',
+]
+
+const EFFORT_ROW_LABELS = [
+  '推理等级', '推理强度', 'Effort', 'Reasoning', '強度', '推論の強さ',
+  'Esfuerzo', 'Effort de raisonnement', 'Aufwand', 'Усилие', 'Esforço',
+]
+
+const RETRY_DELAYS_MS = [60, 240, 540, 960, 1500, 3000, 3000]
+
+const BRAND_PATHS = Object.freeze({
+  deepseek:
+    'M22 5c0 0-1 1-1 1-1 0-2 1-2 1 0-1-1-1-1-1-1 0-1-1-2-2 0 0-1 1-1 2 0 1 1 2 2 3 0 0-1 0-2 0-1-1-1-2-2-2 0 0-1-2-1-2 1 0-2 0-3 0 0 0-2 0-3 0-1 0-3 1-4 2 0 2-1 4 0 6 0 2 1 3 3 5 1 1 3 2 5 2 2-1 3-1 5-2 0 0 1 0 1 0 1 0 1 0 2 0 0 0-1-1-2-1 1-2 3-3 3-7 0 0 1-1 2-1 1-1 2-2 2-3 0 0 0 0 0-1zM12 17c-2-1-3-2-3-2-1 0 0 2 0 2 0 0-2 0-2 0-1 0-2-1-3-3-1-1-1-2-1-4 0 0 1 0 2 0 1 0 3 1 4 2 1 1 2 2 2 3 1 1 2 2 2 2 1 1-1 1-1 1zM12.5 11.6a.3.3 0 1 1 .6 0 .3.3 0 1 1-.6 0z',
+  gemini:
+    'M24 12.024c-6.437.388-11.59 5.539-11.977 11.976h-.047C11.588 17.563 6.436 12.412 0 12.024v-.047C6.437 11.588 11.588 6.437 11.976 0h.047c.388 6.437 5.54 11.588 11.977 11.977z',
+  claude:
+    'm4.714 15.956l4.718-2.648l.079-.23l-.08-.128h-.23l-.79-.048l-2.695-.073l-2.337-.097l-2.265-.122l-.57-.121l-.535-.704l.055-.353l.48-.321l.685.06l1.518.104l2.277.157l1.651.098l2.447.255h.389l.054-.158l-.133-.097l-.103-.098l-2.356-1.596l-2.55-1.688l-1.336-.972l-.722-.491L2 6.223l-.158-1.008l.656-.722l.88.06l.224.061l.893.686l1.906 1.476l2.49 1.833l.364.304l.146-.104l.018-.072l-.164-.274l-1.354-2.446l-1.445-2.49l-.644-1.032l-.17-.619a3 3 0 0 1-.103-.729L6.287.133L6.7 0l.995.134l.42.364l.619 1.415L9.735 4.14l1.555 3.03l.455.898l.243.832l.09.255h.159V9.01l.127-1.706l.237-2.095l.23-2.695l.08-.76l.376-.91l.747-.492l.583.28l.48.685l-.067.444l-.286 1.851l-.558 2.903l-.365 1.942h.213l.243-.242l.983-1.306l1.652-2.064l.728-.82l.85-.904l.547-.431h1.032l.759 1.129l-.34 1.166l-1.063 1.347l-.88 1.142l-1.263 1.7l-.79 1.36l.074.11l.188-.02l2.853-.606l1.542-.28l1.84-.315l.832.388l.09.395l-.327.807l-1.967.486l-2.307.462l-3.436.813l-.043.03l.049.061l1.548.146l.662.036h1.62l3.018.225l.79.522l.473.638l-.08.485l-1.213.62l-1.64-.389l-3.825-.91l-1.31-.329h-.183v.11l1.093 1.068l2.003 1.81l2.508 2.33l.127.578l-.321.455l-.34-.049l-2.204-1.657l-.85-.747l-1.925-1.62h-.127v.17l.443.649l2.343 3.521l.122 1.08l-.17.353l-.607.213l-.668-.122l-1.372-1.924l-1.415-2.168l-1.141-1.943l-.14.08l-.674 7.254l-.316.37l-.728.28l-.607-.461l-.322-.747l.322-1.476l.388-1.924l.316-1.53l.285-1.9l.17-.632l-.012-.042l-.14.018l-1.432 1.967l-2.18 2.945l-1.724 1.845l-.413.164l-.716-.37l.066-.662l.401-.589l2.386-3.036l1.439-1.882l.929-1.086l-.006-.158h-.055L4.138 18.56l-1.13.146l-.485-.456l.06-.746l.231-.243l1.907-1.312Z',
+  openai:
+    'M20.562 10.188c.25-.688.313-1.376.25-2.063c-.062-.687-.312-1.375-.625-2c-.562-.937-1.375-1.687-2.312-2.125c-1-.437-2.063-.562-3.125-.312c-.5-.5-1.063-.938-1.688-1.25S11.687 2 11 2a5.17 5.17 0 0 0-3 .938c-.875.624-1.5 1.5-1.813 2.5c-.75.187-1.375.5-2 .875c-.562.437-1 1-1.375 1.562c-.562.938-.75 2-.625 3.063a5.44 5.44 0 0 0 1.25 2.874a4.7 4.7 0 0 0-.25 2.063c.063.688.313 1.375.625 2c.563.938 1.375 1.688 2.313 2.125c1 .438 2.062.563 3.125.313c.5.5 1.062.937 1.687 1.25S12.312 22 13 22a5.17 5.17 0 0 0 3-.937c.875-.625 1.5-1.5 1.812-2.5a4.54 4.54 0 0 0 1.938-.875c.562-.438 1.062-.938 1.375-1.563c.562-.937.75-2 .625-3.062c-.125-1.063-.5-2.063-1.188-2.876m-7.5 10.5c-1 0-1.75-.313-2.437-.875c0 0 .062-.063.125-.063l4-2.312a.5.5 0 0 0 .25-.25a.57.57 0 0 0 .062-.313V11.25l1.688 1v4.625a3.685 3.685 0 0 1-3.688 3.813M5 17.25c-.438-.75-.625-1.625-.438-2.5c0 0 .063.063.125.063l4 2.312a.56.56 0 0 0 .313.063c.125 0 .25 0 .312-.063l4.875-2.812v1.937l-4.062 2.375A3.7 3.7 0 0 1 7.312 19c-1-.25-1.812-.875-2.312-1.75M3.937 8.563a3.8 3.8 0 0 1 1.938-1.626v4.751c0 .124 0 .25.062.312a.5.5 0 0 0 .25.25l4.875 2.813l-1.687 1l-4-2.313a3.7 3.7 0 0 1-1.75-2.25c-.25-.937-.188-2.062.312-2.937M17.75 11.75l-4.875-2.812l1.687-1l4 2.312c.625.375 1.125.875 1.438 1.5s.5 1.313.437 2.063a3.7 3.7 0 0 1-.75 1.937c-.437.563-1 1-1.687 1.25v-4.75c0-.125 0-.25-.063-.312c0 0-.062-.126-.187-.188m1.687-2.5s-.062-.062-.125-.062l-4-2.313c-.125-.062-.187-.062-.312-.062s-.25 0-.313.062L9.812 9.688V7.75l4.063-2.375c.625-.375 1.312-.5 2.062-.5c.688 0 1.375.25 2 .688c.563.437 1.063 1 1.313 1.625s.312 1.375.187 2.062m-10.5 3.5l-1.687-1V7.063c0-.688.187-1.438.562-2C8.187 4.438 8.75 4 9.375 3.688a3.37 3.37 0 0 1 2.062-.313c.688.063 1.375.375 1.938.813c0 0-.063.062-.125.062l-4 2.313a.5.5 0 0 0-.25.25c-.063.125-.063.187-.063.312zm.875-2L12 9.5l2.187 1.25v2.5L12 14.5l-2.188-1.25z',
+  zcode:
+    'M12.082 4.2L10.383 6.503H3.149L4.847 4.2zM20.778 17.497L19.081 19.8H11.872L13.568 17.497zM21.36 4.2L9.866 19.8H2.64L14.134 4.2z',
+  qwen:
+    'M12 2.4l2.7 6.1 6.4 2.6-6.4 2.6-2.7 6.1-2.7-6.1-6.4-2.6 6.4-2.6L12 2.4zm0 5.3l-1.2 2.7-2.8 1.1 2.8 1.1L12 15.3l1.2-2.7 2.8-1.1-2.8-1.1L12 7.7z',
+  kimi:
+    'M14.8 3.2a8.9 8.9 0 1 0 6.1 15.2 7.2 7.2 0 1 1-6.1-15.2z',
+  xiaomi:
+    'M5.5 3h13A2.5 2.5 0 0 1 21 5.5v13a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 18.5v-13A2.5 2.5 0 0 1 5.5 3zm1.3 5.2v7.6h2.1v-5.5h3.1c.6 0 1 .4 1 1v4.5h2.1v-4.8c0-1.6-1.3-2.8-2.9-2.8H6.8zm3.1 2.9v4.7h2v-4.7h-2zm6.4-2.9v7.6h2.1V8.2h-2.1z',
+  spark:
+    'M12 2.1c.26 0 .48.17.54.42.22.8.49 1.58.81 2.34 1.24 2.88 3.42 5.06 6.3 6.3.76.32 1.54.59 2.34.81.25.06.42.28.42.54s-.17.48-.42.54a16.2 16.2 0 0 0-2.34.81c-2.88 1.24-5.06 3.42-6.3 6.3a16.2 16.2 0 0 0-.81 2.34.56.56 0 0 1-1.08 0 16.2 16.2 0 0 0-.81-2.34c-1.24-2.88-3.42-5.06-6.3-6.3a16.2 16.2 0 0 0-2.34-.81.56.56 0 0 1 0-1.08c.8-.22 1.58-.49 2.34-.81 2.88-1.24 5.06-3.42 6.3-6.3.32-.76.59-1.54.81-2.34.06-.25.28-.42.54-.42z',
+})
+
+// 22 deterministic flowing starfield particles with decoupled Y-slots & golden-ratio phase
+const FLOWING_STARS = Object.freeze([
+  { y: 16, b: 0.96, spread: 0.94, phase: 0.04 },
+  { y: 74, b: 0.72, spread: 1.05, phase: 0.66 },
+  { y: 40, b: 0.88, spread: 0.98, phase: 0.28 },
+  { y: 84, b: 0.64, spread: 1.07, phase: 0.90 },
+  { y: 24, b: 1.00, spread: 0.93, phase: 0.52 },
+  { y: 60, b: 0.78, spread: 1.03, phase: 0.14 },
+  { y: 12, b: 0.68, spread: 1.06, phase: 0.76 },
+  { y: 48, b: 0.92, spread: 0.96, phase: 0.38 },
+  { y: 80, b: 0.82, spread: 1.01, phase: 0.00 },
+  { y: 32, b: 0.62, spread: 1.08, phase: 0.61 },
+  { y: 68, b: 0.95, spread: 0.95, phase: 0.23 },
+  { y: 20, b: 0.74, spread: 1.04, phase: 0.85 },
+  { y: 54, b: 0.86, spread: 0.99, phase: 0.47 },
+  { y: 88, b: 0.70, spread: 1.06, phase: 0.09 },
+  { y: 36, b: 0.90, spread: 0.97, phase: 0.71 },
+  { y: 64, b: 0.66, spread: 1.05, phase: 0.33 },
+  { y: 18, b: 0.84, spread: 0.95, phase: 0.95 },
+  { y: 76, b: 0.94, spread: 1.02, phase: 0.57 },
+  { y: 44, b: 0.58, spread: 1.07, phase: 0.19 },
+  { y: 86, b: 0.80, spread: 0.98, phase: 0.81 },
+  { y: 28, b: 0.98, spread: 0.92, phase: 0.43 },
+  { y: 58, b: 0.76, spread: 1.04, phase: 0.05 },
+])
+
+function mixRgb(a, b, t) {
+  const k = Math.max(0, Math.min(1, t))
+  const r = Math.round(a[0] + (b[0] - a[0]) * k)
+  const g = Math.round(a[1] + (b[1] - a[1]) * k)
+  const bl = Math.round(a[2] + (b[2] - a[2]) * k)
+  return `rgb(${r},${g},${bl})`
+}
+
+function matchBrandInText(text, includeProviderAliases) {
+  if (!text) return null
+  if (/\b(claude|sonnet|opus|haiku)\b/.test(text)) return 'claude'
+  if (/\b(deepseek\S*|ds-v\d|r1\b|v3\b|v4)\b|深度求索/.test(text)) return 'deepseek'
+  if (/\b(xiaomi|mimo\S*)\b|小米/.test(text)) return 'xiaomi'
+  if (/\b(qwen\d*|qwq|tongyi)\b|通义|千问/.test(text)) return 'qwen'
+  if (/\b(kimi\S*|moonshot)\b/.test(text)) return 'kimi'
+  if (/\b(glm\d*|zhipu|chatglm|zcode|z\.ai)\b|智谱/.test(text)) return 'zcode'
+  if (/\b(gpt\S*|chatgpt|codex|o1|o3|o4)\b/.test(text)) return 'openai'
+  if (/\b(gemini\S*|neon|carbon|hydrogen)\b/.test(text) && !/deepseek/.test(text)) return 'gemini'
+  if (includeProviderAliases) {
+    if (/\banthropic\b/.test(text)) return 'claude'
+    if (/\bgoogle\b/.test(text)) return 'gemini'
+    if (/\bopenai\b/.test(text)) return 'openai'
+    if (/\b(alibaba|dashscope|aliyun)\b/.test(text)) return 'qwen'
+  }
+  return null
+}
+
+function detectModelBrand(modelName, providerId) {
+  const modelText = String(modelName || '').toLowerCase()
+  const fromModel = matchBrandInText(modelText, false)
+  if (fromModel) return fromModel
+  const providerText = String(providerId || '').toLowerCase()
+  const fromProvider = matchBrandInText(providerText, true)
+  return fromProvider || 'spark'
+}
+
+function isOffEffortLevel(level) {
+  if (!level) return false
+  const id = String(level.id || '').trim().toLowerCase()
+  const name = String(level.name || '').trim().toLowerCase()
+  return id === 'off' || id === 'none' || id === 'disabled'
+    || name === 'off' || name === 'none' || name === '关闭' || name === '无'
+}
+
+function resolveEffortTierKey(level, index, total) {
+  if (isOffEffortLevel(level)) return 'off'
+  const raw = `${String(level?.id || '')} ${String(level?.name || '')}`.toLowerCase()
+  if (/\b(max|xhigh|extra|ultra|deepest)\b|最高|超高|极高|超深/.test(raw)) return 'max'
+  if (/\b(high|deep)\b|高/.test(raw)) return 'high'
+  if (/\b(medium|med|mid|balanced|normal)\b|中/.test(raw)) return 'medium'
+  if (/\b(low|minimal|lite|fast)\b|低|极低/.test(raw)) return 'low'
+  if (total > 1 && Number.isFinite(index)) {
+    const pct = index / (total - 1)
+    if (pct >= 0.85) return 'max'
+    if (pct >= 0.55) return 'high'
+    if (pct >= 0.25) return 'medium'
+    return 'low'
+  }
+  return 'medium'
+}
+
+function computeSliderVisuals(pct, level, opts = null) {
+  return computeThemedSliderVisuals(pct, level, isOffEffortLevel, FLOWING_STARS.length, opts)
+}
+
+function detectExternalEffortSlider(doc) {
+  if (!doc) return false
+  try {
+    if (typeof doc.querySelector === 'function') {
+      if (doc.querySelector('style[data-plugin-css="dsh-codex-effort-slider"]')) return true
+      if (doc.querySelector('[data-ces-part="anchor"], .ces-inline')) return true
+    }
+  } catch { /* ignore */ }
+  return false
+}
+
+function flattenModelSnapshot(snapshot) {
+  const groups = Array.isArray(snapshot?.groups) ? snapshot.groups : []
+  const current = snapshot?.current || null
+  const flat = []
+  for (const group of groups) {
+    if (!group || typeof group !== 'object') continue
+    const models = Array.isArray(group.models) ? group.models : []
+    for (const model of models) {
+      if (!model || typeof model !== 'object' || !model.id) continue
+      const efforts = Array.isArray(model.reasoning?.efforts)
+        ? model.reasoning.efforts.filter((e) => e && typeof e.id === 'string')
+        : []
+      const selected = Boolean(
+        current && current.provider === group.id && current.model === model.id
+      )
+      const defaultEffort = typeof model.reasoning?.defaultEffort === 'string'
+        ? model.reasoning.defaultEffort
+        : (efforts[0]?.id || null)
+      flat.push({
+        providerId: String(group.id || ''),
+        providerName: String(group.name || group.id || ''),
+        modelId: String(model.id),
+        modelName: String(model.name || model.id),
+        brand: detectModelBrand(`${model.name || ''} ${model.id || ''}`, `${group.id || ''} ${group.name || ''}`),
+        efforts,
+        defaultEffort,
+        selected,
+      })
+    }
+  }
+  return flat
+}
+
+function filterModels(flat, providerFilter, query) {
+  const list = Array.isArray(flat) ? flat : []
+  const byProvider = providerFilter && providerFilter !== '__all__'
+    ? list.filter((m) => m.providerId === providerFilter)
+    : list
+  const raw = String(query || '').trim().toLowerCase()
+  if (!raw) return byProvider
+  const tokens = raw.split(/\s+/).filter(Boolean)
+  if (!tokens.length) return byProvider
+  return byProvider.filter((m) => {
+    const haystack = `${m.modelName} ${m.modelId} ${m.providerName} ${m.providerId} ${m.brand}`.toLowerCase()
+    for (let i = 0; i < tokens.length; i += 1) {
+      if (!haystack.includes(tokens[i])) return false
+    }
+    return true
+  })
+}
+
+function buildRenderSignature(cfg, flat, snapshot, useExternalSlider, pendingModelKey, pendingEffortId) {
+  const cur = snapshot?.current
+  const curKey = `${cur?.provider || ''}|${cur?.model || ''}|${cur?.reasoningEffort || ''}`
+  const listKey = flat.map((m) => `${m.providerId}/${m.modelId}:${m.efforts.length}`).join(',')
+  return `${cfg.language}|${useExternalSlider ? 1 : 0}|${pendingModelKey || ''}|${pendingEffortId || ''}|${curKey}|${listKey}`
+}
+
+function createBrandSvgElement(doc, brand, size = 15) {
+  const svg = doc.createElementNS(SVG_NS, 'svg')
+  svg.setAttribute('viewBox', '0 0 24 24')
+  svg.setAttribute('width', String(size))
+  svg.setAttribute('height', String(size))
+  svg.setAttribute('aria-hidden', 'true')
+  svg.setAttribute('fill', 'none')
+  const path = doc.createElementNS(SVG_NS, 'path')
+  path.setAttribute('d', BRAND_PATHS[brand] || BRAND_PATHS.spark)
+  path.setAttribute('fill', 'currentColor')
+  path.setAttribute('fill-rule', 'evenodd')
+  svg.appendChild(path)
+  return svg
+}
+
+function createSearchSvgElement(doc) {
+  const svg = doc.createElementNS(SVG_NS, 'svg')
+  svg.setAttribute('viewBox', '0 0 16 16')
+  svg.setAttribute('width', '13')
+  svg.setAttribute('height', '13')
+  svg.setAttribute('aria-hidden', 'true')
+  svg.setAttribute('fill', 'none')
+  const circle = doc.createElementNS(SVG_NS, 'circle')
+  circle.setAttribute('cx', '7')
+  circle.setAttribute('cy', '7')
+  circle.setAttribute('r', '4.6')
+  circle.setAttribute('stroke', 'currentColor')
+  circle.setAttribute('stroke-width', '1.45')
+  const handle = doc.createElementNS(SVG_NS, 'path')
+  handle.setAttribute('d', 'M10.6 10.6L13.6 13.6')
+  handle.setAttribute('stroke', 'currentColor')
+  handle.setAttribute('stroke-width', '1.45')
+  handle.setAttribute('stroke-linecap', 'round')
+  svg.appendChild(circle)
+  svg.appendChild(handle)
+  return svg
+}
+
+function createClearSvgElement(doc) {
+  const svg = doc.createElementNS(SVG_NS, 'svg')
+  svg.setAttribute('viewBox', '0 0 14 14')
+  svg.setAttribute('width', '11')
+  svg.setAttribute('height', '11')
+  svg.setAttribute('aria-hidden', 'true')
+  svg.setAttribute('fill', 'none')
+  const path = doc.createElementNS(SVG_NS, 'path')
+  path.setAttribute('d', 'M4 4L10 10M10 4L4 10')
+  path.setAttribute('stroke', 'currentColor')
+  path.setAttribute('stroke-width', '1.5')
+  path.setAttribute('stroke-linecap', 'round')
+  svg.appendChild(path)
+  return svg
+}
+
+function createCheckSvgElement(doc) {
+  const svg = doc.createElementNS(SVG_NS, 'svg')
+  svg.setAttribute('viewBox', '0 0 16 16')
+  svg.setAttribute('width', '13')
+  svg.setAttribute('height', '13')
+  svg.setAttribute('aria-hidden', 'true')
+  svg.setAttribute('fill', 'none')
+  const path = doc.createElementNS(SVG_NS, 'path')
+  path.setAttribute('d', 'M3.2 8.4L6.5 11.6L12.8 4.8')
+  path.setAttribute('stroke', 'currentColor')
+  path.setAttribute('stroke-width', '1.7')
+  path.setAttribute('stroke-linecap', 'round')
+  path.setAttribute('stroke-linejoin', 'round')
+  svg.appendChild(path)
+  return svg
+}
+
+function firstSpanText(el) {
+  if (!el || typeof el.querySelectorAll !== 'function') return ''
+  const spans = el.querySelectorAll('span')
+  for (let i = 0; i < spans.length; i += 1) {
+    const txt = (spans[i].textContent || '').trim()
+    if (txt) return txt
+  }
+  return (el.textContent || '').trim()
+}
+
+function isKnownLabel(text, list) {
+  const t = String(text || '').trim().toLowerCase()
+  if (!t) return false
+  for (let i = 0; i < list.length; i += 1) {
+    if (t === list[i].toLowerCase()) return true
+  }
+  return false
+}
+
+function findComposerFromAnchor(anchorEl) {
+  let el = anchorEl
+  while (el && el.nodeType === 1) {
+    if (typeof el.getAttribute === 'function' && el.getAttribute('data-composer-card') !== null) {
+      return el
+    }
+    el = el.parentNode
+  }
+  return null
+}
+
+function findModelTriggerInComposer(composer, knownModelNames, knownEffortNames) {
+  if (!composer || typeof composer.querySelectorAll !== 'function') return null
+  const triggers = composer.querySelectorAll('button[aria-haspopup="menu"]')
+  if (!triggers.length) return null
+  for (let i = 0; i < triggers.length; i += 1) {
+    const btn = triggers[i]
+    const txt = (btn.textContent || '').toLowerCase()
+    for (let j = 0; j < knownModelNames.length; j += 1) {
+      if (knownModelNames[j] && txt.includes(knownModelNames[j].toLowerCase())) return btn
+    }
+    for (let j = 0; j < knownEffortNames.length; j += 1) {
+      if (knownEffortNames[j] && txt.includes(knownEffortNames[j].toLowerCase())) return btn
+    }
+  }
+  return triggers[0]
+}
+
+function createDirectoryAccess(ctx, sessionId) {
+  const listeners = new Set()
+  let directory = null
+  let unsubscribe = null
+  let lastSnapshot = null
+  let retryIdx = 0
+  let retryTimer = null
+  let closed = false
+  let lastLoadAt = 0
+
+  const notify = () => {
+    for (const fn of [...listeners]) {
+      try { fn() } catch { /* isolate */ }
+    }
+  }
+
+  const kickLoad = () => {
+    if (closed || !directory || typeof directory.load !== 'function') return
+    const now = Date.now()
+    if (now - lastLoadAt < 500) return
+    lastLoadAt = now
+    try {
+      Promise.resolve(directory.load()).catch(() => {})
+    } catch { /* ignore */ }
+  }
+
+  const resolve = () => {
+    if (closed) return null
+    let fresh = null
+    try {
+      fresh = ctx && ctx.modelDirectories && typeof ctx.modelDirectories.directoryFor === 'function'
+        ? ctx.modelDirectories.directoryFor(sessionId)
+        : null
+    } catch {
+      fresh = null
+    }
+    if (!fresh || !fresh.store || typeof fresh.store.getSnapshot !== 'function') fresh = null
+    if (fresh === directory) return directory
+    if (unsubscribe) {
+      try { unsubscribe() } catch { /* ignore */ }
+      unsubscribe = null
+    }
+    directory = fresh
+    if (directory) {
+      retryIdx = 0
+      try {
+        unsubscribe = typeof directory.store.subscribe === 'function'
+          ? directory.store.subscribe(notify)
+          : null
+      } catch {
+        unsubscribe = null
+      }
+      kickLoad()
+    }
+    return directory
+  }
+
+  const scheduleRetry = () => {
+    if (closed || retryTimer !== null || retryIdx >= RETRY_DELAYS_MS.length) return
+    const delay = RETRY_DELAYS_MS[retryIdx++]
+    retryTimer = setTimeout(() => {
+      retryTimer = null
+      if (resolve()) {
+        notify()
+      } else {
+        scheduleRetry()
+      }
+    }, delay)
+  }
+
+  return {
+    getSnapshot() {
+      if (closed) return null
+      if (!directory) {
+        resolve()
+        if (!directory) scheduleRetry()
+      }
+      if (directory) {
+        try {
+          const snap = directory.store.getSnapshot()
+          if (snap && typeof snap === 'object') lastSnapshot = snap
+        } catch { /* keep last */ }
+      }
+      return lastSnapshot
+    },
+    subscribe(fn) {
+      if (closed) return () => {}
+      listeners.add(fn)
+      if (!directory) {
+        resolve()
+        if (!directory) scheduleRetry()
+      }
+      return () => listeners.delete(fn)
+    },
+    select(payload) {
+      const dir = resolve() || directory
+      if (!dir || typeof dir.select !== 'function') return Promise.resolve(false)
+      try {
+        return Promise.resolve(dir.select(payload))
+      } catch {
+        return Promise.resolve(false)
+      }
+    },
+    load: kickLoad,
+    dispose() {
+      closed = true
+      listeners.clear()
+      if (retryTimer !== null) {
+        clearTimeout(retryTimer)
+        retryTimer = null
+      }
+      if (unsubscribe) {
+        try { unsubscribe() } catch { /* ignore */ }
+        unsubscribe = null
+      }
+      directory = null
+    },
+  }
+}
+
+/**
+ * Pure-DOM menu bridge for a single conversation session composer.
+ * Exported for unit tests.
+ */
+function createSessionModelPickerBridge({
+  doc,
+  win,
+  anchorEl,
+  store,
+  dirAccess,
+}) {
+  let disposed = false
+  let observer = null
+  let scanRaf = 0
+  let posRaf = 0
+  let dragRaf = 0
+  let activeMenu = null
+  let activeTrigger = null
+  let savedMenuStyle = null
+  let panelRoot = null
+  let panelView = null
+  let lastRenderSig = ''
+  let hiddenRows = []
+  let decoratedTrigger = null
+  let triggerGlyphEl = null
+  let triggerEffortSpan = null
+  let triggerEffortPrevColor = ''
+  let dragState = null
+  let pendingModelKey = null
+  let pendingEffortId = null
+  let pendingSetAt = 0
+  let activeProviderFilter = '__all__'
+  let searchQuery = ''
+  const effortsCacheByModel = new Map()
+  const PENDING_DEADLINE_MS = 3000
+
+  const isEnabled = () => {
+    const cfg = store.get()
+    return Boolean(cfg.enabled && cfg.unifiedModelPicker)
+  }
+
+  const restoreTrigger = () => {
+    if (triggerGlyphEl && triggerGlyphEl.parentNode) {
+      try { triggerGlyphEl.parentNode.removeChild(triggerGlyphEl) } catch { /* ignore */ }
+    }
+    triggerGlyphEl = null
+    if (triggerEffortSpan && triggerEffortSpan.style) {
+      try { triggerEffortSpan.style.color = triggerEffortPrevColor } catch { /* ignore */ }
+    }
+    triggerEffortSpan = null
+    triggerEffortPrevColor = ''
+    if (decoratedTrigger) {
+      try { decoratedTrigger.removeAttribute('data-op-mp-trigger') } catch { /* ignore */ }
+    }
+    decoratedTrigger = null
+  }
+
+  const setMenuOpenFlag = (open) => {
+    try {
+      const targetWin = win || (typeof window !== 'undefined' ? window : null)
+      if (targetWin) targetWin.__dshPrismModelMenuOpen = Boolean(open)
+    } catch { /* ignore */ }
+  }
+
+  const detachMenu = () => {
+    dragState = null
+    lastRenderSig = ''
+    activeProviderFilter = '__all__'
+    searchQuery = ''
+    if (panelView && typeof panelView.detachDragListeners === 'function') {
+      try { panelView.detachDragListeners() } catch { /* ignore */ }
+    }
+    if (panelView && typeof panelView.flushPendingCommit === 'function') {
+      try { panelView.flushPendingCommit() } catch { /* ignore */ }
+    }
+    if (panelView && typeof panelView.stopLoop === 'function') {
+      try { panelView.stopLoop() } catch { /* ignore */ }
+    }
+    if (dragRaf && typeof cancelAnimationFrame === 'function') {
+      cancelAnimationFrame(dragRaf)
+      dragRaf = 0
+    }
+    if (posRaf && typeof cancelAnimationFrame === 'function') {
+      cancelAnimationFrame(posRaf)
+      posRaf = 0
+    }
+    if (panelRoot && panelRoot.parentNode) {
+      try { panelRoot.parentNode.removeChild(panelRoot) } catch { /* ignore */ }
+    }
+    panelRoot = null
+    panelView = null
+    for (let i = 0; i < hiddenRows.length; i += 1) {
+      const entry = hiddenRows[i]
+      try {
+        if (entry.el) {
+          entry.el.removeAttribute('data-op-mp-hidden')
+          if (entry.el.style) entry.el.style.display = entry.prevDisplay
+        }
+      } catch { /* ignore */ }
+    }
+    hiddenRows = []
+    if (activeMenu) {
+      try {
+        activeMenu.removeAttribute('data-op-mp-enhanced')
+        if (savedMenuStyle && activeMenu.style) {
+          activeMenu.style.top = savedMenuStyle.top
+          activeMenu.style.bottom = savedMenuStyle.bottom
+          activeMenu.style.maxHeight = savedMenuStyle.maxHeight
+        }
+      } catch { /* ignore */ }
+    }
+    savedMenuStyle = null
+    activeMenu = null
+    activeTrigger = null
+    setMenuOpenFlag(false)
+  }
+
+  const clampMenuAboveTrigger = (menu, trigger) => {
+    if (!menu || !trigger || !menu.style) return
+    if (typeof trigger.getBoundingClientRect !== 'function' || typeof menu.getBoundingClientRect !== 'function') return
+    try {
+      const tr = trigger.getBoundingClientRect()
+      const mr = menu.getBoundingClientRect()
+      if (!tr || !mr || tr.top <= 0) return
+      const margin = 12
+      const gap = 8
+      const availAbove = Math.max(180, Math.floor(tr.top - margin - gap))
+      const cappedMax = Math.min(480, availAbove)
+      menu.style.maxHeight = `${cappedMax}px`
+      const actualHeight = Math.min(menu.offsetHeight || mr.height || cappedMax, cappedMax)
+      if (mr.bottom > tr.top - gap || mr.top + actualHeight > tr.top - gap) {
+        const nextTop = Math.max(margin, Math.round(tr.top - actualHeight - gap))
+        menu.style.top = `${nextTop}px`
+        menu.style.bottom = 'auto'
+      }
+    } catch { /* non-fatal */ }
+  }
+
+  const scheduleReposition = (menu, trigger) => {
+    if (posRaf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(posRaf)
+    const run = () => {
+      posRaf = 0
+      if (disposed || activeMenu !== menu) return
+      clampMenuAboveTrigger(menu, trigger)
+      if (!dragState && panelView && typeof panelView.syncTrackMetrics === 'function') {
+        panelView.syncTrackMetrics()
+      }
+    }
+    if (typeof requestAnimationFrame === 'function') {
+      posRaf = requestAnimationFrame(run)
+    } else {
+      run()
+    }
+  }
+
+  const getCurrentModelEntry = (flat, snapshot) => {
+    if (pendingModelKey) {
+      const found = flat.find((m) => `${m.providerId}\0${m.modelId}` === pendingModelKey)
+      if (found) return found
+    }
+    const sel = flat.find((m) => m.selected)
+    if (sel) return sel
+    const cur = snapshot?.current
+    if (cur) {
+      return flat.find((m) => m.providerId === cur.provider && m.modelId === cur.model) || null
+    }
+    return flat[0] || null
+  }
+
+  const resolveActiveEffort = (modelEntry, snapshot) => {
+    if (!modelEntry || !modelEntry.efforts.length) return { index: -1, level: null }
+    const effId = pendingEffortId
+      || (modelEntry.selected ? snapshot?.current?.reasoningEffort : null)
+      || modelEntry.defaultEffort
+      || modelEntry.efforts[0].id
+    let idx = modelEntry.efforts.findIndex((e) => e.id === effId)
+    if (idx < 0) idx = 0
+    return { index: idx, level: modelEntry.efforts[idx] }
+  }
+
+  const syncTriggerDecoration = (composer, snapshot) => {
+    if (!isEnabled() || !composer || !snapshot) {
+      restoreTrigger()
+      return
+    }
+    const flat = flattenModelSnapshot(snapshot)
+    if (!flat.length) {
+      restoreTrigger()
+      return
+    }
+    const activeModel = getCurrentModelEntry(flat, snapshot)
+    if (!activeModel) {
+      restoreTrigger()
+      return
+    }
+    const modelNames = flat.map((m) => m.modelName)
+    const effortNames = activeModel.efforts.map((e) => String(e.name || e.id || ''))
+    const trigger = findModelTriggerInComposer(composer, modelNames, effortNames)
+    if (!trigger) {
+      restoreTrigger()
+      return
+    }
+
+    if (decoratedTrigger !== trigger) {
+      restoreTrigger()
+      decoratedTrigger = trigger
+      trigger.setAttribute('data-op-mp-trigger', '1')
+    }
+
+    if (!triggerGlyphEl || triggerGlyphEl.parentNode !== trigger) {
+      const g = doc.createElement('span')
+      g.className = 'op-mp-glyph op-mp-trigger-glyph'
+      g.setAttribute('aria-hidden', 'true')
+      trigger.insertBefore(g, trigger.firstChild)
+      triggerGlyphEl = g
+    }
+
+    if (triggerGlyphEl.getAttribute('data-brand') !== activeModel.brand) {
+      triggerGlyphEl.setAttribute('data-brand', activeModel.brand)
+      while (triggerGlyphEl.firstChild) triggerGlyphEl.removeChild(triggerGlyphEl.firstChild)
+      triggerGlyphEl.appendChild(createBrandSvgElement(doc, activeModel.brand, 15))
+    }
+
+    const { index, level } = resolveActiveEffort(activeModel, snapshot)
+    const pct = activeModel.efforts.length > 1 ? index / (activeModel.efforts.length - 1) : 0
+    const vis = computeSliderVisuals(pct, level, {
+      theme: resolveSliderTheme(activeModel.brand),
+      count: activeModel.efforts.length,
+      hasOffFirst: activeModel.efforts.length > 0 && isOffEffortLevel(activeModel.efforts[0]),
+    })
+    triggerGlyphEl.setAttribute('data-tier', vis.tier)
+
+    if (detectExternalEffortSlider(doc)) {
+      if (triggerEffortSpan && triggerEffortSpan.style) {
+        try { triggerEffortSpan.style.color = triggerEffortPrevColor } catch { /* ignore */ }
+      }
+      triggerEffortSpan = null
+      triggerEffortPrevColor = ''
+      return
+    }
+
+    const normalizedEfforts = new Set(
+      effortNames.map((n) => n.replace(/\s+/g, '').toLowerCase()).filter(Boolean)
+    )
+    let matchedSpan = null
+    if (normalizedEfforts.size > 0) {
+      const spans = trigger.querySelectorAll('span')
+      for (let i = 0; i < spans.length; i += 1) {
+        const sp = spans[i]
+        if (sp.classList && sp.classList.contains('op-mp-glyph')) continue
+        const key = (sp.textContent || '').replace(/\s+/g, '').toLowerCase()
+        if (normalizedEfforts.has(key)) {
+          matchedSpan = sp
+          break
+        }
+      }
+    }
+    if (triggerEffortSpan && triggerEffortSpan !== matchedSpan) {
+      try { triggerEffortSpan.style.color = triggerEffortPrevColor } catch { /* ignore */ }
+      triggerEffortSpan = null
+      triggerEffortPrevColor = ''
+    }
+    if (matchedSpan && matchedSpan.style) {
+      if (triggerEffortSpan !== matchedSpan) {
+        triggerEffortSpan = matchedSpan
+        triggerEffortPrevColor = matchedSpan.style.color || ''
+      }
+      matchedSpan.style.color = vis.textColor || triggerEffortPrevColor
+    }
+  }
+
+  const reconcilePendingWithSnapshot = (snapshot) => {
+    const now = Date.now()
+    if (pendingSetAt && now - pendingSetAt > PENDING_DEADLINE_MS) {
+      pendingModelKey = null
+      pendingEffortId = null
+      pendingSetAt = 0
+      return
+    }
+    const cur = snapshot?.current
+    if (!cur) return
+    const liveKey = `${cur.provider || ''}\0${cur.model || ''}`
+    if (pendingModelKey && liveKey === pendingModelKey) {
+      pendingModelKey = null
+      if (!pendingEffortId || cur.reasoningEffort === pendingEffortId) {
+        pendingEffortId = null
+        pendingSetAt = 0
+      }
+    } else if (!pendingModelKey && pendingEffortId && cur.reasoningEffort === pendingEffortId) {
+      pendingEffortId = null
+      pendingSetAt = 0
+    }
+  }
+
+  const normalizeFlatWithCache = (snapshot) => {
+    const flat = flattenModelSnapshot(snapshot)
+    for (let i = 0; i < flat.length; i += 1) {
+      const m = flat[i]
+      const key = `${m.providerId}\0${m.modelId}`
+      if (m.efforts.length > 0) {
+        effortsCacheByModel.set(key, m.efforts)
+      } else if (effortsCacheByModel.has(key)) {
+        m.efforts = effortsCacheByModel.get(key)
+      }
+    }
+    return flat
+  }
+
+  const hideNativeMenuRows = (menu, useExternalSlider) => {
+    if (!menu || typeof menu.querySelectorAll !== 'function') return
+    const menuItems = menu.querySelectorAll('button[role="menuitem"]')
+    for (let i = 0; i < menuItems.length; i += 1) {
+      const row = menuItems[i]
+      if (panelRoot && panelRoot.contains(row)) continue
+      const lbl = firstSpanText(row)
+      const shouldHide = isKnownLabel(lbl, MODEL_ROW_LABELS)
+        || (!useExternalSlider && isKnownLabel(lbl, EFFORT_ROW_LABELS))
+      if (shouldHide && row.getAttribute('data-op-mp-hidden') !== '1') {
+        hiddenRows.push({ el: row, prevDisplay: row.style ? row.style.display || '' : '' })
+        row.setAttribute('data-op-mp-hidden', '1')
+        if (row.style) row.style.display = 'none'
+      }
+    }
+  }
+
+  const ensurePanelView = (menu) => {
+    if (panelView && panelRoot && panelRoot.parentNode === menu) return panelView
+
+    panelRoot = doc.createElement('div')
+    panelRoot.className = 'op-mp-root'
+    panelRoot.setAttribute('data-op-mp-root', '1')
+    menu.insertBefore(panelRoot, menu.firstChild)
+
+    const header = doc.createElement('div')
+    header.className = 'op-mp-section-title'
+    panelRoot.appendChild(header)
+
+    // Persistent Obsidian Prism recessed search bar — never loses focus or IME state
+    const searchWrap = doc.createElement('div')
+    searchWrap.className = 'op-mp-search'
+
+    const searchIcon = doc.createElement('span')
+    searchIcon.className = 'op-mp-search-icon'
+    searchIcon.appendChild(createSearchSvgElement(doc))
+    searchWrap.appendChild(searchIcon)
+
+    const searchInput = doc.createElement('input')
+    searchInput.type = 'text'
+    searchInput.className = 'op-mp-search-input'
+    searchInput.setAttribute('autocomplete', 'off')
+    searchInput.setAttribute('spellcheck', 'false')
+    searchInput.value = searchQuery
+    searchWrap.appendChild(searchInput)
+
+    const searchClear = doc.createElement('button')
+    searchClear.type = 'button'
+    searchClear.className = 'op-mp-search-clear'
+    searchClear.style.display = searchQuery ? '' : 'none'
+    searchClear.appendChild(createClearSvgElement(doc))
+    searchWrap.appendChild(searchClear)
+
+    searchWrap.addEventListener('click', (ev) => {
+      ev.stopPropagation()
+    })
+    panelRoot.appendChild(searchWrap)
+
+    const tabs = doc.createElement('div')
+    tabs.className = 'op-mp-providers'
+    tabs.setAttribute('role', 'tablist')
+    tabs.style.display = 'none'
+    panelRoot.appendChild(tabs)
+
+    const list = doc.createElement('div')
+    list.className = 'op-mp-list'
+    list.setAttribute('role', 'radiogroup')
+    panelRoot.appendChild(list)
+
+    // Persistent Effort Slider Section — NEVER destroyed on model/effort switches!
+    const divider = doc.createElement('div')
+    divider.className = 'op-mp-divider'
+    divider.setAttribute('role', 'separator')
+    divider.style.display = 'none'
+    panelRoot.appendChild(divider)
+
+    const effSection = doc.createElement('div')
+    effSection.className = 'op-mp-effort'
+    effSection.setAttribute('data-energy', '0')
+    effSection.setAttribute('data-theme', 'codex')
+    effSection.setAttribute('data-max', '0')
+    effSection.style.display = 'none'
+
+    const effHeader = doc.createElement('div')
+    effHeader.className = 'op-mp-effort-header'
+
+    const effTitle = doc.createElement('span')
+    effTitle.className = 'op-mp-effort-title'
+
+    const effValue = doc.createElement('span')
+    effValue.className = 'op-mp-effort-value'
+
+    effHeader.appendChild(effTitle)
+    effHeader.appendChild(effValue)
+    effSection.appendChild(effHeader)
+
+    const track = doc.createElement('div')
+    track.className = 'op-mp-track'
+    track.setAttribute('role', 'slider')
+    track.setAttribute('tabindex', '0')
+    track.setAttribute('aria-valuemin', '0')
+
+    const glowHalo = doc.createElement('div')
+    glowHalo.className = 'op-mp-glow'
+    track.appendChild(glowHalo)
+
+    const fill = doc.createElement('div')
+    fill.className = 'op-mp-fill'
+
+    const nebula = doc.createElement('div')
+    nebula.className = 'op-mp-nebula'
+    const sweep = doc.createElement('div')
+    sweep.className = 'op-mp-sweep'
+    nebula.appendChild(sweep)
+    fill.appendChild(nebula)
+
+    // All 22 stars pre-rendered ONCE per open menu — continuous fixed 2s duration,
+    // per-star opacity reveal & Web Animations `playbackRate` scaling (zero rewind!)
+    const stars = doc.createElement('div')
+    stars.className = 'op-mp-stars'
+    const starNodes = []
+    const baseStarSec = 2.0
+    for (let s = 0; s < FLOWING_STARS.length; s += 1) {
+      const seed = FLOWING_STARS[s]
+      const dur = baseStarSec * seed.spread
+      const lane = doc.createElement('span')
+      lane.className = 'op-mp-star-lane'
+      lane.style.top = `${seed.y}%`
+      lane.style.animationDuration = `${dur.toFixed(3)}s`
+      lane.style.animationDelay = `${(-seed.phase * dur).toFixed(3)}s`
+      const dot = doc.createElement('span')
+      dot.className = 'op-mp-star-dot'
+      dot.style.opacity = '0'
+      dot.style.transform = `scale(${seed.b})`
+      lane.appendChild(dot)
+      stars.appendChild(lane)
+      starNodes.push({ lane, dot, baseB: seed.b, anims: null })
+    }
+    fill.appendChild(stars)
+
+    // Unified procedural FX canvas shared by all 8 brand-specific slider themes
+    const fxCanvas = doc.createElement('canvas')
+    fxCanvas.className = 'op-mp-fx-canvas'
+    fxCanvas.width = 240
+    fxCanvas.height = 28
+    fill.appendChild(fxCanvas)
+
+    track.appendChild(fill)
+
+    const ticksLayer = doc.createElement('div')
+    ticksLayer.className = 'op-mp-ticks-layer'
+    track.appendChild(ticksLayer)
+
+    const knobRail = doc.createElement('div')
+    knobRail.className = 'op-mp-knob-rail'
+    const knobSlide = doc.createElement('div')
+    knobSlide.className = 'op-mp-knob-slide'
+    const knob = doc.createElement('div')
+    knob.className = 'op-mp-knob'
+    const knobOrnament = doc.createElement('span')
+    knobOrnament.className = 'op-mp-knob-ornament'
+    knob.appendChild(knobOrnament)
+    knobSlide.appendChild(knob)
+    knobRail.appendChild(knobSlide)
+    track.appendChild(knobRail)
+
+    effSection.appendChild(track)
+    panelRoot.appendChild(effSection)
+
+    const trailingSep = doc.createElement('div')
+    trailingSep.className = 'op-mp-divider op-mp-trailing-divider'
+    trailingSep.setAttribute('role', 'separator')
+    trailingSep.style.display = 'none'
+    panelRoot.appendChild(trailingSep)
+
+    // Mutable live view state shared by in-place list & persistent slider handlers
+    const view = {
+      menu,
+      header,
+      searchInput,
+      searchClear,
+      tabs,
+      list,
+      divider,
+      effSection,
+      effTitle,
+      effValue,
+      track,
+      glowHalo,
+      fill,
+      nebula,
+      stars,
+      fxCanvas,
+      fxCtx: null,
+      fxAnimStart: 0,
+      fxFlowTime: 0,
+      fxLastPaintAt: 0,
+      fxIntensity: 0,
+      fxSpeed: 0,
+      knobSlide,
+      cachedTrackW: 240,
+      cachedTrackH: 28,
+      sliderTheme: 'codex',
+      hasOffFirst: false,
+      riseTimer: 0,
+      snapping: false,
+      pendingCommit: null,
+      listModelSig: '',
+      starNodes,
+      ticksLayer,
+      tickEls: [],
+      trailingSep,
+      providerSig: '',
+      providerPillEls: [],
+      flat: [],
+      providers: [],
+      snapshot: null,
+      activeModel: null,
+      activeEffortInfo: { index: -1, level: null },
+      efforts: [],
+      effortsKey: '',
+      activeRowBadge: null,
+      currentVisibleModels: [],
+      sliderVisible: false,
+      lastAppliedIdx: -1,
+      lastEnergyActive: null,
+      lastMaxActive: null,
+      lastStarRate: -1,
+      animState: { x: 0, v: 0, target: 0, lastTs: 0 },
+      t: (k) => k,
+    }
+
+    const nowMs = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now())
+
+    const stopLoop = () => {
+      if (dragRaf && typeof cancelAnimationFrame === 'function') {
+        cancelAnimationFrame(dragRaf)
+        dragRaf = 0
+      }
+      if (view.riseTimer) {
+        clearTimeout(view.riseTimer)
+        view.riseTimer = 0
+      }
+      view.animState.lastTs = 0
+      view.fxLastPaintAt = 0
+      view.snapping = false
+    }
+    view.stopLoop = stopLoop
+
+    const refreshTrackSize = () => {
+      const prevW = view.cachedTrackW
+      if (typeof track.getBoundingClientRect === 'function') {
+        const r = track.getBoundingClientRect()
+        if (r && r.width > 40) {
+          view.cachedTrackW = Math.round(r.width)
+          if (r.height > 10) view.cachedTrackH = Math.round(r.height)
+          return view.cachedTrackW !== prevW
+        }
+      }
+      if (track.clientWidth > 40) view.cachedTrackW = Math.round(track.clientWidth)
+      if (track.clientHeight > 10) view.cachedTrackH = Math.round(track.clientHeight)
+      return view.cachedTrackW !== prevW
+    }
+
+    view.syncTrackMetrics = () => {
+      if (!view.sliderVisible || dragState) return
+      if (refreshTrackSize()) {
+        renderSliderFrame(view.animState.x, indexFromPct(view.animState.x))
+        if (usesCanvasFxTheme(view.sliderTheme) && view.fxIntensity > 0) {
+          paintCanvasFrame(view.animState.x, nowMs(), 0.004)
+        }
+      }
+    }
+
+    // Proven stable critically-damped params:
+    // - MOTION_DRAG tracks pointer tightly with zero lag
+    // - MOTION_SNAP glides smoothly into the nearest stop (~180-220ms) with zero overshoot or teleporting
+    const MOTION_DRAG = { K: 42, A: 300, k: 42, amax: 220, vmax: 8.5, epsX: 0.001, epsV: 0.015 }
+    const MOTION_SNAP = { K: 20, A: 120, k: 40, amax: 200, vmax: 6.0, epsX: 0.0012, epsV: 0.015 }
+
+    const indexFromPct = (p) => {
+      const n = view.efforts.length
+      if (n <= 1) return 0
+      return Math.max(0, Math.min(n - 1, Math.round(p * (n - 1))))
+    }
+
+    const syncStarPlaybackRates = (rate) => {
+      if (Math.abs(rate - view.lastStarRate) < 0.02) return
+      view.lastStarRate = rate
+      for (let s = 0; s < view.starNodes.length; s += 1) {
+        const entry = view.starNodes[s]
+        if (!entry.anims && typeof entry.lane.getAnimations === 'function') {
+          try {
+            const listAnims = entry.lane.getAnimations()
+            if (listAnims && listAnims.length > 0) entry.anims = listAnims
+          } catch { /* ignore */ }
+        }
+        if (entry.anims) {
+          for (let a = 0; a < entry.anims.length; a += 1) {
+            try { entry.anims[a].playbackRate = rate } catch { /* ignore */ }
+          }
+        }
+      }
+    }
+
+    const flushPendingCommit = () => {
+      const pending = view.pendingCommit
+      if (!pending) return
+      view.pendingCommit = null
+      const { providerId, modelId, effortId } = pending
+      pendingEffortId = effortId
+      pendingSetAt = Date.now()
+      const committedModelKey = `${providerId}\0${modelId}`
+      Promise.resolve(dirAccess.select({
+        provider: providerId,
+        model: modelId,
+        reasoningEffort: effortId,
+      })).catch(() => {
+        if (pendingEffortId === effortId && (!pendingModelKey || pendingModelKey === committedModelKey)) {
+          pendingEffortId = null
+          pendingSetAt = 0
+        }
+      }).finally(() => {
+        scheduleScan()
+      })
+    }
+    view.flushPendingCommit = flushPendingCommit
+
+    // Zero-recalc direct pixel transform update (NEVER mutates parent `--p` CSS var;
+    // canvas themes clip cleanly in Canvas2D with ZERO CSS clip-path mask reallocation!)
+    const applyKnobAndFillGeometry = (pct, isCanvasTheme, vis) => {
+      const fw = Math.max(28, view.cachedTrackW || 240)
+      const usable = Math.max(1, fw - 28)
+      const knobX = pct * usable
+      const filledPx = 14 + knobX
+      const rightClipPx = Math.max(0, fw - filledPx)
+
+      // 1. Direct GPU transform on knobSlide ONLY (0 style recalc on siblings!)
+      knobSlide.style.transform = `translate3d(${knobX.toFixed(2)}px, 0, 0)`
+      glowHalo.style.opacity = (vis.energy * 0.92).toFixed(3)
+
+      if (isCanvasTheme) {
+        if (fill.style.clipPath !== '') fill.style.clipPath = ''
+        if (fill.style.backgroundImage !== 'none') fill.style.backgroundImage = 'none'
+        if (nebula.style.opacity !== '0') nebula.style.opacity = '0'
+        if (stars.style.opacity !== '0') stars.style.opacity = '0'
+      } else {
+        fill.style.clipPath = `inset(0 ${rightClipPx.toFixed(2)}px 0 0)`
+        const bgSize = `${filledPx.toFixed(1)}px 100%`
+        if (fill.style.backgroundImage !== vis.fillGradient) fill.style.backgroundImage = vis.fillGradient
+        if (fill.style.backgroundSize !== bgSize) fill.style.backgroundSize = bgSize
+        if (nebula.style.backgroundSize !== bgSize) nebula.style.backgroundSize = bgSize
+        nebula.style.opacity = vis.energy.toFixed(3)
+        stars.style.opacity = vis.starOpacity.toFixed(3)
+      }
+    }
+
+    const paintCanvasFrame = (pct, now, dtSec) => {
+      if (!usesCanvasFxTheme(view.sliderTheme) || view.fxIntensity <= 0) return
+      const cctx = view.fxCtx || (fxCanvas.getContext ? (view.fxCtx = fxCanvas.getContext('2d')) : null)
+      if (!cctx) return
+
+      const fw = Math.max(28, view.cachedTrackW || 240)
+      const tH = Math.max(16, view.cachedTrackH || 28)
+      const dpr = Math.max(1, Math.min(2, (win && win.devicePixelRatio) || (typeof window !== 'undefined' && window.devicePixelRatio) || 1))
+      const bw = Math.max(1, Math.round(fw * dpr))
+      const bh = Math.max(1, Math.round(tH * dpr))
+      if (fxCanvas.width !== bw) fxCanvas.width = bw
+      if (fxCanvas.height !== bh) fxCanvas.height = bh
+      if (fxCanvas.style.width !== `${fw}px`) fxCanvas.style.width = `${fw}px`
+      if (fxCanvas.style.height !== `${tH}px`) fxCanvas.style.height = `${tH}px`
+
+      const sweepMs = sweepDurationForTheme(view.sliderTheme)
+      const pr = Math.min(1, Math.max(0, (now - view.fxAnimStart) / sweepMs))
+      view.fxFlowTime += dtSec * Math.max(0.18, view.fxSpeed)
+
+      const dark = Boolean(doc.body && doc.body.hasAttribute && doc.body.hasAttribute('data-ds-dark-theme'))
+      const filledW = Math.max(1, Math.min(fw, 14 + (fw - 28) * pct))
+      if (cctx.setTransform) cctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      cctx.clearRect(0, 0, fw, tH)
+      // Paint at FIXED full track width `fw` inside a `0..filledW` clip rect:
+      // 1) 100% cache hit for Claude `washCache` & `getMergeMap` during drag/snap
+      // 2) Zero horizontal squishing of gradients/waves/stars as the thumb sweeps
+      // 3) Zero Blink CSS `clip-path` mask re-rasterization!
+      const canClip = filledW < fw - 0.5 && cctx.save && cctx.rect && cctx.clip
+      if (canClip) {
+        cctx.save()
+        cctx.beginPath()
+        cctx.rect(0, 0, filledW, tH)
+        cctx.clip()
+      }
+      paintThemedSliderCanvas(view.sliderTheme, cctx, fw, tH, dark, pr, view.fxFlowTime, view.fxIntensity)
+      if (canClip) cctx.restore()
+    }
+
+    const renderSliderFrame = (pctFloat, shownIdx) => {
+      const efforts = view.efforts
+      if (efforts.length < 2) return
+      const idx = Math.max(0, Math.min(efforts.length - 1, shownIdx))
+      const level = efforts[idx]
+      const isCanvasTheme = usesCanvasFxTheme(view.sliderTheme)
+      const vis = computeSliderVisuals(pctFloat, level, {
+        theme: view.sliderTheme,
+        count: efforts.length,
+        hasOffFirst: view.hasOffFirst,
+      })
+
+      applyKnobAndFillGeometry(vis.pct, isCanvasTheme, vis)
+
+      const energyActive = vis.energy > 0
+      if (energyActive !== view.lastEnergyActive) {
+        view.lastEnergyActive = energyActive
+        effSection.setAttribute('data-energy', energyActive ? '1' : '0')
+        if (isCanvasTheme && energyActive) {
+          view.fxAnimStart = nowMs()
+        }
+      }
+
+      if (isCanvasTheme) {
+        view.fxIntensity = vis.fxIntensity
+        view.fxSpeed = vis.fxSpeed
+        if (vis.fxIntensity <= 0 && view.fxCtx) {
+          try { view.fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height) } catch { /* ignore */ }
+        }
+      } else {
+        // Default `codex` smooth per-star reveal opacity + glow scaling + continuous playbackRate
+        const starAnchor = 1 / Math.max(1, efforts.length - 1)
+        const starSpan = Math.max(1e-6, 1 - starAnchor)
+        const starProgress = vis.energy <= 0
+          ? 0
+          : Math.max(0, Math.min(1, (vis.pct - starAnchor) / starSpan))
+        const starGlow = 0.45 + 0.55 * starProgress
+        const totalStars = view.starNodes.length
+        for (let s = 0; s < totalStars; s += 1) {
+          const entry = view.starNodes[s]
+          if (starProgress <= 0) {
+            entry.dot.style.opacity = '0'
+          } else {
+            const threshold = s / totalStars
+            const reveal = Math.max(0, Math.min(1, (starProgress - threshold) / 0.22))
+            const b = entry.baseB * starGlow
+            entry.dot.style.opacity = (reveal * b).toFixed(3)
+            entry.dot.style.transform = `scale(${b.toFixed(3)})`
+          }
+        }
+        if (energyActive) syncStarPlaybackRates(vis.speedRate)
+      }
+
+      const isMax = !isOffEffortLevel(level) && efforts.length > 1 && idx === efforts.length - 1
+      if (isMax !== view.lastMaxActive) {
+        view.lastMaxActive = isMax
+        effSection.setAttribute('data-max', isMax ? '1' : '0')
+      }
+
+      if (idx !== view.lastAppliedIdx) {
+        const prevTxt = effValue.textContent || ''
+        const nextTxt = String(level.name || level.id)
+        view.lastAppliedIdx = idx
+        effValue.textContent = nextTxt
+        effValue.style.color = vis.textColor || ''
+        if (!dragState && prevTxt && prevTxt !== nextTxt && effValue.classList && typeof effValue.classList.add === 'function' && store.get().motionLevel !== 'off') {
+          effValue.classList.remove('is-rising')
+          if (view.riseTimer) clearTimeout(view.riseTimer)
+          effValue.classList.add('is-rising')
+          view.riseTimer = setTimeout(() => {
+            view.riseTimer = 0
+            if (effValue.classList && typeof effValue.classList.remove === 'function') {
+              effValue.classList.remove('is-rising')
+            }
+          }, 240)
+        }
+        track.setAttribute('aria-valuenow', String(idx))
+        track.setAttribute('aria-valuetext', nextTxt)
+        for (let k = 0; k < view.tickEls.length; k += 1) {
+          view.tickEls[k].setAttribute('data-on', k <= idx ? '1' : '0')
+        }
+        // Defer out-of-containment `.op-mp-list` badge text writes until drag settles
+        if (!dragState && view.activeRowBadge) {
+          if (isOffEffortLevel(level)) {
+            view.activeRowBadge.textContent = ''
+            view.activeRowBadge.style.display = 'none'
+          } else {
+            view.activeRowBadge.style.display = ''
+            view.activeRowBadge.setAttribute('data-tier', resolveEffortTierKey(level, idx, efforts.length))
+            view.activeRowBadge.textContent = nextTxt
+          }
+        }
+      }
+    }
+
+    // SINGLE LOCKSTEP 120FPS LOOP: advances spring AND paints canvas in the exact same frame!
+    // Zero tearing between knob & fill during drag or auto-snap; throttles gently to 30fps only when calm.
+    const stepLoop = (ts) => {
+      dragRaf = 0
+      if (disposed || activeMenu !== menu || !view.sliderVisible || doc.hidden) {
+        view.animState.lastTs = 0
+        return
+      }
+      const aState = view.animState
+      const now = typeof ts === 'number' && Number.isFinite(ts) ? ts : nowMs()
+      const dt = aState.lastTs > 0 ? Math.min(0.05, Math.max(0.001, (now - aState.lastTs) / 1000)) : 1 / 60
+      aState.lastTs = now
+
+      const p = dragState ? MOTION_DRAG : MOTION_SNAP
+      const e = aState.target - aState.x
+      const wasMoving = Math.abs(e) >= p.epsX || Math.abs(aState.v) >= p.epsV
+      let settled = !wasMoving
+
+      if (wasMoving) {
+        const vAbs = Math.min(p.vmax, Math.min(p.K * Math.abs(e), Math.sqrt(2 * p.A * Math.abs(e))))
+        const vDes = e > 0 ? vAbs : (e < 0 ? -vAbs : 0)
+        const acc = Math.max(-p.amax, Math.min(p.amax, p.k * (vDes - aState.v)))
+        aState.v = Math.max(-p.vmax, Math.min(p.vmax, aState.v + acc * dt))
+
+        if (e !== 0 && aState.v * e > 0 && Math.abs(aState.v * dt) >= Math.abs(e)) {
+          aState.x = aState.target
+          aState.v = 0
+        } else {
+          const xRaw = aState.x + aState.v * dt
+          const xClamped = Math.max(0, Math.min(1, xRaw))
+          if (xClamped !== xRaw && ((xClamped === 0 && aState.v < 0) || (xClamped === 1 && aState.v > 0))) {
+            aState.v = 0
+          }
+          aState.x = xClamped
+        }
+
+        settled = Math.abs(aState.target - aState.x) < p.epsX && Math.abs(aState.v) < p.epsV
+        if (settled) {
+          aState.x = aState.target
+          aState.v = 0
+        }
+        const liveIdx = settled ? indexFromPct(aState.target) : indexFromPct(aState.x)
+        renderSliderFrame(aState.x, liveIdx)
+      }
+
+      // Paint procedural canvas in strict lockstep with the knob (full native FPS while moving/sweeping, ~30fps when calm)
+      const isCanvasTheme = usesCanvasFxTheme(view.sliderTheme)
+      const motionOff = store.get().motionLevel === 'off'
+      const needCanvas = isCanvasTheme && view.fxIntensity > 0 && !motionOff
+      if (needCanvas) {
+        const sweeping = (now - view.fxAnimStart) < sweepDurationForTheme(view.sliderTheme)
+        const hot = Boolean(dragState) || !settled || sweeping
+        if (hot || view.fxLastPaintAt === 0 || (now - view.fxLastPaintAt) >= 32) {
+          const paintDt = view.fxLastPaintAt > 0 ? Math.min(0.05, Math.max(0.004, (now - view.fxLastPaintAt) / 1000)) : dt
+          view.fxLastPaintAt = now
+          paintCanvasFrame(aState.x, now, paintDt)
+        }
+      }
+
+      // Flush deferred DSH commit cleanly the exact frame the auto-snap spring lands!
+      if (settled && !dragState && view.snapping) {
+        view.snapping = false
+        syncActiveRowBadge(indexFromPct(aState.target))
+        if (view.pendingCommit) flushPendingCommit()
+      }
+
+      const keepRunning = Boolean(dragState) || !settled || needCanvas
+      if (keepRunning && typeof requestAnimationFrame === 'function') {
+        dragRaf = requestAnimationFrame(stepLoop)
+      } else {
+        aState.lastTs = 0
+      }
+    }
+
+    const ensureLoop = () => {
+      if (disposed || activeMenu !== menu || !view.sliderVisible || doc.hidden) return
+      if (!dragRaf && typeof requestAnimationFrame === 'function') {
+        view.animState.lastTs = 0
+        dragRaf = requestAnimationFrame(stepLoop)
+      }
+    }
+
+    const animateTo = (targetPct, immediate = false) => {
+      const clamped = Math.max(0, Math.min(1, targetPct))
+      const aState = view.animState
+      aState.target = clamped
+      if (immediate || typeof requestAnimationFrame !== 'function') {
+        aState.x = clamped
+        aState.v = 0
+        renderSliderFrame(clamped, indexFromPct(clamped))
+        if (usesCanvasFxTheme(view.sliderTheme) && view.fxIntensity > 0) {
+          paintCanvasFrame(clamped, nowMs(), 0.016)
+          if (store.get().motionLevel !== 'off') ensureLoop()
+        }
+        return
+      }
+      ensureLoop()
+    }
+
+    const syncActiveRowBadge = (idx) => {
+      if (!view.activeRowBadge || !view.efforts.length) return
+      const clampedIdx = Math.max(0, Math.min(view.efforts.length - 1, idx))
+      const level = view.efforts[clampedIdx]
+      if (!level) return
+      if (isOffEffortLevel(level)) {
+        view.activeRowBadge.textContent = ''
+        view.activeRowBadge.style.display = 'none'
+      } else {
+        view.activeRowBadge.style.display = ''
+        view.activeRowBadge.setAttribute('data-tier', resolveEffortTierKey(level, clampedIdx, view.efforts.length))
+        view.activeRowBadge.textContent = String(level.name || level.id)
+      }
+    }
+
+    const commitEffortIndex = (targetIdx, deferUntilSettled = false) => {
+      const efforts = view.efforts
+      if (efforts.length < 2 || !view.activeModel) return
+      const clampedIdx = Math.max(0, Math.min(efforts.length - 1, targetIdx))
+      const level = efforts[clampedIdx]
+      if (!level) return
+      const snappedPct = clampedIdx / (efforts.length - 1)
+      const needsGlide = deferUntilSettled
+        && typeof requestAnimationFrame === 'function'
+        && Math.abs(view.animState.x - snappedPct) > 0.004
+
+      view.pendingCommit = {
+        providerId: view.activeModel.providerId,
+        modelId: view.activeModel.modelId,
+        effortId: level.id,
+      }
+
+      if (needsGlide) {
+        // Let the auto-snap spring complete at 120fps with ZERO React/DOM interruption,
+        // then flush `dirAccess.select()` on the exact landing frame (or immediately on menu close).
+        view.snapping = true
+        animateTo(snappedPct, false)
+      } else {
+        view.snapping = false
+        syncActiveRowBadge(clampedIdx)
+        animateTo(snappedPct, false)
+        flushPendingCommit()
+      }
+    }
+
+    // Window capture-phase drag listeners guarantee rock-solid 120fps tracking & release
+    // even when pointer drifts outside the 28px track or Electron drops pointer capture.
+    const dragHostWin = (win && typeof win.addEventListener === 'function')
+      ? win
+      : (typeof window !== 'undefined' && typeof window.addEventListener === 'function' ? window : null)
+    let winDragListenersAttached = false
+
+    const handleDragMove = (ev) => {
+      if (!dragState || dragState.pointerId !== ev.pointerId) return
+      if (!dragState.touch && typeof ev.buttons === 'number' && ev.buttons === 0) {
+        finishDrag(ev)
+        return
+      }
+      if (typeof ev.stopPropagation === 'function') ev.stopPropagation()
+      dragState.clientX = ev.clientX
+      const p = Math.max(0, Math.min(1, (dragState.clientX - dragState.left - 14) / dragState.usable))
+      dragState.lastIdx = indexFromPct(p)
+      view.animState.target = p
+      if (!dragRaf) ensureLoop()
+    }
+
+    const detachDragListeners = () => {
+      if (!winDragListenersAttached || !dragHostWin) return
+      winDragListenersAttached = false
+      try {
+        dragHostWin.removeEventListener('pointermove', handleDragMove, true)
+        dragHostWin.removeEventListener('pointerup', finishDrag, true)
+        dragHostWin.removeEventListener('pointercancel', finishDrag, true)
+      } catch { /* ignore */ }
+    }
+    view.detachDragListeners = detachDragListeners
+
+    const attachDragListeners = () => {
+      if (winDragListenersAttached || !dragHostWin) return
+      winDragListenersAttached = true
+      try {
+        dragHostWin.addEventListener('pointermove', handleDragMove, true)
+        dragHostWin.addEventListener('pointerup', finishDrag, true)
+        dragHostWin.addEventListener('pointercancel', finishDrag, true)
+      } catch { /* ignore */ }
+    }
+
+    function finishDrag(ev) {
+      if (!dragState) return
+      if (ev && typeof ev.pointerId === 'number' && dragState.pointerId !== ev.pointerId) return
+      if (ev && typeof ev.stopPropagation === 'function') ev.stopPropagation()
+      const cx = ev && typeof ev.clientX === 'number' ? ev.clientX : dragState.clientX
+      const p = Math.max(0, Math.min(1, (cx - dragState.left - 14) / dragState.usable))
+      const finalIdx = indexFromPct(p)
+      const pid = dragState.pointerId
+      dragState = null
+      detachDragListeners()
+      track.removeAttribute('data-dragging')
+      try { track.releasePointerCapture(pid) } catch { /* ignore */ }
+      commitEffortIndex(finalIdx, true)
+    }
+
+    track.addEventListener('pointerdown', (ev) => {
+      if (ev.button !== 0 && ev.pointerType === 'mouse') return
+      if (view.efforts.length < 2) return
+      ev.preventDefault()
+      ev.stopPropagation()
+      // Cancel any in-flight deferred snap commit if user grabs the slider again
+      view.snapping = false
+      view.pendingCommit = null
+      try { track.setPointerCapture(ev.pointerId) } catch { /* ignore */ }
+      // Measure track rect ONCE on pointerdown — ZERO layout reads during drag or snap!
+      const rect = track.getBoundingClientRect()
+      if (rect && rect.width > 40) {
+        view.cachedTrackW = Math.round(rect.width)
+        if (rect.height > 10) view.cachedTrackH = Math.round(rect.height)
+      }
+      const usable = Math.max(1, (rect ? rect.width : view.cachedTrackW) - 28)
+      const left = rect ? rect.left : 0
+      const p = Math.max(0, Math.min(1, (ev.clientX - left - 14) / usable))
+      dragState = {
+        pointerId: ev.pointerId,
+        left,
+        usable,
+        clientX: ev.clientX,
+        lastIdx: indexFromPct(p),
+        touch: ev.pointerType !== 'mouse',
+      }
+      track.setAttribute('data-dragging', '1')
+      attachDragListeners()
+      animateTo(p, false)
+    })
+
+    track.addEventListener('pointermove', (ev) => {
+      if (!winDragListenersAttached) handleDragMove(ev)
+    })
+    track.addEventListener('pointerup', (ev) => {
+      if (!winDragListenersAttached) finishDrag(ev)
+    })
+    track.addEventListener('pointercancel', (ev) => {
+      if (!winDragListenersAttached) finishDrag(ev)
+    })
+    track.addEventListener('lostpointercapture', (ev) => {
+      if (dragState && !winDragListenersAttached) finishDrag(ev)
+    })
+    track.addEventListener('click', (ev) => {
+      ev.stopPropagation()
+    })
+    track.addEventListener('keydown', (ev) => {
+      if (view.efforts.length < 2) return
+      const curIdx = Number(track.getAttribute('aria-valuenow')) || 0
+      if (ev.key === 'ArrowRight' || ev.key === 'ArrowUp') {
+        ev.preventDefault()
+        ev.stopPropagation()
+        commitEffortIndex(curIdx + 1)
+      } else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowDown') {
+        ev.preventDefault()
+        ev.stopPropagation()
+        commitEffortIndex(curIdx - 1)
+      } else if (ev.key === 'Home') {
+        ev.preventDefault()
+        ev.stopPropagation()
+        commitEffortIndex(0)
+      } else if (ev.key === 'End') {
+        ev.preventDefault()
+        ev.stopPropagation()
+        commitEffortIndex(view.efforts.length - 1)
+      }
+    })
+
+    view.syncProviderPills = () => {
+      for (let i = 0; i < view.providerPillEls.length; i += 1) {
+        const active = view.providerPillEls[i].id === activeProviderFilter
+        view.providerPillEls[i].btn.setAttribute('aria-selected', active ? 'true' : 'false')
+        view.providerPillEls[i].btn.setAttribute('data-active', active ? '1' : '0')
+      }
+    }
+
+    view.selectModelItem = (item) => {
+      if (!item) return
+      const isSelected = view.activeModel
+        ? (item.providerId === view.activeModel.providerId && item.modelId === view.activeModel.modelId)
+        : item.selected
+      if (isSelected) return
+      // Cancel any pending effort-only snap commit from the previous model
+      view.snapping = false
+      view.pendingCommit = null
+      const nextEffortId = item.efforts.length > 0
+        ? (
+          (view.activeEffortInfo.level && item.efforts.some((e) => e.id === view.activeEffortInfo.level.id))
+            ? view.activeEffortInfo.level.id
+            : (item.defaultEffort || item.efforts[0].id)
+        )
+        : undefined
+      const nextKey = `${item.providerId}\0${item.modelId}`
+      pendingModelKey = nextKey
+      pendingEffortId = nextEffortId || null
+      pendingSetAt = Date.now()
+      renderPanel(menu, view.snapshot, detectExternalEffortSlider(doc), true)
+      const payload = {
+        provider: item.providerId,
+        model: item.modelId,
+      }
+      if (nextEffortId !== undefined) payload.reasoningEffort = nextEffortId
+      Promise.resolve(dirAccess.select(payload)).catch(() => {
+        if (pendingModelKey === nextKey) {
+          pendingModelKey = null
+          pendingEffortId = null
+          pendingSetAt = 0
+        }
+      }).finally(() => {
+        scheduleScan()
+      })
+    }
+
+    view.populateModelList = () => {
+      const prevScroll = list.scrollTop || 0
+      while (list.firstChild) list.removeChild(list.firstChild)
+      view.activeRowBadge = null
+
+      const visibleModels = filterModels(view.flat, activeProviderFilter, searchQuery)
+      view.currentVisibleModels = visibleModels
+
+      if (!visibleModels.length) {
+        const empty = doc.createElement('div')
+        empty.className = 'op-mp-empty'
+        const emptyText = doc.createElement('div')
+        emptyText.className = 'op-mp-empty-text'
+        emptyText.textContent = view.t('mpSearchEmpty')
+        empty.appendChild(emptyText)
+        if (activeProviderFilter !== '__all__') {
+          const allBtn = doc.createElement('button')
+          allBtn.type = 'button'
+          allBtn.className = 'op-mp-empty-action'
+          allBtn.textContent = view.t('mpSearchShowAll')
+          allBtn.addEventListener('click', (ev) => {
+            ev.preventDefault()
+            ev.stopPropagation()
+            activeProviderFilter = '__all__'
+            view.syncProviderPills()
+            view.populateModelList()
+          })
+          empty.appendChild(allBtn)
+        }
+        list.appendChild(empty)
+        return
+      }
+
+      const showGroupTags = activeProviderFilter === '__all__' && view.providers.length > 1
+      let lastProvider = ''
+      let groupCount = 0
+
+      for (let i = 0; i < visibleModels.length; i += 1) {
+        const item = visibleModels[i]
+        if (showGroupTags && item.providerId !== lastProvider) {
+          lastProvider = item.providerId
+          const groupHdr = doc.createElement('div')
+          groupHdr.className = groupCount === 0 ? 'op-mp-provider-tag is-first' : 'op-mp-provider-tag'
+          groupHdr.textContent = item.providerName
+          list.appendChild(groupHdr)
+          groupCount += 1
+        }
+
+        const isSelected = view.activeModel
+          ? (item.providerId === view.activeModel.providerId && item.modelId === view.activeModel.modelId)
+          : item.selected
+
+        const rowBtn = doc.createElement('button')
+        rowBtn.type = 'button'
+        rowBtn.className = 'op-mp-row'
+        rowBtn.setAttribute('role', 'menuitemradio')
+        rowBtn.setAttribute('aria-checked', isSelected ? 'true' : 'false')
+        rowBtn.setAttribute('data-selected', isSelected ? 'true' : 'false')
+        rowBtn.setAttribute('data-provider', item.providerId)
+        rowBtn.setAttribute('data-model', item.modelId)
+
+        const glyph = doc.createElement('span')
+        glyph.className = 'op-mp-glyph op-mp-row-glyph'
+        glyph.setAttribute('data-brand', item.brand)
+        glyph.setAttribute('data-selected', isSelected ? 'true' : 'false')
+        glyph.appendChild(createBrandSvgElement(doc, item.brand, 15))
+        rowBtn.appendChild(glyph)
+
+        const labelWrap = doc.createElement('span')
+        labelWrap.className = 'op-mp-row-main'
+
+        const nameSpan = doc.createElement('span')
+        nameSpan.className = 'op-mp-row-name'
+        nameSpan.textContent = item.modelName
+        labelWrap.appendChild(nameSpan)
+
+        if (isSelected && item.efforts.length > 0) {
+          const badge = doc.createElement('span')
+          badge.className = 'op-mp-row-effort'
+          if (view.activeEffortInfo.level && !isOffEffortLevel(view.activeEffortInfo.level)) {
+            const effTier = resolveEffortTierKey(
+              view.activeEffortInfo.level,
+              view.activeEffortInfo.index,
+              item.efforts.length
+            )
+            badge.setAttribute('data-tier', effTier)
+            badge.textContent = String(view.activeEffortInfo.level.name || view.activeEffortInfo.level.id)
+          } else {
+            badge.style.display = 'none'
+          }
+          labelWrap.appendChild(badge)
+          view.activeRowBadge = badge
+        }
+        rowBtn.appendChild(labelWrap)
+
+        if (isSelected) {
+          const check = doc.createElement('span')
+          check.className = 'op-mp-row-check'
+          check.appendChild(createCheckSvgElement(doc))
+          rowBtn.appendChild(check)
+        }
+
+        rowBtn.addEventListener('click', (ev) => {
+          ev.preventDefault()
+          ev.stopPropagation()
+          view.selectModelItem(item)
+        })
+
+        list.appendChild(rowBtn)
+      }
+
+      if (prevScroll > 0) list.scrollTop = prevScroll
+    }
+
+    view.syncSliderInPlace = (activeModel, efforts, activeIdx, useExternalSlider) => {
+      const show = !useExternalSlider && efforts.length >= 2
+      const wasVisible = view.sliderVisible
+      const prevTheme = view.sliderTheme
+      const nextTheme = resolveSliderTheme(activeModel ? activeModel.brand : '')
+      const nextIsCanvas = usesCanvasFxTheme(nextTheme)
+      view.sliderVisible = show
+      view.efforts = efforts
+      view.sliderTheme = nextTheme
+      view.hasOffFirst = efforts.length > 0 && isOffEffortLevel(efforts[0])
+
+      if (!show) {
+        divider.style.display = 'none'
+        effSection.style.display = 'none'
+        stopLoop()
+        return
+      }
+
+      divider.style.display = ''
+      effSection.style.display = ''
+      effSection.setAttribute('data-theme', nextTheme)
+      effSection.setAttribute('data-canvas-fx', nextIsCanvas ? '1' : '0')
+      track.setAttribute('aria-valuemax', String(efforts.length - 1))
+      if (!wasVisible) refreshTrackSize()
+
+      // Trigger fresh theme sweep-in whenever switching brand themes
+      if (nextIsCanvas && (prevTheme !== nextTheme || !wasVisible)) {
+        view.fxAnimStart = nowMs()
+        view.fxLastPaintAt = 0
+        view.lastEnergyActive = null
+      } else if (!nextIsCanvas && usesCanvasFxTheme(prevTheme)) {
+        view.lastEnergyActive = null
+        if (view.fxCtx) {
+          try { view.fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height) } catch { /* ignore */ }
+        }
+      }
+
+      // Rebuild tick dots ONLY when the effort list structure actually changes
+      const nextEffortsKey = efforts.map((e) => `${e.id}:${e.name || ''}`).join('|')
+      if (nextEffortsKey !== view.effortsKey) {
+        view.effortsKey = nextEffortsKey
+        while (ticksLayer.firstChild) ticksLayer.removeChild(ticksLayer.firstChild)
+        view.tickEls = []
+        for (let k = 0; k < efforts.length; k += 1) {
+          const tick = doc.createElement('span')
+          tick.className = 'op-mp-tick'
+          const tickPct = efforts.length > 1 ? k / (efforts.length - 1) : 0
+          tick.style.left = `calc(14px + ${tickPct} * (100% - 28px))`
+          ticksLayer.appendChild(tick)
+          view.tickEls.push(tick)
+        }
+        // Force fresh label/tick paint for the new model's effort names
+        view.lastAppliedIdx = -1
+      }
+
+      const clampedIdx = activeIdx >= 0 ? Math.min(efforts.length - 1, activeIdx) : 0
+      const targetPct = efforts.length > 1 ? clampedIdx / (efforts.length - 1) : 0
+      // Smoothly glide when switching models/efforts while already visible; jump only on initial mount
+      if (!wasVisible) {
+        view.lastAppliedIdx = -1
+        view.lastEnergyActive = null
+        view.lastMaxActive = null
+        animateTo(targetPct, true)
+      } else {
+        // Re-sync label/theme immediately even if new model shares the same slider position
+        view.lastAppliedIdx = -1
+        view.lastMaxActive = null
+        if (Math.abs(view.animState.x - targetPct) < 0.0015 && Math.abs(view.animState.v) < 0.02) {
+          animateTo(targetPct, true)
+        } else {
+          animateTo(targetPct, false)
+        }
+      }
+    }
+
+    searchInput.addEventListener('input', (ev) => {
+      ev.stopPropagation()
+      searchQuery = String(searchInput.value || '')
+      searchClear.style.display = searchQuery ? '' : 'none'
+      view.populateModelList()
+    })
+
+    searchInput.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape') {
+        if (searchQuery) {
+          ev.preventDefault()
+          ev.stopPropagation()
+          searchQuery = ''
+          searchInput.value = ''
+          searchClear.style.display = 'none'
+          view.populateModelList()
+        }
+        return
+      }
+      ev.stopPropagation()
+      if (ev.key === 'Enter' && view.currentVisibleModels.length > 0) {
+        ev.preventDefault()
+        view.selectModelItem(view.currentVisibleModels[0])
+      } else if (ev.key === 'ArrowDown') {
+        ev.preventDefault()
+        const firstRow = list.querySelector ? list.querySelector('.op-mp-row') : null
+        if (firstRow && typeof firstRow.focus === 'function') firstRow.focus()
+      }
+    })
+
+    searchClear.addEventListener('click', (ev) => {
+      ev.preventDefault()
+      ev.stopPropagation()
+      searchQuery = ''
+      searchInput.value = ''
+      searchClear.style.display = 'none'
+      view.populateModelList()
+      if (typeof searchInput.focus === 'function') searchInput.focus()
+    })
+
+    panelView = view
+    return view
+  }
+
+  const renderPanel = (menu, snapshot, useExternalSlider, force = false) => {
+    const cfg = store.get()
+    reconcilePendingWithSnapshot(snapshot)
+    const flat = normalizeFlatWithCache(snapshot)
+    if (!flat.length) return
+
+    const nextSig = buildRenderSignature(
+      cfg,
+      flat,
+      snapshot,
+      useExternalSlider,
+      pendingModelKey,
+      pendingEffortId
+    )
+    if (!force && panelRoot && panelRoot.parentNode === menu && lastRenderSig === nextSig) {
+      return
+    }
+    lastRenderSig = nextSig
+
+    const view = ensurePanelView(menu)
+    const { t } = createTranslator(cfg.language)
+    const activeModel = getCurrentModelEntry(flat, snapshot)
+    const activeEffortInfo = resolveActiveEffort(activeModel, snapshot)
+
+    const providers = []
+    const seenProviders = new Set()
+    for (let i = 0; i < flat.length; i += 1) {
+      const m = flat[i]
+      if (!seenProviders.has(m.providerId)) {
+        seenProviders.add(m.providerId)
+        providers.push({ id: m.providerId, name: m.providerName })
+      }
+    }
+    if (activeProviderFilter !== '__all__' && !seenProviders.has(activeProviderFilter)) {
+      activeProviderFilter = '__all__'
+    }
+
+    view.t = t
+    view.flat = flat
+    view.providers = providers
+    view.snapshot = snapshot
+    view.activeModel = activeModel
+    view.activeEffortInfo = activeEffortInfo
+
+    // Sync localized labels in-place
+    view.header.textContent = t('mpSectionModels')
+    view.searchInput.setAttribute('placeholder', t('mpSearchPlaceholder'))
+    view.searchInput.setAttribute('aria-label', t('mpSearchPlaceholder'))
+    view.searchClear.setAttribute('aria-label', t('mpSearchClear'))
+    view.list.setAttribute('aria-label', t('mpSectionModels'))
+    view.effTitle.textContent = t('mpSectionEffort')
+    view.track.setAttribute('aria-label', t('mpSectionEffort'))
+
+    // Sync provider pills only when provider list or language changes
+    const nextProvSig = `${cfg.language}|${providers.map((p) => `${p.id}:${p.name}`).join(',')}`
+    if (nextProvSig !== view.providerSig) {
+      view.providerSig = nextProvSig
+      while (view.tabs.firstChild) view.tabs.removeChild(view.tabs.firstChild)
+      view.providerPillEls = []
+      if (providers.length > 1) {
+        view.tabs.style.display = ''
+        const addTab = (id, label) => {
+          const btn = doc.createElement('button')
+          btn.type = 'button'
+          btn.className = 'op-mp-provider-pill'
+          btn.setAttribute('role', 'tab')
+          btn.setAttribute('data-provider-tab', id)
+          btn.textContent = label
+          btn.addEventListener('click', (ev) => {
+            ev.preventDefault()
+            ev.stopPropagation()
+            if (activeProviderFilter === id) return
+            activeProviderFilter = id
+            view.syncProviderPills()
+            view.populateModelList()
+          })
+          view.tabs.appendChild(btn)
+          view.providerPillEls.push({ id, btn })
+        }
+        addTab('__all__', t('mpFilterAll'))
+        for (let p = 0; p < providers.length; p += 1) {
+          addTab(providers[p].id, providers[p].name)
+        }
+      } else {
+        view.tabs.style.display = 'none'
+      }
+    }
+    view.syncProviderPills()
+
+    // Rebuild model list ONLY when model roster / active model / language changes
+    // (effort-only changes update `activeRowBadge` directly with ZERO list DOM churn or reflow!)
+    const nextListSig = `${cfg.language}|${activeModel ? `${activeModel.providerId}/${activeModel.modelId}` : ''}|${flat.map((m) => `${m.providerId}/${m.modelId}`).join(',')}`
+    const listChanged = nextListSig !== view.listModelSig
+    if (listChanged) {
+      view.listModelSig = nextListSig
+      view.populateModelList()
+    }
+
+    // Update effort slider in-place (NEVER destroys stars or interrupts spring glide!)
+    const efforts = activeModel ? activeModel.efforts : []
+    view.syncSliderInPlace(activeModel, efforts, activeEffortInfo.index, useExternalSlider)
+
+    const siblings = menu.children || []
+    let hasVisibleSibling = false
+    for (let i = 0; i < siblings.length; i += 1) {
+      const sib = siblings[i]
+      if (sib === panelRoot) continue
+      if (sib.getAttribute && (sib.getAttribute('data-op-mp-hidden') === '1' || sib.getAttribute('aria-hidden') === 'true')) continue
+      hasVisibleSibling = true
+      break
+    }
+    view.trailingSep.style.display = hasVisibleSibling ? '' : 'none'
+
+    if (listChanged) {
+      scheduleReposition(menu, activeTrigger)
+    }
+  }
+
+  const scan = () => {
+    if (disposed) return
+    // Zero main-thread scan overhead while user is actively dragging or auto-snapping the slider!
+    if (activeMenu && (dragState || (panelView && panelView.snapping))) {
+      if (activeMenu.isConnected === false) detachMenu()
+      return
+    }
+    const composer = findComposerFromAnchor(anchorEl)
+    const snapshot = dirAccess.getSnapshot()
+
+    try {
+      syncTriggerDecoration(composer, snapshot)
+    } catch { /* non-fatal */ }
+
+    if (!isEnabled() || !composer || !snapshot) {
+      detachMenu()
+      return
+    }
+
+    const flat = flattenModelSnapshot(snapshot)
+    if (!flat.length) {
+      dirAccess.load()
+      detachMenu()
+      return
+    }
+
+    let openSeat = null
+    const seats = doc.querySelectorAll('button[aria-haspopup="menu"][aria-expanded="true"]')
+    for (let i = 0; i < seats.length; i += 1) {
+      if (composer.contains(seats[i])) {
+        openSeat = seats[i]
+        break
+      }
+    }
+    if (!openSeat) {
+      detachMenu()
+      return
+    }
+
+    const menuId = openSeat.getAttribute('aria-controls')
+    const menu = menuId ? doc.getElementById(menuId) : null
+    if (!menu) {
+      detachMenu()
+      return
+    }
+
+    const useExternalSlider = detectExternalEffortSlider(doc)
+    const menuItems = menu.querySelectorAll('button[role="menuitem"]')
+
+    if (activeMenu !== menu) {
+      // Guard against duplicate bridge instances fighting over the same open menu
+      if (menu.getAttribute('data-op-mp-enhanced') === '1') return
+      let hasModelOrEffortRow = false
+      for (let i = 0; i < menuItems.length; i += 1) {
+        const lbl = firstSpanText(menuItems[i])
+        if (isKnownLabel(lbl, MODEL_ROW_LABELS) || isKnownLabel(lbl, EFFORT_ROW_LABELS)) {
+          hasModelOrEffortRow = true
+          break
+        }
+      }
+      if (!hasModelOrEffortRow) {
+        detachMenu()
+        return
+      }
+
+      detachMenu()
+      activeMenu = menu
+      activeTrigger = openSeat
+      setMenuOpenFlag(true)
+      savedMenuStyle = menu.style
+        ? {
+          top: menu.style.top || '',
+          bottom: menu.style.bottom || '',
+          maxHeight: menu.style.maxHeight || '',
+        }
+        : null
+      menu.setAttribute('data-op-mp-enhanced', '1')
+      hideNativeMenuRows(menu, useExternalSlider)
+      dirAccess.load()
+    } else {
+      activeTrigger = openSeat
+      // Re-hide any native `模型` / `推理等级` rows DSH may re-mount on model switch!
+      hideNativeMenuRows(menu, useExternalSlider)
+    }
+
+    if (!dragState && !(panelView && panelView.snapping)) {
+      renderPanel(menu, snapshot, useExternalSlider, false)
+    }
+  }
+
+  const scheduleScan = () => {
+    if (disposed || scanRaf) return
+    if (typeof requestAnimationFrame === 'function') {
+      scanRaf = requestAnimationFrame(() => {
+        scanRaf = 0
+        scan()
+      })
+    } else {
+      scan()
+    }
+  }
+
+  const unsubStore = store.subscribe(() => scheduleScan())
+  const unsubDir = dirAccess.subscribe(() => scheduleScan())
+
+  const isRelevantMenuNode = (node) => {
+    if (!node || node.nodeType !== 1) return false
+    const role = typeof node.getAttribute === 'function' ? node.getAttribute('role') : null
+    if (role === 'menu' || role === 'menuitem') return true
+    if (typeof node.querySelector === 'function' && node.querySelector('[role="menu"]')) return true
+    return false
+  }
+
+  if (typeof MutationObserver === 'function' && doc && doc.body) {
+    observer = new MutationObserver((mutations) => {
+      for (let i = 0; i < mutations.length; i += 1) {
+        const m = mutations[i]
+        if (panelRoot && m.target && panelRoot.contains(m.target)) continue
+        if (m.type === 'attributes') {
+          scheduleScan()
+          return
+        }
+        if (m.type === 'childList') {
+          if (activeMenu && (m.target === activeMenu || !activeMenu.isConnected)) {
+            scheduleScan()
+            return
+          }
+          for (let j = 0; j < m.addedNodes.length; j += 1) {
+            if (isRelevantMenuNode(m.addedNodes[j])) {
+              scheduleScan()
+              return
+            }
+          }
+          for (let j = 0; j < m.removedNodes.length; j += 1) {
+            if (isRelevantMenuNode(m.removedNodes[j])) {
+              scheduleScan()
+              return
+            }
+          }
+        }
+      }
+    })
+    observer.observe(doc.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['aria-expanded', 'aria-controls'],
+    })
+  }
+
+  scheduleScan()
+
+  return {
+    scan,
+    dispose() {
+      disposed = true
+      if (scanRaf && typeof cancelAnimationFrame === 'function') {
+        cancelAnimationFrame(scanRaf)
+        scanRaf = 0
+      }
+      if (dragRaf && typeof cancelAnimationFrame === 'function') {
+        cancelAnimationFrame(dragRaf)
+        dragRaf = 0
+      }
+      try { unsubStore() } catch { /* ignore */ }
+      try { unsubDir() } catch { /* ignore */ }
+      if (observer) {
+        try { observer.disconnect() } catch { /* ignore */ }
+        observer = null
+      }
+      detachMenu()
+      restoreTrigger()
+    },
+  }
+}
+
+function attachModelPickerController(ctx, React, store) {
+  if (!React || typeof React.createElement !== 'function') return () => {}
+  const h = React.createElement
+  let mounted = false
+
+  function registerWithScope(scope) {
+    if (mounted) return true
+    let slots = null
+    let modelDirs = null
+    try {
+      slots = scope && scope.slots
+      modelDirs = scope && scope.modelDirectories
+    } catch {
+      slots = null
+      modelDirs = null
+    }
+    if (!slots || typeof slots.inject !== 'function' || typeof slots.register !== 'function') return false
+    if (!modelDirs || typeof modelDirs.directoryFor !== 'function') return false
+
+    mounted = true
+
+    function ModelPickerAnchor(props) {
+      const anchorRef = React.useRef(null)
+      const sessionId = props && props.sessionId
+      React.useEffect(() => {
+        if (!sessionId || !anchorRef.current || typeof document === 'undefined') return undefined
+        const dirAccess = createDirectoryAccess(scope, sessionId)
+        const bridge = createSessionModelPickerBridge({
+          doc: document,
+          win: typeof window !== 'undefined' ? window : null,
+          anchorEl: anchorRef.current,
+          store,
+          dirAccess,
+        })
+        return () => {
+          bridge.dispose()
+          dirAccess.dispose()
+        }
+      }, [sessionId])
+
+      return h('span', {
+        ref: anchorRef,
+        hidden: true,
+        'aria-hidden': 'true',
+        'data-op-mp-anchor': '1',
+      })
+    }
+
+    try {
+      slots.inject('conversation.input.right', () => slots.register({
+        name: 'conversation.input.right',
+        id: 'dsh-prism-model-picker',
+        order: 38,
+        label: () => 'Prism Model Selector',
+        inject: (sessionId) => ({ sessionId }),
+      }, ModelPickerAnchor))
+      return true
+    } catch {
+      mounted = false
+      return false
+    }
+  }
+
+  try {
+    if (!registerWithScope(ctx) && ctx && typeof ctx.inject === 'function') {
+      ctx.inject(['slots', 'sessions', 'modelDirectories', 'remote', 'remote.session'], (child) => {
+        try { registerWithScope(child) } catch { /* fail-open */ }
+      })
+    }
+  } catch {
+    // Non-fatal: fail-open, stock DSH model menu remains intact.
+  }
+
+  return () => {}
+}
+
+    // === src/client/features/session-telemetry.js ===
+/**
+ * Phase 5+: Obsidian Prism Context Vial & Session Telemetry HUD for DSH.
+ *
+ * Mirrors Antigravity Obsidian Prism's `pulse-vial-bridge.js` & `home-studio-panel.js`:
+ *   - Inline compact smoked-glass telemetry pill in DSH's `conversation.input.right`
+ *     toolbar (mini liquid fill bar + live context % + throughput / cache hit)
+ *   - Clicking opens a smoked-glass popover floating cleanly above the composer:
+ *       Tab 1 ("当前上下文"):
+ *         • 24-node physical shallow-water glass vial canvas (toggleable `实体试管` / `极简长条`,
+ *           click/drag-to-slosh, rising micro-bubbles, 0fps idle sleep)
+ *         • Real DSH `contextPressure` & `contextBreakdown` 3-segment stacked bar
+ *           (System & Rules / Messages / Tool Output) with 85% auto-compact threshold
+ *         • One-click `/compact` insert/copy action
+ *         • 4 real-data KPI tiles (Billed Tokens, Cache Hit Rate, Turns/Speed, Free Window)
+ *         • Literary book token equivalent (`《道德经》`/`《三体》`/`《红楼梦》`…)
+ *       Tab 2 ("全部会话统计"):
+ *         • Cross-session usage rollup across DSH's `sessions.list` with range filter
+ *           (`全部` / `30天` / `7天` / `今天`), global cache hit rate, book equivalent,
+ *           and clickable top sessions list (`uiWorkspace.openSession`)
+ *
+ * Security & performance invariants:
+ *   - No raw HTML string injection (pure createElement / createElementNS)
+ *   - Zero `:has()` selectors, `corner-shape: round` safe
+ *   - 100% fail-open via non-blocking Cordis `ctx.inject(['slots', 'sessions'], ...)`
+ */
+
+
+
+const VIAL_MODE_STORAGE_KEY = 'dsh.obsidianPrism.vialMode.v1'
+const POPOVER_ID = 'dsh-prism-pulse-popover'
+
+const BOOK_SCALE = Object.freeze([
+  { tokens: 7607, zh: '《道德经》', en: 'Tao Te Ching' },
+  { tokens: 27557, zh: '《变形记》', en: 'Metamorphosis' },
+  { tokens: 39000, zh: '《动物农场》', en: 'Animal Farm' },
+  { tokens: 65763, zh: '《了不起的盖茨比》', en: 'The Great Gatsby' },
+  { tokens: 100000, zh: '《哈利·波特与魔法石》', en: 'Harry Potter & the Philosopher’s Stone' },
+  { tokens: 136278, zh: '《一九八四》', en: 'Nineteen Eighty-Four' },
+  { tokens: 202000, zh: '《三体》', en: 'The Three-Body Problem' },
+  { tokens: 307000, zh: '《三体Ⅱ·黑暗森林》', en: 'The Dark Forest' },
+  { tokens: 638009, zh: '《三国演义》', en: 'Romance of the Three Kingdoms' },
+  { tokens: 783200, zh: '《西游记》', en: 'Journey to the West' },
+  { tokens: 903956, zh: '《红楼梦》', en: 'Dream of the Red Chamber' },
+  { tokens: 1409000, zh: '《哈利·波特》全集', en: 'the Harry Potter series' },
+])
+
+function formatCompactTokens(n) {
+  if (!Number.isFinite(n) || n < 0) return '—'
+  if (n >= 1e6) return `${(n / 1e6).toFixed(1).replace(/\.0$/, '')}M`
+  if (n >= 1e3) return `${(n / 1e3).toFixed(n >= 1e5 ? 0 : 1).replace(/\.0$/, '')}k`
+  return String(Math.round(n))
+}
+
+function pickBookEquivalent(tokens, locale = 'zh-CN') {
+  if (!Number.isFinite(tokens) || tokens < 3500) return ''
+  let chosen = BOOK_SCALE[0]
+  for (let i = 0; i < BOOK_SCALE.length; i += 1) {
+    if (tokens >= BOOK_SCALE[i].tokens * 0.9) chosen = BOOK_SCALE[i]
+  }
+  const ratio = tokens / chosen.tokens
+  const countStr = ratio >= 10
+    ? String(Math.round(ratio))
+    : ratio.toFixed(1).replace(/\.0$/, '')
+  if (locale === 'en') {
+    return `Equivalent to ~${countStr}× ${chosen.en}`
+  }
+  return `累计用量约等于 ${countStr} 本${chosen.zh}`
+}
+
+function toFiniteNonNeg(v) {
+  return typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : null
+}
+
+function extractSessionMetrics(row, fallbackCeilingK = 200) {
+  const fallbackWindow = (Number(fallbackCeilingK) || 200) * 1000
+  const proj = row && typeof row === 'object' ? (row.projectionValues || row.projections || null) : null
+  const cp = proj && typeof proj.contextPressure === 'object' ? proj.contextPressure : null
+  const cb = proj && typeof proj.contextBreakdown === 'object' ? proj.contextBreakdown : null
+  const tu = proj && typeof proj.tokenUsage === 'object' ? proj.tokenUsage : null
+  const tl = proj && typeof proj.contextTimeline === 'object' ? proj.contextTimeline : null
+
+  const contextWindow = toFiniteNonNeg(cp?.contextWindow) || fallbackWindow
+  let usedTokens = toFiniteNonNeg(cp?.projectedTokens)
+  if (usedTokens === null) usedTokens = toFiniteNonNeg(cp?.pressureTokens)
+
+  const sysTok = toFiniteNonNeg(cb?.systemTokens)
+  const msgTok = toFiniteNonNeg(cb?.messageTokens)
+  const toolTok = toFiniteNonNeg(cb?.toolsTokens)
+  const hasExactBreakdown = sysTok !== null && msgTok !== null && toolTok !== null
+
+  if (usedTokens === null && hasExactBreakdown) {
+    usedTokens = sysTok + msgTok + toolTok
+  }
+
+  let exact = usedTokens !== null
+  if (usedTokens === null) {
+    usedTokens = 0
+  }
+
+  const usedFraction = contextWindow > 0
+    ? Math.max(0, Math.min(1, usedTokens / contextWindow))
+    : 0
+
+  let breakdown
+  if (hasExactBreakdown && contextWindow > 0) {
+    breakdown = [
+      { key: 'system', tokens: sysTok, ratio: Math.min(1, sysTok / contextWindow) },
+      { key: 'messages', tokens: msgTok, ratio: Math.min(1, msgTok / contextWindow) },
+      { key: 'tools', tokens: toolTok, ratio: Math.min(1, toolTok / contextWindow) },
+    ]
+  } else {
+    // Proportional fallback matching Obsidian Prism's `computeLayerRatios`
+    const sRatio = usedFraction > 0
+      ? Math.min(usedFraction * 0.34, Math.max(0.02, Math.min(0.12, 14000 / contextWindow)))
+      : 0
+    const rem = Math.max(0, usedFraction - sRatio)
+    const tRatio = rem * 0.28
+    const mRatio = Math.max(0, rem - tRatio)
+    breakdown = [
+      { key: 'system', tokens: Math.round(sRatio * contextWindow), ratio: sRatio },
+      { key: 'messages', tokens: Math.round(mRatio * contextWindow), ratio: mRatio },
+      { key: 'tools', tokens: Math.round(tRatio * contextWindow), ratio: tRatio },
+    ]
+  }
+
+  const uncachedIn = toFiniteNonNeg(tu?.uncachedInputTokens) || 0
+  const outputTokens = toFiniteNonNeg(tu?.outputTokens) || 0
+  const cacheRead = toFiniteNonNeg(tu?.cacheReadTokens) || 0
+  const cacheWrite = toFiniteNonNeg(tu?.cacheWriteTokens) || 0
+  const inputTotal = uncachedIn + cacheRead + cacheWrite
+  const billedTotal = inputTotal + outputTokens
+  const cacheHitRate = inputTotal > 0 ? cacheRead / inputTotal : null
+
+  const turns = toFiniteNonNeg(tl?.counts?.turns)
+  const steps = toFiniteNonNeg(tl?.counts?.steps)
+    ?? (Array.isArray(tl?.requests) ? tl.requests.length : null)
+
+  let tps = null
+  const modelMs = toFiniteNonNeg(tl?.timing?.modelMs)
+  if (modelMs && modelMs > 100 && outputTokens > 0) {
+    tps = outputTokens / (modelMs / 1000)
+  }
+
+  return {
+    exact,
+    title: String(row?.displayTitle || row?.title || '').trim(),
+    running: Boolean(row?.running),
+    updatedAt: toFiniteNonNeg(row?.updatedAt) || 0,
+    usedTokens,
+    contextWindow,
+    usedFraction,
+    freeTokens: Math.max(0, contextWindow - usedTokens),
+    breakdown,
+    billedTotal,
+    inputTotal,
+    outputTokens,
+    cacheRead,
+    cacheHitRate,
+    turns,
+    steps,
+    tps,
+    model: typeof tl?.model === 'string' ? tl.model : '',
+  }
+}
+
+function aggregateAllSessions(byId, rangeDays = 0, nowMs = Date.now()) {
+  const rows = []
+  const cutoff = rangeDays > 0 ? nowMs - rangeDays * 86400000 : 0
+  if (byId && typeof byId === 'object') {
+    const keys = Object.keys(byId)
+    for (let i = 0; i < keys.length; i += 1) {
+      const id = keys[i]
+      const raw = byId[id]
+      if (!raw || typeof raw !== 'object' || raw.blank === true) continue
+      const m = extractSessionMetrics(raw)
+      if (cutoff > 0 && m.updatedAt > 0 && m.updatedAt < cutoff) continue
+      rows.push({ id, ...m })
+    }
+  }
+
+  let totalBilled = 0
+  let totalInput = 0
+  let totalOutput = 0
+  let totalCacheRead = 0
+  let activeCount = 0
+
+  for (let i = 0; i < rows.length; i += 1) {
+    const r = rows[i]
+    totalBilled += r.billedTotal
+    totalInput += r.inputTotal
+    totalOutput += r.outputTokens
+    totalCacheRead += r.cacheRead
+    if (r.running) activeCount += 1
+  }
+
+  rows.sort((a, b) => (b.billedTotal - a.billedTotal) || (b.updatedAt - a.updatedAt))
+
+  return {
+    sessionCount: rows.length,
+    activeCount,
+    totalBilled,
+    totalInput,
+    totalOutput,
+    totalCacheRead,
+    cacheHitRate: totalInput > 0 ? totalCacheRead / totalInput : null,
+    topSessions: rows.slice(0, 12),
+  }
+}
+
+function findNativeFooterStrip(composerEl) {
+  if (!composerEl || composerEl.nodeType !== 1) return null
+  const STAT_RE = /(?:tok\/s|\btok\b|缓存命中|cache|轮\s*\d+\s*步|\bturns?\b|\bsteps?\b|\d+(?:\.\d+)?\s*%)/i
+  const isCandidate = (node) => {
+    if (!node || node.nodeType !== 1 || node === composerEl) return false
+    if (node.getAttribute && node.getAttribute('data-composer-card') !== null) return false
+    if (node.id === POPOVER_ID) return false
+    const text = (node.textContent || '').replace(/\s+/g, ' ').trim()
+    if (!text || text.length > 220) return false
+    if (!STAT_RE.test(text)) return false
+    if (node.querySelector && node.querySelector('textarea, [contenteditable="true"], article, [data-composer-card]')) return false
+    return true
+  }
+
+  // 1. Walk up to 5 ancestor levels from `[data-composer-card]` checking following siblings
+  let cur = composerEl
+  for (let depth = 0; depth < 5 && cur; depth += 1) {
+    let sib = cur.nextElementSibling
+    while (sib) {
+      if (isCandidate(sib)) return sib
+      sib = sib.nextElementSibling
+    }
+    cur = cur.parentElement
+  }
+
+  // 2. Geometric fallback: locate a compact stats strip directly beneath the composer card
+  if (typeof composerEl.getBoundingClientRect === 'function') {
+    try {
+      const cr = composerEl.getBoundingClientRect()
+      if (cr && cr.bottom > 0) {
+        const scope = (composerEl.parentElement && composerEl.parentElement.parentElement && composerEl.parentElement.parentElement.parentElement)
+          || (composerEl.parentElement && composerEl.parentElement.parentElement)
+          || composerEl.parentElement
+        if (scope && typeof scope.querySelectorAll === 'function') {
+          const els = scope.querySelectorAll('div, footer, section')
+          let best = null
+          let bestSpan = 0
+          for (let i = 0; i < els.length; i += 1) {
+            const el = els[i]
+            if (!isCandidate(el)) continue
+            if (typeof el.getBoundingClientRect !== 'function') continue
+            const r = el.getBoundingClientRect()
+            if (!r || r.height <= 0 || r.height > 54) continue
+            if (r.top < cr.bottom - 10 || r.top > cr.bottom + 84) continue
+            if (r.width > bestSpan) {
+              bestSpan = r.width
+              best = el
+            }
+          }
+          if (best) return best
+        }
+      }
+    } catch { /* non-fatal */ }
+  }
+  return null
+}
+
+function parseComposerStatusFallback(composerEl, footerEl = null) {
+  const out = { turns: null, steps: null, tps: null, billedTotal: null, cacheHitRate: null, pct: null }
+  const target = footerEl || (composerEl ? (composerEl.parentElement || composerEl) : null)
+  if (!target) return out
+  try {
+    const text = (target.textContent || '').replace(/\s+/g, ' ')
+    const turnMatch = /(\d+)\s*轮\s*(\d+)\s*步/.exec(text)
+    if (turnMatch) {
+      out.turns = Number(turnMatch[1])
+      out.steps = Number(turnMatch[2])
+    }
+    const tpsMatch = /(\d+(?:\.\d+)?)\s*tok\/s/i.exec(text)
+    if (tpsMatch) out.tps = parseFloat(tpsMatch[1])
+
+    const tokMatch = /(\d+(?:\.\d+)?)\s*([kKmM])\s*tok\b/.exec(text)
+    if (tokMatch) {
+      const val = parseFloat(tokMatch[1])
+      out.billedTotal = Math.round(val * (tokMatch[2].toLowerCase() === 'm' ? 1e6 : 1e3))
+    }
+    const cacheMatch = /(?:缓存命中\s*|cache[^0-9]{0,8})(\d+(?:\.\d+)?)\s*%/i.exec(text)
+    if (cacheMatch) out.cacheHitRate = Math.min(1, parseFloat(cacheMatch[1]) / 100)
+
+    // Extract trailing context percentage (avoid matching the cache hit percentage)
+    const stripped = text.replace(/(?:缓存命中\s*|cache[^0-9]{0,8})\d+(?:\.\d+)?\s*%/gi, '')
+    const pctMatch = /(\d+(?:\.\d+)?)\s*%/.exec(stripped)
+    if (pctMatch) out.pct = Math.max(0, Math.min(1, parseFloat(pctMatch[1]) / 100))
+  } catch { /* ignore */ }
+  return out
+}
+
+function loadSavedVialMode() {
+  try {
+    const v = typeof localStorage !== 'undefined' ? localStorage.getItem(VIAL_MODE_STORAGE_KEY) : null
+    return v === 'bar' ? 'bar' : 'vial'
+  } catch {
+    return 'vial'
+  }
+}
+
+function saveVialMode(mode) {
+  try {
+    if (typeof localStorage !== 'undefined') localStorage.setItem(VIAL_MODE_STORAGE_KEY, mode)
+  } catch { /* ignore */ }
+}
+
+function insertCompactIntoComposer(doc, composerEl) {
+  const cmd = '/compact'
+  let inserted = false
+  try {
+    const scope = composerEl || doc
+    const editor = scope.querySelector('textarea, [contenteditable="true"]')
+      || doc.querySelector('textarea, [contenteditable="true"]')
+    if (editor) {
+      if (typeof editor.focus === 'function') editor.focus()
+      if (editor.tagName === 'TEXTAREA' || editor.tagName === 'INPUT') {
+        editor.value = cmd
+        editor.dispatchEvent(new Event('input', { bubbles: true }))
+        inserted = true
+      } else if (typeof doc.execCommand === 'function' && doc.execCommand('insertText', false, cmd)) {
+        inserted = true
+      }
+    }
+  } catch { /* ignore */ }
+  try {
+    if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(cmd).catch(() => {})
+    }
+  } catch { /* ignore */ }
+  return inserted
+}
+
+/**
+ * Mounts the Obsidian Prism Context Vial & Session Telemetry HUD into DSH's
+ * `conversation.input.right` slot via non-blocking Cordis sub-injection.
+ */
+function attachSessionTelemetryController(ctx, React, store) {
+  if (!React || typeof React.createElement !== 'function') return () => {}
+  const h = React.createElement
+  let registered = false
+
+  function registerWithScope(scope) {
+    if (registered) return true
+    let slots = null
+    try {
+      slots = scope && scope.slots
+    } catch {
+      slots = null
+    }
+    if (!slots || typeof slots.inject !== 'function' || typeof slots.register !== 'function') return false
+    registered = true
+
+    function SessionTelemetryBridge(props) {
+      const anchorRef = React.useRef(null)
+      const footerRef = React.useRef(null)
+      const sessionId = props && props.sessionId
+
+      const [cfg, setCfg] = React.useState(() => store.get())
+      const [open, setOpen] = React.useState(false)
+
+      React.useEffect(() => store.subscribe((next) => setCfg(next)), [])
+
+      const findComposer = React.useCallback(() => {
+        let cur = anchorRef.current
+        while (cur && cur.nodeType === 1) {
+          if (cur.getAttribute && cur.getAttribute('data-composer-card') !== null) return cur
+          cur = cur.parentNode
+        }
+        return null
+      }, [])
+
+      const readLive = React.useCallback(() => {
+        const currentCfg = store.get()
+        let sessionsSvc = null
+        try {
+          sessionsSvc = (scope.get && scope.get('sessions')) || scope.sessions || null
+        } catch {
+          sessionsSvc = null
+        }
+        let byId = null
+        try {
+          const snap = sessionsSvc && sessionsSvc.list && typeof sessionsSvc.list.getSnapshot === 'function'
+            ? sessionsSvc.list.getSnapshot()
+            : null
+          byId = snap && snap.byId ? snap.byId : null
+        } catch {
+          byId = null
+        }
+        const row = byId && sessionId ? byId[sessionId] : null
+        const m = extractSessionMetrics(row, currentCfg.vialCeilingK)
+
+        const composer = findComposer()
+        const footer = footerRef.current && footerRef.current.isConnected
+          ? footerRef.current
+          : findNativeFooterStrip(composer)
+        const domFb = parseComposerStatusFallback(composer, footer)
+        if (m.tps === null && domFb.tps !== null) m.tps = domFb.tps
+        if (m.turns === null && domFb.turns !== null) m.turns = domFb.turns
+        if (m.steps === null && domFb.steps !== null) m.steps = domFb.steps
+        if (m.billedTotal === 0 && domFb.billedTotal !== null) m.billedTotal = domFb.billedTotal
+        if (m.cacheHitRate === null && domFb.cacheHitRate !== null) m.cacheHitRate = domFb.cacheHitRate
+        if (!m.exact && domFb.pct !== null) {
+          m.usedFraction = domFb.pct
+          m.usedTokens = Math.round(domFb.pct * m.contextWindow)
+          m.freeTokens = Math.max(0, m.contextWindow - m.usedTokens)
+        } else if (!m.exact && m.usedTokens === 0) {
+          const est = estimateDshContextTokens()
+          m.usedTokens = est.tokens
+          m.usedFraction = Math.max(0, Math.min(1, est.tokens / m.contextWindow))
+          m.freeTokens = Math.max(0, m.contextWindow - est.tokens)
+        }
+        return { metrics: m, byId, composer, footer, sessionsSvc }
+      }, [sessionId, findComposer])
+
+      // Attach click interception & subtle Obsidian Prism hover polish directly to DSH's native bottom 3-item strip
+      React.useEffect(() => {
+        if (!cfg.enabled || !cfg.vialEnabled || typeof document === 'undefined') {
+          setOpen(false)
+          return undefined
+        }
+
+        let boundFooter = null
+        let observer = null
+        let scanRaf = 0
+
+        const onWindowClickCapture = (ev) => {
+          if (!boundFooter || !boundFooter.isConnected) {
+            bindIfFound()
+          }
+          if (!boundFooter) return
+          const target = ev.target
+          if (!target || !boundFooter.contains(target)) return
+          ev.preventDefault()
+          ev.stopPropagation()
+          if (typeof ev.stopImmediatePropagation === 'function') ev.stopImmediatePropagation()
+          setOpen((prev) => !prev)
+        }
+
+        const unbind = () => {
+          if (!boundFooter) return
+          try {
+            boundFooter.removeAttribute('data-op-pulse-footer')
+            boundFooter.removeAttribute('data-op-pulse-open')
+            boundFooter.removeAttribute('title')
+          } catch { /* ignore */ }
+          boundFooter = null
+          footerRef.current = null
+        }
+
+        const bindIfFound = () => {
+          const composer = findComposer()
+          const nextFooter = findNativeFooterStrip(composer)
+          if (nextFooter === boundFooter) {
+            if (boundFooter) boundFooter.setAttribute('data-op-pulse-open', open ? '1' : '0')
+            return
+          }
+          unbind()
+          if (!nextFooter) return
+          boundFooter = nextFooter
+          footerRef.current = nextFooter
+          const { t } = createTranslator(store.get().language)
+          boundFooter.setAttribute('data-op-pulse-footer', '1')
+          boundFooter.setAttribute('data-op-pulse-open', open ? '1' : '0')
+          boundFooter.setAttribute('title', t('pulseChipTip'))
+        }
+
+        const scheduleBind = () => {
+          if (scanRaf) return
+          if (typeof requestAnimationFrame === 'function') {
+            scanRaf = requestAnimationFrame(() => {
+              scanRaf = 0
+              bindIfFound()
+            })
+          } else {
+            bindIfFound()
+          }
+        }
+
+        bindIfFound()
+        window.addEventListener('click', onWindowClickCapture, true)
+
+        const composer = findComposer()
+        const observeRoot = (composer && composer.parentElement && composer.parentElement.parentElement && composer.parentElement.parentElement.parentElement)
+          || (composer && composer.parentElement && composer.parentElement.parentElement)
+          || (composer && composer.parentElement)
+          || document.body
+        if (typeof MutationObserver === 'function' && observeRoot) {
+          observer = new MutationObserver(() => scheduleBind())
+          observer.observe(observeRoot, { childList: true, subtree: true })
+        }
+
+        return () => {
+          window.removeEventListener('click', onWindowClickCapture, true)
+          if (scanRaf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(scanRaf)
+          if (observer) {
+            try { observer.disconnect() } catch { /* ignore */ }
+          }
+          unbind()
+        }
+      }, [cfg.enabled, cfg.vialEnabled, cfg.language, open, findComposer])
+
+      // Popover portal (pure DOM, anchored cleanly above DSH's native bottom 3-item strip)
+      React.useEffect(() => {
+        if (!open || !cfg.enabled || !cfg.vialEnabled || typeof document === 'undefined') return undefined
+
+        const doc = document
+        const existing = doc.getElementById(POPOVER_ID)
+        if (existing && existing.parentNode) existing.parentNode.removeChild(existing)
+
+        let activeTab = 'current'
+        let vialMode = loadSavedVialMode()
+        let rangeDays = 0
+        let hoveredSlice = -1
+        let compactResetTimer = 0
+        let rafId = 0
+        let lastTs = 0
+        let disposed = false
+        let dragSlosh = false
+        let dragLastX = 0
+
+        const initialSnap = readLive()
+        let latestMetrics = initialSnap.metrics
+        let lastInteractionAt = Date.now()
+
+        const pop = doc.createElement('div')
+        pop.id = POPOVER_ID
+        pop.className = 'op-pulse-pop'
+        pop.setAttribute('role', 'dialog')
+        pop.setAttribute('data-mode', vialMode)
+
+        const stopRaf = () => {
+          if (rafId && typeof cancelAnimationFrame === 'function') {
+            cancelAnimationFrame(rafId)
+            rafId = 0
+          }
+          lastTs = 0
+        }
+
+        let vialInst = null
+        let hasBootSplashed = false
+        const VIAL_W = 96
+        const VIAL_H = 220
+
+        const disposeVial = () => {
+          stopRaf()
+          if (vialInst) {
+            try { vialInst.dispose() } catch { /* ignore */ }
+            vialInst = null
+          }
+        }
+
+        const renderVialFrame = (ts) => {
+          rafId = 0
+          if (disposed || !vialInst || activeTab !== 'current' || vialMode !== 'vial' || doc.hidden) {
+            lastTs = 0
+            return
+          }
+          // Run full frame rate while actively splashing/interacting/generating;
+          // gently throttle ambient plasma/stardust shimmer to ~30fps when calm.
+          const dbg = vialInst.getDebugState ? vialInst.getDebugState() : null
+          const calm = !dragSlosh
+            && hoveredSlice < 0
+            && !latestMetrics.running
+            && (Date.now() - lastInteractionAt > 900)
+            && dbg
+            && !dbg.fallingCount
+            && dbg.waveEnergy < 0.35
+          const minGapMs = calm ? 32 : 8
+          if (lastTs > 0 && (ts - lastTs) < minGapMs) {
+            if (!vialInst.isSettled()) rafId = requestAnimationFrame(renderVialFrame)
+            else lastTs = 0
+            return
+          }
+          const dt = lastTs > 0 ? Math.min(0.05, Math.max(0.004, (ts - lastTs) / 1000)) : 0.016
+          lastTs = ts
+          try { vialInst.step(dt) } catch { /* ignore */ }
+          if (!vialInst.isSettled()) {
+            rafId = requestAnimationFrame(renderVialFrame)
+          } else {
+            lastTs = 0
+          }
+        }
+
+        const wakeVial = (markInteractive = false) => {
+          if (markInteractive) lastInteractionAt = Date.now()
+          if (disposed || !vialInst || activeTab !== 'current' || vialMode !== 'vial' || doc.hidden) return
+          try { vialInst.wake() } catch { /* ignore */ }
+          if (!rafId && typeof requestAnimationFrame === 'function') {
+            lastTs = 0
+            rafId = requestAnimationFrame(renderVialFrame)
+          }
+        }
+
+        const positionPopover = () => {
+          const anchor = (footerRef.current && footerRef.current.isConnected)
+            ? footerRef.current
+            : findComposer()
+          if (!anchor || typeof anchor.getBoundingClientRect !== 'function') return
+          const ar = anchor.getBoundingClientRect()
+          const vw = window.innerWidth || 1280
+          const vh = window.innerHeight || 800
+          const width = activeTab === 'current' && vialMode === 'vial' ? 428 : 340
+          const clampedW = Math.min(width, vw - 24)
+          pop.style.width = `${clampedW}px`
+          const centeredLeft = Math.round(ar.left + ar.width / 2 - clampedW / 2)
+          const left = Math.max(12, Math.min(vw - clampedW - 12, centeredLeft))
+          const bottom = Math.max(14, Math.round(vh - ar.top + 10))
+          pop.style.left = `${left}px`
+          pop.style.bottom = `${bottom}px`
+          pop.style.top = 'auto'
+        }
+
+        const renderPopoverBody = () => {
+          disposeVial()
+          while (pop.firstChild) pop.removeChild(pop.firstChild)
+
+          const live = readLive()
+          const m = live.metrics
+          latestMetrics = m
+          const curCfg = store.get()
+          const { locale, t } = createTranslator(curCfg.language)
+
+          pop.setAttribute('data-mode', activeTab === 'current' ? vialMode : 'all')
+
+          // Top header bar (drag horizontally on header to slosh the liquid vial!)
+          const head = doc.createElement('div')
+          head.className = 'op-pulse-head'
+          head.addEventListener('pointerdown', (ev) => {
+            if (ev.target && ev.target.closest && ev.target.closest('button')) return
+            if (activeTab !== 'current' || vialMode !== 'vial') return
+            dragSlosh = true
+            dragLastX = ev.clientX || 0
+            head.setAttribute('data-dragging', '1')
+          })
+
+          const tabGroup = doc.createElement('div')
+          tabGroup.className = 'op-pulse-tabs'
+          tabGroup.setAttribute('role', 'tablist')
+
+          const mkTab = (id, label) => {
+            const btn = doc.createElement('button')
+            btn.type = 'button'
+            btn.className = 'op-pulse-tab'
+            btn.setAttribute('role', 'tab')
+            btn.setAttribute('aria-selected', activeTab === id ? 'true' : 'false')
+            btn.setAttribute('data-active', activeTab === id ? '1' : '0')
+            btn.textContent = label
+            btn.addEventListener('click', (ev) => {
+              ev.stopPropagation()
+              if (activeTab === id) return
+              activeTab = id
+              renderPopoverBody()
+            })
+            return btn
+          }
+          tabGroup.appendChild(mkTab('current', t('pulseTabCurrent')))
+          tabGroup.appendChild(mkTab('all', t('pulseTabAll')))
+          head.appendChild(tabGroup)
+
+          const acts = doc.createElement('div')
+          acts.className = 'op-pulse-acts'
+
+          if (activeTab === 'current') {
+            const compactBtn = doc.createElement('button')
+            compactBtn.type = 'button'
+            compactBtn.className = 'op-pulse-act op-pulse-compact'
+            compactBtn.textContent = '/compact'
+            compactBtn.title = t('pulseCompactTip')
+            compactBtn.addEventListener('click', (ev) => {
+              ev.stopPropagation()
+              const ok = insertCompactIntoComposer(doc, live.composer)
+              compactBtn.textContent = ok ? `✓ ${t('pulseInserted')}` : `✓ ${t('pulseCopied')}`
+              if (compactResetTimer) clearTimeout(compactResetTimer)
+              compactResetTimer = setTimeout(() => {
+                if (!disposed) compactBtn.textContent = '/compact'
+              }, 1400)
+            })
+            acts.appendChild(compactBtn)
+
+            const modeBtn = doc.createElement('button')
+            modeBtn.type = 'button'
+            modeBtn.className = 'op-pulse-act'
+            modeBtn.textContent = vialMode === 'vial' ? t('pulseModeVial') : t('pulseModeBar')
+            modeBtn.addEventListener('click', (ev) => {
+              ev.stopPropagation()
+              vialMode = vialMode === 'vial' ? 'bar' : 'vial'
+              saveVialMode(vialMode)
+              hasBootSplashed = false
+              renderPopoverBody()
+            })
+            acts.appendChild(modeBtn)
+          }
+          head.appendChild(acts)
+          pop.appendChild(head)
+
+          if (activeTab === 'current') {
+            const pctInt = Math.round(m.usedFraction * 100)
+            const pctText = m.usedFraction < 0.1 && m.usedFraction > 0
+              ? `${(m.usedFraction * 100).toFixed(1)}%`
+              : `${pctInt}%`
+            const warnLevel = m.usedFraction >= 0.85 ? 'crit' : m.usedFraction >= 0.70 ? 'warn' : 'ok'
+
+            const grid = doc.createElement('div')
+            grid.className = vialMode === 'vial' ? 'op-pulse-grid has-vial' : 'op-pulse-grid'
+
+            // Left Shallow-Water Physical Vial Rail
+            if (vialMode === 'vial') {
+              const rail = doc.createElement('aside')
+              rail.className = 'op-pulse-rail'
+
+              const well = doc.createElement('div')
+              well.className = 'op-pulse-well'
+
+              const wellHd = doc.createElement('div')
+              wellHd.className = 'op-pulse-well-hd'
+              const ctxLbl = doc.createElement('span')
+              ctxLbl.textContent = 'CTX'
+              const ctxPct = doc.createElement('strong')
+              ctxPct.setAttribute('data-warn', warnLevel)
+              ctxPct.textContent = pctText
+              wellHd.appendChild(ctxLbl)
+              wellHd.appendChild(ctxPct)
+              well.appendChild(wellHd)
+
+              const cvWrap = doc.createElement('div')
+              cvWrap.className = 'op-pulse-vial-slot'
+              cvWrap.title = t('pulseSloshTip')
+              const cv = doc.createElement('canvas')
+              cv.className = 'op-pulse-vial-cv'
+              cv.width = VIAL_W
+              cv.height = VIAL_H
+              cv.style.width = `${VIAL_W}px`
+              cv.style.height = `${VIAL_H}px`
+              cvWrap.appendChild(cv)
+              well.appendChild(cvWrap)
+
+              const isDarkNow = Boolean(doc.body && doc.body.hasAttribute('data-ds-dark-theme'))
+              const reduceM = store.get().motionLevel === 'off'
+              vialInst = mountPhysicalWaterVial(cv, {
+                isDark: isDarkNow,
+                streaming: !reduceM,
+                fill: Math.max(0.06, Math.min(0.95, m.usedFraction)),
+                maxTokens: m.contextWindow,
+                reduceMotion: reduceM,
+                onWake: () => wakeVial(true),
+                getState: () => {
+                  const cfgNow = store.get()
+                  const darkNow = Boolean(doc.body && doc.body.hasAttribute('data-ds-dark-theme'))
+                  const fNow = Math.max(0.06, Math.min(0.95, latestMetrics.usedFraction))
+                  const modelTxt = (live.composer && live.composer.textContent) || ''
+                  const campNow = /claude|anthropic/i.test(modelTxt) ? 'claude' : 'gemini'
+                  return {
+                    isDark: darkNow,
+                    lightPreset: cfgNow.lightPreset || 'crystal',
+                    accentTone: cfgNow.accentTone || 'follow',
+                    palette: cfgNow.palette || 'obsidian',
+                    camp: campNow,
+                    critical: latestMetrics.usedFraction >= 0.85,
+                    fill: fNow,
+                    maxTokens: latestMetrics.contextWindow || 512000,
+                    hoveredSlice,
+                    streaming: cfgNow.motionLevel !== 'off',
+                    ratios: latestMetrics.breakdown.map((b) => b.ratio),
+                  }
+                },
+              })
+
+              const wellFt = doc.createElement('div')
+              wellFt.className = 'op-pulse-well-ft'
+              wellFt.textContent = m.tps ? `${m.tps.toFixed(0)} tok/s` : (m.running ? t('pulseRunning') : t('pulseIdle'))
+              well.appendChild(wellFt)
+
+              rail.appendChild(well)
+              grid.appendChild(rail)
+            }
+
+            // Right Context & Session Telemetry Column
+            const col = doc.createElement('div')
+            col.className = 'op-pulse-main'
+
+            // Hero readout
+            const hero = doc.createElement('div')
+            hero.className = 'op-pulse-hero'
+            const heroLeft = doc.createElement('div')
+            heroLeft.className = 'op-pulse-hero-pct'
+            heroLeft.setAttribute('data-warn', warnLevel)
+            heroLeft.textContent = pctText
+            const heroRight = doc.createElement('div')
+            heroRight.className = 'op-pulse-hero-meta'
+            const capLine = doc.createElement('div')
+            capLine.className = 'op-pulse-cap'
+            capLine.textContent = `${formatCompactTokens(m.usedTokens)} / ${formatCompactTokens(m.contextWindow)}`
+            const statePill = doc.createElement('span')
+            statePill.className = 'op-pulse-pace'
+            statePill.setAttribute('data-warn', warnLevel)
+            statePill.textContent = warnLevel === 'crit'
+              ? t('pulsePaceCrit')
+              : warnLevel === 'warn'
+                ? t('pulsePaceWarn')
+                : t('pulsePaceOk')
+            heroRight.appendChild(capLine)
+            heroRight.appendChild(statePill)
+            hero.appendChild(heroLeft)
+            hero.appendChild(heroRight)
+            col.appendChild(hero)
+
+            // 3-Segment Stacked Context Breakdown Bar
+            const segNames = [t('pulseSegSystem'), t('pulseSegMessages'), t('pulseSegTools')]
+            const segWrap = doc.createElement('div')
+            segWrap.className = 'op-pulse-bar-wrap'
+
+            const trk = doc.createElement('div')
+            trk.className = 'op-pulse-bar-trk'
+
+            const caption = doc.createElement('div')
+            caption.className = 'op-pulse-bar-cap'
+
+            const updateCaption = () => {
+              if (hoveredSlice >= 0 && hoveredSlice <= 2) {
+                const seg = m.breakdown[hoveredSlice]
+                caption.textContent = `${segNames[hoveredSlice]} · ~${formatCompactTokens(seg.tokens)} (${(seg.ratio * 100).toFixed(1)}%)`
+              } else {
+                caption.textContent = `${t('pulseFreeWindow')} ${formatCompactTokens(m.freeTokens)}`
+              }
+            }
+
+            for (let s = 0; s < 3; s += 1) {
+              const seg = m.breakdown[s]
+              const segEl = doc.createElement('span')
+              segEl.className = `op-pulse-seg is-s${s}`
+              segEl.style.width = `${(Math.min(1, seg.ratio) * 100).toFixed(2)}%`
+              segEl.addEventListener('pointerenter', () => {
+                hoveredSlice = s
+                updateCaption()
+                wakeVial()
+              })
+              segEl.addEventListener('pointerleave', () => {
+                if (hoveredSlice === s) {
+                  hoveredSlice = -1
+                  updateCaption()
+                  wakeVial()
+                }
+              })
+              trk.appendChild(segEl)
+            }
+            const thresh = doc.createElement('i')
+            thresh.className = 'op-pulse-thresh'
+            thresh.title = '85%'
+            trk.appendChild(thresh)
+            segWrap.appendChild(trk)
+
+            const legendRow = doc.createElement('div')
+            legendRow.className = 'op-pulse-legend'
+            for (let s = 0; s < 3; s += 1) {
+              const seg = m.breakdown[s]
+              const item = doc.createElement('span')
+              item.className = 'op-pulse-legend-item'
+              const dot = doc.createElement('i')
+              dot.className = `op-pulse-dot is-s${s}`
+              const txt = doc.createElement('span')
+              txt.textContent = `${segNames[s]} ${formatCompactTokens(seg.tokens)}`
+              item.appendChild(dot)
+              item.appendChild(txt)
+              item.addEventListener('pointerenter', () => {
+                hoveredSlice = s
+                updateCaption()
+                wakeVial()
+              })
+              item.addEventListener('pointerleave', () => {
+                if (hoveredSlice === s) {
+                  hoveredSlice = -1
+                  updateCaption()
+                  wakeVial()
+                }
+              })
+              legendRow.appendChild(item)
+            }
+            segWrap.appendChild(legendRow)
+            updateCaption()
+            segWrap.appendChild(caption)
+            col.appendChild(segWrap)
+
+            // 4-Tile Session KPI Grid
+            const kpis = doc.createElement('div')
+            kpis.className = 'op-pulse-kpis'
+
+            const addKpi = (label, value, sub) => {
+              const card = doc.createElement('div')
+              card.className = 'op-pulse-kpi'
+              const lblEl = doc.createElement('div')
+              lblEl.className = 'op-pulse-kpi-lbl'
+              lblEl.textContent = label
+              const valEl = doc.createElement('div')
+              valEl.className = 'op-pulse-kpi-val'
+              valEl.textContent = value
+              const subEl = doc.createElement('div')
+              subEl.className = 'op-pulse-kpi-sub'
+              subEl.textContent = sub
+              card.appendChild(lblEl)
+              card.appendChild(valEl)
+              card.appendChild(subEl)
+              kpis.appendChild(card)
+            }
+
+            addKpi(
+              t('pulseKpiSpeed'),
+              (m.turns !== null || m.steps !== null)
+                ? `${m.turns ?? 0} ${t('pulseTurns')} ${m.steps ?? 0} ${t('pulseSteps')}`
+                : (m.tps !== null ? `${m.tps.toFixed(0)} tok/s` : '—'),
+              m.tps !== null
+                ? `${m.tps.toFixed(0)} tok/s`
+                : (m.running ? t('pulseRunning') : t('pulseIdle'))
+            )
+            addKpi(
+              t('pulseKpiBilled'),
+              m.billedTotal > 0 ? formatCompactTokens(m.billedTotal) : '—',
+              m.billedTotal > 0
+                ? `${t('pulseIn')} ${formatCompactTokens(m.inputTotal)} · ${t('pulseOut')} ${formatCompactTokens(m.outputTokens)}`
+                : t('pulseNoData')
+            )
+            addKpi(
+              t('pulseKpiCache'),
+              m.cacheHitRate !== null ? `${Math.round(m.cacheHitRate * 100)}%` : '—',
+              m.cacheRead > 0 ? `${t('pulseCacheRead')} ${formatCompactTokens(m.cacheRead)}` : t('pulseCacheEmpty')
+            )
+            addKpi(
+              t('pulseKpiFree'),
+              formatCompactTokens(m.freeTokens),
+              `${t('pulseWindow')} ${formatCompactTokens(m.contextWindow)}`
+            )
+            col.appendChild(kpis)
+
+            // Literary Book Equivalent
+            const bookText = pickBookEquivalent(m.billedTotal || m.usedTokens, locale)
+            if (bookText) {
+              const book = doc.createElement('div')
+              book.className = 'op-pulse-book'
+              book.textContent = bookText
+              col.appendChild(book)
+            }
+
+            grid.appendChild(col)
+            pop.appendChild(grid)
+
+            if (vialInst) {
+              if (!hasBootSplashed && store.get().motionLevel !== 'off') {
+                hasBootSplashed = true
+                vialInst.impulse(1.1)
+                vialInst.spawnDroplet()
+              }
+              wakeVial(true)
+            }
+          } else {
+            // Tab 2: All-Sessions Rollup (like Obsidian Prism Home Studio Panel)
+            const agg = aggregateAllSessions(live.byId, rangeDays)
+
+            const rangeBar = doc.createElement('div')
+            rangeBar.className = 'op-pulse-ranges'
+            const ranges = [
+              [0, t('pulseRangeAll')],
+              [30, t('pulseRange30d')],
+              [7, t('pulseRange7d')],
+              [1, t('pulseRangeToday')],
+            ]
+            for (let r = 0; r < ranges.length; r += 1) {
+              const [days, label] = ranges[r]
+              const btn = doc.createElement('button')
+              btn.type = 'button'
+              btn.className = 'op-pulse-range-pill'
+              btn.setAttribute('data-active', rangeDays === days ? '1' : '0')
+              btn.textContent = label
+              btn.addEventListener('click', (ev) => {
+                ev.stopPropagation()
+                if (rangeDays === days) return
+                rangeDays = days
+                renderPopoverBody()
+              })
+              rangeBar.appendChild(btn)
+            }
+            pop.appendChild(rangeBar)
+
+            const kpis = doc.createElement('div')
+            kpis.className = 'op-pulse-kpis'
+            const addGlobalKpi = (label, value, sub) => {
+              const card = doc.createElement('div')
+              card.className = 'op-pulse-kpi'
+              const lEl = doc.createElement('div')
+              lEl.className = 'op-pulse-kpi-lbl'
+              lEl.textContent = label
+              const vEl = doc.createElement('div')
+              vEl.className = 'op-pulse-kpi-val'
+              vEl.textContent = value
+              const sEl = doc.createElement('div')
+              sEl.className = 'op-pulse-kpi-sub'
+              sEl.textContent = sub
+              card.appendChild(lEl)
+              card.appendChild(vEl)
+              card.appendChild(sEl)
+              kpis.appendChild(card)
+            }
+
+            addGlobalKpi(
+              t('pulseGlobalSessions'),
+              String(agg.sessionCount),
+              agg.activeCount > 0 ? `${agg.activeCount} ${t('pulseRunning')}` : t('pulseLocalNote')
+            )
+            addGlobalKpi(
+              t('pulseGlobalTokens'),
+              agg.totalBilled > 0 ? formatCompactTokens(agg.totalBilled) : '—',
+              `${t('pulseIn')} ${formatCompactTokens(agg.totalInput)} · ${t('pulseOut')} ${formatCompactTokens(agg.totalOutput)}`
+            )
+            addGlobalKpi(
+              t('pulseKpiCache'),
+              agg.cacheHitRate !== null ? `${Math.round(agg.cacheHitRate * 100)}%` : '—',
+              `${t('pulseCacheRead')} ${formatCompactTokens(agg.totalCacheRead)}`
+            )
+            addGlobalKpi(
+              t('pulseGlobalOut'),
+              formatCompactTokens(agg.totalOutput),
+              agg.totalBilled > 0
+                ? `${((agg.totalOutput / agg.totalBilled) * 100).toFixed(1)}% ${t('pulseOfTotal')}`
+                : '—'
+            )
+            pop.appendChild(kpis)
+
+            const bookText = pickBookEquivalent(agg.totalBilled, locale)
+            if (bookText) {
+              const book = doc.createElement('div')
+              book.className = 'op-pulse-book'
+              book.textContent = bookText
+              pop.appendChild(book)
+            }
+
+            // Clickable Top Sessions list
+            const listWrap = doc.createElement('div')
+            listWrap.className = 'op-pulse-sessions'
+            if (!agg.topSessions.length) {
+              const empty = doc.createElement('div')
+              empty.className = 'op-pulse-empty'
+              empty.textContent = t('pulseNoData')
+              listWrap.appendChild(empty)
+            } else {
+              const peak = Math.max(1, agg.topSessions[0].billedTotal || 1)
+              for (let i = 0; i < agg.topSessions.length; i += 1) {
+                const item = agg.topSessions[i]
+                const rowBtn = doc.createElement('button')
+                rowBtn.type = 'button'
+                rowBtn.className = 'op-pulse-sess-row'
+                rowBtn.setAttribute('data-current', item.id === sessionId ? '1' : '0')
+
+                const topLine = doc.createElement('div')
+                topLine.className = 'op-pulse-sess-top'
+                const titleEl = doc.createElement('span')
+                titleEl.className = 'op-pulse-sess-title'
+                titleEl.textContent = item.title || item.id.slice(0, 12)
+                const valEl = doc.createElement('span')
+                valEl.className = 'op-pulse-sess-val'
+                valEl.textContent = `${formatCompactTokens(item.billedTotal)} · ${Math.round(item.usedFraction * 100)}%`
+                topLine.appendChild(titleEl)
+                topLine.appendChild(valEl)
+
+                const bar = doc.createElement('div')
+                bar.className = 'op-pulse-sess-bar'
+                const barFill = doc.createElement('i')
+                barFill.style.width = `${Math.max(4, Math.round((item.billedTotal / peak) * 100))}%`
+                bar.appendChild(barFill)
+
+                rowBtn.appendChild(topLine)
+                rowBtn.appendChild(bar)
+
+                rowBtn.addEventListener('click', (ev) => {
+                  ev.stopPropagation()
+                  try {
+                    const ws = scope.get && scope.get('uiWorkspace')
+                    if (ws && typeof ws.openSession === 'function') {
+                      ws.openSession(item.id)
+                      setOpen(false)
+                    }
+                  } catch { /* ignore */ }
+                })
+                listWrap.appendChild(rowBtn)
+              }
+            }
+            pop.appendChild(listWrap)
+          }
+
+          positionPopover()
+        }
+
+        const onWindowMove = (ev) => {
+          if (!dragSlosh) return
+          const x = ev.clientX || 0
+          const dx = x - dragLastX
+          dragLastX = x
+          if (Math.abs(dx) >= 1 && vialInst) {
+            vialInst.impulse(Math.max(-3.2, Math.min(3.2, dx * 0.16)))
+            wakeVial(true)
+          }
+        }
+        const onWindowUp = () => {
+          if (!dragSlosh) return
+          dragSlosh = false
+          const hd = pop.querySelector('.op-pulse-head')
+          if (hd) hd.removeAttribute('data-dragging')
+        }
+        const onOutsideDown = (ev) => {
+          const target = ev.target
+          if (pop.contains(target)) return
+          if (footerRef.current && footerRef.current.contains(target)) return
+          setOpen(false)
+        }
+        const onKey = (ev) => {
+          if (ev.key === 'Escape') setOpen(false)
+        }
+
+        doc.body.appendChild(pop)
+        renderPopoverBody()
+        try {
+          window.__dshPrismSlosh = (imp = 1.6) => {
+            if (vialInst) {
+              vialInst.impulse(imp)
+              wakeVial(true)
+            }
+          }
+        } catch { /* ignore */ }
+
+        window.addEventListener('pointermove', onWindowMove, true)
+        window.addEventListener('pointerup', onWindowUp, true)
+        window.addEventListener('pointercancel', onWindowUp, true)
+        window.addEventListener('resize', positionPopover, { passive: true })
+        doc.addEventListener('pointerdown', onOutsideDown, true)
+        doc.addEventListener('keydown', onKey, true)
+
+        const refreshTimer = setInterval(() => {
+          if (!disposed && !doc.hidden && !dragSlosh && activeTab === 'current') {
+            const live = readLive()
+            if (Math.abs(live.metrics.usedFraction - latestMetrics.usedFraction) > 0.004
+              || live.metrics.billedTotal !== latestMetrics.billedTotal
+              || live.metrics.running !== latestMetrics.running) {
+              latestMetrics = live.metrics
+              if (vialInst) {
+                vialInst.setLevel(Math.max(0.06, Math.min(0.95, live.metrics.usedFraction)))
+                if (live.metrics.running) vialInst.impulse(0.35)
+                wakeVial(true)
+              }
+              renderPopoverBody()
+            }
+          }
+        }, 2200)
+
+        return () => {
+          disposed = true
+          disposeVial()
+          clearInterval(refreshTimer)
+          if (compactResetTimer) clearTimeout(compactResetTimer)
+          window.removeEventListener('pointermove', onWindowMove, true)
+          window.removeEventListener('pointerup', onWindowUp, true)
+          window.removeEventListener('pointercancel', onWindowUp, true)
+          window.removeEventListener('resize', positionPopover)
+          doc.removeEventListener('pointerdown', onOutsideDown, true)
+          doc.removeEventListener('keydown', onKey, true)
+          try { delete window.__dshPrismSlosh } catch { /* ignore */ }
+          if (pop.parentNode) pop.parentNode.removeChild(pop)
+        }
+      }, [open, cfg.enabled, cfg.vialEnabled, readLive, findComposer])
+
+      // Invisible session anchor — ZERO extra button inside the composer toolbar!
+      // Clicking DSH's own bottom 3-item status bar directly opens our unified Obsidian Prism popover.
+      return h('span', {
+        ref: anchorRef,
+        hidden: true,
+        'aria-hidden': 'true',
+        'data-op-pulse-anchor': '1',
+      })
+    }
+
+    try {
+      slots.inject('conversation.input.right', () => slots.register({
+        name: 'conversation.input.right',
+        id: 'dsh-prism-session-telemetry',
+        order: 36,
+        label: () => 'Prism Context & Session Telemetry',
+        inject: (sessionId) => ({ sessionId }),
+      }, SessionTelemetryBridge))
+      return true
+    } catch {
+      registered = false
+      return false
+    }
+  }
+
+  try {
+    if (!registerWithScope(ctx) && ctx && typeof ctx.inject === 'function') {
+      ctx.inject(['slots', 'sessions'], (child) => {
+        try { registerWithScope(child) } catch { /* fail-open */ }
+      })
+    }
+  } catch {
+    // Non-fatal: fail-open cleanly.
+  }
+
+  return () => {}
+}
+
+    // === src/client/studio-panel.js ===
+/**
+ * Shadow-DOM live Control Studio drawer (`Ctrl+Alt+O`) for Prism Optical for DSH.
+ * Built with 100% pure DOM node creation (no raw HTML injection), full keyboard Escape close,
+ * live theme preview, JSON export/import, and required GPL-3.0 attribution.
+ */
+
+
+const PANEL_HOST_ID = 'dsh-prism-studio-host'
+
+const SHADOW_CSS = `
+:host {
+  all: initial;
+  font-family: 'Inter', 'Segoe UI Variable', 'PingFang SC', 'Microsoft YaHei UI', system-ui, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  background: rgba(6, 7, 10, 0.42);
+  backdrop-filter: blur(4px);
+  display: flex;
+  justify-content: flex-end;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.backdrop[data-open="1"] {
+  opacity: 1;
+  pointer-events: auto;
+}
+.drawer {
+  width: min(420px, 94vw);
+  height: 100%;
+  background: #12141B;
+  color: #F2F2F5;
+  border-left: 1px solid rgba(218, 228, 255, 0.12);
+  box-shadow: -16px 0 44px rgba(0, 0, 0, 0.52);
+  display: flex;
+  flex-direction: column;
+  transform: translateX(22px);
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.backdrop[data-open="1"] .drawer {
+  transform: translateX(0);
+}
+.backdrop[data-light="1"] .drawer {
+  background: #F8FAFD;
+  color: #0F172A;
+  border-left-color: rgba(15, 23, 42, 0.14);
+  box-shadow: -16px 0 40px rgba(15, 23, 42, 0.18);
+}
+.head {
+  padding: 16px 18px 14px;
+  border-bottom: 1px solid rgba(218, 228, 255, 0.10);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: linear-gradient(180deg, rgba(102, 157, 246, 0.10), transparent);
+}
+.backdrop[data-light="1"] .head {
+  border-bottom-color: rgba(15, 23, 42, 0.10);
+  background: linear-gradient(180deg, rgba(37, 99, 235, 0.08), transparent);
+}
+.brand-title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.brand-sub {
+  font-size: 11.5px;
+  opacity: 0.72;
+  margin-top: 2px;
+}
+.close-btn {
+  appearance: none;
+  border: 1px solid rgba(218, 228, 255, 0.16);
+  background: rgba(255, 255, 255, 0.05);
+  color: inherit;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.backdrop[data-light="1"] .close-btn {
+  border-color: rgba(15, 23, 42, 0.16);
+  background: rgba(15, 23, 42, 0.04);
+}
+.close-btn:hover { border-color: #669DF6; }
+.body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 18px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.section {
+  border: 1px solid rgba(218, 228, 255, 0.09);
+  background: rgba(255, 255, 255, 0.025);
+  border-radius: 12px;
+  padding: 12px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.backdrop[data-light="1"] .section {
+  border-color: rgba(15, 23, 42, 0.10);
+  background: #FFFFFF;
+}
+.sec-title {
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.68;
+}
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.row-inline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.lbl { font-size: 13px; font-weight: 500; }
+.desc { font-size: 11.5px; opacity: 0.68; line-height: 1.45; }
+.seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(218, 228, 255, 0.08);
+}
+.backdrop[data-light="1"] .seg {
+  background: #EFF3F9;
+  border-color: rgba(15, 23, 42, 0.08);
+}
+.seg button {
+  flex: 1 1 auto;
+  min-width: 58px;
+  appearance: none;
+  border: 0;
+  border-radius: 6px;
+  padding: 5px 9px;
+  font: inherit;
+  font-size: 12px;
+  color: inherit;
+  opacity: 0.78;
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 120ms ease, opacity 120ms ease;
+}
+.seg button:hover { opacity: 1; }
+.seg button[aria-pressed="true"] {
+  background: #669DF6;
+  color: #FFFFFF;
+  opacity: 1;
+  font-weight: 500;
+}
+.backdrop[data-light="1"] .seg button[aria-pressed="true"] {
+  background: #2563EB;
+}
+.toggle {
+  appearance: none;
+  width: 40px;
+  height: 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(218, 228, 255, 0.18);
+  background: rgba(255, 255, 255, 0.10);
+  position: relative;
+  cursor: pointer;
+  flex: none;
+  transition: background-color 140ms ease;
+}
+.backdrop[data-light="1"] .toggle {
+  border-color: rgba(15, 23, 42, 0.18);
+  background: rgba(15, 23, 42, 0.12);
+}
+.toggle::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  transition: transform 160ms cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+.toggle[aria-checked="true"] {
+  background: #669DF6;
+  border-color: transparent;
+}
+.backdrop[data-light="1"] .toggle[aria-checked="true"] {
+  background: #2563EB;
+}
+.toggle[aria-checked="true"]::after {
+  transform: translateX(18px);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.btn {
+  appearance: none;
+  border: 1px solid rgba(218, 228, 255, 0.16);
+  background: rgba(255, 255, 255, 0.05);
+  color: inherit;
+  border-radius: 8px;
+  padding: 6px 11px;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.backdrop[data-light="1"] .btn {
+  border-color: rgba(15, 23, 42, 0.16);
+  background: #F4F7FB;
+}
+.btn:hover { border-color: #669DF6; }
+.slider-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.slider-val {
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.78;
+}
+.slider {
+  width: 100%;
+  accent-color: #669DF6;
+  cursor: pointer;
+}
+.backdrop[data-light="1"] .slider { accent-color: #2563EB; }
+.toast {
+  font-size: 11.5px;
+  color: #8AB4F8;
+  min-height: 16px;
+}
+.backdrop[data-light="1"] .toast { color: #1D4ED8; }
+.notice {
+  font-size: 11.5px;
+  line-height: 1.55;
+  opacity: 0.74;
+}
+`
+
+function el(tag, attrs, children) {
+  const node = document.createElement(tag)
+  if (attrs) {
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v === undefined || v === null) continue
+      if (k === 'className') node.className = v
+      else if (k === 'text') node.textContent = v
+      else if (k.startsWith('on') && typeof v === 'function') node.addEventListener(k.slice(2).toLowerCase(), v)
+      else node.setAttribute(k, String(v))
+    }
+  }
+  if (Array.isArray(children)) {
+    for (const child of children) {
+      if (child) node.appendChild(child)
+    }
+  }
+  return node
+}
+
+function createStudioPanel(store, services = {}) {
+  const wallpaperSvc = services.wallpaper || null
+  const mascotSvc = services.mascots || null
+  let host = null
+  let shadow = null
+  let backdrop = null
+  let isOpen = false
+  let statusText = ''
+  let statusTimer = null
+
+  const setToast = (msg) => {
+    statusText = msg
+    if (statusTimer) clearTimeout(statusTimer)
+    render()
+    statusTimer = setTimeout(() => {
+      statusText = ''
+      render()
+    }, 3200)
+  }
+
+  const ensureHost = () => {
+    if (host && host.isConnected) return
+    const existing = document.getElementById(PANEL_HOST_ID)
+    if (existing && existing.parentNode) existing.parentNode.removeChild(existing)
+    host = document.createElement('div')
+    host.id = PANEL_HOST_ID
+    shadow = host.attachShadow({ mode: 'open' })
+    const style = document.createElement('style')
+    style.textContent = SHADOW_CSS
+    shadow.appendChild(style)
+    backdrop = el('div', {
+      className: 'backdrop',
+      'data-open': '0',
+      onClick: (ev) => {
+        if (ev.target === backdrop) close()
+      },
+    })
+    shadow.appendChild(backdrop)
+    document.body.appendChild(host)
+  }
+
+  const renderSegmented = (label, desc, currentVal, options, onSelect) => {
+    const group = el('div', { className: 'seg', role: 'group', 'aria-label': label },
+      options.map(([val, text]) => el('button', {
+        type: 'button',
+        text,
+        'aria-pressed': currentVal === val ? 'true' : 'false',
+        onClick: () => onSelect(val),
+      }))
+    )
+    return el('div', { className: 'row' }, [
+      el('div', { className: 'lbl', text: label }),
+      desc ? el('div', { className: 'desc', text: desc }) : null,
+      group,
+    ])
+  }
+
+  const renderToggle = (label, desc, checked, onChange) => {
+    return el('div', { className: 'row-inline' }, [
+      el('div', null, [
+        el('div', { className: 'lbl', text: label }),
+        desc ? el('div', { className: 'desc', text: desc }) : null,
+      ]),
+      el('button', {
+        type: 'button',
+        role: 'switch',
+        className: 'toggle',
+        'aria-checked': checked ? 'true' : 'false',
+        'aria-label': label,
+        onClick: () => onChange(!checked),
+      }),
+    ])
+  }
+
+  const renderSlider = (label, value, min, max, unit, onInput) => {
+    return el('div', { className: 'row' }, [
+      el('div', { className: 'slider-head' }, [
+        el('div', { className: 'lbl', text: label }),
+        el('div', { className: 'slider-val', text: `${value}${unit}` }),
+      ]),
+      el('input', {
+        type: 'range',
+        className: 'slider',
+        min,
+        max,
+        value,
+        onInput: (ev) => onInput(Number(ev.target.value)),
+      }),
+    ])
+  }
+
+  const render = () => {
+    if (!backdrop) return
+    const cfg = store.get()
+    const { t } = createTranslator(cfg.language)
+    const isLight = !(document.body && document.body.hasAttribute('data-ds-dark-theme'))
+    backdrop.setAttribute('data-open', isOpen ? '1' : '0')
+    backdrop.setAttribute('data-light', isLight ? '1' : '0')
+
+    while (backdrop.firstChild) backdrop.removeChild(backdrop.firstChild)
+    if (!isOpen) return
+
+    const head = el('div', { className: 'head' }, [
+      el('div', null, [
+        el('div', { className: 'brand-title', text: t('brandTitle') }),
+        el('div', { className: 'brand-sub', text: t('brandSubtitle') }),
+      ]),
+      el('button', { type: 'button', className: 'close-btn', text: t('btnClose'), onClick: close }),
+    ])
+
+    const secCore = el('section', { className: 'section' }, [
+      el('div', { className: 'sec-title', text: t('secCore') }),
+      renderToggle(t('lblEnabled'), t('descEnabled'), cfg.enabled, (v) => store.update({ enabled: v })),
+      renderSegmented(t('lblPalette'), t('descPalette'), cfg.palette, [
+        ['obsidian', t('optPaletteObsidian')],
+        ['warm', t('optPaletteWarm')],
+        ['host', t('optPaletteHost')],
+      ], (v) => store.update({ palette: v })),
+      renderSegmented(t('lblLightPreset'), t('descLightPreset'), cfg.lightPreset, [
+        ['crystal', t('optLightCrystal')],
+        ['alabaster', t('optLightAlabaster')],
+      ], (v) => store.update({ lightPreset: v })),
+      renderSegmented(t('lblAccentTone'), t('descAccentTone'), cfg.accentTone, [
+        ['follow', t('optAccentFollow')],
+        ['cobalt', t('optAccentCobalt')],
+        ['iris', t('optAccentIris')],
+        ['amber', t('optAccentAmber')],
+        ['mono', t('optAccentMono')],
+      ], (v) => store.update({ accentTone: v })),
+    ])
+
+    const secOptics = el('section', { className: 'section' }, [
+      el('div', { className: 'sec-title', text: t('secOptics') }),
+      renderSegmented(t('lblDarkAuraStyle'), t('descDarkAuraStyle'), cfg.darkAuraStyle, [
+        ['prism', t('optAuraPrism')],
+        ['neon', t('optAuraNeon')],
+      ], (v) => store.update({ darkAuraStyle: v })),
+      renderSegmented(t('lblDarkAura'), t('descDarkAura'), cfg.darkAura, [
+        ['subtle', t('optAuraSubtle')],
+        ['balanced', t('optAuraBalanced')],
+        ['vivid', t('optAuraVivid')],
+      ], (v) => store.update({ darkAura: v })),
+      renderSegmented(t('lblAmbientIntensity'), t('descAmbientIntensity'), cfg.ambientIntensity, [
+        ['0', '0%'],
+        ['35', '35%'],
+        ['70', '70%'],
+        ['100', '100%'],
+      ], (v) => store.update({ ambientIntensity: v })),
+      renderToggle(t('lblGlassSurfaces'), t('descGlassSurfaces'), cfg.glassSurfaces, (v) => store.update({ glassSurfaces: v })),
+    ])
+
+    const secMotion = el('section', { className: 'section' }, [
+      el('div', { className: 'sec-title', text: t('secMotion') }),
+      renderSegmented(t('lblMotionLevel'), t('descMotionLevel'), cfg.motionLevel, [
+        ['off', t('optMotionOff')],
+        ['subtle', t('optMotionSubtle')],
+        ['standard', t('optMotionStandard')],
+        ['ultra', t('optMotionUltra')],
+      ], (v) => store.update({ motionLevel: v })),
+      renderSegmented(t('lblRippleMode'), t('descRippleMode'), cfg.rippleMode, [
+        ['off', t('optRippleOff')],
+        ['subtle', t('optRippleSubtle')],
+        ['medium', t('optRippleMedium')],
+        ['full', t('optRippleFull')],
+      ], (v) => store.update({ rippleMode: v })),
+      renderToggle(t('lblPrismRim'), t('descPrismRim'), cfg.prismRim, (v) => store.update({ prismRim: v })),
+      renderToggle(t('lblSmoothCaret'), t('descSmoothCaret'), cfg.smoothCaret, (v) => store.update({ smoothCaret: v })),
+      renderToggle(t('lblSpringMotion'), t('descSpringMotion'), cfg.springMotion, (v) => store.update({ springMotion: v })),
+    ])
+
+    const wpMeta = wallpaperSvc && typeof wallpaperSvc.getMeta === 'function' ? wallpaperSvc.getMeta() : null
+    const wpFileInput = el('input', {
+      type: 'file',
+      accept: 'image/jpeg,image/png,image/webp,image/gif,image/avif,video/mp4,video/webm',
+      style: 'display:none',
+      onChange: async (ev) => {
+        const file = ev.target.files && ev.target.files[0]
+        if (!file || !wallpaperSvc) return
+        const ok = await wallpaperSvc.setFile(file)
+        setToast(ok ? t('msgWallpaperSaved') : t('msgWallpaperErr'))
+      },
+    })
+
+    const secWallpaper = el('section', { className: 'section' }, [
+      el('div', { className: 'sec-title', text: t('secWallpaper') }),
+      renderToggle(t('lblWallpaperEnabled'), t('descWallpaperEnabled'), cfg.wallpaperEnabled, (v) => store.update({ wallpaperEnabled: v })),
+      wpFileInput,
+      el('div', { className: 'actions' }, [
+        el('button', {
+          type: 'button',
+          className: 'btn',
+          text: wpMeta ? `${t('btnPickWallpaper')} (${wpMeta.name})` : t('btnPickWallpaper'),
+          onClick: () => wpFileInput.click(),
+        }),
+        wpMeta ? el('button', {
+          type: 'button',
+          className: 'btn',
+          text: t('btnClearWallpaper'),
+          onClick: async () => {
+            if (wallpaperSvc) await wallpaperSvc.clearMedia()
+            setToast(t('msgWallpaperCleared'))
+          },
+        }) : null,
+      ]),
+      renderSlider(t('lblWallpaperOpacity'), cfg.wallpaperOpacity, 10, 100, '%', (v) => store.update({ wallpaperOpacity: v })),
+      renderSlider(t('lblWallpaperBlur'), cfg.wallpaperBlur, 0, 24, 'px', (v) => store.update({ wallpaperBlur: v })),
+      renderSlider(t('lblWallpaperScrim'), cfg.wallpaperScrim, 0, 85, '%', (v) => store.update({ wallpaperScrim: v })),
+      renderSlider(t('lblWallpaperConvOverlay'), cfg.wallpaperConvOverlay, 0, 100, '%', (v) => store.update({ wallpaperConvOverlay: v })),
+    ])
+
+    const dshPetActive = Boolean(mascotSvc && typeof mascotSvc.isDshPetPresent === 'function' && mascotSvc.isDshPetPresent())
+    const secCompanions = el('section', { className: 'section' }, [
+      el('div', { className: 'sec-title', text: t('secCompanions') }),
+      el('div', { className: 'desc', text: dshPetActive ? t('dshPetDetected') : t('dshPetHint') }),
+      renderSegmented(t('lblMascot'), t('descMascot'), cfg.mascot, [
+        ['off', t('optMascotOff')],
+        ['deepy', t('optMascotDeepy')],
+        ['crab', t('optMascotCrab')],
+        ['quad', t('optMascotQuad')],
+      ], (v) => store.update({ mascot: v })),
+      renderToggle(t('lblVialEnabled'), t('descVialEnabled'), cfg.vialEnabled, (v) => store.update({ vialEnabled: v })),
+      renderSegmented(t('lblVialCeiling'), t('descVialCeiling'), cfg.vialCeilingK, [
+        ['128', '128K'],
+        ['200', '200K'],
+        ['512', '512K'],
+      ], (v) => store.update({ vialCeilingK: v })),
+    ])
+
+    const secWorkbench = el('section', { className: 'section' }, [
+      el('div', { className: 'sec-title', text: t('secWorkbench') }),
+      renderToggle(t('lblUnifiedModelPicker'), t('descUnifiedModelPicker'), cfg.unifiedModelPicker, (v) => store.update({ unifiedModelPicker: v })),
+      renderToggle(t('lblStreamFade'), t('descStreamFade'), cfg.streamFade, (v) => store.update({ streamFade: v })),
+      renderToggle(t('lblCodeFold'), t('descCodeFold'), cfg.codeFold, (v) => store.update({ codeFold: v })),
+      renderToggle(t('lblStudioComposer'), t('descStudioComposer'), cfg.studioComposer, (v) => store.update({ studioComposer: v })),
+    ])
+
+    const secTypo = el('section', { className: 'section' }, [
+      el('div', { className: 'sec-title', text: t('secTypography') }),
+      renderSegmented(t('lblCornerStyle'), t('descCornerStyle'), cfg.cornerStyle, [
+        ['sharp', t('optCornerSharp')],
+        ['balanced', t('optCornerBalanced')],
+        ['soft', t('optCornerSoft')],
+      ], (v) => store.update({ cornerStyle: v })),
+      renderSegmented(t('lblChatFont'), t('descChatFont'), cfg.chatFont, [
+        ['default', t('optFontDefault')],
+        ['system-sans', t('optFontSystem')],
+        ['noto-sans', t('optFontNoto')],
+        ['inter', t('optFontInter')],
+        ['harmony', t('optFontHarmony')],
+      ], (v) => store.update({ chatFont: v })),
+      renderSegmented(t('lblCodeFont'), t('descCodeFont'), cfg.codeFont, [
+        ['default', t('optFontDefault')],
+        ['jetbrains', t('optCodeJetbrains')],
+        ['cascadia', t('optCodeCascadia')],
+        ['sfmono', t('optCodeSfmono')],
+      ], (v) => store.update({ codeFont: v })),
+      renderToggle(t('lblCodeLigatures'), t('descCodeLigatures'), cfg.codeLigatures, (v) => store.update({ codeLigatures: v })),
+      renderToggle(t('lblCjkReading'), t('descCjkReading'), cfg.cjkReading, (v) => store.update({ cjkReading: v })),
+      renderSegmented(t('lblLanguage'), t('descLanguage'), cfg.language, [
+        ['auto', t('optLangAuto')],
+        ['zh-CN', '简体中文'],
+        ['en', 'English'],
+      ], (v) => store.update({ language: v })),
+    ])
+
+    const secCfg = el('section', { className: 'section' }, [
+      el('div', { className: 'sec-title', text: t('secConfig') }),
+      el('div', { className: 'desc', text: t('shortcutHint') }),
+      el('div', { className: 'actions' }, [
+        el('button', {
+          type: 'button',
+          className: 'btn',
+          text: t('btnExport'),
+          onClick: async () => {
+            const payload = exportConfigJson(store.get())
+            try {
+              await navigator.clipboard.writeText(payload)
+              setToast(t('msgExportCopied'))
+            } catch {
+              window.prompt(t('btnExport'), payload)
+            }
+          },
+        }),
+        el('button', {
+          type: 'button',
+          className: 'btn',
+          text: t('btnImport'),
+          onClick: () => {
+            const raw = window.prompt(t('btnImport'), '')
+            if (raw === null) return
+            try {
+              const next = importConfigJson(raw)
+              store.replace(next)
+              setToast(t('msgImportOk'))
+            } catch {
+              setToast(t('msgImportErr'))
+            }
+          },
+        }),
+        el('button', {
+          type: 'button',
+          className: 'btn',
+          text: t('btnReset'),
+          onClick: () => {
+            store.reset()
+            setToast(t('msgResetOk'))
+          },
+        }),
+      ]),
+      el('div', { className: 'toast', text: statusText }),
+    ])
+
+    const secAbout = el('section', { className: 'section' }, [
+      el('div', { className: 'sec-title', text: t('secAbout') }),
+      el('div', { className: 'notice', text: t('phaseNotice') }),
+      el('div', { className: 'notice', text: t('aboutText') }),
+    ])
+
+    const drawer = el('aside', { className: 'drawer', role: 'dialog', 'aria-label': t('brandTitle') }, [
+      head,
+      el('div', { className: 'body' }, [secCore, secOptics, secMotion, secWallpaper, secCompanions, secWorkbench, secTypo, secCfg, secAbout]),
+    ])
+    backdrop.appendChild(drawer)
+  }
+
+  const open = () => {
+    ensureHost()
+    isOpen = true
+    render()
+  }
+
+  const close = () => {
+    isOpen = false
+    render()
+  }
+
+  const toggle = () => {
+    if (isOpen) close()
+    else open()
+  }
+
+  const onKeyDown = (ev) => {
+    if (isOpen && ev.key === 'Escape') {
+      ev.preventDefault()
+      close()
+    }
+  }
+
+  document.addEventListener('keydown', onKeyDown)
+  const unsub = store.subscribe(() => {
+    if (isOpen) render()
+  })
+
+  const dispose = () => {
+    unsub()
+    document.removeEventListener('keydown', onKeyDown)
+    if (statusTimer) clearTimeout(statusTimer)
+    if (host && host.parentNode) host.parentNode.removeChild(host)
+    host = null
+    shadow = null
+    backdrop = null
+  }
+
+  return { open, close, toggle, dispose }
+}
+
+    // === src/client/settings-rows.js ===
+/**
+ * Native DSH `settings.general.item` slot rows for Prism Optical.
+ * Uses `React.createElement` resolved once during client factory execution.
+ */
+
+function attachSettingsRows(ctx, React, store, studio) {
+  if (!React || typeof React.createElement !== 'function') return () => {}
+  const h = React.createElement
+
+  function usePrismState() {
+    const [snap, setSnap] = React.useState(() => store.get())
+    React.useEffect(() => store.subscribe((next) => setSnap(next)), [])
+    return snap
+  }
+
+  function MasterStudioRow() {
+    const cfg = usePrismState()
+    const { t } = createTranslator(cfg.language)
+    return h('div', { className: 'op-settings-row' },
+      h('div', { className: 'op-settings-text' },
+        h('div', { className: 'op-settings-title' }, t('brandTitle')),
+        h('div', { className: 'op-settings-desc' }, t('descEnabled')),
+      ),
+      h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px' } },
+        h('div', { className: 'op-segmented', role: 'group', 'aria-label': t('lblEnabled') },
+          h('button', {
+            type: 'button',
+            className: 'op-seg-btn',
+            'aria-pressed': cfg.enabled ? 'true' : 'false',
+            onClick: () => store.update({ enabled: true }),
+          }, t('statusOn')),
+          h('button', {
+            type: 'button',
+            className: 'op-seg-btn',
+            'aria-pressed': !cfg.enabled ? 'true' : 'false',
+            onClick: () => store.update({ enabled: false }),
+          }, t('statusOff')),
+        ),
+        h('button', {
+          type: 'button',
+          className: 'op-action-btn',
+          onClick: () => studio.open(),
+        }, t('btnOpenStudio')),
+      ),
+    )
+  }
+
+  function PaletteRow() {
+    const cfg = usePrismState()
+    const { t } = createTranslator(cfg.language)
+    const opts = [
+      ['obsidian', t('optPaletteObsidian')],
+      ['warm', t('optPaletteWarm')],
+      ['host', t('optPaletteHost')],
+    ]
+    return h('div', { className: 'op-settings-row' },
+      h('div', { className: 'op-settings-text' },
+        h('div', { className: 'op-settings-title' }, t('lblPalette')),
+        h('div', { className: 'op-settings-desc' }, t('descPalette')),
+      ),
+      h('div', { className: 'op-segmented', role: 'group', 'aria-label': t('lblPalette') },
+        opts.map(([id, label]) => h('button', {
+          key: id,
+          type: 'button',
+          className: 'op-seg-btn',
+          'aria-pressed': cfg.palette === id ? 'true' : 'false',
+          onClick: () => store.update({ palette: id }),
+        }, label)),
+      ),
+    )
+  }
+
+  function LightPresetRow() {
+    const cfg = usePrismState()
+    const { t } = createTranslator(cfg.language)
+    const opts = [
+      ['crystal', t('optLightCrystal')],
+      ['alabaster', t('optLightAlabaster')],
+    ]
+    return h('div', { className: 'op-settings-row' },
+      h('div', { className: 'op-settings-text' },
+        h('div', { className: 'op-settings-title' }, t('lblLightPreset')),
+        h('div', { className: 'op-settings-desc' }, t('descLightPreset')),
+      ),
+      h('div', { className: 'op-segmented', role: 'group', 'aria-label': t('lblLightPreset') },
+        opts.map(([id, label]) => h('button', {
+          key: id,
+          type: 'button',
+          className: 'op-seg-btn',
+          'aria-pressed': cfg.lightPreset === id ? 'true' : 'false',
+          onClick: () => store.update({ lightPreset: id }),
+        }, label)),
+      ),
+    )
+  }
+
+  const registerInto = (scope) => {
+    let slots = null
+    try {
+      slots = scope && scope.slots
+    } catch {
+      slots = null
+    }
+    if (!slots || typeof slots.inject !== 'function' || typeof slots.register !== 'function') {
+      return false
+    }
+    try {
+      slots.inject('settings.general.item', () => slots.register({
+        name: 'settings.general.item',
+        id: 'dsh-prism-master',
+        order: 54,
+        label: 'Prism Optical',
+      }, MasterStudioRow))
+      slots.inject('settings.general.item', () => slots.register({
+        name: 'settings.general.item',
+        id: 'dsh-prism-palette',
+        order: 55,
+        label: 'Prism Palette',
+      }, PaletteRow))
+      slots.inject('settings.general.item', () => slots.register({
+        name: 'settings.general.item',
+        id: 'dsh-prism-light-preset',
+        order: 56,
+        label: 'Prism Daylight Surface',
+      }, LightPresetRow))
+      return true
+    } catch {
+      return false
+    }
+  }
+
+  try {
+    if (!registerInto(ctx) && ctx && typeof ctx.inject === 'function') {
+      ctx.inject(['slots'], (child) => {
+        try { registerInto(child) } catch { /* ignore */ }
+      })
+    }
+  } catch {
+    // Non-fatal: users can still open the Control Studio via Ctrl+Alt+O.
+  }
+
+  return () => {}
+}
+
+    // === src/client/main.js ===
+/**
+ * Client bootstrapper for `dsh-obsidian-prism`.
+ * Mounts optical CSS, ambient aura, keyboard shortcuts, settings rows, and
+ * the Shadow-DOM Studio panel, with complete lossless teardown on dispose.
+ */
+
+
+
+
+
+
+
+
+
+
+
+
+
+const STYLE_ELEMENT_ID = 'dsh-obsidian-prism-styles'
+
+function matchCombo(ev, combo) {
+  if (!combo || typeof combo !== 'string') return false
+  const parts = combo.toLowerCase().split('+').map((s) => s.trim()).filter(Boolean)
+  const key = parts[parts.length - 1]
+  const needCtrl = parts.includes('ctrl')
+  const needAlt = parts.includes('alt')
+  const needShift = parts.includes('shift')
+  const needMeta = parts.includes('meta')
+  return ev.ctrlKey === needCtrl
+    && ev.altKey === needAlt
+    && ev.shiftKey === needShift
+    && ev.metaKey === needMeta
+    && String(ev.key || '').toLowerCase() === key
+}
+
+function createClientPlugin(React, bundledCss, version) {
+  let mounted = false
+  const ownerToken = {}
+
+  return {
+    apply(ctx) {
+      try {
+        const start = () => {
+          if (mounted || typeof document === 'undefined') return
+          // Global single-instance owner guard: DSH Desktop can evaluate a client bundle
+          // twice across restarts/reloads; never allow two copies to fight over DOM/menus.
+          if (typeof window !== 'undefined') {
+            const prevOwner = window.__dshObsidianPrismOwner
+            if (prevOwner && prevOwner.token !== ownerToken) {
+              if (prevOwner.version === version && prevOwner.active) return
+              try {
+                if (typeof prevOwner.dispose === 'function') prevOwner.dispose()
+              } catch { /* ignore */ }
+            }
+          }
+          mounted = true
+
+          const store = createPrismStore()
+          syncHtmlAttributes(store.get())
+
+          let styleEl = document.getElementById(STYLE_ELEMENT_ID)
+          if (!styleEl) {
+            styleEl = document.createElement('style')
+            styleEl.id = STYLE_ELEMENT_ID
+            styleEl.setAttribute('data-version', version)
+            styleEl.textContent = bundledCss
+            ;(document.head || document.documentElement).appendChild(styleEl)
+          } else {
+            styleEl.textContent = bundledCss
+          }
+
+          const stopAura = mountAmbientAura()
+          const wallpaper = createWallpaperController(store)
+          const ripple = createMatrixRippleController(store)
+          const prismRim = createPrismRimController(store)
+          const smoothCaret = createSmoothCaretController(store)
+          const motion = createSpringChoreography(store)
+          const mascots = createPixelMascotsController(store, ctx)
+          const workbench = createWorkbenchEnhancer(store)
+          const stopModelPicker = attachModelPickerController(ctx, React, store)
+          const stopTelemetry = attachSessionTelemetryController(ctx, React, store)
+          const studio = createStudioPanel(store, { wallpaper, mascots })
+          const stopSettings = attachSettingsRows(ctx, React, store, studio)
+
+          const onGlobalKey = (ev) => {
+            const cfg = store.get()
+            if (matchCombo(ev, cfg.panelShortcut)) {
+              ev.preventDefault()
+              studio.toggle()
+            } else if (matchCombo(ev, cfg.toggleShortcut)) {
+              ev.preventDefault()
+              store.update({ enabled: !cfg.enabled })
+            }
+          }
+          document.addEventListener('keydown', onGlobalKey)
+
+          try {
+            window.__dshObsidianPrism = {
+              version,
+              getConfig: () => store.get(),
+              updateConfig: (patch) => store.update(patch),
+              openStudio: () => studio.open(),
+              closeStudio: () => studio.close(),
+              toggleStudio: () => studio.toggle(),
+              toggleTheme: () => store.update({ enabled: !store.get().enabled }),
+              spring: motion.spring,
+              springLinear: motion.springLinear,
+              sloshVial: (impulse = 1.6) => {
+                try {
+                  if (typeof window !== 'undefined' && typeof window.__dshPrismSlosh === 'function') {
+                    window.__dshPrismSlosh(impulse)
+                  }
+                } catch { /* ignore */ }
+              },
+            }
+          } catch {
+            // ignore window property errors
+          }
+
+          const dispose = () => {
+            document.removeEventListener('keydown', onGlobalKey)
+            try { stopSettings() } catch { /* ignore */ }
+            try { studio.dispose() } catch { /* ignore */ }
+            try { stopTelemetry() } catch { /* ignore */ }
+            try { stopModelPicker() } catch { /* ignore */ }
+            try { workbench.dispose() } catch { /* ignore */ }
+            try { mascots.dispose() } catch { /* ignore */ }
+            try { motion.dispose() } catch { /* ignore */ }
+            try { smoothCaret.dispose() } catch { /* ignore */ }
+            try { prismRim.dispose() } catch { /* ignore */ }
+            try { ripple.dispose() } catch { /* ignore */ }
+            try { wallpaper.dispose() } catch { /* ignore */ }
+            try { stopAura() } catch { /* ignore */ }
+            try {
+              const s = document.getElementById(STYLE_ELEMENT_ID)
+              if (s && s.parentNode) s.parentNode.removeChild(s)
+            } catch { /* ignore */ }
+            clearHtmlAttributes()
+            try {
+              if (typeof window !== 'undefined') {
+                if (window.__dshObsidianPrismOwner && window.__dshObsidianPrismOwner.token === ownerToken) {
+                  window.__dshObsidianPrismOwner.active = false
+                  delete window.__dshObsidianPrismOwner
+                }
+                delete window.__dshObsidianPrism
+                window.__dshPrismModelMenuOpen = false
+              }
+            } catch { /* ignore */ }
+            mounted = false
+          }
+
+          try {
+            if (typeof window !== 'undefined') {
+              window.__dshObsidianPrismOwner = { token: ownerToken, version, active: true, dispose }
+            }
+          } catch { /* ignore */ }
+
+          if (ctx && typeof ctx.effect === 'function') {
+            try {
+              ctx.effect(() => dispose, 'dsh-obsidian-prism: optical skin')
+            } catch {
+              // ignore
+            }
+          }
+        }
+
+        if (typeof document === 'undefined') return
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', start, { once: true })
+        } else {
+          start()
+        }
+      } catch (error) {
+        console.error('[dsh-obsidian-prism] apply failed; stock DSH UI left intact', error)
+      }
+    },
+  }
+}
+
+    return createClientPlugin(React, BUNDLED_CSS, VERSION)
+  },
+})

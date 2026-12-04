@@ -1,0 +1,76 @@
+{
+  "name": "dsh-obsidian-prism",
+  "version": "1.0.0-preview.7",
+  "description": "Prism Optical UI & Motion Suite for DeepSeek Harness (DSH) — community GPL-3.0 port inspired by Obsidian Prism with four optical themes, smoked glass surfaces, and live studio controls.",
+  "type": "module",
+  "main": "./index.js",
+  "icon": "./icon.svg",
+  "engines": {
+    "node": ">=20.0.0",
+    "dsh": ">=0.2.1-rc.5"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "src",
+    "scripts/build.mjs",
+    "cordis.patch.yml",
+    "skin.json",
+    "icon.svg",
+    "locale/*.json",
+    "docs/ROADMAP.md",
+    "README.md",
+    "README.en.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "NOTICE",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/*.test.mjs",
+    "verify": "npm run build && npm test"
+  },
+  "dsh": {
+    "engines": {
+      "dsh": ">=0.2.1-rc.5"
+    },
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-theme",
+        "@deepseek-ai/dsh-client-ui-primitives"
+      ]
+    }
+  },
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "dsh-plugin",
+    "cordis",
+    "theme",
+    "skin",
+    "optical-ui",
+    "obsidian-prism"
+  ],
+  "homepage": "https://github.com/Lumid0uce/dsh-obsidian-prism#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Lumid0uce/dsh-obsidian-prism.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Lumid0uce/dsh-obsidian-prism/issues"
+  },
+  "license": "GPL-3.0-only",
+  "author": "DSH Obsidian Prism Contributors"
+}

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="16" y1="12" x2="112" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1A1E29"/>
+      <stop offset="100%" stop-color="#090A0E"/>
+    </linearGradient>
+    <linearGradient id="facetL" x1="64" y1="22" x2="30" y2="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#DCEEFF" stop-opacity="0.95"/>
+      <stop offset="55%" stop-color="#669DF6" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#1E3A8A" stop-opacity="0.45"/>
+    </linearGradient>
+    <linearGradient id="facetR" x1="64" y1="22" x2="100" y2="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#C4B5FD" stop-opacity="0.88"/>
+      <stop offset="55%" stop-color="#9B72CB" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#D97757" stop-opacity="0.48"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="22" y1="98" x2="106" y2="98" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4285F4"/>
+      <stop offset="35%" stop-color="#9B72CB"/>
+      <stop offset="70%" stop-color="#EA4335"/>
+      <stop offset="100%" stop-color="#FBBC04"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="112" height="112" rx="26" fill="url(#bg)" stroke="rgba(218,228,255,0.22)" stroke-width="2"/>
+  <polygon points="64,22 28,94 64,82" fill="url(#facetL)"/>
+  <polygon points="64,22 100,94 64,82" fill="url(#facetR)"/>
+  <polygon points="28,94 64,82 100,94 64,104" fill="#13161E" fill-opacity="0.85" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+  <path d="M24 98 H104" stroke="url(#beam)" stroke-width="3.5" stroke-linecap="round" opacity="0.92"/>
+  <polygon points="64,22 100,94 64,104 28,94" stroke="rgba(255,255,255,0.34)" stroke-width="1.8" stroke-linejoin="round"/>
+</svg>
