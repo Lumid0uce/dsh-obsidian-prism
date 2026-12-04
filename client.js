@@ -1,11 +1,11 @@
 /**
- * dsh-obsidian-prism v1.0.0-preview.7 — Built Browser Entry (do not edit directly; run `npm run build`)
+ * dsh-obsidian-prism v1.0.0-preview.8 — Built Browser Entry (do not edit directly; run `npm run build`)
  * Community DeepSeek Harness (DSH) port inspired by Obsidian Prism (RMvdesi/obsidian-prism).
  * License: GPL-3.0-only — see LICENSE, NOTICE, and THIRD_PARTY_NOTICES.md.
  */
 
 const MODULE_ID = "dsh-obsidian-prism"
-const VERSION = "1.0.0-preview.7"
+const VERSION = "1.0.0-preview.8"
 
 window.__ModuleLoader__.load({
   id: MODULE_ID,
@@ -1496,8 +1496,12 @@ function createPrismRimController(store) {
       ctx.restore()
     }
 
-    if (idleTimer) clearTimeout(idleTimer)
-    idleTimer = setTimeout(clearOverlay, 600)
+    // Static canvas while pointer stays still costs 0fps/0 CPU — keep the proximity rim
+    // cleanly visible until pointer moves away, leaves the window, or the window blurs.
+    if (idleTimer) {
+      clearTimeout(idleTimer)
+      idleTimer = 0
+    }
   }
 
   const scheduleDraw = () => {
@@ -1510,9 +1514,9 @@ function createPrismRimController(store) {
     boxesCache = []
   }
 
-  const invalidateAndClear = () => {
+  const onScrollOrLayout = () => {
     invalidateCache()
-    clearOverlay()
+    if (ptrX >= -1000 && !blurred && !document.hidden) scheduleDraw()
   }
 
   const onPointerMove = (ev) => {
@@ -1534,20 +1538,18 @@ function createPrismRimController(store) {
     clearOverlay()
   }
 
-  const onResize = () => { syncSize(); invalidateCache() }
+  const onResize = () => { syncSize(); onScrollOrLayout() }
   const onBlur = () => { blurred = true; clearOverlay() }
   const onFocus = () => { blurred = false }
   const onVis = () => { if (document.hidden) clearOverlay() }
 
   document.addEventListener('pointermove', onPointerMove, { passive: true })
-  document.addEventListener('pointerdown', invalidateAndClear, { passive: true })
   document.addEventListener('pointerleave', onPointerLeave, { passive: true })
   document.addEventListener('pointercancel', onPointerLeave, { passive: true })
   if (document.documentElement) {
     document.documentElement.addEventListener('mouseleave', onPointerLeave, { passive: true })
   }
-  document.addEventListener('keydown', invalidateAndClear, { passive: true })
-  window.addEventListener('scroll', invalidateAndClear, { capture: true, passive: true })
+  window.addEventListener('scroll', onScrollOrLayout, { capture: true, passive: true })
   window.addEventListener('resize', onResize, { passive: true })
   window.addEventListener('blur', onBlur)
   window.addEventListener('focus', onFocus)
@@ -1566,14 +1568,12 @@ function createPrismRimController(store) {
       rafId = 0
       clearOverlay()
       document.removeEventListener('pointermove', onPointerMove)
-      document.removeEventListener('pointerdown', invalidateAndClear)
       document.removeEventListener('pointerleave', onPointerLeave)
       document.removeEventListener('pointercancel', onPointerLeave)
       if (document.documentElement) {
         document.documentElement.removeEventListener('mouseleave', onPointerLeave)
       }
-      document.removeEventListener('keydown', invalidateAndClear)
-      window.removeEventListener('scroll', invalidateAndClear, true)
+      window.removeEventListener('scroll', onScrollOrLayout, true)
       window.removeEventListener('resize', onResize)
       window.removeEventListener('blur', onBlur)
       window.removeEventListener('focus', onFocus)

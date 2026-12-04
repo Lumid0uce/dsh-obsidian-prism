@@ -2,6 +2,13 @@
 
 All notable changes to `dsh-obsidian-prism` will be documented in this file.
 
+## [1.0.0-preview.8] - 2026-12-04 (Persistent Proximity Prism Rim on Click & Typing)
+
+### Fixed
+- **Prism Rim no longer vanishes when clicking into or typing inside the composer** (`src/client/features/prism-rim.js`):
+  - Removed legacy `pointerdown`, `keydown`, and 600ms auto-clear timers that wiped the composer's iridescent rim as soon as the user clicked the input box or rested the pointer nearby (left over from when ephemeral menus were drawn on the overlay).
+  - Now matches upstream Obsidian Prism behavior: stays steadily lit at `0fps` CPU cost while the cursor remains within proximity of the composer, refreshes position smoothly on scroll/resize, and clears cleanly when the pointer moves away, leaves the window, loses focus, or opens the model picker menu.
+
 ## [1.0.0-preview.7] - 2026-12-04 (Two-Stage Model Brand Detection for Relay/Proxy Providers)
 
 ### Fixed
