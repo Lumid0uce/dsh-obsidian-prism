@@ -10,6 +10,7 @@
 
 const CARET_ID = 'dsh-prism-caret'
 const CARET_HOST_ATTR = 'data-dsh-prism-caret-active'
+const SC_BLOCK_RE = /^(P|DIV|BLOCKQUOTE|UL|OL|LI|PRE|H[1-6])$/i
 const MIRROR_STYLES = [
   'boxSizing', 'width', 'overflowX', 'overflowY', 'borderTopWidth', 'borderRightWidth',
   'borderBottomWidth', 'borderLeftWidth', 'paddingTop', 'paddingRight', 'paddingBottom',
@@ -17,6 +18,161 @@ const MIRROR_STYLES = [
   'lineHeight', 'fontFamily', 'textAlign', 'textTransform', 'textIndent', 'letterSpacing',
   'wordSpacing', 'tabSize', 'whiteSpace', 'wordWrap', 'overflowWrap',
 ]
+
+function scIsValidRect(r) {
+  return Boolean(r && r.height > 0 && (r.left > 0 || r.top > 0 || r.right > 0))
+}
+
+function scIsBr(node) {
+  return Boolean(node && node.nodeType === 1 && String(node.nodeName || node.tagName || '').toUpperCase() === 'BR')
+}
+
+function scGetRect(node) {
+  if (!node || typeof node.getBoundingClientRect !== 'function') return null
+  try {
+    return node.getBoundingClientRect()
+  } catch {
+    return null
+  }
+}
+
+function scBlockLeft(container, ed, edRect, getStyleFn) {
+  let cur = container && container.nodeType === 1 ? container : container?.parentElement || container?.parentNode
+  while (cur && cur !== ed && cur.nodeType === 1) {
+    if (SC_BLOCK_RE.test(cur.nodeName || cur.tagName || '')) {
+      const br = scGetRect(cur)
+      if (br && (br.left > 0 || br.top > 0)) {
+        const bcs = getStyleFn ? getStyleFn(cur) : null
+        return br.left + (parseFloat(bcs?.paddingLeft) || 0)
+      }
+      break
+    }
+    cur = cur.parentElement || cur.parentNode
+  }
+  const ecs = getStyleFn ? getStyleFn(ed) : null
+  return (edRect ? edRect.left : 0) + (parseFloat(ecs?.paddingLeft) || 8)
+}
+
+/**
+ * Resolves exact viewport caret box for a `contenteditable` / Lexical editor,
+ * including `Shift+Enter` soft `<br>` breaks, trailing sentinel `<br>` pairs,
+ * empty new paragraphs (`<p><br></p>`), and `\n`-terminated text nodes.
+ * Exported for deterministic headless unit tests.
+ */
+export function resolveContentEditableCaretBox(ed, sel, getStyleFn) {
+  if (!ed || !sel || sel.rangeCount === 0 || !sel.isCollapsed) return null
+  if (typeof ed.contains === 'function' && !ed.contains(sel.anchorNode)) return null
+  const rawRange = sel.getRangeAt(0)
+  if (!rawRange) return null
+  const range = typeof rawRange.cloneRange === 'function' ? rawRange.cloneRange() : rawRange
+  if (typeof range.collapse === 'function') range.collapse(true)
+
+  const edRect = scGetRect(ed) || { left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0 }
+  const cs = getStyleFn ? getStyleFn(ed) : null
+  const fs = parseFloat(cs?.fontSize) || 14
+  const lineHeight = parseFloat(cs?.lineHeight) || Math.round(fs * 1.45)
+  const defaultH = Math.max(15, Math.min(24, Math.round(fs * 1.28)))
+
+  const rects = typeof range.getClientRects === 'function' ? range.getClientRects() : null
+  const r0 = rects && rects.length ? rects[rects.length - 1] : scGetRect(range)
+
+  const sc = range.startContainer || sel.anchorNode
+  const so = typeof range.startOffset === 'number' ? range.startOffset : (sel.anchorOffset || 0)
+  const scIsEl = Boolean(sc && sc.nodeType === 1)
+  const scn = scIsEl && sc.childNodes ? sc.childNodes : null
+
+  const clampBox = (left, top, rawH) => {
+    const h = Math.max(15, Math.min(24, Math.round(rawH || defaultH)))
+    if (edRect.height > 0 && (top < edRect.top - 6 || top + h > edRect.bottom + 12)) return null
+    return { left, top, height: h }
+  }
+
+  // 1. Shift+Enter / Lexical `<br>` line-break handling (must run BEFORE trusting Chromium's
+  //    `range.getClientRects()`, which frequently stays stuck on the previous line's `<br>`!)
+  if (scIsEl && scn) {
+    const prevChild = so > 0 ? scn[so - 1] : null
+    const nextChild = so < scn.length ? scn[so] : null
+
+    // Case 1a: Caret sits immediately after a `<br>` (e.g. `<p>text<br><br></p>` at offset 2,
+    // or `<p>text<br></p>` at offset 2 after pressing Shift+Enter).
+    if (scIsBr(prevChild)) {
+      const prevBrRect = scGetRect(prevChild)
+      // If a trailing sentinel `<br>` sits at `scn[so]` on the new line, use its exact rect!
+      if (scIsBr(nextChild)) {
+        const nextBrRect = scGetRect(nextChild)
+        if (scIsValidRect(nextBrRect) && (!scIsValidRect(prevBrRect) || nextBrRect.top > prevBrRect.top + 2)) {
+          return clampBox(nextBrRect.left, nextBrRect.top, nextBrRect.height)
+        }
+      }
+      // If `r0` already moved strictly below `prevBrRect`, trust `r0`.
+      if (scIsValidRect(r0) && scIsValidRect(prevBrRect) && r0.top > prevBrRect.top + 2) {
+        return clampBox(r0.left, r0.top, r0.height)
+      }
+      // Otherwise compute the new line cleanly below `prevBrRect` (unless sole empty-block `<br>`).
+      if (scIsValidRect(prevBrRect)) {
+        const isSoleEmptyBr = scn.length === 1
+          || (typeof prevChild.hasAttribute === 'function' && prevChild.hasAttribute('data-lexical-managed-linebreak') && scn.length === 1)
+        const left = scBlockLeft(sc, ed, edRect, getStyleFn)
+        const step = Math.max(prevBrRect.height || 0, lineHeight)
+        const top = isSoleEmptyBr ? prevBrRect.top : prevBrRect.top + step
+        return clampBox(left, top, prevBrRect.height || defaultH)
+      }
+    }
+
+    // Case 1b: Caret sits right before a `<br>` (e.g. empty paragraph `<p><br></p>` at offset 0)
+    // and Chromium returned an empty/zero range rect.
+    if (!scIsValidRect(r0) && scIsBr(nextChild)) {
+      const nextBrRect = scGetRect(nextChild)
+      if (scIsValidRect(nextBrRect)) {
+        return clampBox(nextBrRect.left, nextBrRect.top, nextBrRect.height)
+      }
+    }
+  }
+
+  // 2. Text node ending with `\n` (`pre-wrap` soft break where Chromium reports line 1 rect)
+  if (sc && sc.nodeType === 3 && so > 0 && typeof sc.data === 'string' && sc.data.charCodeAt(so - 1) === 10) {
+    if (scIsValidRect(r0)) {
+      let stuckOnPrevLine = true
+      if (so >= 2 && typeof ed.ownerDocument?.createRange === 'function') {
+        try {
+          const probe = ed.ownerDocument.createRange()
+          probe.setStart(sc, so - 2)
+          probe.setEnd(sc, so - 1)
+          const pr = scGetRect(probe)
+          if (scIsValidRect(pr) && r0.top > pr.top + 2) stuckOnPrevLine = false
+        } catch { /* ignore */ }
+      }
+      if (stuckOnPrevLine) {
+        const left = scBlockLeft(sc, ed, edRect, getStyleFn)
+        const step = Math.max(r0.height || 0, lineHeight)
+        return clampBox(left, r0.top + step, r0.height || defaultH)
+      }
+    }
+  }
+
+  // 3. Standard valid collapsed range rect
+  if (scIsValidRect(r0)) {
+    return clampBox(r0.left, r0.top, r0.height)
+  }
+
+  // 4. Empty block / paragraph fallback (uses actual block `sc` rect instead of jumping to Line 1!)
+  if (scIsEl && sc !== ed) {
+    const sr = scGetRect(sc)
+    if (sr && (sr.left > 0 || sr.top > 0)) {
+      const scs = getStyleFn ? getStyleFn(sc) : null
+      const padL = parseFloat(scs?.paddingLeft) || 0
+      const padT = parseFloat(scs?.paddingTop) || 0
+      return clampBox(sr.left + padL, sr.top + padT, Math.min(defaultH, sr.height || defaultH))
+    }
+  }
+
+  // 5. Completely empty editor fallback
+  return {
+    left: edRect.left + (parseFloat(cs?.paddingLeft) || 8),
+    top: edRect.top + (parseFloat(cs?.paddingTop) || 8),
+    height: defaultH,
+  }
+}
 
 export function createSmoothCaretController(store) {
   if (typeof document === 'undefined' || !document.body) {
@@ -26,7 +182,9 @@ export function createSmoothCaretController(store) {
   let caretEl = null
   let mirrorEl = null
   let activeEditor = null
+  let editorRo = null
   let rafId = 0
+  let followUpFrames = 0
   let blinkTimer = 0
   let destroyed = false
   let pendingTyping = false
@@ -79,7 +237,28 @@ export function createSmoothCaretController(store) {
     return mirrorEl
   }
 
+  const detachResizeObserver = () => {
+    if (editorRo) {
+      try { editorRo.disconnect() } catch { /* ignore */ }
+      editorRo = null
+    }
+  }
+
+  const watchEditorResize = (ed) => {
+    detachResizeObserver()
+    if (!ed || typeof ResizeObserver !== 'function') return
+    try {
+      editorRo = new ResizeObserver(() => {
+        if (!destroyed && activeEditor === ed) schedule(false)
+      })
+      editorRo.observe(ed)
+    } catch {
+      editorRo = null
+    }
+  }
+
   const releaseActiveEditor = () => {
+    detachResizeObserver()
     if (activeEditor) {
       try { activeEditor.removeAttribute(CARET_HOST_ATTR) } catch { /* ignore */ }
       activeEditor = null
@@ -108,7 +287,8 @@ export function createSmoothCaretController(store) {
     const before = ta.value.slice(0, pos)
     mirror.appendChild(document.createTextNode(before))
     const marker = document.createElement('span')
-    marker.textContent = '\u200b'
+    // Non-empty glyph inside hidden mirror guarantees exact line-box offset after trailing `\n`
+    marker.textContent = '|'
     mirror.appendChild(marker)
 
     const fontSize = parseFloat(cs.fontSize) || 14
@@ -116,42 +296,25 @@ export function createSmoothCaretController(store) {
     const left = rect.left + marker.offsetLeft - ta.scrollLeft + (parseFloat(cs.borderLeftWidth) || 0)
     const top = rect.top + marker.offsetTop - ta.scrollTop + (parseFloat(cs.borderTopWidth) || 0)
 
-    if (top < rect.top - 4 || top + caretH > rect.bottom + 6) return null
+    if (top < rect.top - 6 || top + caretH > rect.bottom + 12) return null
     return { left, top, height: caretH }
   }
 
   const measureContentEditableCaret = (ed) => {
     const sel = window.getSelection ? window.getSelection() : null
-    if (!sel || sel.rangeCount === 0 || !sel.isCollapsed) return null
-    if (!ed.contains(sel.anchorNode)) return null
-    const range = sel.getRangeAt(0).cloneRange()
-    range.collapse(true)
-    const rects = range.getClientRects()
-    const r = rects && rects.length ? rects[rects.length - 1] : range.getBoundingClientRect()
-    const edRect = ed.getBoundingClientRect()
-    if (!r || (r.left === 0 && r.top === 0 && r.height === 0)) {
-      const cs = getComputedStyle(ed)
-      const fs = parseFloat(cs.fontSize) || 14
-      const h = Math.max(15, Math.min(24, Math.round(fs * 1.28)))
-      return {
-        left: edRect.left + (parseFloat(cs.paddingLeft) || 8),
-        top: edRect.top + (parseFloat(cs.paddingTop) || 8),
-        height: h,
-      }
-    }
-    const h = Math.max(15, Math.min(24, Math.round(r.height || 18)))
-    if (r.top < edRect.top - 4 || r.top + h > edRect.bottom + 6) return null
-    return { left: r.left, top: r.top, height: h }
+    return resolveContentEditableCaretBox(ed, sel, typeof getComputedStyle === 'function' ? getComputedStyle : null)
   }
 
   const syncNow = () => {
     rafId = 0
     if (destroyed || !isEnabled()) {
+      followUpFrames = 0
       releaseActiveEditor()
       return
     }
     const focused = document.activeElement
     if (!isSupportedEditor(focused)) {
+      followUpFrames = 0
       releaseActiveEditor()
       return
     }
@@ -165,11 +328,14 @@ export function createSmoothCaretController(store) {
       return
     }
 
-    if (activeEditor && activeEditor !== focused) {
-      try { activeEditor.removeAttribute(CARET_HOST_ATTR) } catch { /* ignore */ }
+    if (activeEditor !== focused) {
+      if (activeEditor) {
+        try { activeEditor.removeAttribute(CARET_HOST_ATTR) } catch { /* ignore */ }
+      }
+      activeEditor = focused
+      activeEditor.setAttribute(CARET_HOST_ATTR, '1')
+      watchEditorResize(focused)
     }
-    activeEditor = focused
-    activeEditor.setAttribute(CARET_HOST_ATTR, '1')
 
     const node = ensureCaret()
     node.style.transform = `translate3d(${Math.round(box.left)}px, ${Math.round(box.top)}px, 0)`
@@ -184,21 +350,34 @@ export function createSmoothCaretController(store) {
         if (caretEl) caretEl.setAttribute('data-typing', '0')
       }, 480)
     }
+
+    // Lexical commits Shift+Enter `<br>` + upward composer resize asynchronously across 1-2 frames
+    if (followUpFrames > 0) {
+      followUpFrames -= 1
+      if (typeof requestAnimationFrame === 'function') {
+        rafId = requestAnimationFrame(syncNow)
+      }
+    }
   }
 
-  const schedule = (typing = false) => {
+  const schedule = (typing = false, extraFrames = 0) => {
     if (destroyed) return
     if (typing) pendingTyping = true
+    if (extraFrames > followUpFrames) followUpFrames = extraFrames
     if (!rafId && typeof requestAnimationFrame === 'function') {
       rafId = requestAnimationFrame(syncNow)
     }
   }
 
-  const onInput = () => schedule(true)
-  const onKey = () => schedule(true)
+  const onInput = () => schedule(true, 1)
+  const onBeforeInput = () => schedule(true, 1)
+  const onKey = (ev) => {
+    const isLineBreakKey = ev && (ev.key === 'Enter' || ev.key === 'Backspace' || ev.key === 'Delete')
+    schedule(true, isLineBreakKey ? 2 : 0)
+  }
   const onSelection = () => {
     if (typeof window !== 'undefined' && window.__dshPrismModelMenuOpen) return
-    schedule(false)
+    schedule(false, 0)
   }
   const onFocusOut = () => {
     setTimeout(() => {
@@ -206,6 +385,7 @@ export function createSmoothCaretController(store) {
     }, 0)
   }
 
+  document.addEventListener('beforeinput', onBeforeInput, true)
   document.addEventListener('input', onInput, true)
   document.addEventListener('keydown', onKey, true)
   document.addEventListener('keyup', onSelection, true)
@@ -218,18 +398,20 @@ export function createSmoothCaretController(store) {
 
   const unsub = store.subscribe(() => {
     if (!isEnabled()) releaseActiveEditor()
-    else schedule(false)
+    else schedule(false, 0)
   })
 
   return {
     dispose() {
       destroyed = true
       unsub()
+      followUpFrames = 0
       if (rafId && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId)
       if (blinkTimer) clearTimeout(blinkTimer)
       rafId = 0
       blinkTimer = 0
       releaseActiveEditor()
+      document.removeEventListener('beforeinput', onBeforeInput, true)
       document.removeEventListener('input', onInput, true)
       document.removeEventListener('keydown', onKey, true)
       document.removeEventListener('keyup', onSelection, true)

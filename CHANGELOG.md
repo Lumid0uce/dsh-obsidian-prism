@@ -2,6 +2,15 @@
 
 All notable changes to `dsh-obsidian-prism` will be documented in this file.
 
+## [1.0.0-preview.10] - 2026-12-05 (Smooth Caret `Shift+Enter` Newline Tracking)
+
+### Fixed
+- **Fixed smooth typing caret failing to drop to the new line after pressing `Shift+Enter`** (`src/client/features/smooth-caret.js`):
+  - Added `resolveContentEditableCaretBox()` handling all Chromium + Lexical newline quirks: `<br>` + trailing sentinel `<br>` pairs where `Range.getClientRects()` stays stuck on line 1, single trailing `<br>` soft breaks, empty subsequent paragraphs (`<p><br></p>`), and `\n`-terminated `pre-wrap` text nodes.
+  - Added `ResizeObserver` on the active composer, `beforeinput` tracking, and a 2-frame follow-up sync on `Enter`/`Backspace`/`Delete` so upward composer growth and async Lexical `<br>` commits are tracked smoothly without lag.
+  - Replaced invisible `\u200b` mirror marker with `|` in `<textarea>` measurement so trailing newlines never collapse line height.
+  - Added headless regression unit tests in `test/phase2-motion.test.mjs`.
+
 ## [1.0.0-preview.9] - 2026-12-05 (Provider Bar Horizontal Progress Scrollbar & Mouse-Wheel Scroll)
 
 ### Added
