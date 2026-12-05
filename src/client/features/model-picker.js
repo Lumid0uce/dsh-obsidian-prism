@@ -590,8 +590,8 @@ export function createSessionModelPickerBridge({
       if (!tr || !mr || tr.top <= 0) return
       const margin = 12
       const gap = 8
-      const availAbove = Math.max(180, Math.floor(tr.top - margin - gap))
-      const cappedMax = Math.min(480, availAbove)
+      const availAbove = Math.max(220, Math.floor(tr.top - margin - gap))
+      const cappedMax = Math.min(600, availAbove)
       menu.style.maxHeight = `${cappedMax}px`
       const actualHeight = Math.min(menu.offsetHeight || mr.height || cappedMax, cappedMax)
       if (mr.bottom > tr.top - gap || mr.top + actualHeight > tr.top - gap) {

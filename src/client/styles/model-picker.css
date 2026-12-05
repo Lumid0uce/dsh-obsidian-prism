@@ -27,8 +27,7 @@ html[data-dsh-prism="on"][data-dsh-prism-model-picker="1"] [role="menu"][data-op
     0 2px 10px -2px rgba(0, 0, 0, 0.45) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  overflow-x: hidden !important;
-  overflow-y: auto !important;
+  overflow: hidden !important;
   box-sizing: border-box !important;
 }
 
@@ -60,13 +59,16 @@ html[data-dsh-prism="on"][data-dsh-prism-model-picker="1"] [role="menu"][data-op
   display: flex;
   flex-direction: column;
   gap: 6px;
-  flex-shrink: 0;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
   font-family: var(--op-font-sans, inherit);
   color: var(--op-ink-1, var(--dsw-alias-label-primary));
   user-select: none;
 }
 
 .op-mp-section-title {
+  flex-shrink: 0;
   padding: 2px 8px 0;
   font-size: 11px;
   font-weight: 500;
@@ -76,6 +78,7 @@ html[data-dsh-prism="on"][data-dsh-prism-model-picker="1"] [role="menu"][data-op
 
 /* Obsidian Prism recessed search bar (matches .agy-fastpick / slash-command-menu) */
 .op-mp-search {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   gap: 7px;
@@ -203,8 +206,9 @@ body:not([data-ds-dark-theme]) .op-mp-search-clear:hover {
   border-color: rgba(156, 192, 255, 0.34);
 }
 
-/* Compact horizontal provider filter pills with slim progress scrollbar & edge fade cues */
+/* Compact horizontal provider filter pills with sleek 4px webkit progress bar (no Windows arrow buttons) */
 .op-mp-providers {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   gap: 4px;
@@ -212,36 +216,36 @@ body:not([data-ds-dark-theme]) .op-mp-search-clear:hover {
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-x: contain;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(176, 200, 255, 0.34) rgba(255, 255, 255, 0.05);
 }
 
 .op-mp-providers::-webkit-scrollbar {
   height: 4px;
 }
 
+.op-mp-providers::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
 .op-mp-providers::-webkit-scrollbar-track {
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.06);
   border-radius: 999px;
 }
 
 .op-mp-providers::-webkit-scrollbar-thumb {
-  background-color: rgba(176, 200, 255, 0.32);
+  background-color: rgba(176, 200, 255, 0.34);
   border-radius: 999px;
   transition: background-color 140ms ease;
 }
 
 .op-mp-providers:hover::-webkit-scrollbar-thumb {
-  background-color: rgba(176, 206, 255, 0.54);
+  background-color: rgba(176, 206, 255, 0.56);
 }
 
 .op-mp-providers::-webkit-scrollbar-thumb:hover,
 .op-mp-providers::-webkit-scrollbar-thumb:active {
-  background-color: rgba(156, 192, 255, 0.78);
-}
-
-body:not([data-ds-dark-theme]) .op-mp-providers {
-  scrollbar-color: rgba(15, 23, 42, 0.24) rgba(15, 23, 42, 0.06);
+  background-color: rgba(156, 192, 255, 0.80);
 }
 
 body:not([data-ds-dark-theme]) .op-mp-providers::-webkit-scrollbar-track {
@@ -313,9 +317,35 @@ body:not([data-ds-dark-theme]) .op-mp-provider-pill[data-active="1"] {
   display: flex;
   flex-direction: column;
   gap: 3px;
-  max-height: min(236px, 38vh);
+  flex: 1 1 auto;
+  min-height: 96px;
+  max-height: min(300px, 44vh);
   overflow-y: auto;
+  overscroll-behavior-y: contain;
   padding: 2px 2px 4px;
+}
+
+.op-mp-list::-webkit-scrollbar {
+  width: 5px;
+}
+
+.op-mp-list::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.op-mp-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.op-mp-list::-webkit-scrollbar-thumb {
+  background-color: rgba(176, 200, 255, 0.26);
+  border-radius: 999px;
+}
+
+.op-mp-list:hover::-webkit-scrollbar-thumb {
+  background-color: rgba(176, 206, 255, 0.46);
 }
 
 .op-mp-provider-tag {
@@ -491,6 +521,7 @@ html[data-dsh-prism="on"][data-dsh-prism-accent="mono"] .op-mp-glyph {
 
 /* Hairline gradient separator */
 .op-mp-divider {
+  flex-shrink: 0;
   height: 1px;
   margin: 4px 6px;
   border: 0;
@@ -509,6 +540,7 @@ body:not([data-ds-dark-theme]) .op-mp-divider {
  * Built-in GPU-Composited Reasoning Effort Slider (120fps zero-layout drag)
  * ========================================================================== */
 .op-mp-effort {
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
   gap: 8px;

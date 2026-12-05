@@ -2,6 +2,13 @@
 
 All notable changes to `dsh-obsidian-prism` will be documented in this file.
 
+## [1.0.0-preview.11] - 2026-12-05 (Zero Outer Menu Scrollbar & Sleek Arrowless Provider Bar)
+
+### Fixed
+- **Eliminated redundant outer vertical scrollbar on the model popover** (`src/client/styles/model-picker.css`, `src/client/features/model-picker.js`):
+  - Switched outer `[role="menu"][data-op-mp-enhanced="1"]` to `overflow: hidden !important`, raised upward viewport cap from `480px` to `600px`, and made `.op-mp-root` (`flex: 1 1 auto; min-height: 0`) delegate vertical scrolling strictly to `.op-mp-list` so header, search, provider pills, effort slider, and trailing DSH toggle rows (e.g. Agent Team Collaboration) always display in full without clipping or nested scrollbars.
+  - Removed `scrollbar-width: thin` from `.op-mp-providers` (which overrode `::-webkit-scrollbar` on Chromium 121+ and drew native Windows `◀ ▶` arrow buttons) so both `.op-mp-providers` (`4px` horizontal pill) and `.op-mp-list` (`5px` vertical pill) render clean arrowless Obsidian Prism scrollbars.
+
 ## [1.0.0-preview.10] - 2026-12-05 (Smooth Caret `Shift+Enter` Newline Tracking)
 
 ### Fixed
