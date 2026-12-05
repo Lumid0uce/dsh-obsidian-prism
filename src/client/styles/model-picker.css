@@ -5,8 +5,10 @@
  * Strictly scoped under `html[data-dsh-prism="on"]`, zero `:has()`.
  * ========================================================================== */
 
-/* Enhanced DSH model popover container — strictly bounded, zero backdrop-blur drag stall */
-html[data-dsh-prism="on"][data-dsh-prism-model-picker="1"] [role="menu"][data-op-mp-enhanced="1"] {
+/* Enhanced DSH model popover container — covers BOTH `role="menu"` (model selected)
+   and `role="group"` (no model selected yet, DSH opens `pane="model"` directly) */
+html[data-dsh-prism="on"][data-dsh-prism-model-picker="1"] [role="menu"][data-op-mp-enhanced="1"],
+html[data-dsh-prism="on"][data-dsh-prism-model-picker="1"] [role="group"][data-op-mp-enhanced="1"] {
   --dsw-menu-backdrop-filter: none !important;
   display: flex !important;
   flex-direction: column !important;
@@ -33,13 +35,15 @@ html[data-dsh-prism="on"][data-dsh-prism-model-picker="1"] [role="menu"][data-op
 
 /* CRITICAL (DSH MenuSurface): hide DSH's inner `_material` div (`blur(40px) saturate(150%)`)
    so Chromium never runs a full-menu 40px Gaussian backdrop readback during 120fps slider drag! */
-html[data-dsh-prism="on"][data-dsh-prism-model-picker="1"] [role="menu"][data-op-mp-enhanced="1"] > div[aria-hidden="true"] {
+html[data-dsh-prism="on"][data-dsh-prism-model-picker="1"] [role="menu"][data-op-mp-enhanced="1"] > div[aria-hidden="true"],
+html[data-dsh-prism="on"][data-dsh-prism-model-picker="1"] [role="group"][data-op-mp-enhanced="1"] > div[aria-hidden="true"] {
   display: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
 
-html[data-dsh-prism="on"][data-dsh-prism-model-picker="1"] body:not([data-ds-dark-theme]) [role="menu"][data-op-mp-enhanced="1"] {
+html[data-dsh-prism="on"][data-dsh-prism-model-picker="1"] body:not([data-ds-dark-theme]) [role="menu"][data-op-mp-enhanced="1"],
+html[data-dsh-prism="on"][data-dsh-prism-model-picker="1"] body:not([data-ds-dark-theme]) [role="group"][data-op-mp-enhanced="1"] {
   background-color: var(--op-popover, rgba(252, 253, 255, 0.985)) !important;
   border-color: var(--op-line-2, rgba(15, 23, 42, 0.12)) !important;
   box-shadow:
@@ -49,7 +53,8 @@ html[data-dsh-prism="on"][data-dsh-prism-model-picker="1"] body:not([data-ds-dar
 }
 
 /* Keep remaining official sibling rows (e.g. dsh-codex-effort-slider or team toggle) neatly aligned */
-html[data-dsh-prism="on"][data-dsh-prism-model-picker="1"] [role="menu"][data-op-mp-enhanced="1"] > button[role="menuitem"]:not([data-op-mp-hidden="1"]) {
+html[data-dsh-prism="on"][data-dsh-prism-model-picker="1"] [role="menu"][data-op-mp-enhanced="1"] > button[role="menuitem"]:not([data-op-mp-hidden="1"]),
+html[data-dsh-prism="on"][data-dsh-prism-model-picker="1"] [role="group"][data-op-mp-enhanced="1"] > button[role="menuitem"]:not([data-op-mp-hidden="1"]) {
   flex-shrink: 0;
   border-radius: 9px !important;
   margin-top: 2px;

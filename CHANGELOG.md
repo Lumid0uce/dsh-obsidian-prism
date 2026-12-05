@@ -2,6 +2,14 @@
 
 All notable changes to `dsh-obsidian-prism` will be documented in this file.
 
+## [1.0.0-preview.12] - 2026-12-06 (Unified Model Picker When No Model Is Selected Yet)
+
+### Fixed
+- **Unified the model picker when no model is selected yet** (`src/client/features/model-picker.js`, `src/client/styles/model-picker.css`):
+  - When `snapshot.current` is `null` (e.g. a fresh/unconfigured session), DSH skips the 2-row `role="menu"` root pane and opens `pane="model"` directly with `role="group"` containing native search & `menuitemradio` rows. Previously our bridge only matched `role="menu"` with `button[role="menuitem"]`, causing the menu to fall back to DSH's raw unstyled list before a model was chosen.
+  - Now recognizes and styles both `role="menu"` and `role="group"` model panes identically, hides & losslessly restores native `pane="model"` children, avoids falsely pre-selecting the first model before the user picks one, and reveals the matching brand effort slider immediately upon selection.
+  - Added full unit test coverage in `test/model-picker.test.mjs`.
+
 ## [1.0.0-preview.11] - 2026-12-05 (Zero Outer Menu Scrollbar & Sleek Arrowless Provider Bar)
 
 ### Fixed

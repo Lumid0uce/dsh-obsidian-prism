@@ -633,7 +633,7 @@ export function createSessionModelPickerBridge({
     if (cur) {
       return flat.find((m) => m.providerId === cur.provider && m.modelId === cur.model) || null
     }
-    return flat[0] || null
+    return null
   }
 
   const resolveActiveEffort = (modelEntry, snapshot) => {
@@ -775,8 +775,37 @@ export function createSessionModelPickerBridge({
     return flat
   }
 
+  const hideNativeEl = (el) => {
+    if (!el || el === panelRoot) return
+    if (el.getAttribute && el.getAttribute('data-op-mp-hidden') === '1') return
+    hiddenRows.push({ el, prevDisplay: el.style ? el.style.display || '' : '' })
+    if (el.setAttribute) el.setAttribute('data-op-mp-hidden', '1')
+    if (el.style) el.style.display = 'none'
+  }
+
+  const isDirectModelListPane = (menu) => {
+    if (!menu || typeof menu.getAttribute !== 'function') return false
+    if (menu.getAttribute('role') !== 'group') return false
+    if (typeof menu.querySelectorAll !== 'function') return false
+    if (menu.querySelectorAll('button[role="menuitemradio"]').length > 0) return true
+    if (menu.querySelectorAll('input[role="searchbox"]').length > 0) return true
+    return false
+  }
+
   const hideNativeMenuRows = (menu, useExternalSlider) => {
     if (!menu || typeof menu.querySelectorAll !== 'function') return
+    if (menu.getAttribute && menu.getAttribute('role') === 'group') {
+      // Direct `pane="model"` (when no model is selected yet): hide native search & model groups
+      // so the exact same unified Obsidian Prism panel renders consistently!
+      const kids = menu.children || []
+      for (let i = 0; i < kids.length; i += 1) {
+        const kid = kids[i]
+        if (kid === panelRoot) continue
+        if (kid.getAttribute && kid.getAttribute('aria-hidden') === 'true') continue
+        hideNativeEl(kid)
+      }
+      return
+    }
     const menuItems = menu.querySelectorAll('button[role="menuitem"]')
     for (let i = 0; i < menuItems.length; i += 1) {
       const row = menuItems[i]
@@ -784,11 +813,7 @@ export function createSessionModelPickerBridge({
       const lbl = firstSpanText(row)
       const shouldHide = isKnownLabel(lbl, MODEL_ROW_LABELS)
         || (!useExternalSlider && isKnownLabel(lbl, EFFORT_ROW_LABELS))
-      if (shouldHide && row.getAttribute('data-op-mp-hidden') !== '1') {
-        hiddenRows.push({ el: row, prevDisplay: row.style ? row.style.display || '' : '' })
-        row.setAttribute('data-op-mp-hidden', '1')
-        if (row.style) row.style.display = 'none'
-      }
+      if (shouldHide) hideNativeEl(row)
     }
   }
 
@@ -2016,15 +2041,17 @@ export function createSessionModelPickerBridge({
     if (activeMenu !== menu) {
       // Guard against duplicate bridge instances fighting over the same open menu
       if (menu.getAttribute('data-op-mp-enhanced') === '1') return
-      let hasModelOrEffortRow = false
-      for (let i = 0; i < menuItems.length; i += 1) {
-        const lbl = firstSpanText(menuItems[i])
-        if (isKnownLabel(lbl, MODEL_ROW_LABELS) || isKnownLabel(lbl, EFFORT_ROW_LABELS)) {
-          hasModelOrEffortRow = true
-          break
+      let isModelPickerMenu = isDirectModelListPane(menu)
+      if (!isModelPickerMenu) {
+        for (let i = 0; i < menuItems.length; i += 1) {
+          const lbl = firstSpanText(menuItems[i])
+          if (isKnownLabel(lbl, MODEL_ROW_LABELS) || isKnownLabel(lbl, EFFORT_ROW_LABELS)) {
+            isModelPickerMenu = true
+            break
+          }
         }
       }
-      if (!hasModelOrEffortRow) {
+      if (!isModelPickerMenu) {
         detachMenu()
         return
       }
@@ -2072,8 +2099,8 @@ export function createSessionModelPickerBridge({
   const isRelevantMenuNode = (node) => {
     if (!node || node.nodeType !== 1) return false
     const role = typeof node.getAttribute === 'function' ? node.getAttribute('role') : null
-    if (role === 'menu' || role === 'menuitem') return true
-    if (typeof node.querySelector === 'function' && node.querySelector('[role="menu"]')) return true
+    if (role === 'menu' || role === 'group' || role === 'menuitem' || role === 'menuitemradio') return true
+    if (typeof node.querySelector === 'function' && node.querySelector('[role="menu"], [role="group"]')) return true
     return false
   }
 

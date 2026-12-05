@@ -131,6 +131,12 @@ function matchesSimpleSelector(el, sel) {
   if (s === 'button[role="menuitem"]') {
     return el.tagName === 'BUTTON' && el.getAttribute('role') === 'menuitem'
   }
+  if (s === 'button[role="menuitemradio"]') {
+    return el.tagName === 'BUTTON' && el.getAttribute('role') === 'menuitemradio'
+  }
+  if (s === 'input[role="searchbox"]') {
+    return el.tagName === 'INPUT' && el.getAttribute('role') === 'searchbox'
+  }
   if (s === 'style[data-plugin-css="dsh-codex-effort-slider"]') {
     return el.tagName === 'STYLE' && el.getAttribute('data-plugin-css') === 'dsh-codex-effort-slider'
   }
@@ -836,4 +842,104 @@ test('provider pills bar translates vertical wheel into horizontal scroll and up
   assert.equal(tabs.getAttribute('data-scroll-r'), '0')
 
   bridge.dispose()
+})
+
+test('enhances direct role="group" model pane identically when no model is selected yet', () => {
+  const doc = createMockDoc()
+  const composer = doc.createElement('div')
+  composer.setAttribute('data-composer-card', '')
+  const trigger = doc.createElement('button')
+  trigger.setAttribute('aria-haspopup', 'menu')
+  trigger.setAttribute('aria-expanded', 'true')
+  trigger.setAttribute('aria-controls', 'model-menu-empty')
+  const triggerSpan = doc.createElement('span')
+  triggerSpan.textContent = '选择模型'
+  trigger.appendChild(triggerSpan)
+  const anchor = doc.createElement('span')
+  composer.appendChild(trigger)
+  composer.appendChild(anchor)
+  doc.body.appendChild(composer)
+
+  // DSH opens `pane="model"` with `role="group"` directly when `snapshot.current === null`
+  const menu = doc.createElement('div')
+  menu.setAttribute('id', 'model-menu-empty')
+  menu.setAttribute('role', 'group')
+
+  const material = doc.createElement('div')
+  material.setAttribute('aria-hidden', 'true')
+  const searchRow = doc.createElement('div')
+  const nativeSearch = doc.createElement('input')
+  nativeSearch.setAttribute('role', 'searchbox')
+  searchRow.appendChild(nativeSearch)
+  const nativeGroups = doc.createElement('div')
+  nativeGroups.setAttribute('role', 'menu')
+  const nativeRadio = doc.createElement('button')
+  nativeRadio.setAttribute('role', 'menuitemradio')
+  nativeRadio.textContent = 'DeepSeek-V4'
+  nativeGroups.appendChild(nativeRadio)
+
+  menu.appendChild(material)
+  menu.appendChild(searchRow)
+  menu.appendChild(nativeGroups)
+  doc.body.appendChild(menu)
+
+  const snapshot = {
+    current: null,
+    groups: [
+      {
+        id: 'deepseek',
+        name: 'DeepSeek',
+        models: [
+          { id: 'ds-v4', name: 'DeepSeek-V4', reasoning: { defaultEffort: 'high', efforts: [{ id: 'low', name: 'Low' }, { id: 'high', name: 'High' }] } },
+        ],
+      },
+      {
+        id: 'anthropic',
+        name: 'Anthropic',
+        models: [
+          { id: 'claude-opus', name: 'Claude Opus', reasoning: { defaultEffort: 'high', efforts: [{ id: 'medium', name: 'Medium' }, { id: 'high', name: 'High' }] } },
+        ],
+      },
+    ],
+  }
+
+  const selections = []
+  const store = { get: () => ({ ...DEFAULT_CONFIG }), subscribe: () => () => {} }
+  const dirAccess = {
+    getSnapshot: () => snapshot,
+    subscribe: () => () => {},
+    load: () => {},
+    select: (payload) => { selections.push(payload); return Promise.resolve(true) },
+  }
+
+  const bridge = createSessionModelPickerBridge({ doc, win: {}, anchorEl: anchor, store, dirAccess })
+  bridge.scan()
+
+  // Direct `role="group"` pane is enhanced identically, native children hidden, no fake selection yet
+  assert.equal(menu.getAttribute('data-op-mp-enhanced'), '1')
+  assert.equal(searchRow.style.display, 'none')
+  assert.equal(nativeGroups.style.display, 'none')
+  assert.equal(trigger.getAttribute('data-op-mp-trigger'), null, 'Trigger must stay undecorated when no model is selected')
+
+  const panelRoot = menu.firstChild
+  assert.equal(panelRoot.getAttribute('data-op-mp-root'), '1')
+  const listEl = panelRoot.children[3]
+  const rows = listEl.children.filter((c) => c.className === 'op-mp-row')
+  assert.equal(rows.length, 2)
+  assert.equal(rows[0].getAttribute('data-selected'), 'false')
+  assert.equal(rows[1].getAttribute('data-selected'), 'false')
+  assert.equal(panelRoot.children[5].style.display, 'none', 'Effort slider stays hidden until a model is picked')
+
+  // Selecting Claude Opus activates selection + Claude effort slider immediately
+  rows[1].dispatchEvent({ type: 'click', preventDefault() {}, stopPropagation() {} })
+  assert.equal(selections.length, 1)
+  assert.deepEqual(selections[0], { provider: 'anthropic', model: 'claude-opus', reasoningEffort: 'high' })
+  assert.equal(panelRoot.children[5].style.display, '')
+  assert.equal(panelRoot.children[5].getAttribute('data-theme'), 'claude')
+
+  // Lossless teardown restores native searchRow & groups
+  bridge.dispose()
+  assert.equal(menu.getAttribute('data-op-mp-enhanced'), null)
+  assert.equal(searchRow.style.display, '')
+  assert.equal(nativeGroups.style.display, '')
 })
