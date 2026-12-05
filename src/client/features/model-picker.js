@@ -611,6 +611,9 @@ export function createSessionModelPickerBridge({
       if (!dragState && panelView && typeof panelView.syncTrackMetrics === 'function') {
         panelView.syncTrackMetrics()
       }
+      if (panelView && typeof panelView.syncProviderScrollEdges === 'function') {
+        panelView.syncProviderScrollEdges()
+      }
     }
     if (typeof requestAnimationFrame === 'function') {
       posRaf = requestAnimationFrame(run)
@@ -834,6 +837,35 @@ export function createSessionModelPickerBridge({
     tabs.className = 'op-mp-providers'
     tabs.setAttribute('role', 'tablist')
     tabs.style.display = 'none'
+    const syncProviderScrollEdges = () => {
+      const sw = Number(tabs.scrollWidth) || 0
+      const cw = Number(tabs.clientWidth) || 0
+      const sl = Number(tabs.scrollLeft) || 0
+      const canL = sw > cw + 2 && sl > 2
+      const canR = sw > cw + 2 && sl + cw < sw - 2
+      tabs.setAttribute('data-scroll-l', canL ? '1' : '0')
+      tabs.setAttribute('data-scroll-r', canR ? '1' : '0')
+    }
+    tabs.addEventListener('scroll', syncProviderScrollEdges, { passive: true })
+    tabs.addEventListener('wheel', (ev) => {
+      const sw = Number(tabs.scrollWidth) || 0
+      const cw = Number(tabs.clientWidth) || 0
+      const maxScroll = sw - cw
+      if (maxScroll <= 1) return
+      const modeScale = ev.deltaMode === 1 ? 28 : (ev.deltaMode === 2 ? Math.max(120, cw * 0.85) : 1)
+      const dx = (Number(ev.deltaX) || 0) * modeScale
+      const dy = (Number(ev.deltaY) || 0) * modeScale
+      if (dy !== 0 && Math.abs(dy) >= Math.abs(dx)) {
+        if (typeof ev.preventDefault === 'function') ev.preventDefault()
+        if (typeof ev.stopPropagation === 'function') ev.stopPropagation()
+        const cur = Number(tabs.scrollLeft) || 0
+        tabs.scrollLeft = Math.max(0, Math.min(maxScroll, cur + dy))
+        syncProviderScrollEdges()
+      } else if (dx !== 0) {
+        if (typeof ev.stopPropagation === 'function') ev.stopPropagation()
+        syncProviderScrollEdges()
+      }
+    }, { passive: false })
     panelRoot.appendChild(tabs)
 
     const list = doc.createElement('div')
@@ -954,6 +986,7 @@ export function createSessionModelPickerBridge({
       searchInput,
       searchClear,
       tabs,
+      syncProviderScrollEdges,
       list,
       divider,
       effSection,
@@ -1880,6 +1913,9 @@ export function createSessionModelPickerBridge({
           btn.addEventListener('click', (ev) => {
             ev.preventDefault()
             ev.stopPropagation()
+            if (typeof btn.scrollIntoView === 'function') {
+              try { btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' }) } catch { /* ignore */ }
+            }
             if (activeProviderFilter === id) return
             activeProviderFilter = id
             view.syncProviderPills()
@@ -1892,6 +1928,7 @@ export function createSessionModelPickerBridge({
         for (let p = 0; p < providers.length; p += 1) {
           addTab(providers[p].id, providers[p].name)
         }
+        view.syncProviderScrollEdges()
       } else {
         view.tabs.style.display = 'none'
       }

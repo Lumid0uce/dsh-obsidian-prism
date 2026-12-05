@@ -49,6 +49,7 @@ test('CSS forbids :has() performance traps', () => {
   const withoutComments = allCss.replace(/\/\*[\s\S]*?\*\//g, '')
   assert.equal(/:has\s*\(/.test(withoutComments), false, 'Found forbidden :has() selector in CSS')
   assert.match(modelPickerCss, /\.op-mp-knob[\s\S]*corner-shape:\s*round\s*!important/)
+  assert.match(modelPickerCss, /\.op-mp-providers::-webkit-scrollbar\s*\{[\s\S]*height:\s*4px/)
   assert.match(modelPickerCss, /--dsw-menu-backdrop-filter:\s*none\s*!important/)
   assert.match(modelPickerCss, /\[data-op-mp-enhanced="1"\]\s*>\s*div\[aria-hidden="true"\][\s\S]*display:\s*none\s*!important/)
   assert.equal(/\[data-composer-card\]::before/.test(withoutComments), false, 'Composer must not have a permanent static rainbow ::before hairline when pointer is away')

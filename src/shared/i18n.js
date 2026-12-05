@@ -181,7 +181,7 @@ export const MESSAGES = Object.freeze({
     descLanguage: '切换 Prism Optical 控制面板显示语言',
     optLangAuto: '跟随系统',
     shortcutHint: '快捷键：Ctrl+Alt+O 打开/收起控制面板 · Ctrl+Alt+X 一键开关主题',
-    phaseNotice: '当前为 v1.0.0-preview.1 预览调试版：四套光学主题、统一模型选择与星云推理滑块、WebGL2 物理药水瓶与会话总览、字符波纹、近场边框流光、平滑光标、自定义动静态壁纸、桌面像素宠物与工作台阅读增强（调试完成后将发布 1.0.0 正式版）。',
+    phaseNotice: '当前为 v1.0.0 预览调试版：四套光学主题、统一模型选择与 9 套品牌推理滑块、WebGL2 物理药水瓶与会话总览、字符波纹、近场边框流光、平滑光标、自定义动静态壁纸、桌面像素宠物与工作台阅读增强（调试完成后将发布 1.0.0 正式版）。',
     aboutText: '本项目为独立社区开源移植版（GPL-3.0-only），致敬并衍生自 RMvdesi/obsidian-prism 及上游开源贡献者，与 RMvdesi、DeepSeek 或 Google LLC 无隶属或背书关系。',
   }),
   en: Object.freeze({
@@ -361,7 +361,7 @@ export const MESSAGES = Object.freeze({
     descLanguage: 'Display language for the Prism Optical control studio',
     optLangAuto: 'Auto',
     shortcutHint: 'Shortcuts: Ctrl+Alt+O toggle Studio · Ctrl+Alt+X toggle Theme',
-    phaseNotice: 'Preview build v1.0.0-preview.1: 4 optical themes, unified model selector & nebula effort slider, WebGL2 physical context vial & session overview, ripple matrix, prism rim, smooth caret, custom static/video wallpaper, pixel mascots & workbench polish (formal 1.0.0 release pending polish).',
+    phaseNotice: 'Preview build (v1.0.0-preview): 4 optical themes, unified model selector & 9-brand effort sliders, WebGL2 physical context vial & session overview, ripple matrix, prism rim, smooth caret, custom static/video wallpaper, pixel mascots & workbench polish (formal 1.0.0 release pending polish).',
     aboutText: 'Independent community port (GPL-3.0-only) derived from RMvdesi/obsidian-prism and upstream contributors. Not affiliated with or endorsed by RMvdesi, DeepSeek, or Google LLC.',
   }),
 })

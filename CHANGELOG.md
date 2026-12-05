@@ -2,6 +2,15 @@
 
 All notable changes to `dsh-obsidian-prism` will be documented in this file.
 
+## [1.0.0-preview.9] - 2026-12-05 (Provider Bar Horizontal Progress Scrollbar & Mouse-Wheel Scroll)
+
+### Added
+- **Horizontal progress scrollbar & vertical-wheel-to-horizontal scrolling on the provider pills bar** (`src/client/features/model-picker.js`, `src/client/styles/model-picker.css`):
+  - Replaced `scrollbar-width: none` / hidden webkit scrollbar on `.op-mp-providers` with a slim `4px` Obsidian Prism pill scrollbar (dark & light themes) that brightens on hover/drag so overflow progress is always visible and draggable.
+  - Added a `{ passive: false }` `wheel` handler on `.op-mp-providers` that converts vertical mouse-wheel scrolling (`deltaY`) directly into horizontal `scrollLeft` movement with proper `deltaMode` scaling, while keeping trackpad horizontal gestures intact.
+  - Added dynamic left/right edge fade cues (`data-scroll-l` / `data-scroll-r`) and auto-`scrollIntoView` when clicking partially visible edge pills.
+  - Updated `src/shared/i18n.js` preview notice text to remove the hardcoded `preview.1` string, and added unit + CSS contract regression tests.
+
 ## [1.0.0-preview.8] - 2026-12-04 (Persistent Proximity Prism Rim on Click & Typing)
 
 ### Fixed

@@ -759,3 +759,81 @@ test('all 9 brand slider themes compute visuals and paint cleanly in dark & ligh
     }
   }
 })
+
+test('provider pills bar translates vertical wheel into horizontal scroll and updates edge fade cues', () => {
+  const doc = createMockDoc()
+  const composer = doc.createElement('div')
+  composer.setAttribute('data-composer-card', '')
+  const trigger = doc.createElement('button')
+  trigger.setAttribute('aria-haspopup', 'menu')
+  trigger.setAttribute('aria-expanded', 'true')
+  trigger.setAttribute('aria-controls', 'model-menu-wheel')
+  const anchor = doc.createElement('span')
+  composer.appendChild(trigger)
+  composer.appendChild(anchor)
+  doc.body.appendChild(composer)
+
+  const menu = doc.createElement('div')
+  menu.setAttribute('id', 'model-menu-wheel')
+  menu.setAttribute('role', 'menu')
+  const rowModel = doc.createElement('button')
+  rowModel.setAttribute('role', 'menuitem')
+  const rowModelSpan = doc.createElement('span')
+  rowModelSpan.textContent = '模型'
+  rowModel.appendChild(rowModelSpan)
+  menu.appendChild(rowModel)
+  doc.body.appendChild(menu)
+
+  const snapshot = {
+    current: { provider: 'p1', model: 'm1', reasoningEffort: 'high' },
+    groups: [
+      { id: 'p1', name: 'DeepSeek', models: [{ id: 'm1', name: 'DeepSeek-V4', reasoning: { efforts: [{ id: 'low', name: 'Low' }, { id: 'high', name: 'High' }] } }] },
+      { id: 'p2', name: 'DeepSeek Account', models: [{ id: 'm2', name: 'DeepSeek-R1', reasoning: { efforts: [] } }] },
+      { id: 'p3', name: 'xiaomi', models: [{ id: 'm3', name: 'MiMo-V2.5-Pro', reasoning: { efforts: [] } }] },
+      { id: 'p4', name: 'alibaba', models: [{ id: 'm4', name: 'Qwen3-Coder', reasoning: { efforts: [] } }] },
+    ],
+  }
+
+  const store = { get: () => ({ ...DEFAULT_CONFIG }), subscribe: () => () => {} }
+  const dirAccess = { getSnapshot: () => snapshot, subscribe: () => () => {}, load: () => {}, select: () => Promise.resolve(true) }
+  const bridge = createSessionModelPickerBridge({ doc, win: {}, anchorEl: anchor, store, dirAccess })
+  bridge.scan()
+
+  const panelRoot = menu.firstChild
+  const tabs = panelRoot.children[2]
+  assert.equal(tabs.className, 'op-mp-providers')
+  tabs.clientWidth = 260
+  tabs.scrollWidth = 520
+  tabs.scrollLeft = 0
+
+  let prevented = false
+  let stopped = false
+  tabs.dispatchEvent({
+    type: 'wheel',
+    deltaX: 0,
+    deltaY: 96,
+    deltaMode: 0,
+    preventDefault() { prevented = true },
+    stopPropagation() { stopped = true },
+  })
+  assert.equal(prevented, true)
+  assert.equal(stopped, true)
+  assert.equal(tabs.scrollLeft, 96)
+  assert.equal(tabs.getAttribute('data-scroll-l'), '1')
+  assert.equal(tabs.getAttribute('data-scroll-r'), '1')
+
+  // Scrolling to far right clamps cleanly and hides right edge fade
+  tabs.dispatchEvent({
+    type: 'wheel',
+    deltaX: 0,
+    deltaY: 400,
+    deltaMode: 0,
+    preventDefault() {},
+    stopPropagation() {},
+  })
+  assert.equal(tabs.scrollLeft, 260)
+  assert.equal(tabs.getAttribute('data-scroll-l'), '1')
+  assert.equal(tabs.getAttribute('data-scroll-r'), '0')
+
+  bridge.dispose()
+})

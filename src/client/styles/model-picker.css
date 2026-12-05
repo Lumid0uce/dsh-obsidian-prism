@@ -203,18 +203,72 @@ body:not([data-ds-dark-theme]) .op-mp-search-clear:hover {
   border-color: rgba(156, 192, 255, 0.34);
 }
 
-/* Compact horizontal provider filter pills */
+/* Compact horizontal provider filter pills with slim progress scrollbar & edge fade cues */
 .op-mp-providers {
   display: flex;
   align-items: center;
   gap: 4px;
-  padding: 2px 4px 4px;
+  padding: 2px 4px 7px;
   overflow-x: auto;
-  scrollbar-width: none;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(176, 200, 255, 0.34) rgba(255, 255, 255, 0.05);
 }
 
 .op-mp-providers::-webkit-scrollbar {
-  display: none;
+  height: 4px;
+}
+
+.op-mp-providers::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 999px;
+}
+
+.op-mp-providers::-webkit-scrollbar-thumb {
+  background-color: rgba(176, 200, 255, 0.32);
+  border-radius: 999px;
+  transition: background-color 140ms ease;
+}
+
+.op-mp-providers:hover::-webkit-scrollbar-thumb {
+  background-color: rgba(176, 206, 255, 0.54);
+}
+
+.op-mp-providers::-webkit-scrollbar-thumb:hover,
+.op-mp-providers::-webkit-scrollbar-thumb:active {
+  background-color: rgba(156, 192, 255, 0.78);
+}
+
+body:not([data-ds-dark-theme]) .op-mp-providers {
+  scrollbar-color: rgba(15, 23, 42, 0.24) rgba(15, 23, 42, 0.06);
+}
+
+body:not([data-ds-dark-theme]) .op-mp-providers::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.06);
+}
+
+body:not([data-ds-dark-theme]) .op-mp-providers::-webkit-scrollbar-thumb {
+  background-color: rgba(15, 23, 42, 0.22);
+}
+
+body:not([data-ds-dark-theme]) .op-mp-providers:hover::-webkit-scrollbar-thumb {
+  background-color: rgba(37, 99, 235, 0.42);
+}
+
+.op-mp-providers[data-scroll-r="1"]:not([data-scroll-l="1"]) {
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent 100%);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent 100%);
+}
+
+.op-mp-providers[data-scroll-l="1"]:not([data-scroll-r="1"]) {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 18px);
+  mask-image: linear-gradient(90deg, transparent 0, #000 18px);
+}
+
+.op-mp-providers[data-scroll-l="1"][data-scroll-r="1"] {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);
 }
 
 .op-mp-provider-pill {
