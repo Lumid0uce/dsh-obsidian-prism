@@ -506,6 +506,11 @@ export function createStudioPanel(store, services = {}) {
     const secWorkbench = el('section', { className: 'section' }, [
       el('div', { className: 'sec-title', text: t('secWorkbench') }),
       renderToggle(t('lblUnifiedModelPicker'), t('descUnifiedModelPicker'), cfg.unifiedModelPicker, (v) => store.update({ unifiedModelPicker: v })),
+      renderSegmented(t('lblOverviewCardMode'), t('descOverviewCardMode'), cfg.overviewCardMode, [
+        ['auto', t('optOverviewAuto')],
+        ['always', t('optOverviewAlways')],
+        ['off', t('optOverviewOff')],
+      ], (v) => store.update({ overviewCardMode: v })),
       renderToggle(t('lblStreamFade'), t('descStreamFade'), cfg.streamFade, (v) => store.update({ streamFade: v })),
       renderToggle(t('lblCodeFold'), t('descCodeFold'), cfg.codeFold, (v) => store.update({ codeFold: v })),
       renderToggle(t('lblStudioComposer'), t('descStudioComposer'), cfg.studioComposer, (v) => store.update({ studioComposer: v })),

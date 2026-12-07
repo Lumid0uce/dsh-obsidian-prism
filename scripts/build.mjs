@@ -41,6 +41,7 @@ function buildClient() {
     'src/client/styles/motion.css',
     'src/client/styles/workbench.css',
     'src/client/styles/model-picker.css',
+    'src/client/styles/overview-card.css',
     'src/client/styles/telemetry.css',
     'src/client/styles/settings-ui.css',
   ]
@@ -51,6 +52,7 @@ function buildClient() {
     'src/shared/i18n.js',
     'src/client/state.js',
     'src/client/ambient.js',
+    'src/client/features/horizon-aura.js',
     'src/client/features/motion-engine.js',
     'src/client/features/matrix-ripple.js',
     'src/client/features/prism-rim.js',
@@ -62,6 +64,7 @@ function buildClient() {
     'src/client/features/workbench-enhancer.js',
     'src/client/features/slider-themes.js',
     'src/client/features/model-picker.js',
+    'src/client/features/overview-card.js',
     'src/client/features/session-telemetry.js',
     'src/client/studio-panel.js',
     'src/client/settings-rows.js',

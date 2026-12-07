@@ -1177,6 +1177,7 @@ export function attachSessionTelemetryController(ctx, React, store) {
         hidden: true,
         'aria-hidden': 'true',
         'data-op-pulse-anchor': '1',
+        'data-op-session-id': sessionId || '',
       })
     }
 

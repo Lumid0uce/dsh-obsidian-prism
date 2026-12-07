@@ -13,7 +13,7 @@
 - **Repository**: <https://github.com/RMvdesi/obsidian-prism>
 - **Copyright**: `Copyright (C) 2026 RMvdesi`
 - **License**: GNU General Public License v3.0 (`GPL-3.0-only`)
-- **Scope in this port**: Four optical theme palettes (`obsidian`, `warm`, `crystal`, `alabaster`), smoked glass surface hierarchy, five industrial accent tones (`follow`, `cobalt`, `iris`, `amber`, `mono`), corner scale presets, dark aura styles (`prism` / `neon`), typography & CJK reading rhythm, and planned Phase 2–5 animation/ambient architecture.
+- **Scope in this port**: Four optical theme palettes (`obsidian`, `warm`, `crystal`, `alabaster`), smoked glass surface hierarchy, five industrial accent tones (`follow`, `cobalt`, `iris`, `amber`, `mono`), corner scale presets, WebGL2 volumetric prism horizon glow (`ripple-core.js` / `conv-aura.js` optics), top-right Overview card volumetric canopy & running halo styling, dark aura styles (`prism` / `neon`), typography & CJK reading rhythm, and Phase 2–5 animation/ambient architecture.
 
 ---
 

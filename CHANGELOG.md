@@ -2,6 +2,18 @@
 
 All notable changes to `dsh-obsidian-prism` will be documented in this file.
 
+## [1.0.0-preview.13] - 2026-12-07 (WebGL2 Volumetric Horizon Glow & Top-Right On-Demand Volumetric Overview Card)
+
+### Added
+- **1:1 WebGL2 Volumetric Prism Horizon Glow** (`src/client/features/horizon-aura.js`, `src/client/styles/surfaces.css`):
+  - Upgraded `#dsh-prism-aura` from flat CSS gradients to a faithful GPL-3.0 port of Obsidian Prism's `#version 300 es` WebGL2 volumetric horizon dispersion shader (`HORIZON_FRAGMENT_SHADER` + 5-stop Polar Silk prism, Abyssal Glow neon, warm terracotta, mono titanium, daylight ink wash, and anti-banding IGN dithering) with automatic Canvas2D pixel fallback.
+  - Renders at `0.5x` DPR scale (`34%` bottom horizon canvas) and enters strict `0fps` static sleep when idle or blurred; wakes automatically for live DSH activity (`start` surge, `running` breathing glow, `awaiting-decision` amber wave, `complete` settling chime) and auto-yields when custom wallpaper is active.
+- **Top-Right On-Demand Volumetric Overview Card** (`src/client/features/overview-card.js`, `src/client/styles/overview-card.css`, `src/shared/config-schema.js`, `src/client/studio-panel.js`):
+  - Added Antigravity-style top-right floating Overview card with volumetric top canopy light, cyan-violet running breathing halo (`data-running="1"`), pointer-proximity prismatic border rim, and 1.5px glowing pulse bars on active subagents/tasks.
+  - On-demand by default (`overviewCardMode: 'auto'` — configurable to `auto` / `always` / `off` in Prism Studio): hidden in plain chats, automatically appears when the active session has subagents, background tasks, or plans/artifacts, collapses to a compact pill on click, and yields automatically whenever DSH's native right sidebar is expanded or viewport width < 960px.
+  - Wired strictly to live DSH services (`sessions`, `jobs`, `sidebarRight`, `betterSidebar`, `uiWorkspace`) with quick actions (`Review`, `Files`, `Terminal`, `Plugins`) and zero synthetic data.
+  - Added comprehensive headless tests in `test/horizon-overview.test.mjs`.
+
 ## [1.0.0-preview.12] - 2026-12-06 (Unified Model Picker When No Model Is Selected Yet)
 
 ### Fixed

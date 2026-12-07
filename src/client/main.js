@@ -5,6 +5,7 @@
  */
 import { clearHtmlAttributes, createPrismStore, syncHtmlAttributes } from './state.js'
 import { mountAmbientAura } from './ambient.js'
+import { createHorizonAuraController } from './features/horizon-aura.js'
 import { createStudioPanel } from './studio-panel.js'
 import { attachSettingsRows } from './settings-rows.js'
 import { createMatrixRippleController } from './features/matrix-ripple.js'
@@ -15,6 +16,7 @@ import { createWallpaperController } from './features/wallpaper.js'
 import { createPixelMascotsController } from './features/pixel-mascots.js'
 import { createWorkbenchEnhancer } from './features/workbench-enhancer.js'
 import { attachModelPickerController } from './features/model-picker.js'
+import { createOverviewCardController } from './features/overview-card.js'
 import { attachSessionTelemetryController } from './features/session-telemetry.js'
 
 const STYLE_ELEMENT_ID = 'dsh-obsidian-prism-styles'
@@ -71,6 +73,7 @@ export function createClientPlugin(React, bundledCss, version) {
           }
 
           const stopAura = mountAmbientAura()
+          const horizonAura = createHorizonAuraController(store, ctx)
           const wallpaper = createWallpaperController(store)
           const ripple = createMatrixRippleController(store)
           const prismRim = createPrismRimController(store)
@@ -81,6 +84,7 @@ export function createClientPlugin(React, bundledCss, version) {
           const stopModelPicker = attachModelPickerController(ctx, React, store)
           const stopTelemetry = attachSessionTelemetryController(ctx, React, store)
           const studio = createStudioPanel(store, { wallpaper, mascots })
+          const overviewCard = createOverviewCardController(store, ctx, { studio })
           const stopSettings = attachSettingsRows(ctx, React, store, studio)
 
           const onGlobalKey = (ev) => {
@@ -121,6 +125,7 @@ export function createClientPlugin(React, bundledCss, version) {
           const dispose = () => {
             document.removeEventListener('keydown', onGlobalKey)
             try { stopSettings() } catch { /* ignore */ }
+            try { overviewCard.dispose() } catch { /* ignore */ }
             try { studio.dispose() } catch { /* ignore */ }
             try { stopTelemetry() } catch { /* ignore */ }
             try { stopModelPicker() } catch { /* ignore */ }
@@ -131,6 +136,7 @@ export function createClientPlugin(React, bundledCss, version) {
             try { prismRim.dispose() } catch { /* ignore */ }
             try { ripple.dispose() } catch { /* ignore */ }
             try { wallpaper.dispose() } catch { /* ignore */ }
+            try { horizonAura.dispose() } catch { /* ignore */ }
             try { stopAura() } catch { /* ignore */ }
             try {
               const s = document.getElementById(STYLE_ELEMENT_ID)

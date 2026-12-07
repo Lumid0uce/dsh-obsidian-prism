@@ -41,6 +41,7 @@ export const CONFIG_SCHEMA = Object.freeze({
   codeFold: Object.freeze({ type: 'boolean', default: true }),
   studioComposer: Object.freeze({ type: 'boolean', default: true }),
   unifiedModelPicker: Object.freeze({ type: 'boolean', default: true }),
+  overviewCardMode: Object.freeze({ type: 'enum', values: Object.freeze(['auto', 'always', 'off']), default: 'auto' }),
   chromeMatch: Object.freeze({ type: 'enum', values: Object.freeze(['sidebar', 'canvas']), default: 'sidebar' }),
   toggleShortcut: Object.freeze({ type: 'string', default: 'ctrl+alt+x', maxLength: 40 }),
   panelShortcut: Object.freeze({ type: 'string', default: 'ctrl+alt+o', maxLength: 40 }),

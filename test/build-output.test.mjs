@@ -135,6 +135,7 @@ test('Built client.js mounts, switches palette live, and tears down losslessly',
     head,
     body,
     createElement: (tag) => createMockNode(tag),
+    createElementNS: (_ns, tag) => createMockNode(tag),
     getElementById: (id) => findById(docEl, id),
     querySelector: () => null,
     querySelectorAll: () => [],
@@ -171,6 +172,7 @@ test('Built client.js mounts, switches palette live, and tears down losslessly',
   assert.equal(docEl.getAttribute('data-dsh-prism-ripple'), 'off')
   assert.equal(docEl.getAttribute('data-dsh-prism-mascot'), 'off')
   assert.equal(docEl.getAttribute('data-dsh-prism-vial'), '1')
+  assert.equal(docEl.getAttribute('data-dsh-prism-overview'), 'auto')
   assert.equal(typeof mockWindow.__dshObsidianPrism.springLinear, 'function')
   assert.equal(typeof mockWindow.__dshObsidianPrism.spring, 'function')
   assert.equal(typeof mockWindow.__dshObsidianPrism.sloshVial, 'function')
@@ -197,6 +199,7 @@ test('Built client.js mounts, switches palette live, and tears down losslessly',
   assert.equal(docEl.getAttribute('data-dsh-prism-mascot'), null)
   assert.equal(findById(docEl, 'dsh-obsidian-prism-styles'), null)
   assert.equal(findById(docEl, 'dsh-prism-aura'), null)
+  assert.equal(findById(docEl, 'dsh-prism-overview-card'), null)
   assert.equal(findById(docEl, 'dsh-prism-ripple'), null)
   assert.equal(findById(docEl, 'dsh-prism-mascot-stage'), null)
   assert.equal(findById(docEl, 'dsh-prism-vial-hud'), null)

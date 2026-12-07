@@ -10,9 +10,10 @@ const surfacesCss = fs.readFileSync(path.join(ROOT, 'src/client/styles/surfaces.
 const motionCss = fs.readFileSync(path.join(ROOT, 'src/client/styles/motion.css'), 'utf8')
 const workbenchCss = fs.readFileSync(path.join(ROOT, 'src/client/styles/workbench.css'), 'utf8')
 const modelPickerCss = fs.readFileSync(path.join(ROOT, 'src/client/styles/model-picker.css'), 'utf8')
+const overviewCardCss = fs.readFileSync(path.join(ROOT, 'src/client/styles/overview-card.css'), 'utf8')
 const telemetryCss = fs.readFileSync(path.join(ROOT, 'src/client/styles/telemetry.css'), 'utf8')
 const settingsCss = fs.readFileSync(path.join(ROOT, 'src/client/styles/settings-ui.css'), 'utf8')
-const allCss = [tokensCss, surfacesCss, motionCss, workbenchCss, modelPickerCss, telemetryCss, settingsCss].join('\n')
+const allCss = [tokensCss, surfacesCss, motionCss, workbenchCss, modelPickerCss, overviewCardCss, telemetryCss, settingsCss].join('\n')
 
 test('CSS includes all 4 optical themes and DSH --dsw-* token mappings', () => {
   assert.match(tokensCss, /\[data-dsh-prism-palette="obsidian"\]\[data-dsh-prism-light="crystal"\] body:not\(\[data-ds-dark-theme\]\)/)
@@ -53,6 +54,9 @@ test('CSS forbids :has() performance traps', () => {
   assert.match(modelPickerCss, /\[role="menu"\]\[data-op-mp-enhanced="1"\][\s\S]*overflow:\s*hidden\s*!important/)
   assert.match(modelPickerCss, /--dsw-menu-backdrop-filter:\s*none\s*!important/)
   assert.match(modelPickerCss, /\[data-op-mp-enhanced="1"\]\s*>\s*div\[aria-hidden="true"\][\s\S]*display:\s*none\s*!important/)
+  assert.match(overviewCardCss, /#dsh-prism-overview-card\[data-running="1"\]::after[\s\S]*radial-gradient/)
+  assert.match(overviewCardCss, /\.op-ov-live-dot[\s\S]*corner-shape:\s*round\s*!important/)
+  assert.match(surfacesCss, /#dsh-prism-aura\s*>\s*\.op-horizon-canvas[\s\S]*height:\s*34%/)
   assert.equal(/\[data-composer-card\]::before/.test(withoutComments), false, 'Composer must not have a permanent static rainbow ::before hairline when pointer is away')
 })
 

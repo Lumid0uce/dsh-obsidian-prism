@@ -31,6 +31,7 @@ const HTML_ATTRS = [
   'data-dsh-prism-code-fold',
   'data-dsh-prism-studio-composer',
   'data-dsh-prism-model-picker',
+  'data-dsh-prism-overview',
   'data-dsh-prism-chrome',
 ]
 
@@ -92,6 +93,7 @@ export function syncHtmlAttributes(cfg) {
   root.setAttribute('data-dsh-prism-code-fold', cfg.codeFold ? '1' : '0')
   root.setAttribute('data-dsh-prism-studio-composer', cfg.studioComposer ? '1' : '0')
   root.setAttribute('data-dsh-prism-model-picker', cfg.unifiedModelPicker ? '1' : '0')
+  root.setAttribute('data-dsh-prism-overview', cfg.overviewCardMode || 'auto')
   root.setAttribute('data-dsh-prism-chrome', cfg.chromeMatch)
 }
 

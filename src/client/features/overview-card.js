@@ -1,0 +1,786 @@
+/**
+ * Top-Right On-Demand Volumetric Overview Card (`#dsh-prism-overview-card`) for DSH.
+ *
+ * Inspired by Antigravity Obsidian Prism's floating Overview panel (`style.css` L308-316):
+ *   - On-demand by default (`overviewCardMode: 'auto'`): hidden in plain/blank chats,
+ *     automatically appears when the active session has subagents, background tasks,
+ *     or plans/artifacts; configurable to `always` or `off` in Prism Studio.
+ *   - Automatically yields (hides) whenever DSH's native right sidebar is expanded
+ *     or on narrow viewports (< 960px).
+ *   - Volumetric top canopy light + cyan-violet breathing halo when running +
+ *     1.5px glowing pulse bar on active subagents/tasks + pointer-proximity edge rim.
+ *   - Wired strictly to real DSH services (`sessions`, `jobs`, `sidebarRight`,
+ *     `betterSidebar`, `uiWorkspace`) and live DOM cards with zero synthetic items.
+ *   - Pure DOM creation (zero raw HTML injection) and lossless teardown on dispose.
+ */
+import { createTranslator } from '../../shared/i18n.js'
+
+const OV_CARD_ID = 'dsh-prism-overview-card'
+const OV_SVG_NS = 'http://www.w3.org/2000/svg'
+
+function ovIsSideThread(summary) {
+  if (!summary || typeof summary !== 'object') return false
+  const title = String(summary.displayTitle || summary.title || '').trim()
+  return title.startsWith('Side: ')
+}
+
+export function collectSessionSubagents(byId, activeSessionId) {
+  if (!byId || typeof byId !== 'object' || !activeSessionId) {
+    return { items: [], runningCount: 0, treeIds: new Set(activeSessionId ? [activeSessionId] : []) }
+  }
+  const treeIds = new Set([activeSessionId])
+  // Iteratively expand uninterrupted subagent lineage under activeSessionId
+  let grew = true
+  let guard = 0
+  while (grew && guard < 16) {
+    grew = false
+    guard += 1
+    for (const [id, row] of Object.entries(byId)) {
+      if (!row || treeIds.has(id)) continue
+      if (row.origin === 'subagent' && row.parentId && treeIds.has(row.parentId) && !ovIsSideThread(row)) {
+        treeIds.add(id)
+        grew = true
+      }
+    }
+  }
+
+  const items = []
+  let runningCount = 0
+  for (const id of treeIds) {
+    if (id === activeSessionId) continue
+    const row = byId[id]
+    if (!row) continue
+    const running = Boolean(row.running)
+    if (running) runningCount += 1
+    items.push({
+      id,
+      title: String(row.displayTitle || row.title || id).trim(),
+      running,
+      updatedAt: Number(row.updatedAt) || 0,
+    })
+  }
+  items.sort((a, b) => {
+    if (a.running !== b.running) return a.running ? -1 : 1
+    return b.updatedAt - a.updatedAt
+  })
+  return { items, runningCount, treeIds }
+}
+
+export function collectSessionJobs(jobsSnapshot, treeIds, byId = {}) {
+  const rowsMap = jobsSnapshot && typeof jobsSnapshot === 'object' && jobsSnapshot.rows && typeof jobsSnapshot.rows === 'object'
+    ? jobsSnapshot.rows
+    : null
+  if (!rowsMap || !treeIds || treeIds.size === 0) {
+    return { items: [], runningCount: 0 }
+  }
+  const seen = new Set()
+  const items = []
+  let runningCount = 0
+  for (const [watchedId, list] of Object.entries(rowsMap)) {
+    if (!Array.isArray(list)) continue
+    for (const job of list) {
+      if (!job || !job.id || seen.has(job.id)) continue
+      if (job.owner !== undefined && !treeIds.has(job.owner)) continue
+      if (job.owner === undefined && !treeIds.has(watchedId)) continue
+      seen.add(job.id)
+      const status = String(job.status || 'running')
+      const running = status === 'running' || status === 'stopping'
+      if (running) runningCount += 1
+      const label = String(job.command || job.title || job.description || job.id).trim()
+      const ownerLabel = String(byId[job.owner ?? watchedId]?.displayTitle || '').trim()
+      items.push({
+        id: job.id,
+        label,
+        ownerLabel,
+        status,
+        running,
+      })
+    }
+  }
+  items.sort((a, b) => (a.running === b.running ? 0 : a.running ? -1 : 1))
+  return { items, runningCount }
+}
+
+export function shouldShowOverviewCard({
+  enabled,
+  mode,
+  rightSidebarOpen,
+  viewportWidth,
+  inConversation,
+  subagentCount,
+  taskCount,
+  artifactCount,
+}) {
+  if (!enabled || mode === 'off') return false
+  if (rightSidebarOpen) return false
+  if (typeof viewportWidth === 'number' && viewportWidth > 0 && viewportWidth < 960) return false
+  if (!inConversation) return false
+  if (mode === 'always') return true
+  return (Number(subagentCount) || 0) > 0 || (Number(taskCount) || 0) > 0 || (Number(artifactCount) || 0) > 0
+}
+
+function ovCreateSvgIcon(paths, className = 'op-ov-ico') {
+  const mk = (tag) => (typeof document.createElementNS === 'function'
+    ? document.createElementNS(OV_SVG_NS, tag)
+    : document.createElement(tag))
+  const svg = mk('svg')
+  svg.setAttribute('viewBox', '0 0 16 16')
+  svg.setAttribute('fill', 'none')
+  svg.setAttribute('stroke', 'currentColor')
+  svg.setAttribute('stroke-width', '1.4')
+  svg.setAttribute('stroke-linecap', 'round')
+  svg.setAttribute('stroke-linejoin', 'round')
+  svg.setAttribute('aria-hidden', 'true')
+  svg.setAttribute('class', className)
+  for (const d of paths) {
+    const p = mk('path')
+    p.setAttribute('d', d)
+    svg.appendChild(p)
+  }
+  return svg
+}
+
+const OV_ICONS = Object.freeze({
+  review: ['M9.5 2H4a1.2 1.2 0 0 0-1.2 1.2v9.6A1.2 1.2 0 0 0 4 14h8a1.2 1.2 0 0 0 1.2-1.2V5.7L9.5 2z', 'M9.5 2v3.7h3.7', 'M5.5 9.4l1.6 1.6 3.4-3.4'],
+  files: ['M4 2.2h5.2L12.8 5.8V13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V3.2a1 1 0 0 1 1-1z', 'M9.2 2.2v3.6h3.6', 'M5.5 8.5h5', 'M5.5 11h3.4'],
+  terminal: ['M2.2 3.2h11.6a1 1 0 0 1 1 1v7.6a1 1 0 0 1-1 1H2.2a1 1 0 0 1-1-1V4.2a1 1 0 0 1 1-1z', 'M4.8 6.4L7 8.4l-2.2 2', 'M8.5 10.4h2.8'],
+  plugins: ['M6.3 2.5a1.5 1.5 0 0 1 3 0v1.1h2.4a1 1 0 0 1 1 1v2.4h1.1a1.5 1.5 0 0 1 0 3h-1.1v2.4a1 1 0 0 1-1 1H4.3a1 1 0 0 1-1-1V4.6a1 1 0 0 1 1-1h2V2.5z'],
+  artifact: ['M4 2.2h5.2L12.8 5.8V13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V3.2a1 1 0 0 1 1-1z', 'M9.2 2.2v3.6h3.6', 'M5.6 9.2h4.8'],
+  chevronDown: ['M4.2 6.2L8 10l3.8-3.8'],
+  chevronRight: ['M6.2 4.2L10 8l-3.8 3.8'],
+})
+
+function ovIsElementVisible(el) {
+  if (!el || !el.isConnected) return false
+  try {
+    const rect = typeof el.getBoundingClientRect === 'function' ? el.getBoundingClientRect() : null
+    if (rect && (rect.width <= 0 || rect.height <= 0)) return false
+    if (typeof getComputedStyle === 'function') {
+      const st = getComputedStyle(el)
+      if (st.display === 'none' || st.visibility === 'hidden' || st.opacity === '0') return false
+    }
+    return true
+  } catch {
+    return false
+  }
+}
+
+export function createOverviewCardController(store, ctx, deps = {}) {
+  if (typeof document === 'undefined' || !document.body) {
+    return { dispose() {}, refresh() {} }
+  }
+
+  let disposed = false
+  let collapsed = false
+  let subExpanded = false
+  let taskExpanded = false
+  let artExpanded = true
+  let watchedSessionId = null
+  let releaseJobWatch = null
+  let pollTimer = null
+  let lastRenderSig = ''
+
+  const card = document.createElement('aside')
+  card.id = OV_CARD_ID
+  card.setAttribute('aria-label', 'Session Overview')
+  card.setAttribute('data-visible', '0')
+  card.setAttribute('data-collapsed', '0')
+  card.setAttribute('data-running', '0')
+
+  const rim = document.createElement('div')
+  rim.className = 'op-ov-rim'
+  rim.setAttribute('aria-hidden', 'true')
+  card.appendChild(rim)
+
+  const inner = document.createElement('div')
+  inner.className = 'op-ov-inner'
+  card.appendChild(inner)
+
+  // Header
+  const headBtn = document.createElement('button')
+  headBtn.type = 'button'
+  headBtn.className = 'op-ov-head'
+  const titleWrap = document.createElement('span')
+  titleWrap.className = 'op-ov-title-wrap'
+  const liveDot = document.createElement('span')
+  liveDot.className = 'op-ov-live-dot'
+  const titleSpan = document.createElement('span')
+  titleSpan.className = 'op-ov-title'
+  titleWrap.appendChild(liveDot)
+  titleWrap.appendChild(titleSpan)
+
+  const headRight = document.createElement('span')
+  headRight.className = 'op-ov-head-right'
+  const pillCount = document.createElement('span')
+  pillCount.className = 'op-ov-pill-count'
+  const headChev = ovCreateSvgIcon(OV_ICONS.chevronDown, 'op-ov-chevron')
+  headRight.appendChild(pillCount)
+  headRight.appendChild(headChev)
+  headBtn.appendChild(titleWrap)
+  headBtn.appendChild(headRight)
+  inner.appendChild(headBtn)
+
+  const body = document.createElement('div')
+  body.className = 'op-ov-body'
+  inner.appendChild(body)
+
+  // Quick actions group
+  const actionsGroup = document.createElement('div')
+  actionsGroup.className = 'op-ov-group'
+  body.appendChild(actionsGroup)
+
+  const mkActionRow = (iconKey, onClick) => {
+    const btn = document.createElement('button')
+    btn.type = 'button'
+    btn.className = 'op-ov-row'
+    const ico = ovCreateSvgIcon(OV_ICONS[iconKey])
+    const lbl = document.createElement('span')
+    lbl.className = 'op-ov-row-label'
+    btn.appendChild(ico)
+    btn.appendChild(lbl)
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation()
+      onClick()
+    })
+    return { btn, lbl }
+  }
+
+  const getService = (name) => {
+    try {
+      if (ctx && typeof ctx.get === 'function') return ctx.get(name)
+      return ctx?.[name]
+    } catch {
+      return undefined
+    }
+  }
+
+  const openSidebarTab = (type, fallbackLabel) => {
+    try {
+      const bs = getService('betterSidebar')
+      if (bs && typeof bs.openTab === 'function') {
+        bs.openTab({ type, title: fallbackLabel })
+        return true
+      }
+    } catch { /* ignore */ }
+    try {
+      const sr = getService('sidebarRight')
+      if (sr && typeof sr.openTab === 'function') {
+        sr.openTab(type)
+        return true
+      }
+    } catch { /* ignore */ }
+    try {
+      const expandBtn = document.querySelector('[data-sidebar-right-expand]')
+      if (expandBtn && typeof expandBtn.click === 'function') {
+        expandBtn.click()
+        return true
+      }
+    } catch { /* ignore */ }
+    return false
+  }
+
+  const openPluginsView = () => {
+    try {
+      const navCandidates = document.querySelectorAll('nav button, nav a, aside button, aside a, [role="navigation"] button, [role="navigation"] a')
+      for (const node of navCandidates) {
+        if (!ovIsElementVisible(node)) continue
+        const txt = String(node.textContent || '').trim()
+        if (txt === '插件' || txt === 'Plugins') {
+          node.click()
+          return true
+        }
+      }
+    } catch { /* ignore */ }
+    try {
+      if (deps.studio && typeof deps.studio.open === 'function') {
+        deps.studio.open()
+        return true
+      }
+    } catch { /* ignore */ }
+    return false
+  }
+
+  const rowReview = mkActionRow('review', () => openSidebarTab('git', 'Git'))
+  const rowFiles = mkActionRow('files', () => openSidebarTab('editor', 'Files'))
+  const rowTerminal = mkActionRow('terminal', () => openSidebarTab('terminal', 'Terminal'))
+  const rowPlugins = mkActionRow('plugins', openPluginsView)
+  actionsGroup.appendChild(rowReview.btn)
+  actionsGroup.appendChild(rowFiles.btn)
+  actionsGroup.appendChild(rowTerminal.btn)
+  actionsGroup.appendChild(rowPlugins.btn)
+
+  const mkDivider = () => {
+    const d = document.createElement('div')
+    d.className = 'op-ov-divider'
+    d.setAttribute('aria-hidden', 'true')
+    return d
+  }
+
+  const mkAccordion = (initialExpanded, onToggle) => {
+    const wrap = document.createElement('div')
+    wrap.className = 'op-ov-group'
+    const btn = document.createElement('button')
+    btn.type = 'button'
+    btn.className = 'op-ov-sec-head'
+    btn.setAttribute('aria-expanded', initialExpanded ? 'true' : 'false')
+    const lbl = document.createElement('span')
+    const count = document.createElement('span')
+    count.className = 'op-ov-sec-count'
+    count.textContent = '0'
+    const chev = ovCreateSvgIcon(OV_ICONS.chevronRight, 'op-ov-sec-chev')
+    btn.appendChild(lbl)
+    btn.appendChild(count)
+    btn.appendChild(chev)
+
+    const list = document.createElement('div')
+    list.className = 'op-ov-sec-list'
+    if (!initialExpanded) list.hidden = true
+
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation()
+      onToggle()
+    })
+    wrap.appendChild(btn)
+    wrap.appendChild(list)
+    return { wrap, btn, lbl, count, list }
+  }
+
+  body.appendChild(mkDivider())
+  const secSubagents = mkAccordion(subExpanded, () => {
+    subExpanded = !subExpanded
+    secSubagents.btn.setAttribute('aria-expanded', subExpanded ? 'true' : 'false')
+    secSubagents.list.hidden = !subExpanded
+  })
+  body.appendChild(secSubagents.wrap)
+
+  body.appendChild(mkDivider())
+  const secTasks = mkAccordion(taskExpanded, () => {
+    taskExpanded = !taskExpanded
+    secTasks.btn.setAttribute('aria-expanded', taskExpanded ? 'true' : 'false')
+    secTasks.list.hidden = !taskExpanded
+  })
+  body.appendChild(secTasks.wrap)
+
+  body.appendChild(mkDivider())
+  const secArtifacts = mkAccordion(artExpanded, () => {
+    artExpanded = !artExpanded
+    secArtifacts.btn.setAttribute('aria-expanded', artExpanded ? 'true' : 'false')
+    secArtifacts.list.hidden = !artExpanded
+  })
+  body.appendChild(secArtifacts.wrap)
+
+  headBtn.addEventListener('click', (e) => {
+    e.stopPropagation()
+    collapsed = !collapsed
+    card.setAttribute('data-collapsed', collapsed ? '1' : '0')
+    headBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true')
+  })
+
+  // Pointer-proximity optical rim inside card (zero animation loop)
+  const onPointerMove = (e) => {
+    try {
+      const rect = card.getBoundingClientRect()
+      card.style.setProperty('--op-ov-px', `${(e.clientX - rect.left).toFixed(1)}px`)
+      card.style.setProperty('--op-ov-py', `${(e.clientY - rect.top).toFixed(1)}px`)
+      card.style.setProperty('--op-ov-hover', '1')
+    } catch { /* ignore */ }
+  }
+  const onPointerLeave = () => {
+    try {
+      card.style.setProperty('--op-ov-hover', '0')
+    } catch { /* ignore */ }
+  }
+  card.addEventListener('pointermove', onPointerMove, { passive: true })
+  card.addEventListener('pointerleave', onPointerLeave, { passive: true })
+
+  document.body.appendChild(card)
+
+  const readRightSidebarOpen = () => {
+    try {
+      for (const el of document.querySelectorAll('[data-sidebar-right-expand]')) {
+        if (ovIsElementVisible(el)) return false
+      }
+      for (const el of document.querySelectorAll('[data-sidebar-right-toggle]')) {
+        if (ovIsElementVisible(el)) return true
+      }
+      const sr = getService('sidebarRight')
+      if (typeof sr?.isExpanded === 'function') return Boolean(sr.isExpanded())
+    } catch { /* ignore */ }
+    return false
+  }
+
+  const readActiveSessionId = () => {
+    try {
+      const sr = getService('sidebarRight')
+      const mountedId = typeof sr?.mounted?.getSnapshot === 'function' ? sr.mounted.getSnapshot() : null
+      if (mountedId) return mountedId
+    } catch { /* ignore */ }
+    try {
+      const anchor = document.querySelector('[data-op-pulse-anchor][data-op-session-id]')
+      const anchoredId = anchor?.getAttribute('data-op-session-id')
+      if (anchoredId) return anchoredId
+    } catch { /* ignore */ }
+    try {
+      const match = /\/sessions?\/([^/?#]+)/i.exec(String(window.location?.pathname || '') + String(window.location?.hash || ''))
+      if (match && match[1]) return decodeURIComponent(match[1])
+    } catch { /* ignore */ }
+    return null
+  }
+
+  const detectInConversation = (activeSessionId) => {
+    if (activeSessionId) return true
+    try {
+      const composer = document.querySelector('[data-composer-card], [contenteditable="true"], textarea')
+      return Boolean(composer && ovIsElementVisible(composer))
+    } catch {
+      return false
+    }
+  }
+
+  const scanDomSubagentBadge = () => {
+    try {
+      const candidates = document.querySelectorAll('header button, header span, [class*="header"] button, [class*="topBar"] button')
+      for (const el of candidates) {
+        if (!ovIsElementVisible(el)) continue
+        const txt = String(el.textContent || '').trim()
+        if (!txt || txt.length > 40) continue
+        const m = /(\d+)\s*(?:个子智能体|subagents?)/i.exec(txt)
+        if (m) return Number(m[1]) || 0
+      }
+    } catch { /* ignore */ }
+    return 0
+  }
+
+  const scanArtifacts = (activeSessionId) => {
+    const results = []
+    const seenKeys = new Set()
+
+    // 1. Live DSH plan / artifact DOM cards in current conversation
+    try {
+      const nodes = document.querySelectorAll('[data-plan-card], [data-plan-artifacts] button, [data-testid*="artifact-card"], [class*="planCard"]')
+      for (const node of nodes) {
+        if (!ovIsElementVisible(node)) continue
+        const heading = node.querySelector('h1, h2, h3, h4, strong, [class*="title"]')
+        const rawLabel = String(heading?.textContent || node.getAttribute('aria-label') || node.textContent || '').trim()
+        const label = rawLabel.split('\n')[0].trim().slice(0, 48)
+        if (!label) continue
+        const key = `dom:${label}`
+        if (seenKeys.has(key)) continue
+        seenKeys.add(key)
+        results.push({ key, label, kind: 'dom', node })
+      }
+    } catch { /* ignore */ }
+
+    // 2. Open right-sidebar tabs bound to the active session (files/diffs/previews)
+    try {
+      const sr = getService('sidebarRight')
+      const openTabs = typeof sr?.openTabs?.getSnapshot === 'function' ? sr.openTabs.getSnapshot() : null
+      if (Array.isArray(openTabs)) {
+        for (const tab of openTabs) {
+          if (!tab || (activeSessionId && tab.sessionId && tab.sessionId !== activeSessionId)) continue
+          if (tab.kind === 'subagent' || tab.kind === 'terminal') continue
+          const label = String(tab.title || tab.contentId || tab.kind || '').trim().slice(0, 48)
+          if (!label) continue
+          const key = `tab:${tab.tabId || label}`
+          if (seenKeys.has(key)) continue
+          seenKeys.add(key)
+          results.push({ key, label, kind: 'tab', tabId: tab.tabId })
+        }
+      }
+    } catch { /* ignore */ }
+
+    return results
+  }
+
+  const syncJobWatcher = (activeSessionId, visible) => {
+    const targetId = visible && activeSessionId ? activeSessionId : null
+    if (targetId === watchedSessionId) return
+    if (typeof releaseJobWatch === 'function') {
+      try { releaseJobWatch() } catch { /* ignore */ }
+      releaseJobWatch = null
+    }
+    watchedSessionId = targetId
+    if (!targetId) return
+    try {
+      const jobsSvc = getService('jobs')
+      if (jobsSvc && typeof jobsSvc.watchRows === 'function') {
+        releaseJobWatch = jobsSvc.watchRows(targetId)
+      }
+    } catch { /* ignore */ }
+  }
+
+  const syncTopOffset = () => {
+    try {
+      const expandBtn = document.querySelector('[data-sidebar-right-expand]')
+      if (expandBtn && ovIsElementVisible(expandBtn)) {
+        const rect = expandBtn.getBoundingClientRect()
+        const topPx = Math.max(50, Math.min(92, Math.round(rect.bottom + 10)))
+        card.style.top = `${topPx}px`
+        return
+      }
+    } catch { /* ignore */ }
+    card.style.top = '56px'
+  }
+
+  const clearChildren = (node) => {
+    while (node.firstChild) node.removeChild(node.firstChild)
+  }
+
+  const render = () => {
+    if (disposed) return
+    const cfg = store.get()
+    const { t } = createTranslator(cfg.language)
+
+    const rightOpen = readRightSidebarOpen()
+    const activeSessionId = readActiveSessionId()
+    const inConversation = detectInConversation(activeSessionId)
+
+    const sessSvc = getService('sessions')
+    const sessSnap = typeof sessSvc?.list?.getSnapshot === 'function' ? sessSvc.list.getSnapshot() : null
+    const byId = sessSnap?.byId || {}
+    const activeRow = activeSessionId ? byId[activeSessionId] : null
+
+    const subData = collectSessionSubagents(byId, activeSessionId)
+    const domSubCount = subData.items.length === 0 ? scanDomSubagentBadge() : 0
+    const subagentCount = Math.max(subData.items.length, domSubCount)
+
+    const jobsSvc = getService('jobs')
+    const jobsSnap = typeof jobsSvc?.state?.getSnapshot === 'function' ? jobsSvc.state.getSnapshot() : null
+    const jobData = collectSessionJobs(jobsSnap, subData.treeIds, byId)
+    const taskCount = jobData.items.length
+
+    const artifacts = scanArtifacts(activeSessionId)
+    const artifactCount = artifacts.length
+
+    const visible = shouldShowOverviewCard({
+      enabled: cfg.enabled,
+      mode: cfg.overviewCardMode || 'auto',
+      rightSidebarOpen: rightOpen,
+      viewportWidth: typeof window !== 'undefined' ? window.innerWidth : 1280,
+      inConversation,
+      subagentCount,
+      taskCount,
+      artifactCount,
+    })
+
+    syncJobWatcher(activeSessionId, visible)
+    card.setAttribute('data-visible', visible ? '1' : '0')
+    if (!visible) return
+
+    syncTopOffset()
+
+    const isRunning = Boolean(activeRow?.running) || subData.runningCount > 0 || jobData.runningCount > 0
+    card.setAttribute('data-running', isRunning ? '1' : '0')
+
+    const totalCount = subagentCount + taskCount + artifactCount
+    const sig = [
+      cfg.language,
+      isRunning ? 1 : 0,
+      subagentCount,
+      subData.runningCount,
+      taskCount,
+      jobData.runningCount,
+      artifactCount,
+      subData.items.slice(0, 6).map((x) => `${x.id}:${x.running ? 1 : 0}:${x.title}`).join('|'),
+      jobData.items.slice(0, 6).map((x) => `${x.id}:${x.status}:${x.label}`).join('|'),
+      artifacts.slice(0, 6).map((x) => x.key).join('|'),
+    ].join('::')
+
+    if (sig === lastRenderSig) return
+    lastRenderSig = sig
+
+    // Labels
+    titleSpan.textContent = t('ovTitle')
+    pillCount.textContent = String(totalCount)
+    pillCount.setAttribute('data-nonzero', totalCount > 0 ? '1' : '0')
+    rowReview.lbl.textContent = t('ovReview')
+    rowFiles.lbl.textContent = t('ovFiles')
+    rowTerminal.lbl.textContent = t('ovTerminal')
+    rowPlugins.lbl.textContent = t('ovPlugins')
+
+    secSubagents.lbl.textContent = t('ovSubagents')
+    secSubagents.count.textContent = String(subagentCount)
+    secSubagents.btn.setAttribute('data-sec-running', subData.runningCount > 0 ? '1' : '0')
+
+    secTasks.lbl.textContent = t('ovTasks')
+    secTasks.count.textContent = String(taskCount)
+    secTasks.btn.setAttribute('data-sec-running', jobData.runningCount > 0 ? '1' : '0')
+
+    secArtifacts.lbl.textContent = t('ovArtifacts')
+    secArtifacts.count.textContent = String(artifactCount)
+
+    // Render subagent rows
+    clearChildren(secSubagents.list)
+    if (subData.items.length === 0) {
+      if (domSubCount > 0) {
+        const openRow = document.createElement('button')
+        openRow.type = 'button'
+        openRow.className = 'op-ov-item'
+        const dot = document.createElement('span')
+        dot.className = 'op-ov-item-dot'
+        const txt = document.createElement('span')
+        txt.className = 'op-ov-item-text'
+        txt.textContent = t('ovOpenSubagentPanel')
+        openRow.appendChild(dot)
+        openRow.appendChild(txt)
+        openRow.addEventListener('click', () => openSidebarTab('subagent', t('ovSubagents')))
+        secSubagents.list.appendChild(openRow)
+      } else {
+        const empty = document.createElement('div')
+        empty.className = 'op-ov-empty'
+        empty.textContent = t('ovEmpty')
+        secSubagents.list.appendChild(empty)
+      }
+    } else {
+      for (const item of subData.items.slice(0, 8)) {
+        const rowBtn = document.createElement('button')
+        rowBtn.type = 'button'
+        rowBtn.className = 'op-ov-item'
+        rowBtn.setAttribute('data-row-running', item.running ? '1' : '0')
+        rowBtn.title = item.title
+        const dot = document.createElement('span')
+        dot.className = 'op-ov-item-dot'
+        const txt = document.createElement('span')
+        txt.className = 'op-ov-item-text'
+        txt.textContent = item.title
+        rowBtn.appendChild(dot)
+        rowBtn.appendChild(txt)
+        rowBtn.addEventListener('click', () => {
+          try {
+            const ws = getService('uiWorkspace')
+            if (ws && typeof ws.openSession === 'function') {
+              ws.openSession(item.id)
+              return
+            }
+          } catch { /* ignore */ }
+          openSidebarTab('subagent', t('ovSubagents'))
+        })
+        secSubagents.list.appendChild(rowBtn)
+      }
+    }
+
+    // Render background task rows
+    clearChildren(secTasks.list)
+    if (jobData.items.length === 0) {
+      const empty = document.createElement('div')
+      empty.className = 'op-ov-empty'
+      empty.textContent = t('ovEmpty')
+      secTasks.list.appendChild(empty)
+    } else {
+      for (const job of jobData.items.slice(0, 8)) {
+        const rowBtn = document.createElement('button')
+        rowBtn.type = 'button'
+        rowBtn.className = 'op-ov-item'
+        rowBtn.setAttribute('data-row-running', job.running ? '1' : '0')
+        rowBtn.setAttribute('data-row-status', job.status)
+        rowBtn.title = job.label
+        const dot = document.createElement('span')
+        dot.className = 'op-ov-item-dot'
+        const txt = document.createElement('span')
+        txt.className = 'op-ov-item-text'
+        txt.textContent = job.label
+        rowBtn.appendChild(dot)
+        rowBtn.appendChild(txt)
+        rowBtn.addEventListener('click', () => openSidebarTab('subagent', t('ovTasks')))
+        secTasks.list.appendChild(rowBtn)
+      }
+    }
+
+    // Render artifact rows
+    clearChildren(secArtifacts.list)
+    if (artifacts.length === 0) {
+      const empty = document.createElement('div')
+      empty.className = 'op-ov-empty'
+      empty.textContent = t('ovEmpty')
+      secArtifacts.list.appendChild(empty)
+    } else {
+      for (const art of artifacts.slice(0, 8)) {
+        const rowBtn = document.createElement('button')
+        rowBtn.type = 'button'
+        rowBtn.className = 'op-ov-item'
+        rowBtn.title = art.label
+        const ico = ovCreateSvgIcon(OV_ICONS.artifact)
+        const txt = document.createElement('span')
+        txt.className = 'op-ov-item-text'
+        txt.textContent = art.label
+        rowBtn.appendChild(ico)
+        rowBtn.appendChild(txt)
+        rowBtn.addEventListener('click', () => {
+          if (art.kind === 'dom' && art.node && typeof art.node.scrollIntoView === 'function') {
+            art.node.scrollIntoView({ behavior: 'smooth', block: 'center' })
+          } else if (art.kind === 'tab' && art.tabId) {
+            try {
+              const sr = getService('sidebarRight')
+              if (sr && typeof sr.focus === 'function') sr.focus(art.tabId)
+            } catch { /* ignore */ }
+          }
+        })
+        secArtifacts.list.appendChild(rowBtn)
+      }
+    }
+  }
+
+  // Event-driven subscriptions
+  const unsubs = []
+  unsubs.push(store.subscribe(() => render()))
+
+  try {
+    const sessSvc = getService('sessions')
+    if (typeof sessSvc?.list?.subscribe === 'function') {
+      unsubs.push(sessSvc.list.subscribe(() => render()))
+    }
+  } catch { /* ignore */ }
+
+  try {
+    const srSvc = getService('sidebarRight')
+    if (typeof srSvc?.mounted?.subscribe === 'function') {
+      unsubs.push(srSvc.mounted.subscribe(() => render()))
+    }
+    if (typeof srSvc?.openTabs?.subscribe === 'function') {
+      unsubs.push(srSvc.openTabs.subscribe(() => render()))
+    }
+  } catch { /* ignore */ }
+
+  try {
+    const jobsSvc = getService('jobs')
+    if (typeof jobsSvc?.state?.subscribe === 'function') {
+      unsubs.push(jobsSvc.state.subscribe(() => render()))
+    }
+  } catch { /* ignore */ }
+
+  const onResize = () => render()
+  const onVis = () => {
+    if (!document.hidden) render()
+  }
+  window.addEventListener('resize', onResize, { passive: true })
+  document.addEventListener('visibilitychange', onVis)
+
+  // Lightweight 650ms sync for right-sidebar open/close & DOM plan cards (paused when hidden)
+  pollTimer = setInterval(() => {
+    if (!document.hidden) render()
+  }, 650)
+
+  render()
+
+  return {
+    refresh: render,
+    dispose() {
+      disposed = true
+      if (pollTimer) clearInterval(pollTimer)
+      if (typeof releaseJobWatch === 'function') {
+        try { releaseJobWatch() } catch { /* ignore */ }
+        releaseJobWatch = null
+      }
+      window.removeEventListener('resize', onResize)
+      document.removeEventListener('visibilitychange', onVis)
+      card.removeEventListener('pointermove', onPointerMove)
+      card.removeEventListener('pointerleave', onPointerLeave)
+      for (const u of unsubs) {
+        try { if (typeof u === 'function') u() } catch { /* ignore */ }
+      }
+      try {
+        if (card.parentNode) card.parentNode.removeChild(card)
+      } catch { /* ignore */ }
+    },
+  }
+}

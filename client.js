@@ -1,11 +1,11 @@
 /**
- * dsh-obsidian-prism v1.0.0-preview.12 — Built Browser Entry (do not edit directly; run `npm run build`)
+ * dsh-obsidian-prism v1.0.0-preview.13 — Built Browser Entry (do not edit directly; run `npm run build`)
  * Community DeepSeek Harness (DSH) port inspired by Obsidian Prism (RMvdesi/obsidian-prism).
  * License: GPL-3.0-only — see LICENSE, NOTICE, and THIRD_PARTY_NOTICES.md.
  */
 
 const MODULE_ID = "dsh-obsidian-prism"
-const VERSION = "1.0.0-preview.12"
+const VERSION = "1.0.0-preview.13"
 
 window.__ModuleLoader__.load({
   id: MODULE_ID,
@@ -19,7 +19,7 @@ window.__ModuleLoader__.load({
       React = null
     }
 
-    const BUNDLED_CSS = "/* --- src/client/styles/tokens.css --- */\n/* ============================================================================\n * Prism Optical for DSH (`dsh-obsidian-prism`) — Design Tokens & DSH Mapping\n * Phase 1: Four optical themes + 5 industrial accents + 3 corner scales + fonts\n *\n * Strictly scoped under `html[data-dsh-prism=\"on\"]` so disabling the theme\n * restores stock DeepSeek Harness visuals instantaneously and losslessly.\n * Zero `:has()` selectors to protect Blink style recalculation budgets.\n *\n * Ported for DeepSeek Harness on 2026-12-04 (GPL-3.0-only).\n * Upstream design tokens: Obsidian Prism (https://github.com/RMvdesi/obsidian-prism).\n * ========================================================================== */\n\nhtml[data-dsh-prism=\"on\"] {\n  --op-ease-out: cubic-bezier(0.16, 1, 0.3, 1);\n  --op-ease-standard: cubic-bezier(0.2, 0, 0, 1);\n  --op-ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);\n\n  --op-prism-cobalt: #4285F4;\n  --op-prism-iris: #9B72CB;\n  --op-prism-coral: #EA4335;\n  --op-prism-amber: #FBBC04;\n  --op-ambient-mul: 1;\n  --op-accent-mul: 1;\n  --op-aura-opacity: 0.72;\n\n  /* Default balanced radii */\n  --op-r-xs: 4px;\n  --op-r-sm: 8px;\n  --op-r-md: 12px;\n  --op-r-lg: 16px;\n  --op-r-xl: 20px;\n\n  /* Typography defaults (inherit host unless explicitly selected) */\n  --op-font-sans-default: 'Inter', 'Segoe UI Variable', 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei UI', system-ui, sans-serif;\n  --op-font-mono-default: 'Cascadia Code', 'JetBrains Mono', Consolas, ui-monospace, monospace;\n}\n\n/* --------------------------------------------------------------------------\n * Theme 1: Daylight Crystal (obsidian + crystal + light)\n * -------------------------------------------------------------------------- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"obsidian\"][data-dsh-prism-light=\"crystal\"] body:not([data-ds-dark-theme]) {\n  color-scheme: light;\n  --op-surface-0: #F4F7FB;\n  --op-surface-1: #FFFFFF;\n  --op-surface-2: #ECF1F9;\n  --op-surface-3: #E3ECF8;\n  --op-sidebar: #E8EEF6;\n  --op-overlay: rgba(15, 23, 42, 0.36);\n\n  --op-ink-1: #0F172A;\n  --op-ink-2: #334155;\n  --op-ink-3: #4B5B73;\n  --op-ink-4: #596880;\n  --op-ink-dim: #94A3B8;\n\n  --op-line-1: rgba(15, 23, 42, 0.11);\n  --op-line-2: rgba(15, 23, 42, 0.15);\n  --op-line-3: rgba(15, 23, 42, 0.20);\n  --op-line-4: rgba(15, 23, 42, 0.28);\n\n  --op-accent: #2563EB;\n  --op-accent-deep: #1D4ED8;\n  --op-accent-soft: rgba(37, 99, 235, 0.10);\n  --op-accent-soft-2: rgba(37, 99, 235, 0.16);\n  --op-on-accent: #FFFFFF;\n\n  --op-hover: rgba(15, 23, 42, 0.055);\n  --op-active: rgba(37, 99, 235, 0.12);\n  --op-menu: rgba(252, 253, 255, 0.94);\n  --op-menu-head: rgba(244, 247, 251, 0.96);\n  --op-popover: rgba(255, 255, 255, 0.94);\n  --op-toast-bg: #0F172A;\n  --op-toast-ink: #F8FAFC;\n  --op-tooltip-bg: #1E293B;\n  --op-switch-thumb: #FFFFFF;\n\n  --op-code-bg: #EDF2FA;\n  --op-code-banner: #E5EDF8;\n  --op-code-inline: #E9EFF8;\n  --op-bubble: #EAF1FB;\n  --op-bubble-hl: #DCE8FA;\n  --op-selection: rgba(37, 99, 235, 0.22);\n  --op-scroll: rgba(75, 91, 115, 0.34);\n  --op-scroll-hover: rgba(37, 99, 235, 0.56);\n\n  --op-specular: rgba(255, 255, 255, 0.94);\n  --op-menu-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(241, 246, 255, 0.45) 42%, transparent);\n  --op-shadow-1: 0 1px 3px rgba(15, 23, 42, 0.07), 0 1px 2px rgba(15, 23, 42, 0.04);\n  --op-shadow-2: 0 6px 18px -4px rgba(15, 23, 42, 0.10), 0 2px 6px rgba(15, 23, 42, 0.05);\n  --op-shadow-3: 0 0 0 1px rgba(15, 23, 42, 0.08), 0 16px 38px -10px rgba(30, 58, 138, 0.18);\n  --op-aura-a: rgba(37, 99, 235, 0.12);\n  --op-aura-b: rgba(124, 58, 237, 0.09);\n  --op-aura-c: rgba(14, 165, 233, 0.10);\n}\n\n/* --------------------------------------------------------------------------\n * Theme 2: Obsidian Deep Space (obsidian + dark)\n * -------------------------------------------------------------------------- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"obsidian\"] body[data-ds-dark-theme] {\n  color-scheme: dark;\n  --op-surface-0: #0B0B0E;\n  --op-surface-1: #141418;\n  --op-surface-2: #1C1C22;\n  --op-surface-3: #22232B;\n  --op-sidebar: #09090B;\n  --op-overlay: rgba(9, 9, 11, 0.74);\n\n  --op-ink-1: #F2F2F5;\n  --op-ink-2: #C4C4CE;\n  --op-ink-3: #8A8A98;\n  --op-ink-4: #626270;\n  --op-ink-dim: #464652;\n\n  --op-line-1: rgba(218, 228, 255, 0.055);\n  --op-line-2: rgba(218, 228, 255, 0.085);\n  --op-line-3: rgba(218, 228, 255, 0.13);\n  --op-line-4: rgba(218, 228, 255, 0.20);\n\n  --op-accent: #669DF6;\n  --op-accent-deep: #8AB4F8;\n  --op-accent-soft: rgba(102, 157, 246, 0.13);\n  --op-accent-soft-2: rgba(102, 157, 246, 0.21);\n  --op-on-accent: #FFFFFF;\n\n  --op-hover: rgba(255, 255, 255, 0.055);\n  --op-active: rgba(102, 157, 246, 0.16);\n  --op-menu: rgba(13, 14, 18, 0.92);\n  --op-menu-head: rgba(19, 20, 25, 0.96);\n  --op-popover: rgba(23, 24, 30, 0.92);\n  --op-toast-bg: #1A1E29;\n  --op-toast-ink: #F2F2F5;\n  --op-tooltip-bg: #1A1E29;\n  --op-switch-thumb: #F2F2F5;\n\n  --op-code-bg: #101218;\n  --op-code-banner: #151821;\n  --op-code-inline: #1A1E29;\n  --op-bubble: rgba(255, 255, 255, 0.055);\n  --op-bubble-hl: rgba(102, 157, 246, 0.16);\n  --op-selection: rgba(102, 157, 246, 0.28);\n  --op-scroll: rgba(146, 148, 156, 0.34);\n  --op-scroll-hover: rgba(214, 218, 228, 0.54);\n\n  --op-specular: rgba(255, 255, 255, 0.11);\n  --op-menu-sheen: linear-gradient(180deg, rgba(182, 206, 255, 0.06), rgba(255, 255, 255, 0.02) 24%, transparent 56%);\n  --op-shadow-1: 0 2px 6px rgba(0, 0, 0, 0.36);\n  --op-shadow-2: 0 8px 22px -6px rgba(0, 0, 0, 0.56), 0 2px 6px rgba(0, 0, 0, 0.34);\n  --op-shadow-3: 0 0 0 1px rgba(220, 230, 255, 0.09), 0 18px 44px -12px rgba(0, 0, 0, 0.72);\n  --op-aura-a: rgba(66, 133, 244, 0.24);\n  --op-aura-b: rgba(155, 114, 203, 0.18);\n  --op-aura-c: rgba(92, 198, 252, 0.16);\n}\n\n/* --------------------------------------------------------------------------\n * Theme 3: Warm Alabaster Light (warm light OR obsidian + alabaster light)\n * -------------------------------------------------------------------------- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"warm\"] body:not([data-ds-dark-theme]),\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"obsidian\"][data-dsh-prism-light=\"alabaster\"] body:not([data-ds-dark-theme]) {\n  color-scheme: light;\n  --op-surface-0: #F6F4EE;\n  --op-surface-1: #FFFFFF;\n  --op-surface-2: #F1EEE6;\n  --op-surface-3: #EAE4D8;\n  --op-sidebar: #EBE6DC;\n  --op-overlay: rgba(32, 24, 16, 0.34);\n\n  --op-ink-1: #1C1814;\n  --op-ink-2: #3F3830;\n  --op-ink-3: #574F45;\n  --op-ink-4: #645B50;\n  --op-ink-dim: #9D9385;\n\n  --op-line-1: rgba(42, 32, 20, 0.11);\n  --op-line-2: rgba(42, 32, 20, 0.16);\n  --op-line-3: rgba(42, 32, 20, 0.22);\n  --op-line-4: rgba(42, 32, 20, 0.30);\n\n  --op-accent: #C25934;\n  --op-accent-deep: #B54D28;\n  --op-accent-soft: rgba(194, 89, 52, 0.11);\n  --op-accent-soft-2: rgba(194, 89, 52, 0.18);\n  --op-on-accent: #FFFFFF;\n\n  --op-hover: rgba(42, 32, 20, 0.055);\n  --op-active: rgba(194, 89, 52, 0.13);\n  --op-menu: rgba(253, 251, 247, 0.96);\n  --op-menu-head: rgba(246, 244, 238, 0.97);\n  --op-popover: rgba(255, 255, 255, 0.95);\n  --op-toast-bg: #2B241D;\n  --op-toast-ink: #FAF8F5;\n  --op-tooltip-bg: #2B241D;\n  --op-switch-thumb: #FFFFFF;\n\n  --op-code-bg: #EFECE3;\n  --op-code-banner: #E8E3D8;\n  --op-code-inline: #EFEBE1;\n  --op-bubble: #EFECE2;\n  --op-bubble-hl: #E7DFD1;\n  --op-selection: rgba(194, 89, 52, 0.22);\n  --op-scroll: rgba(102, 92, 78, 0.34);\n  --op-scroll-hover: rgba(194, 89, 52, 0.56);\n\n  --op-specular: rgba(255, 255, 255, 0.95);\n  --op-menu-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(250, 246, 238, 0.54) 42%, transparent);\n  --op-shadow-1: 0 1px 3px rgba(42, 32, 20, 0.07), 0 1px 2px rgba(42, 32, 20, 0.04);\n  --op-shadow-2: 0 6px 18px -4px rgba(68, 52, 32, 0.10), 0 2px 6px rgba(42, 32, 20, 0.05);\n  --op-shadow-3: 0 0 0 1px rgba(42, 32, 20, 0.08), 0 14px 32px -10px rgba(68, 52, 32, 0.16);\n  --op-aura-a: rgba(194, 89, 52, 0.10);\n  --op-aura-b: rgba(217, 119, 6, 0.08);\n  --op-aura-c: rgba(234, 88, 12, 0.08);\n}\n\n/* --------------------------------------------------------------------------\n * Theme 4: Alabaster Warm Charcoal Dark (warm + dark)\n * -------------------------------------------------------------------------- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"warm\"] body[data-ds-dark-theme] {\n  color-scheme: dark;\n  --op-surface-0: #141413;\n  --op-surface-1: #1B1A18;\n  --op-surface-2: #22201D;\n  --op-surface-3: #2B2723;\n  --op-sidebar: #10100F;\n  --op-overlay: rgba(0, 0, 0, 0.64);\n\n  --op-ink-1: #F2EFE9;\n  --op-ink-2: #CEC8BC;\n  --op-ink-3: #A39E93;\n  --op-ink-4: #6E6A61;\n  --op-ink-dim: #524E47;\n\n  --op-line-1: rgba(245, 240, 230, 0.06);\n  --op-line-2: rgba(245, 240, 230, 0.09);\n  --op-line-3: rgba(245, 240, 230, 0.14);\n  --op-line-4: rgba(245, 240, 230, 0.22);\n\n  --op-accent: #D97757;\n  --op-accent-deep: #E59377;\n  --op-accent-soft: rgba(217, 119, 87, 0.14);\n  --op-accent-soft-2: rgba(217, 119, 87, 0.22);\n  --op-on-accent: #FFFFFF;\n\n  --op-hover: rgba(245, 240, 230, 0.055);\n  --op-active: rgba(217, 119, 87, 0.17);\n  --op-menu: rgba(24, 22, 20, 0.94);\n  --op-menu-head: rgba(27, 25, 23, 0.96);\n  --op-popover: rgba(25, 24, 22, 0.93);\n  --op-toast-bg: #23201D;\n  --op-toast-ink: #F2EFE9;\n  --op-tooltip-bg: #23201D;\n  --op-switch-thumb: #F2EFE9;\n\n  --op-code-bg: #171614;\n  --op-code-banner: #1E1C19;\n  --op-code-inline: #23201D;\n  --op-bubble: rgba(245, 240, 230, 0.06);\n  --op-bubble-hl: rgba(217, 119, 87, 0.17);\n  --op-selection: rgba(217, 119, 87, 0.28);\n  --op-scroll: rgba(180, 174, 162, 0.34);\n  --op-scroll-hover: rgba(217, 119, 87, 0.56);\n\n  --op-specular: rgba(255, 248, 236, 0.10);\n  --op-menu-sheen: linear-gradient(180deg, rgba(240, 180, 140, 0.07), rgba(255, 248, 236, 0.02) 24%, transparent 56%);\n  --op-shadow-1: 0 2px 6px rgba(0, 0, 0, 0.38);\n  --op-shadow-2: 0 10px 26px -6px rgba(0, 0, 0, 0.54), 0 2px 6px rgba(0, 0, 0, 0.34);\n  --op-shadow-3: 0 0 0 1px rgba(245, 235, 220, 0.10), 0 18px 42px -12px rgba(0, 0, 0, 0.72);\n  --op-aura-a: rgba(217, 119, 87, 0.24);\n  --op-aura-b: rgba(246, 189, 96, 0.16);\n  --op-aura-c: rgba(229, 147, 119, 0.15);\n}\n\n/* --------------------------------------------------------------------------\n * Five Industrial Accent Overrides (Dark & Light)\n * -------------------------------------------------------------------------- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-accent=\"cobalt\"] body[data-ds-dark-theme] {\n  --op-accent: #669DF6;\n  --op-accent-deep: #8AB4F8;\n  --op-accent-soft: rgba(102, 157, 246, 0.14);\n  --op-accent-soft-2: rgba(102, 157, 246, 0.22);\n  --op-on-accent: #FFFFFF;\n  --op-aura-a: rgba(59, 130, 246, 0.25);\n  --op-aura-b: rgba(56, 189, 248, 0.18);\n  --op-aura-c: rgba(96, 165, 250, 0.16);\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-accent=\"cobalt\"] body:not([data-ds-dark-theme]) {\n  --op-accent: #2563EB;\n  --op-accent-deep: #1D4ED8;\n  --op-accent-soft: rgba(37, 99, 235, 0.10);\n  --op-accent-soft-2: rgba(37, 99, 235, 0.17);\n  --op-on-accent: #FFFFFF;\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-accent=\"iris\"] body[data-ds-dark-theme] {\n  --op-accent: #A58AF8;\n  --op-accent-deep: #BBA6FF;\n  --op-accent-soft: rgba(165, 138, 248, 0.15);\n  --op-accent-soft-2: rgba(165, 138, 248, 0.23);\n  --op-on-accent: #FFFFFF;\n  --op-aura-a: rgba(139, 92, 246, 0.26);\n  --op-aura-b: rgba(192, 132, 252, 0.18);\n  --op-aura-c: rgba(167, 139, 250, 0.16);\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-accent=\"iris\"] body:not([data-ds-dark-theme]) {\n  --op-accent: #7C3AED;\n  --op-accent-deep: #6D28D9;\n  --op-accent-soft: rgba(124, 58, 237, 0.10);\n  --op-accent-soft-2: rgba(124, 58, 237, 0.17);\n  --op-on-accent: #FFFFFF;\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-accent=\"amber\"] body[data-ds-dark-theme] {\n  --op-accent: #F2B84B;\n  --op-accent-deep: #F6CB75;\n  --op-accent-soft: rgba(242, 184, 75, 0.15);\n  --op-accent-soft-2: rgba(242, 184, 75, 0.24);\n  --op-on-accent: #14120E;\n  --op-aura-a: rgba(245, 158, 11, 0.24);\n  --op-aura-b: rgba(234, 88, 12, 0.16);\n  --op-aura-c: rgba(251, 191, 36, 0.15);\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-accent=\"amber\"] body:not([data-ds-dark-theme]) {\n  --op-accent: #D97706;\n  --op-accent-deep: #B45309;\n  --op-accent-soft: rgba(217, 119, 6, 0.11);\n  --op-accent-soft-2: rgba(217, 119, 6, 0.18);\n  --op-on-accent: #FFFFFF;\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-accent=\"mono\"] body[data-ds-dark-theme] {\n  --op-accent: #D4D7E0;\n  --op-accent-deep: #E2E5EE;\n  --op-accent-soft: rgba(212, 215, 224, 0.12);\n  --op-accent-soft-2: rgba(212, 215, 224, 0.20);\n  --op-on-accent: #0E0F14;\n  --op-accent-mul: 0.36;\n  --op-aura-a: rgba(226, 232, 240, 0.14);\n  --op-aura-b: rgba(148, 163, 184, 0.10);\n  --op-aura-c: rgba(203, 213, 225, 0.10);\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-accent=\"mono\"] body:not([data-ds-dark-theme]) {\n  --op-accent: #334155;\n  --op-accent-deep: #1E293B;\n  --op-accent-soft: rgba(51, 65, 85, 0.10);\n  --op-accent-soft-2: rgba(51, 65, 85, 0.16);\n  --op-on-accent: #F8FAFC;\n  --op-accent-mul: 0.36;\n}\n\n/* --------------------------------------------------------------------------\n * Three Corner Geometry Scales\n * -------------------------------------------------------------------------- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-corners=\"sharp\"] {\n  --op-r-xs: 2px;\n  --op-r-sm: 4px;\n  --op-r-md: 8px;\n  --op-r-lg: 10px;\n  --op-r-xl: 14px;\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-corners=\"balanced\"] {\n  --op-r-xs: 4px;\n  --op-r-sm: 8px;\n  --op-r-md: 12px;\n  --op-r-lg: 16px;\n  --op-r-xl: 20px;\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-corners=\"soft\"] {\n  --op-r-xs: 6px;\n  --op-r-sm: 10px;\n  --op-r-md: 15px;\n  --op-r-lg: 20px;\n  --op-r-xl: 24px;\n}\n\n/* --------------------------------------------------------------------------\n * Ambient & Dark Aura Multipliers\n * -------------------------------------------------------------------------- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-ambient=\"0\"] { --op-ambient-mul: 0; }\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-ambient=\"35\"] { --op-ambient-mul: 0.42; }\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-ambient=\"70\"] { --op-ambient-mul: 0.74; }\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-ambient=\"100\"] { --op-ambient-mul: 1; }\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-aura=\"subtle\"] { --op-aura-opacity: 0.34; }\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-aura=\"balanced\"] { --op-aura-opacity: 0.56; }\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-aura=\"vivid\"] { --op-aura-opacity: 0.85; }\n\n/* --------------------------------------------------------------------------\n * Semantic Mapping onto DeepSeek Harness `--dsw-*` Design Tokens\n * (Extra attribute specificity ensures clean takeover over other DSH skins\n * when Prism is active; skipped when palette=\"host\")\n * -------------------------------------------------------------------------- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette]:not([data-dsh-prism-palette=\"host\"]) body {\n  --dsw-alias-bg-base: var(--op-surface-0);\n  --dsw-alias-bg-layer-1: var(--op-surface-1);\n  --dsw-alias-bg-layer-2: var(--op-surface-1);\n  --dsw-alias-bg-layer-3: var(--op-surface-2);\n  --dsw-alias-bg-module-platform: var(--op-surface-2);\n  --dsw-alias-bg-multi-select: var(--op-accent-soft);\n  --dsw-alias-bg-overlay: var(--op-overlay);\n  --dsw-alias-bg-skeleton: var(--op-hover);\n  --dsw-alias-bg-document-preview: var(--op-surface-2);\n  --dsw-alias-bg-document-selection: var(--op-selection);\n  --dsw-alias-label-document-preview: var(--op-ink-2);\n\n  --dsw-alias-label-primary: var(--op-ink-1);\n  --dsw-alias-label-primary-dimmed: var(--op-ink-1);\n  --dsw-alias-label-primary-bluish: var(--op-accent-deep);\n  --dsw-alias-label-primary-foreground: var(--op-on-accent);\n  --dsw-alias-label-primary-inverted: var(--op-surface-0);\n  --dsw-alias-label-secondary: var(--op-ink-2);\n  --dsw-alias-label-tertiary: var(--op-ink-3);\n  --dsw-alias-label-caption: var(--op-ink-4);\n  --dsw-alias-label-dimmed: var(--op-ink-dim);\n  --dsw-alias-label-deep-diving: var(--op-accent);\n  --dsw-alias-label-deep-diving-shimmer: var(--op-accent-deep);\n\n  --dsw-alias-border-l1: var(--op-line-1);\n  --dsw-alias-border-l2: var(--op-line-2);\n  --dsw-alias-border-l2-darkmode-thin: var(--op-line-1);\n  --dsw-alias-border-l3: var(--op-line-3);\n  --dsw-alias-border-l4: var(--op-line-4);\n\n  --dsw-alias-brand-primary: var(--op-accent);\n  --dsw-alias-brand-text: var(--op-ink-1);\n  --dsw-alias-brand-primary-invert: var(--op-surface-0);\n  --dsw-alias-button-primary-fill: var(--op-accent);\n  --dsw-alias-button-primary-hover: var(--op-accent-deep);\n  --dsw-alias-button-primary-dimmed: var(--op-accent-soft);\n  --dsw-alias-button-info-fill: var(--op-accent);\n  --dsw-alias-button-info-hover: var(--op-accent-deep);\n  --dsw-alias-state-business-primary: var(--op-accent);\n  --dsw-alias-state-business-tertiary: var(--op-accent-soft);\n  --dsw-alias-link: var(--op-accent-deep);\n  --dsw-alias-menu-icon: var(--op-ink-2);\n\n  --dsw-alias-interactive-bg-hover: var(--op-hover);\n  --dsw-alias-interactive-bg-hover-solid: var(--op-surface-2);\n  --dsw-alias-interactive-bg-hover-accent: var(--op-active);\n  --dsw-alias-interactive-bg-active: var(--op-active);\n\n  --dsw-menu-surface-fill: var(--op-menu);\n  --dsw-specific-menu: var(--op-menu);\n  --dsw-alias-menu-group-header-fill: var(--op-menu-head);\n  --dsw-alias-toast-bg: var(--op-toast-bg);\n  --dsw-alias-toast-label: var(--op-toast-ink);\n  --dsw-alias-tooltip-bg: var(--op-tooltip-bg);\n  --dsw-alias-switch-thumb: var(--op-switch-thumb);\n  --dsw-alias-settings-card-fill: var(--op-surface-1);\n\n  --dsw-specific-sidebar-fill: var(--op-sidebar);\n  --dsw-specific-sidebar-nav-item-active: var(--op-accent-soft);\n  --dsw-specific-sidebar-nav-item-active-accent: var(--op-accent-soft-2);\n  --dsw-specific-sidebar-nav-item-hover: var(--op-hover);\n  --dsw-specific-input-major: var(--op-surface-1);\n  --dsw-specific-selector: var(--op-surface-2);\n  --dsw-specific-tip: var(--op-surface-2);\n  --dsw-specific-bubble: var(--op-bubble);\n  --dsw-specific-bubble-highlight: var(--op-bubble-hl);\n\n  --dsw-alias-markdown-code-block: var(--op-code-bg);\n  --dsw-alias-markdown-code-block-banner: var(--op-code-banner);\n  --dsw-alias-markdown-inline-code: var(--op-code-inline);\n  --dsw-alias-markdown-tag: var(--op-surface-2);\n  --dsw-alias-markdown-placeholder: var(--op-surface-2);\n  --dsw-alias-markdown-citation: var(--op-surface-2);\n\n  --dsh-scrollbar-thumb: var(--op-scroll);\n  --dsh-scrollbar-thumb-hover: var(--op-scroll-hover);\n  --dsw-elevation-stroke-color: var(--op-line-2);\n  --dsw-shadow-lv1: var(--op-shadow-1);\n  --dsw-shadow-lv1-blur: var(--op-shadow-1);\n  --dsw-shadow-lv2: var(--op-shadow-2);\n  --dsw-shadow-lv3: var(--op-shadow-3);\n}\n\n/* Radii apply across all palettes including Follow Host */\nhtml[data-dsh-prism=\"on\"] body {\n  --dsw-radius-xs: var(--op-r-xs);\n  --dsw-radius-sm: var(--op-r-sm);\n  --dsw-radius-md: var(--op-r-md);\n  --dsw-radius-lg: var(--op-r-lg);\n  --dsw-radius-xl: var(--op-r-xl);\n}\n\n/* --------------------------------------------------------------------------\n * Typography Overrides (Chat & Code Fonts + Ligatures)\n * -------------------------------------------------------------------------- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-chat-font=\"system-sans\"] body {\n  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI Variable', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei UI', system-ui, sans-serif;\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-chat-font=\"noto-sans\"] body {\n  font-family: 'Noto Sans SC', 'Noto Sans', 'PingFang SC', 'Microsoft YaHei UI', system-ui, sans-serif;\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-chat-font=\"inter\"] body {\n  font-family: 'Inter', 'Segoe UI Variable', 'PingFang SC', 'Noto Sans SC', system-ui, sans-serif;\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-chat-font=\"harmony\"] body {\n  font-family: 'HarmonyOS Sans SC', 'HarmonyOS Sans', 'PingFang SC', 'Microsoft YaHei UI', system-ui, sans-serif;\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-code-font=\"jetbrains\"] {\n  --op-code-stack: 'JetBrains Mono', 'Cascadia Code', 'Fira Code', Consolas, ui-monospace, monospace;\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-code-font=\"cascadia\"] {\n  --op-code-stack: 'Cascadia Code', 'Cascadia Mono', 'Fira Code', Consolas, ui-monospace, monospace;\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-code-font=\"sfmono\"] {\n  --op-code-stack: 'SF Mono', SFMono-Regular, Menlo, Monaco, Consolas, ui-monospace, monospace;\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-code-font=\"jetbrains\"] pre,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-code-font=\"jetbrains\"] code,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-code-font=\"cascadia\"] pre,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-code-font=\"cascadia\"] code,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-code-font=\"sfmono\"] pre,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-code-font=\"sfmono\"] code {\n  font-family: var(--op-code-stack);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-ligatures=\"1\"] pre,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-ligatures=\"1\"] code {\n  font-variant-ligatures: contextual common-ligatures;\n  font-feature-settings: \"calt\" 1, \"liga\" 1;\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-ligatures=\"0\"] pre,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-ligatures=\"0\"] code {\n  font-variant-ligatures: none;\n  font-feature-settings: \"calt\" 0, \"liga\" 0;\n}\n\n\n/* --- src/client/styles/surfaces.css --- */\n/* ============================================================================\n * Prism Optical for DSH — Smoked Glass Surfaces, Scrollbars, Reading & Aura\n * Zero `filter: blur()` full-screen passes, zero continuous aura animations,\n * zero `:has()` selectors. Strictly scoped under `html[data-dsh-prism=\"on\"]`.\n * ========================================================================== */\n\nhtml[data-dsh-prism=\"on\"] ::selection {\n  background: var(--op-selection, rgba(102, 157, 246, 0.25));\n  color: inherit;\n}\n\nhtml[data-dsh-prism=\"on\"] ::-webkit-scrollbar {\n  width: 6px;\n  height: 6px;\n}\n\nhtml[data-dsh-prism=\"on\"] ::-webkit-scrollbar-track {\n  background: transparent;\n}\n\nhtml[data-dsh-prism=\"on\"] ::-webkit-scrollbar-thumb {\n  background-color: var(--op-scroll, rgba(146, 148, 156, 0.34));\n  border-radius: 999px;\n}\n\nhtml[data-dsh-prism=\"on\"] ::-webkit-scrollbar-thumb:hover {\n  background-color: var(--op-scroll-hover, rgba(214, 218, 228, 0.54));\n}\n\n/* Windows title strip continuity */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-chrome=\"canvas\"]:not([data-dsh-prism-palette=\"host\"]) body > span[style*=\"--dsw-specific-sidebar-fill\"] {\n  background-color: var(--op-surface-0) !important;\n}\n\n/* Smoked Glass popovers & dropdown menus ONLY (never heavy blur on full-screen dialogs or enhanced slider menu) */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-glass=\"1\"] [role=\"menu\"]:not([data-op-mp-enhanced=\"1\"]),\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-glass=\"1\"] [role=\"listbox\"] {\n  backdrop-filter: blur(12px) saturate(125%);\n  -webkit-backdrop-filter: blur(12px) saturate(125%);\n  box-shadow: inset 0 1px 0 var(--op-specular, rgba(255, 255, 255, 0.1)), var(--dsw-shadow-lv3);\n  background-image: var(--op-menu-sheen, none);\n}\n\n/* Crisp specular hairline on dialogs without expensive full-screen backdrop blur */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-glass=\"1\"] [role=\"dialog\"] {\n  box-shadow: inset 0 1px 0 var(--op-specular, rgba(255, 255, 255, 0.1)), var(--dsw-shadow-lv3);\n}\n\n/* Subtle DSH hero & empty-state typography tint matching active palette */\nhtml[data-dsh-prism=\"on\"]:not([data-dsh-prism-palette=\"host\"]) [class*=\"_composerHero\"] [class*=\"_headline\"] {\n  letter-spacing: -0.015em;\n}\n\n/* CJK prose reading rhythm */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-cjk=\"1\"] article p,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-cjk=\"1\"] article li,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-cjk=\"1\"] .markdown-body p,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-cjk=\"1\"] .markdown-body li {\n  line-height: 1.72;\n  letter-spacing: 0.006em;\n}\n\n/* --------------------------------------------------------------------------\n * Zero-Cost Composited Ambient Aura Layer (`#dsh-prism-aura`)\n * Uses pure multi-stop radial gradients at z-index: 1 (same proven DSH layer\n * convention as dsh-theme-cyrene) — NO `filter: blur()`, NO continuous keyframes,\n * ZERO per-frame GPU cost, crisp unobstructed text contrast.\n * -------------------------------------------------------------------------- */\n#dsh-prism-aura {\n  position: fixed;\n  inset: 0;\n  pointer-events: none;\n  z-index: 1;\n  overflow: hidden;\n  opacity: calc(var(--op-ambient-mul, 1) * var(--op-accent-mul, 1) * var(--op-aura-opacity, 0.52));\n  transition: opacity 240ms var(--op-ease-out, ease);\n  will-change: opacity;\n}\n\nhtml[data-dsh-prism=\"off\"] #dsh-prism-aura,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-ambient=\"0\"] #dsh-prism-aura,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-wallpaper=\"on\"] #dsh-prism-aura {\n  opacity: 0;\n  visibility: hidden;\n}\n\n/* Polar Silk (prism) — refined horizon spectrum wash (pure gradients, 0 blur cost) */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-aura-style=\"prism\"] #dsh-prism-aura {\n  background:\n    radial-gradient(44% 34% at 22% 102%, var(--op-aura-a, rgba(66, 133, 244, 0.14)), transparent 74%),\n    radial-gradient(40% 30% at 54% 104%, var(--op-aura-b, rgba(155, 114, 203, 0.11)), transparent 76%),\n    radial-gradient(36% 28% at 84% 100%, var(--op-aura-c, rgba(92, 198, 252, 0.10)), transparent 76%);\n}\n\n/* Abyssal Glow (neon) — deeper horizon glow + crisp bottom hairline */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-aura-style=\"neon\"] #dsh-prism-aura {\n  background:\n    radial-gradient(52% 40% at 32% 104%, var(--op-aura-a, rgba(66, 133, 244, 0.20)), transparent 72%),\n    radial-gradient(48% 36% at 72% 104%, var(--op-aura-b, rgba(155, 114, 203, 0.16)), transparent 74%);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-aura-style=\"neon\"] #dsh-prism-aura::after {\n  content: \"\";\n  position: absolute;\n  left: 20%;\n  right: 20%;\n  bottom: 0;\n  height: 1.5px;\n  background: linear-gradient(90deg, transparent, var(--op-accent, #669DF6) 35%, var(--op-prism-iris, #9B72CB) 65%, transparent);\n  opacity: 0.42;\n}\n\n/* Keep daylight aura crisp and subtle */\nhtml[data-dsh-prism=\"on\"] body:not([data-ds-dark-theme]) #dsh-prism-aura {\n  opacity: calc(var(--op-ambient-mul, 1) * var(--op-accent-mul, 1) * 0.36);\n}\n\n\n/* --- src/client/styles/motion.css --- */\n/* ============================================================================\n * Prism Optical for DSH — Phase 2 Motion, Ripple, Rim & Smooth Caret Styles\n * Strictly scoped to plugin-owned nodes so we never fight DSH or `dsh-motion`.\n * ========================================================================== */\n\n#dsh-prism-ripple {\n  position: fixed;\n  inset: 0;\n  z-index: 1;\n  pointer-events: none;\n  display: none;\n}\n\n#dsh-prism-rim-overlay {\n  position: fixed;\n  inset: 0;\n  z-index: 60;\n  pointer-events: none;\n  display: none;\n}\n\n#dsh-prism-caret {\n  position: fixed;\n  top: 0;\n  left: 0;\n  width: 2px;\n  height: 18px;\n  border-radius: 999px;\n  pointer-events: none;\n  z-index: 99999;\n  opacity: 0;\n  background: var(--op-accent, var(--dsw-alias-brand-primary, #669DF6));\n  box-shadow: 0 0 6px var(--op-accent, rgba(102, 157, 246, 0.55));\n  will-change: transform, opacity;\n  transition:\n    transform 70ms cubic-bezier(0.16, 1, 0.3, 1),\n    height 80ms ease,\n    opacity 110ms ease;\n}\n\n#dsh-prism-caret[data-visible=\"1\"] {\n  opacity: 1;\n  animation: dsh-prism-caret-blink 1.06s cubic-bezier(0.4, 0, 0.2, 1) infinite;\n}\n\n#dsh-prism-caret[data-visible=\"1\"][data-typing=\"1\"] {\n  animation: none;\n  opacity: 1;\n}\n\n[data-dsh-prism-caret-active=\"1\"] {\n  caret-color: transparent !important;\n}\n\n@keyframes dsh-prism-caret-blink {\n  0%, 42% { opacity: 1; }\n  58%, 92% { opacity: 0.12; }\n  100% { opacity: 1; }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  #dsh-prism-ripple,\n  #dsh-prism-rim-overlay,\n  #dsh-prism-caret {\n    display: none !important;\n  }\n  [data-dsh-prism-caret-active=\"1\"] {\n    caret-color: auto !important;\n  }\n}\n\n\n/* --- src/client/styles/workbench.css --- */\n/* ============================================================================\n * Prism Optical for DSH — Phases 3, 4 & 5 Feature Styles\n * Refined visual hierarchy, theme-adaptive ink highlights (Dark & Light safe),\n * unobtrusive compact vial capsule, and clean composer framing. Zero `:has()`.\n * ========================================================================== */\n\n/* --- Phase 3: Custom Static / Video Wallpaper --- */\n#dsh-prism-wallpaper-layer {\n  position: fixed;\n  inset: 0;\n  z-index: 0;\n  pointer-events: none;\n  overflow: hidden;\n  display: none;\n}\n\n#dsh-prism-wallpaper-layer .op-wp-media {\n  position: absolute;\n  inset: -12px;\n  width: calc(100% + 24px);\n  height: calc(100% + 24px);\n  object-fit: cover;\n  opacity: var(--op-wp-opacity, 0.45);\n  filter: blur(var(--op-wp-blur, 4px));\n  transform: translateZ(0);\n}\n\n#dsh-prism-wallpaper-layer .op-wp-scrim {\n  position: absolute;\n  inset: 0;\n  background: var(--op-surface-0, #0B0B0E);\n  opacity: var(--op-wp-scrim, 0.35);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-wallpaper=\"on\"] body {\n  --dsw-alias-bg-base: color-mix(in srgb, var(--op-surface-0, #0B0B0E) calc(var(--op-wp-conv-overlay, 0.4) * 100%), transparent);\n}\n\n/* --- Phase 4: Free-Floating Pixel Mascot Stage (Zero Constraint Box) --- */\n#dsh-prism-mascot-stage {\n  position: fixed;\n  z-index: 42;\n  cursor: grab;\n  user-select: none;\n  touch-action: none;\n  line-height: 0;\n  border: 0;\n  background: transparent;\n  box-shadow: none;\n  display: none;\n}\n\n#dsh-prism-mascot-stage:active {\n  cursor: grabbing;\n}\n\n#dsh-prism-mascot-stage canvas {\n  display: block;\n  image-rendering: pixelated;\n  image-rendering: crisp-edges;\n}\n\n/* --- Phase 4: Compact Shallow-Water Context Vial HUD --- */\n#dsh-prism-vial-hud {\n  position: fixed;\n  right: 14px;\n  bottom: 76px;\n  z-index: 42;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  gap: 3px;\n  padding: 5px 5px 4px;\n  border-radius: 12px;\n  background: var(--op-popover, rgba(23, 24, 30, 0.86));\n  border: 1px solid var(--op-line-2, rgba(218, 228, 255, 0.14));\n  box-shadow: inset 0 1px 0 var(--op-specular, rgba(255, 255, 255, 0.10)), var(--op-shadow-1, 0 2px 8px rgba(0, 0, 0, 0.28));\n  opacity: 0.76;\n  cursor: pointer;\n  user-select: none;\n  transition: transform 150ms var(--op-ease-spring, ease), opacity 160ms ease;\n}\n\n#dsh-prism-vial-hud:hover {\n  opacity: 1;\n  transform: translateY(-2px);\n}\n\n#dsh-prism-vial-hud .op-vial-label {\n  font-size: 9.5px;\n  font-weight: 600;\n  font-variant-numeric: tabular-nums;\n  letter-spacing: 0.01em;\n  color: var(--op-ink-2, var(--dsw-alias-label-secondary));\n  line-height: 1;\n}\n\n/* --- Phase 5: Theme-Adaptive 5-Level Ink Stream Fade-In (Dark & Light safe) --- */\n::highlight(op-stream-f0) { color: color-mix(in srgb, var(--op-ink-1, currentColor) 22%, transparent); }\n::highlight(op-stream-f1) { color: color-mix(in srgb, var(--op-ink-1, currentColor) 44%, transparent); }\n::highlight(op-stream-f2) { color: color-mix(in srgb, var(--op-ink-1, currentColor) 68%, transparent); }\n::highlight(op-stream-f3) { color: color-mix(in srgb, var(--op-ink-1, currentColor) 86%, transparent); }\n::highlight(op-stream-f4) { color: color-mix(in srgb, var(--op-ink-1, currentColor) 95%, transparent); }\n\n/* --- Phase 5: Collapsible Long Code Blocks --- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-code-fold=\"1\"] pre[data-dsh-prism-long-code=\"1\"] {\n  position: relative;\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-code-fold=\"1\"] pre[data-dsh-prism-long-code=\"1\"][data-dsh-prism-collapsed=\"1\"] {\n  max-height: 260px;\n  overflow: hidden;\n  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 74%, transparent 100%);\n  mask-image: linear-gradient(180deg, #000 0%, #000 74%, transparent 100%);\n}\n\n.op-code-fold-btn {\n  position: sticky;\n  bottom: 8px;\n  float: right;\n  margin: 6px 8px 6px 0;\n  padding: 3px 9px;\n  font-size: 11px;\n  font-weight: 500;\n  border-radius: 999px;\n  border: 1px solid var(--op-line-3, var(--dsw-alias-border-l2));\n  background: var(--op-popover, var(--dsw-alias-bg-layer-1));\n  color: var(--op-ink-2, var(--dsw-alias-label-secondary));\n  cursor: pointer;\n  z-index: 3;\n  box-shadow: var(--op-shadow-1, none);\n}\n\n.op-code-fold-btn:hover {\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n  border-color: var(--op-accent, var(--dsw-alias-brand-primary));\n}\n\n/* --- Phase 5: Targeted DSH Studio Composer Polish (strictly DSH `_seat`, never generic `<form>`) --- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-studio-composer=\"1\"] [class*=\"_seat\"] {\n  box-shadow: inset 0 1px 0 var(--op-specular, rgba(255, 255, 255, 0.08)), var(--op-shadow-1, none);\n  transition: box-shadow 180ms var(--op-ease-out, ease), border-color 180ms var(--op-ease-out, ease);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-studio-composer=\"1\"] [class*=\"_seat\"]:focus-within {\n  box-shadow:\n    inset 0 1px 0 var(--op-specular, rgba(255, 255, 255, 0.12)),\n    0 0 0 1px var(--op-accent-soft-2, rgba(102, 157, 246, 0.28)),\n    var(--op-shadow-2, none);\n}\n\n\n/* --- src/client/styles/model-picker.css --- */\n/* ============================================================================\n * Prism Optical for DSH — Unified Obsidian Prism Model Selector & Effort Slider\n * Zero-blur high-contrast smoked obsidian glass surface (avoids Chromium\n * backdrop-filter stall during 120fps slider drag & starfield flow).\n * Strictly scoped under `html[data-dsh-prism=\"on\"]`, zero `:has()`.\n * ========================================================================== */\n\n/* Enhanced DSH model popover container — covers BOTH `role=\"menu\"` (model selected)\n   and `role=\"group\"` (no model selected yet, DSH opens `pane=\"model\"` directly) */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-model-picker=\"1\"] [role=\"menu\"][data-op-mp-enhanced=\"1\"],\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-model-picker=\"1\"] [role=\"group\"][data-op-mp-enhanced=\"1\"] {\n  --dsw-menu-backdrop-filter: none !important;\n  display: flex !important;\n  flex-direction: column !important;\n  gap: 2px !important;\n  min-width: 288px !important;\n  max-width: 344px !important;\n  padding: 8px !important;\n  border-radius: var(--op-radius-lg, 13px) !important;\n  background-color: var(--op-popover, rgba(14, 15, 20, 0.98)) !important;\n  background-image:\n    radial-gradient(110% 48px at 50% 0, rgba(168, 200, 255, 0.065), transparent 72%),\n    var(--op-menu-sheen, linear-gradient(180deg, rgba(182, 206, 255, 0.045), rgba(255, 255, 255, 0.012) 22%, transparent 54%)) !important;\n  border: 1px solid var(--op-line-2, rgba(220, 230, 255, 0.14)) !important;\n  box-shadow:\n    inset 0 1px 0 var(--op-specular, rgba(235, 243, 255, 0.15)),\n    inset 0 0 0 1px rgba(255, 255, 255, 0.03),\n    0 20px 46px -14px rgba(0, 0, 0, 0.76),\n    0 2px 10px -2px rgba(0, 0, 0, 0.45) !important;\n  backdrop-filter: none !important;\n  -webkit-backdrop-filter: none !important;\n  overflow: hidden !important;\n  box-sizing: border-box !important;\n}\n\n/* CRITICAL (DSH MenuSurface): hide DSH's inner `_material` div (`blur(40px) saturate(150%)`)\n   so Chromium never runs a full-menu 40px Gaussian backdrop readback during 120fps slider drag! */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-model-picker=\"1\"] [role=\"menu\"][data-op-mp-enhanced=\"1\"] > div[aria-hidden=\"true\"],\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-model-picker=\"1\"] [role=\"group\"][data-op-mp-enhanced=\"1\"] > div[aria-hidden=\"true\"] {\n  display: none !important;\n  backdrop-filter: none !important;\n  -webkit-backdrop-filter: none !important;\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-model-picker=\"1\"] body:not([data-ds-dark-theme]) [role=\"menu\"][data-op-mp-enhanced=\"1\"],\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-model-picker=\"1\"] body:not([data-ds-dark-theme]) [role=\"group\"][data-op-mp-enhanced=\"1\"] {\n  background-color: var(--op-popover, rgba(252, 253, 255, 0.985)) !important;\n  border-color: var(--op-line-2, rgba(15, 23, 42, 0.12)) !important;\n  box-shadow:\n    inset 0 1px 0 rgba(255, 255, 255, 0.9),\n    0 18px 40px -14px rgba(15, 23, 42, 0.18),\n    0 2px 8px rgba(15, 23, 42, 0.08) !important;\n}\n\n/* Keep remaining official sibling rows (e.g. dsh-codex-effort-slider or team toggle) neatly aligned */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-model-picker=\"1\"] [role=\"menu\"][data-op-mp-enhanced=\"1\"] > button[role=\"menuitem\"]:not([data-op-mp-hidden=\"1\"]),\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-model-picker=\"1\"] [role=\"group\"][data-op-mp-enhanced=\"1\"] > button[role=\"menuitem\"]:not([data-op-mp-hidden=\"1\"]) {\n  flex-shrink: 0;\n  border-radius: 9px !important;\n  margin-top: 2px;\n}\n\n.op-mp-root {\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n  flex: 1 1 auto;\n  min-height: 0;\n  overflow: hidden;\n  font-family: var(--op-font-sans, inherit);\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n  user-select: none;\n}\n\n.op-mp-section-title {\n  flex-shrink: 0;\n  padding: 2px 8px 0;\n  font-size: 11px;\n  font-weight: 500;\n  letter-spacing: 0.02em;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n}\n\n/* Obsidian Prism recessed search bar (matches .agy-fastpick / slash-command-menu) */\n.op-mp-search {\n  flex-shrink: 0;\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  height: 30px;\n  margin: 0 2px;\n  padding: 0 8px 0 9px;\n  border-radius: 8px;\n  corner-shape: round !important;\n  background: var(--op-surface-0, rgba(9, 10, 14, 0.78));\n  border: 1px solid var(--op-line-1, rgba(220, 230, 255, 0.11));\n  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.36);\n  transition: border-color 140ms ease, box-shadow 140ms ease;\n}\n\n.op-mp-search:focus-within {\n  border-color: color-mix(in srgb, var(--op-accent, #669DF6) 54%, transparent);\n  box-shadow:\n    inset 0 1px 2px rgba(0, 0, 0, 0.36),\n    0 0 0 2px color-mix(in srgb, var(--op-accent, #669DF6) 18%, transparent);\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-search {\n  background: rgba(15, 23, 42, 0.035);\n  border-color: rgba(15, 23, 42, 0.11);\n  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.06);\n}\n\n.op-mp-search-icon {\n  flex: 0 0 auto;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n  opacity: 0.8;\n  pointer-events: none;\n}\n\n.op-mp-search:focus-within .op-mp-search-icon {\n  color: var(--op-accent, #669DF6);\n  opacity: 1;\n}\n\n.op-mp-search-input {\n  flex: 1 1 auto;\n  min-width: 0;\n  height: 100%;\n  padding: 0;\n  border: 0 !important;\n  outline: none !important;\n  background: transparent !important;\n  box-shadow: none !important;\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n  font: inherit;\n  font-size: 12px;\n  line-height: 1;\n}\n\n.op-mp-search-input::placeholder {\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n  opacity: 0.72;\n}\n\n.op-mp-search-clear {\n  appearance: none;\n  flex: 0 0 auto;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 18px;\n  height: 18px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  corner-shape: round !important;\n  background: rgba(255, 255, 255, 0.07);\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n  cursor: pointer;\n  transition: background-color 110ms ease, color 110ms ease;\n}\n\n.op-mp-search-clear:hover {\n  background: rgba(255, 255, 255, 0.14);\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-search-clear {\n  background: rgba(15, 23, 42, 0.07);\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-search-clear:hover {\n  background: rgba(15, 23, 42, 0.13);\n}\n\n.op-mp-empty {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  gap: 8px;\n  padding: 22px 12px;\n  text-align: center;\n}\n\n.op-mp-empty-text {\n  font-size: 12px;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n}\n\n.op-mp-empty-action {\n  appearance: none;\n  padding: 4px 10px;\n  border-radius: 999px;\n  corner-shape: round !important;\n  border: 1px solid var(--op-line-2, rgba(220, 230, 255, 0.16));\n  background: rgba(156, 192, 255, 0.10);\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n  font: inherit;\n  font-size: 11px;\n  cursor: pointer;\n  transition: background-color 120ms ease, border-color 120ms ease;\n}\n\n.op-mp-empty-action:hover {\n  background: rgba(156, 192, 255, 0.18);\n  border-color: rgba(156, 192, 255, 0.34);\n}\n\n/* Compact horizontal provider filter pills with sleek 4px webkit progress bar (no Windows arrow buttons) */\n.op-mp-providers {\n  flex-shrink: 0;\n  display: flex;\n  align-items: center;\n  gap: 4px;\n  padding: 2px 4px 7px;\n  overflow-x: auto;\n  overflow-y: hidden;\n  overscroll-behavior-x: contain;\n}\n\n.op-mp-providers::-webkit-scrollbar {\n  height: 4px;\n}\n\n.op-mp-providers::-webkit-scrollbar-button {\n  display: none;\n  width: 0;\n  height: 0;\n}\n\n.op-mp-providers::-webkit-scrollbar-track {\n  background: rgba(255, 255, 255, 0.06);\n  border-radius: 999px;\n}\n\n.op-mp-providers::-webkit-scrollbar-thumb {\n  background-color: rgba(176, 200, 255, 0.34);\n  border-radius: 999px;\n  transition: background-color 140ms ease;\n}\n\n.op-mp-providers:hover::-webkit-scrollbar-thumb {\n  background-color: rgba(176, 206, 255, 0.56);\n}\n\n.op-mp-providers::-webkit-scrollbar-thumb:hover,\n.op-mp-providers::-webkit-scrollbar-thumb:active {\n  background-color: rgba(156, 192, 255, 0.80);\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-providers::-webkit-scrollbar-track {\n  background: rgba(15, 23, 42, 0.06);\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-providers::-webkit-scrollbar-thumb {\n  background-color: rgba(15, 23, 42, 0.22);\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-providers:hover::-webkit-scrollbar-thumb {\n  background-color: rgba(37, 99, 235, 0.42);\n}\n\n.op-mp-providers[data-scroll-r=\"1\"]:not([data-scroll-l=\"1\"]) {\n  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent 100%);\n  mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent 100%);\n}\n\n.op-mp-providers[data-scroll-l=\"1\"]:not([data-scroll-r=\"1\"]) {\n  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 18px);\n  mask-image: linear-gradient(90deg, transparent 0, #000 18px);\n}\n\n.op-mp-providers[data-scroll-l=\"1\"][data-scroll-r=\"1\"] {\n  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);\n  mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);\n}\n\n.op-mp-provider-pill {\n  appearance: none;\n  flex: 0 0 auto;\n  padding: 3px 9px;\n  border-radius: 999px;\n  corner-shape: round !important;\n  border: 1px solid var(--op-line-1, rgba(220, 230, 255, 0.10));\n  background: rgba(255, 255, 255, 0.03);\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n  font: inherit;\n  font-size: 11px;\n  font-weight: 500;\n  cursor: pointer;\n  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;\n}\n\n.op-mp-provider-pill:hover {\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n  background: rgba(218, 228, 255, 0.08);\n}\n\n.op-mp-provider-pill[data-active=\"1\"] {\n  background: rgba(156, 192, 255, 0.16);\n  border-color: rgba(156, 192, 255, 0.34);\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-provider-pill {\n  background: rgba(15, 23, 42, 0.035);\n  border-color: rgba(15, 23, 42, 0.10);\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-provider-pill[data-active=\"1\"] {\n  background: rgba(37, 99, 235, 0.11);\n  border-color: rgba(37, 99, 235, 0.28);\n  color: #1D4ED8;\n}\n\n.op-mp-list {\n  display: flex;\n  flex-direction: column;\n  gap: 3px;\n  flex: 1 1 auto;\n  min-height: 96px;\n  max-height: min(300px, 44vh);\n  overflow-y: auto;\n  overscroll-behavior-y: contain;\n  padding: 2px 2px 4px;\n}\n\n.op-mp-list::-webkit-scrollbar {\n  width: 5px;\n}\n\n.op-mp-list::-webkit-scrollbar-button {\n  display: none;\n  width: 0;\n  height: 0;\n}\n\n.op-mp-list::-webkit-scrollbar-track {\n  background: transparent;\n}\n\n.op-mp-list::-webkit-scrollbar-thumb {\n  background-color: rgba(176, 200, 255, 0.26);\n  border-radius: 999px;\n}\n\n.op-mp-list:hover::-webkit-scrollbar-thumb {\n  background-color: rgba(176, 206, 255, 0.46);\n}\n\n.op-mp-provider-tag {\n  padding: 9px 10px 3px;\n  margin-top: 4px;\n  border-top: 1px solid rgba(220, 232, 255, 0.07);\n  font-size: 10px;\n  font-weight: 600;\n  letter-spacing: 0.05em;\n  text-transform: uppercase;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n  opacity: 0.72;\n}\n\n.op-mp-provider-tag.is-first {\n  padding-top: 2px;\n  margin-top: 0;\n  border-top: 0;\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-provider-tag {\n  border-top-color: rgba(15, 23, 42, 0.07);\n}\n\n.op-mp-row {\n  appearance: none;\n  position: relative;\n  display: flex;\n  align-items: center;\n  gap: 9px;\n  width: 100%;\n  min-height: 34px;\n  padding: 6px 10px;\n  border: 0;\n  border-radius: 8px;\n  background: transparent;\n  color: var(--op-ink-2, var(--dsw-alias-label-secondary));\n  font: inherit;\n  font-size: 12.5px;\n  line-height: 1.35;\n  text-align: left;\n  cursor: pointer;\n  transition: background-color 120ms ease, color 120ms ease, box-shadow 120ms ease, transform 90ms ease;\n}\n\n.op-mp-row:hover {\n  background: rgba(218, 228, 255, 0.065);\n  box-shadow: inset 0 0 0 1px rgba(226, 236, 255, 0.075), inset 0 1px 0 rgba(255, 255, 255, 0.06);\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-row:hover {\n  background: rgba(15, 23, 42, 0.045);\n  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.06);\n}\n\n.op-mp-row[data-selected=\"true\"] {\n  background: rgba(156, 192, 255, 0.11);\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n  font-weight: 500;\n  box-shadow: inset 0 0 0 1px rgba(196, 218, 255, 0.12), inset 0 1px 0 rgba(238, 245, 255, 0.10);\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-row[data-selected=\"true\"] {\n  background: rgba(59, 130, 246, 0.085);\n  box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.18);\n}\n\n/* Signature 2px left vertical glowing accent bar on selected model */\n.op-mp-row[data-selected=\"true\"]::before {\n  content: \"\";\n  position: absolute;\n  left: 3px;\n  top: 7px;\n  bottom: 7px;\n  width: 2px;\n  border-radius: 999px;\n  background: linear-gradient(180deg, var(--op-accent, #669DF6), var(--op-prism-iris, #9B72CB));\n  box-shadow: 0 0 8px var(--op-accent-soft-2, rgba(102, 157, 246, 0.45));\n  pointer-events: none;\n}\n\n.op-mp-row:active {\n  transform: scale(0.988);\n}\n\n.op-mp-row-main {\n  flex: 1 1 auto;\n  min-width: 0;\n  display: inline-flex;\n  align-items: baseline;\n  gap: 6px;\n}\n\n.op-mp-row-name {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.op-mp-row-effort {\n  flex: 0 0 auto;\n  font-size: 11px;\n  font-weight: 500;\n  letter-spacing: 0.01em;\n  opacity: 0.94;\n}\n\n.op-mp-row-effort[data-tier=\"max\"] { color: #A855F7; }\n.op-mp-row-effort[data-tier=\"high\"] { color: #8B5CF6; }\n.op-mp-row-effort[data-tier=\"medium\"] { color: #669DF6; }\n.op-mp-row-effort[data-tier=\"low\"] { color: #60A5FA; }\n\nbody:not([data-ds-dark-theme]) .op-mp-row-effort[data-tier=\"max\"] { color: #7C3AED; }\nbody:not([data-ds-dark-theme]) .op-mp-row-effort[data-tier=\"high\"] { color: #6D28D9; }\nbody:not([data-ds-dark-theme]) .op-mp-row-effort[data-tier=\"medium\"] { color: #2563EB; }\nbody:not([data-ds-dark-theme]) .op-mp-row-effort[data-tier=\"low\"] { color: #0284C7; }\n\n.op-mp-row-check {\n  flex: 0 0 auto;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  color: var(--op-ink-1, #E8ECF6);\n  opacity: 0.92;\n}\n\n/* Brand SVG glyphs (model rows & collapsed trigger) */\n.op-mp-glyph {\n  flex: 0 0 auto;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 15px;\n  height: 15px;\n  opacity: 0.82;\n  transition: opacity 120ms ease, transform 120ms ease;\n}\n\n.op-mp-glyph[data-brand=\"deepseek\"] { color: #669DF6; }\n.op-mp-glyph[data-brand=\"gemini\"]   { color: #669DF6; }\n.op-mp-glyph[data-brand=\"claude\"]   { color: #D97757; }\n.op-mp-glyph[data-brand=\"openai\"]   { color: #CBD5E1; }\n.op-mp-glyph[data-brand=\"zcode\"]    { color: #7C8CFF; }\n.op-mp-glyph[data-brand=\"qwen\"]     { color: #A78BFA; }\n.op-mp-glyph[data-brand=\"kimi\"]     { color: #38BDF8; }\n.op-mp-glyph[data-brand=\"xiaomi\"]   { color: #FF6900; }\n.op-mp-glyph[data-brand=\"spark\"]    { color: var(--op-accent, #669DF6); }\n\nbody:not([data-ds-dark-theme]) .op-mp-glyph[data-brand=\"openai\"] { color: #334155; }\nbody:not([data-ds-dark-theme]) .op-mp-glyph[data-brand=\"deepseek\"],\nbody:not([data-ds-dark-theme]) .op-mp-glyph[data-brand=\"gemini\"] { color: #2563EB; }\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-accent=\"mono\"] .op-mp-glyph {\n  color: var(--op-ink-2, #CBD5E1) !important;\n  filter: none !important;\n}\n\n.op-mp-row:hover .op-mp-glyph,\n.op-mp-row[data-selected=\"true\"] .op-mp-glyph,\n.op-mp-trigger-glyph {\n  opacity: 1;\n}\n\n.op-mp-row[data-selected=\"true\"] .op-mp-glyph,\n.op-mp-trigger-glyph {\n  filter: drop-shadow(0 0 4px color-mix(in srgb, currentColor 45%, transparent));\n}\n\n.op-mp-trigger-glyph {\n  margin-right: 5px;\n}\n\n/* Hairline gradient separator */\n.op-mp-divider {\n  flex-shrink: 0;\n  height: 1px;\n  margin: 4px 6px;\n  border: 0;\n  background: linear-gradient(90deg, transparent, rgba(220, 232, 255, 0.14) 14%, rgba(220, 232, 255, 0.14) 86%, transparent);\n}\n\n.op-mp-trailing-divider {\n  margin: 4px 6px 2px;\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-divider {\n  background: linear-gradient(90deg, transparent, rgba(15, 23, 42, 0.10) 14%, rgba(15, 23, 42, 0.10) 86%, transparent);\n}\n\n/* ============================================================================\n * Built-in GPU-Composited Reasoning Effort Slider (120fps zero-layout drag)\n * ========================================================================== */\n.op-mp-effort {\n  flex-shrink: 0;\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n  padding: 7px 9px 9px;\n  border-radius: 10px;\n  corner-shape: round !important;\n  contain: layout style;\n}\n\n/* Per-Brand Max-Tier Glowing Card Aura */\n.op-mp-effort[data-max=\"1\"] {\n  box-shadow:\n    inset 0 0 0 1px rgba(139, 92, 246, 0.44),\n    0 0 14px -4px rgba(139, 92, 246, 0.45);\n  background: rgba(139, 92, 246, 0.06);\n}\n\n.op-mp-effort[data-theme=\"gemini\"][data-max=\"1\"] {\n  box-shadow:\n    inset 0 0 0 1px rgba(155, 114, 203, 0.52),\n    -4px 0 14px -4px rgba(66, 133, 244, 0.42),\n    4px 0 14px -4px rgba(251, 188, 4, 0.36);\n  background: linear-gradient(90deg, rgba(66, 133, 244, 0.07), rgba(155, 114, 203, 0.07) 40%, rgba(234, 67, 53, 0.06) 72%, rgba(52, 168, 83, 0.07));\n}\n\n.op-mp-effort[data-theme=\"deepseek\"][data-max=\"1\"] {\n  box-shadow:\n    inset 0 0 0 1px rgba(56, 189, 248, 0.48),\n    0 0 15px -4px rgba(14, 165, 233, 0.48);\n  background: rgba(14, 165, 233, 0.065);\n}\n\n.op-mp-effort[data-theme=\"xiaomi\"][data-max=\"1\"] {\n  box-shadow:\n    inset 0 0 0 1px rgba(255, 105, 0, 0.50),\n    0 0 15px -4px rgba(255, 105, 0, 0.46);\n  background: rgba(255, 105, 0, 0.065);\n}\n\n.op-mp-effort[data-theme=\"qwen\"][data-max=\"1\"] {\n  box-shadow:\n    inset 0 0 0 1px rgba(124, 58, 237, 0.46),\n    4px 0 14px -4px rgba(34, 211, 238, 0.40);\n  background: linear-gradient(90deg, rgba(124, 58, 237, 0.07), rgba(34, 211, 238, 0.06));\n}\n\n.op-mp-effort[data-theme=\"openai\"][data-max=\"1\"] {\n  box-shadow:\n    inset 0 0 0 1px rgba(16, 185, 129, 0.48),\n    0 0 14px -4px rgba(16, 185, 129, 0.42);\n  background: rgba(16, 185, 129, 0.06);\n}\n\n.op-mp-effort[data-theme=\"kimi\"][data-max=\"1\"] {\n  box-shadow:\n    inset 0 0 0 1px rgba(186, 230, 253, 0.42),\n    0 0 14px -4px rgba(148, 163, 184, 0.42);\n  background: rgba(148, 163, 184, 0.07);\n}\n\n.op-mp-effort[data-theme=\"zcode\"][data-max=\"1\"] {\n  box-shadow:\n    inset 0 0 0 1px rgba(59, 130, 246, 0.48),\n    0 0 15px -4px rgba(59, 130, 246, 0.45);\n  background: rgba(59, 130, 246, 0.065);\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-effort[data-max=\"1\"] {\n  box-shadow:\n    inset 0 0 0 1px rgba(124, 58, 237, 0.36),\n    0 0 12px -4px rgba(124, 58, 237, 0.28);\n  background: rgba(124, 58, 237, 0.05);\n}\n\n.op-mp-effort-header {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  font-size: 11.5px;\n  overflow-y: clip;\n  overflow-clip-margin: 8px;\n}\n\n.op-mp-effort-title {\n  color: var(--op-ink-2, var(--dsw-alias-label-secondary));\n  font-weight: 500;\n}\n\n.op-mp-effort-value {\n  font-weight: 600;\n  font-variant-numeric: tabular-nums;\n  letter-spacing: 0.01em;\n  color: var(--op-ink-2, var(--dsw-alias-label-secondary));\n  transition: color 150ms ease;\n}\n\n@keyframes op-mp-text-rise {\n  0% { transform: translateY(20%) scale(0.98); opacity: 0.2; }\n  60% { opacity: 1; }\n  85% { transform: translateY(-2%) scale(1.01); }\n  100% { transform: none; opacity: 1; }\n}\n\n.op-mp-effort-value.is-rising {\n  animation: op-mp-text-rise 220ms cubic-bezier(0.2, 0.85, 0.25, 1);\n}\n\n.op-mp-track {\n  position: relative;\n  width: 100%;\n  height: 28px;\n  border-radius: 999px;\n  corner-shape: round !important;\n  background: var(--dsw-alias-border-l1, rgba(255, 255, 255, 0.09));\n  box-shadow:\n    inset 0 1px 2px rgba(0, 0, 0, 0.52),\n    inset 0 0 0 1px rgba(212, 224, 248, 0.12);\n  cursor: pointer;\n  touch-action: none;\n  outline: none;\n  isolation: isolate;\n  contain: layout style paint;\n}\n\n.op-mp-track:focus-visible {\n  box-shadow:\n    inset 0 1px 2px rgba(0, 0, 0, 0.52),\n    0 0 0 2px var(--op-accent, #669DF6);\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-track {\n  background: linear-gradient(180deg, #E2E9F5, #D5DFEE);\n  box-shadow:\n    inset 0 1px 2px rgba(15, 23, 42, 0.16),\n    inset 0 0 0 1px rgba(30, 58, 138, 0.16);\n}\n\n/* Pre-rasterized GPU-only glow halo modulated strictly by opacity (never re-rasters shadow) */\n.op-mp-glow {\n  position: absolute;\n  inset: 0;\n  border-radius: 999px;\n  corner-shape: round !important;\n  box-shadow:\n    0 0 16px rgba(168, 85, 247, 0.50),\n    inset 0 0 0 1px rgba(196, 181, 253, 0.26);\n  opacity: 0;\n  pointer-events: none;\n  will-change: opacity;\n  z-index: 0;\n}\n\n/* Full-width fill layer: canvas themes clip directly in 2D context (zero CSS clip-path thrash),\n   default `codex` clips via inline pixel `clipPath` without parent `--p` cascade */\n.op-mp-fill {\n  position: absolute;\n  inset: 0;\n  border-radius: 999px;\n  corner-shape: round !important;\n  overflow: hidden;\n  pointer-events: none;\n  z-index: 1;\n  background-repeat: no-repeat;\n}\n\n/* Violet nebula overlay + smooth continuous sweep */\n.op-mp-nebula {\n  position: absolute;\n  inset: 0;\n  background: linear-gradient(90deg, #3B1178 0%, #6D28D9 30%, #9333EA 62%, #C084FC 100%);\n  background-repeat: no-repeat;\n  opacity: 0;\n  pointer-events: none;\n  will-change: opacity;\n}\n\n.op-mp-sweep {\n  position: absolute;\n  inset: 0;\n  background: linear-gradient(102deg, transparent 16%, rgba(255, 255, 255, 0.34) 50%, transparent 84%);\n  transform: translate3d(100%, 0, 0);\n  animation: op-mp-sweep-anim 2.2s linear infinite;\n  will-change: transform;\n  pointer-events: none;\n}\n\n@keyframes op-mp-sweep-anim {\n  0% { transform: translate3d(100%, 0, 0); }\n  100% { transform: translate3d(-100%, 0, 0); }\n}\n\n/* Flowing starfield layer: 16 GPU-composited particles sweeping seamlessly across the filled track */\n.op-mp-stars {\n  position: absolute;\n  inset: 0;\n  pointer-events: none;\n  will-change: opacity;\n}\n\n.op-mp-star-lane {\n  position: absolute;\n  left: 0;\n  right: 0;\n  height: 3px;\n  margin-top: -1.5px;\n  pointer-events: none;\n  animation-name: op-mp-star-sweep;\n  animation-timing-function: linear;\n  animation-iteration-count: infinite;\n  will-change: transform, opacity;\n}\n\n.op-mp-star-dot {\n  position: absolute;\n  left: 100%;\n  top: 0;\n  width: 3px;\n  height: 3px;\n  margin-left: -1.5px;\n  border-radius: 50%;\n  corner-shape: round !important;\n  background: #F5F3FF;\n  box-shadow: 0 0 5px rgba(216, 180, 254, 0.95);\n}\n\n@keyframes op-mp-star-sweep {\n  0% { transform: translate3d(0, 0, 0); opacity: 0; }\n  7% { opacity: 1; }\n  93% { opacity: 1; }\n  100% { transform: translate3d(-100%, 0, 0); opacity: 0; }\n}\n\n/* Pause only when Off tier or user explicitly sets Prism motionLevel=\"off\" */\n.op-mp-effort[data-energy=\"0\"] .op-mp-sweep,\n.op-mp-effort[data-energy=\"0\"] .op-mp-star-lane,\nhtml[data-dsh-prism-motion=\"off\"] .op-mp-sweep,\nhtml[data-dsh-prism-motion=\"off\"] .op-mp-star-lane {\n  animation-play-state: paused;\n}\n\n.op-mp-ticks-layer {\n  position: absolute;\n  inset: 0;\n  pointer-events: none;\n  z-index: 2;\n}\n\n.op-mp-tick {\n  position: absolute;\n  top: 50%;\n  width: 3px;\n  height: 3px;\n  margin: -1.5px 0 0 -1.5px;\n  border-radius: 50%;\n  corner-shape: round !important;\n  background: rgba(216, 224, 240, 0.30);\n  pointer-events: none;\n  z-index: 2;\n  transition: opacity 120ms ease, background-color 120ms ease;\n}\n\n/* Codex / Gemini mode hides reached ticks so nebula + starfield stay clean */\n.op-mp-tick[data-on=\"1\"] {\n  opacity: 0;\n}\n\n/* Claude Pixel-Matrix & OpenAI Harmonic keep crisp luminous tick dots visible */\n.op-mp-effort[data-theme=\"claude\"] .op-mp-tick[data-on=\"1\"],\n.op-mp-effort[data-theme=\"openai\"] .op-mp-tick[data-on=\"1\"] {\n  opacity: 1;\n  background: rgba(255, 255, 255, 0.72);\n}\n\n/* Unified Procedural Brand FX Canvas (active for all 8 brand-specific slider themes) */\n.op-mp-fx-canvas {\n  position: absolute;\n  left: 0;\n  top: 0;\n  display: none;\n  pointer-events: none;\n  border-radius: 14px 0 0 14px;\n  corner-shape: round !important;\n}\n\n.op-mp-effort[data-canvas-fx=\"1\"] .op-mp-nebula,\n.op-mp-effort[data-canvas-fx=\"1\"] .op-mp-stars {\n  display: none !important;\n}\n\n.op-mp-effort[data-canvas-fx=\"1\"] .op-mp-fx-canvas {\n  display: block;\n}\n\n/* Per-Brand Track Glow Halo */\n.op-mp-effort[data-theme=\"gemini\"] .op-mp-glow {\n  box-shadow:\n    -4px 0 16px rgba(66, 133, 244, 0.46),\n    0 0 16px rgba(234, 67, 53, 0.38),\n    4px 0 16px rgba(251, 188, 4, 0.42),\n    inset 0 0 0 1px rgba(255, 255, 255, 0.24);\n}\n\n.op-mp-effort[data-theme=\"claude\"] .op-mp-glow {\n  box-shadow:\n    0 0 16px rgba(167, 139, 250, 0.48),\n    inset 0 0 0 1px rgba(196, 181, 253, 0.24);\n}\n\n.op-mp-effort[data-theme=\"deepseek\"] .op-mp-glow {\n  box-shadow:\n    0 0 16px rgba(56, 189, 248, 0.50),\n    inset 0 0 0 1px rgba(125, 211, 252, 0.28);\n}\n\n.op-mp-effort[data-theme=\"xiaomi\"] .op-mp-glow {\n  box-shadow:\n    0 0 16px rgba(255, 105, 0, 0.52),\n    inset 0 0 0 1px rgba(254, 215, 170, 0.26);\n}\n\n.op-mp-effort[data-theme=\"qwen\"] .op-mp-glow {\n  box-shadow:\n    -3px 0 15px rgba(124, 58, 237, 0.48),\n    3px 0 15px rgba(34, 211, 238, 0.44),\n    inset 0 0 0 1px rgba(165, 243, 252, 0.24);\n}\n\n.op-mp-effort[data-theme=\"openai\"] .op-mp-glow {\n  box-shadow:\n    0 0 16px rgba(16, 185, 129, 0.46),\n    inset 0 0 0 1px rgba(167, 243, 208, 0.24);\n}\n\n.op-mp-effort[data-theme=\"kimi\"] .op-mp-glow {\n  box-shadow:\n    0 0 16px rgba(186, 230, 253, 0.42),\n    inset 0 0 0 1px rgba(241, 245, 249, 0.26);\n}\n\n.op-mp-effort[data-theme=\"zcode\"] .op-mp-glow {\n  box-shadow:\n    0 0 16px rgba(59, 130, 246, 0.50),\n    inset 0 0 0 1px rgba(191, 219, 254, 0.28);\n}\n\n/* 100% GPU-composited knob rail (morphs smoothly across all 9 brand silhouettes) */\n.op-mp-knob-rail {\n  position: absolute;\n  top: 0;\n  bottom: 0;\n  left: 14px;\n  right: 14px;\n  pointer-events: none;\n  z-index: 3;\n}\n\n.op-mp-knob-slide {\n  position: absolute;\n  inset: 0;\n  transform: translate3d(0, 0, 0);\n  will-change: transform;\n}\n\n.op-mp-knob {\n  position: absolute;\n  left: 0;\n  top: 50%;\n  width: 28px;\n  height: 28px;\n  margin: -14px 0 0 -14px;\n  border-radius: 50% !important;\n  corner-shape: round !important;\n  background: #FFFFFF;\n  box-shadow:\n    0 1px 5px rgba(0, 0, 0, 0.34),\n    0 0 0 0.5px rgba(0, 0, 0, 0.06);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  pointer-events: none;\n  transition:\n    width 160ms cubic-bezier(0.22, 1, 0.36, 1),\n    height 160ms cubic-bezier(0.22, 1, 0.36, 1),\n    margin 160ms cubic-bezier(0.22, 1, 0.36, 1),\n    border-radius 160ms ease,\n    box-shadow 180ms ease;\n}\n\n.op-mp-knob-ornament {\n  display: none;\n  box-sizing: border-box;\n  pointer-events: none;\n  transition: all 150ms ease;\n}\n\n/* 1. Gemini: pure-white circular orb with subtle chromatic prism rim + jewel dot */\n.op-mp-effort[data-theme=\"gemini\"] .op-mp-knob {\n  box-shadow:\n    0 1px 6px rgba(0, 0, 0, 0.34),\n    -1.5px 0 6px rgba(66, 133, 244, 0.42),\n    1.5px 0 6px rgba(251, 188, 4, 0.38),\n    0 0 0 1px rgba(255, 255, 255, 0.72);\n}\n\n.op-mp-effort[data-theme=\"gemini\"] .op-mp-knob-ornament {\n  display: block;\n  width: 8px;\n  height: 8px;\n  border-radius: 50%;\n  corner-shape: round !important;\n  background: conic-gradient(from 45deg, #4285F4, #9B72CB, #EA4335, #FBBC04, #34A853, #4285F4);\n  opacity: 0.78;\n}\n\n/* 2. Claude: 24x30 rounded-rect grip thumb + vertical center notch `|` */\n.op-mp-effort[data-theme=\"claude\"] .op-mp-knob {\n  width: 24px;\n  height: 30px;\n  margin: -15px 0 0 -12px;\n  border-radius: 7px !important;\n  corner-shape: round !important;\n  box-shadow:\n    0 2px 6px rgba(0, 0, 0, 0.40),\n    0 0 0 0.5px rgba(0, 0, 0, 0.12);\n}\n\n.op-mp-effort[data-theme=\"claude\"] .op-mp-knob-ornament {\n  display: block;\n  width: 2px;\n  height: 10px;\n  border-radius: 999px;\n  corner-shape: round !important;\n  background: rgba(0, 0, 0, 0.28);\n}\n\n/* 3. DeepSeek: 28x28 circular orb + abyssal glowing cyan core dot */\n.op-mp-effort[data-theme=\"deepseek\"] .op-mp-knob {\n  box-shadow:\n    0 1px 6px rgba(0, 0, 0, 0.36),\n    0 0 8px rgba(56, 189, 248, 0.42);\n}\n\n.op-mp-effort[data-theme=\"deepseek\"] .op-mp-knob-ornament {\n  display: block;\n  width: 6.5px;\n  height: 6.5px;\n  border-radius: 50%;\n  corner-shape: round !important;\n  background: radial-gradient(circle at 35% 35%, #7DD3FC, #0284C7);\n  box-shadow: 0 0 5px rgba(14, 165, 233, 0.65);\n}\n\n/* 4. Xiaomi / MiMo: 24x30 rounded pill thumb + Hyper Orange indicator dot */\n.op-mp-effort[data-theme=\"xiaomi\"] .op-mp-knob {\n  width: 24px;\n  height: 30px;\n  margin: -15px 0 0 -12px;\n  border-radius: 9px !important;\n  corner-shape: round !important;\n  box-shadow:\n    0 2px 6px rgba(0, 0, 0, 0.38),\n    0 0 8px rgba(255, 105, 0, 0.36);\n}\n\n.op-mp-effort[data-theme=\"xiaomi\"] .op-mp-knob-ornament {\n  display: block;\n  width: 5.5px;\n  height: 5.5px;\n  border-radius: 50%;\n  corner-shape: round !important;\n  background: #FF6900;\n  box-shadow: 0 0 4px rgba(255, 105, 0, 0.65);\n}\n\n/* 5. Qwen: 26x28 soft rounded thumb + astral violet-cyan hollow ring */\n.op-mp-effort[data-theme=\"qwen\"] .op-mp-knob {\n  width: 26px;\n  height: 28px;\n  margin: -14px 0 0 -13px;\n  border-radius: 11px !important;\n  corner-shape: round !important;\n  box-shadow:\n    0 1px 6px rgba(0, 0, 0, 0.36),\n    0 0 8px rgba(124, 58, 237, 0.36);\n}\n\n.op-mp-effort[data-theme=\"qwen\"] .op-mp-knob-ornament {\n  display: block;\n  width: 10px;\n  height: 10px;\n  border-radius: 50%;\n  corner-shape: round !important;\n  border: 1.7px solid #7C3AED;\n  box-shadow: 0 0 4px rgba(34, 211, 238, 0.55);\n}\n\n/* 6. OpenAI / GPT: 24x30 precision vernier-caliper thumb + dual notches `||` */\n.op-mp-effort[data-theme=\"openai\"] .op-mp-knob {\n  width: 24px;\n  height: 30px;\n  margin: -15px 0 0 -12px;\n  border-radius: 7px !important;\n  corner-shape: round !important;\n  box-shadow:\n    0 2px 6px rgba(0, 0, 0, 0.40),\n    0 0 7px rgba(16, 185, 129, 0.30);\n}\n\n.op-mp-effort[data-theme=\"openai\"] .op-mp-knob-ornament {\n  display: block;\n  width: 6px;\n  height: 10px;\n  border-left: 1.6px solid rgba(6, 78, 59, 0.55);\n  border-right: 1.6px solid rgba(6, 78, 59, 0.55);\n}\n\n/* 7. Kimi / Moonshot: 28x28 full-moon orb + cool silver outer halo ring */\n.op-mp-effort[data-theme=\"kimi\"] .op-mp-knob {\n  box-shadow:\n    0 1px 6px rgba(0, 0, 0, 0.36),\n    0 0 0 2px rgba(186, 230, 253, 0.45),\n    0 0 10px rgba(226, 232, 240, 0.45);\n}\n\n.op-mp-effort[data-theme=\"kimi\"] .op-mp-knob-ornament {\n  display: block;\n  width: 8px;\n  height: 8px;\n  border-radius: 50%;\n  corner-shape: round !important;\n  box-shadow: inset 2.5px -1.5px 0 0 rgba(71, 85, 105, 0.42);\n}\n\n/* 8. GLM / Zhipu (`zcode`): 25x29 crisp beveled prism thumb + rotated diamond facet */\n.op-mp-effort[data-theme=\"zcode\"] .op-mp-knob {\n  width: 25px;\n  height: 29px;\n  margin: -14.5px 0 0 -12.5px;\n  border-radius: 6px !important;\n  corner-shape: round !important;\n  box-shadow:\n    0 2px 6px rgba(0, 0, 0, 0.38),\n    0 0 8px rgba(59, 130, 246, 0.36);\n}\n\n.op-mp-effort[data-theme=\"zcode\"] .op-mp-knob-ornament {\n  display: block;\n  width: 6px;\n  height: 6px;\n  border-radius: 1.5px;\n  background: linear-gradient(135deg, #60A5FA, #1D4ED8);\n  transform: rotate(45deg);\n}\n\n\n/* --- src/client/styles/telemetry.css --- */\n/* ============================================================================\n * Prism Optical for DSH — Context Vial & Session Telemetry HUD Styles\n * Visual parity with Obsidian Prism's `pulse-vial-bridge.js` & Home Studio\n * panel: compact composer chip + smoked-glass telemetry popover with 24-node\n * shallow-water glass vial, 3-segment context bar, and all-sessions rollup.\n * Strictly scoped under `html[data-dsh-prism=\"on\"]`, zero `:has()`,\n * explicit `corner-shape: round !important` for DSH superellipse safety.\n * ========================================================================== */\n\n/* Native DSH Bottom 3-Item Telemetry Strip (`2 轮 7 步 · 307 tok/s | 1.3M tok · 缓存命中 72% | 17%`) */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-vial=\"1\"] [data-op-pulse-footer=\"1\"] {\n  cursor: pointer !important;\n  border-radius: 999px !important;\n  corner-shape: round !important;\n  padding-inline: 10px;\n  transition: background-color 140ms ease, box-shadow 140ms ease, color 140ms ease;\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-vial=\"1\"] [data-op-pulse-footer=\"1\"] * {\n  cursor: pointer !important;\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-vial=\"1\"] [data-op-pulse-footer=\"1\"]:hover,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-vial=\"1\"] [data-op-pulse-footer=\"1\"][data-op-pulse-open=\"1\"] {\n  background-color: rgba(156, 192, 255, 0.08) !important;\n  box-shadow: inset 0 0 0 1px rgba(196, 218, 255, 0.14);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-vial=\"1\"] body:not([data-ds-dark-theme]) [data-op-pulse-footer=\"1\"]:hover,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-vial=\"1\"] body:not([data-ds-dark-theme]) [data-op-pulse-footer=\"1\"][data-op-pulse-open=\"1\"] {\n  background-color: rgba(37, 99, 235, 0.07) !important;\n  box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.18);\n}\n\n/* Smoked-Glass Telemetry Popover */\n#dsh-prism-pulse-popover {\n  position: fixed;\n  z-index: 95;\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n  padding: 12px;\n  border-radius: var(--op-radius-lg, 14px);\n  corner-shape: round !important;\n  background-color: var(--op-popover, rgba(14, 15, 20, 0.98));\n  background-image:\n    radial-gradient(110% 52px at 50% 0, rgba(168, 200, 255, 0.065), transparent 72%),\n    var(--op-menu-sheen, linear-gradient(180deg, rgba(182, 206, 255, 0.045), rgba(255, 255, 255, 0.012) 22%, transparent 54%));\n  border: 1px solid var(--op-line-2, rgba(220, 230, 255, 0.14));\n  box-shadow:\n    inset 0 1px 0 var(--op-specular, rgba(235, 243, 255, 0.15)),\n    inset 0 0 0 1px rgba(255, 255, 255, 0.03),\n    0 22px 50px -14px rgba(0, 0, 0, 0.78),\n    0 2px 10px -2px rgba(0, 0, 0, 0.45);\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n  font-family: var(--op-font-sans, inherit);\n  font-variant-numeric: tabular-nums;\n  user-select: none;\n  box-sizing: border-box;\n  animation: op-pulse-pop-in 150ms cubic-bezier(0.22, 1, 0.36, 1);\n}\n\n@keyframes op-pulse-pop-in {\n  0% { opacity: 0; transform: translate3d(0, 6px, 0) scale(0.985); }\n  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }\n}\n\nbody:not([data-ds-dark-theme]) #dsh-prism-pulse-popover {\n  background-color: var(--op-popover, rgba(252, 253, 255, 0.985));\n  border-color: rgba(15, 23, 42, 0.12);\n  box-shadow:\n    inset 0 1px 0 rgba(255, 255, 255, 0.92),\n    0 20px 44px -14px rgba(15, 23, 42, 0.20),\n    0 2px 8px rgba(15, 23, 42, 0.08);\n}\n\n/* Header: Tabs + Compact / Mode actions */\n.op-pulse-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  cursor: grab;\n}\n\n.op-pulse-head[data-dragging=\"1\"] {\n  cursor: grabbing;\n}\n\n.op-pulse-tabs {\n  display: inline-flex;\n  align-items: center;\n  gap: 2px;\n  padding: 2px;\n  border-radius: 9px;\n  corner-shape: round !important;\n  background: rgba(255, 255, 255, 0.04);\n  border: 1px solid var(--op-line-1, rgba(220, 230, 255, 0.09));\n}\n\nbody:not([data-ds-dark-theme]) .op-pulse-tabs {\n  background: rgba(15, 23, 42, 0.04);\n  border-color: rgba(15, 23, 42, 0.08);\n}\n\n.op-pulse-tab {\n  appearance: none;\n  padding: 4px 9px;\n  border: 0;\n  border-radius: 7px;\n  corner-shape: round !important;\n  background: transparent;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n  font: inherit;\n  font-size: 11.5px;\n  font-weight: 500;\n  cursor: pointer;\n  transition: background-color 120ms ease, color 120ms ease;\n}\n\n.op-pulse-tab:hover {\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n}\n\n.op-pulse-tab[data-active=\"1\"] {\n  background: rgba(156, 192, 255, 0.16);\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10);\n}\n\nbody:not([data-ds-dark-theme]) .op-pulse-tab[data-active=\"1\"] {\n  background: #FFFFFF;\n  color: #1D4ED8;\n  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.10);\n}\n\n.op-pulse-acts {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n}\n\n.op-pulse-act {\n  appearance: none;\n  height: 24px;\n  padding: 0 8px;\n  border-radius: 7px;\n  corner-shape: round !important;\n  border: 1px solid var(--op-line-1, rgba(220, 230, 255, 0.12));\n  background: rgba(255, 255, 255, 0.04);\n  color: var(--op-ink-2, var(--dsw-alias-label-secondary));\n  font: inherit;\n  font-size: 11px;\n  font-weight: 500;\n  cursor: pointer;\n  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;\n}\n\n.op-pulse-act:hover {\n  background: rgba(156, 192, 255, 0.14);\n  border-color: rgba(156, 192, 255, 0.30);\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n}\n\n.op-pulse-compact {\n  font-family: var(--op-font-mono, ui-monospace, monospace);\n  color: #60A5FA;\n}\n\nbody:not([data-ds-dark-theme]) .op-pulse-act {\n  background: rgba(15, 23, 42, 0.04);\n  border-color: rgba(15, 23, 42, 0.10);\n}\n\nbody:not([data-ds-dark-theme]) .op-pulse-compact {\n  color: #2563EB;\n}\n\n/* Current Session Grid (Left Vial Rail + Right Telemetry Column) */\n.op-pulse-grid {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr);\n  gap: 12px;\n  align-items: stretch;\n}\n\n.op-pulse-grid.has-vial {\n  grid-template-columns: 112px minmax(0, 1fr);\n}\n\n.op-pulse-rail {\n  display: flex;\n  flex-direction: column;\n  width: 112px;\n}\n\n.op-pulse-well {\n  flex: 1 1 auto;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: space-between;\n  gap: 2px;\n  padding: 7px 6px 6px;\n  border-radius: 12px;\n  corner-shape: round !important;\n  background: rgba(255, 255, 255, 0.025);\n  border: 1px solid var(--op-line-1, rgba(220, 230, 255, 0.09));\n  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);\n}\n\nbody:not([data-ds-dark-theme]) .op-pulse-well {\n  background: #EEF3FA;\n  border-color: rgba(30, 64, 175, 0.11);\n  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.05);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-light=\"alabaster\"] body:not([data-ds-dark-theme]) .op-pulse-well {\n  background: #F2EFE7;\n  border-color: rgba(68, 52, 32, 0.13);\n}\n\n.op-pulse-well-hd {\n  width: 100%;\n  display: flex;\n  align-items: baseline;\n  justify-content: space-between;\n  padding: 0 3px;\n  font-size: 9.5px;\n  letter-spacing: 0.05em;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n}\n\n.op-pulse-well-hd strong {\n  font-size: 11px;\n  font-weight: 700;\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n}\n\n.op-pulse-well-hd strong[data-warn=\"warn\"] { color: #F59E0B; }\n.op-pulse-well-hd strong[data-warn=\"crit\"] { color: #F87171; }\n\n.op-pulse-vial-slot {\n  width: 96px;\n  height: 220px;\n  flex: 0 0 auto;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n}\n\n.op-pulse-vial-cv {\n  display: block;\n  width: 96px;\n  height: 220px;\n  cursor: pointer;\n}\n\n.op-pulse-well-ft {\n  font-size: 10px;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n  text-align: center;\n  white-space: nowrap;\n}\n\n/* Right Main Column */\n.op-pulse-main {\n  display: flex;\n  flex-direction: column;\n  gap: 9px;\n  min-width: 0;\n}\n\n.op-pulse-hero {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n}\n\n.op-pulse-hero-pct {\n  font-size: 24px;\n  font-weight: 700;\n  letter-spacing: -0.03em;\n  line-height: 1;\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n}\n\n.op-pulse-hero-pct[data-warn=\"warn\"] { color: #F59E0B; }\n.op-pulse-hero-pct[data-warn=\"crit\"] { color: #F87171; }\n\n.op-pulse-hero-meta {\n  display: flex;\n  flex-direction: column;\n  align-items: flex-end;\n  gap: 3px;\n}\n\n.op-pulse-cap {\n  font-family: var(--op-font-mono, ui-monospace, monospace);\n  font-size: 11px;\n  color: var(--op-ink-2, var(--dsw-alias-label-secondary));\n}\n\n.op-pulse-pace {\n  padding: 2px 7px;\n  border-radius: 999px;\n  corner-shape: round !important;\n  font-size: 10px;\n  font-weight: 600;\n  background: rgba(52, 211, 153, 0.14);\n  color: #34D399;\n  border: 1px solid rgba(52, 211, 153, 0.28);\n}\n\n.op-pulse-pace[data-warn=\"warn\"] {\n  background: rgba(245, 158, 11, 0.14);\n  color: #F59E0B;\n  border-color: rgba(245, 158, 11, 0.34);\n}\n\n.op-pulse-pace[data-warn=\"crit\"] {\n  background: rgba(239, 68, 68, 0.16);\n  color: #F87171;\n  border-color: rgba(239, 68, 68, 0.36);\n}\n\n/* 3-Segment Stacked Context Breakdown Bar */\n.op-pulse-bar-wrap {\n  display: flex;\n  flex-direction: column;\n  gap: 5px;\n}\n\n.op-pulse-bar-trk {\n  position: relative;\n  display: flex;\n  width: 100%;\n  height: 8px;\n  border-radius: 999px;\n  corner-shape: round !important;\n  background: rgba(255, 255, 255, 0.08);\n  overflow: hidden;\n  gap: 1px;\n}\n\nbody:not([data-ds-dark-theme]) .op-pulse-bar-trk {\n  background: rgba(15, 23, 42, 0.09);\n}\n\n.op-pulse-seg {\n  display: block;\n  height: 100%;\n  min-width: 0;\n  cursor: pointer;\n  transition: width 220ms ease, filter 120ms ease;\n}\n\n.op-pulse-seg:hover {\n  filter: brightness(1.22);\n}\n\n.op-pulse-seg.is-s0,\n.op-pulse-dot.is-s0 { background: #3186FF; }\n.op-pulse-seg.is-s1,\n.op-pulse-dot.is-s1 { background: #5CC6FC; }\n.op-pulse-seg.is-s2,\n.op-pulse-dot.is-s2 { background: #9B72CB; }\n\n.op-pulse-thresh {\n  position: absolute;\n  left: 85%;\n  top: 0;\n  bottom: 0;\n  width: 1.5px;\n  background: rgba(245, 158, 11, 0.72);\n  pointer-events: none;\n}\n\n.op-pulse-legend {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 8px;\n  font-size: 10.5px;\n  color: var(--op-ink-2, var(--dsw-alias-label-secondary));\n}\n\n.op-pulse-legend-item {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  cursor: default;\n}\n\n.op-pulse-dot {\n  display: inline-block;\n  width: 6px;\n  height: 6px;\n  border-radius: 50%;\n  corner-shape: round !important;\n}\n\n.op-pulse-bar-cap {\n  font-size: 10.5px;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n}\n\n/* 4-Tile Session KPI Grid */\n.op-pulse-kpis {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 6px;\n}\n\n.op-pulse-kpi {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  padding: 7px 9px;\n  border-radius: 9px;\n  corner-shape: round !important;\n  background: rgba(255, 255, 255, 0.035);\n  border: 1px solid var(--op-line-1, rgba(220, 230, 255, 0.08));\n}\n\nbody:not([data-ds-dark-theme]) .op-pulse-kpi {\n  background: rgba(15, 23, 42, 0.03);\n  border-color: rgba(15, 23, 42, 0.08);\n}\n\n.op-pulse-kpi-lbl {\n  font-size: 10px;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n}\n\n.op-pulse-kpi-val {\n  font-size: 13.5px;\n  font-weight: 600;\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n}\n\n.op-pulse-kpi-sub {\n  font-size: 10px;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n\n/* Literary Book Equivalent Footer */\n.op-pulse-book {\n  padding: 6px 9px;\n  border-radius: 8px;\n  corner-shape: round !important;\n  background: linear-gradient(90deg, rgba(102, 157, 246, 0.09), rgba(155, 114, 203, 0.08));\n  border: 1px solid rgba(156, 192, 255, 0.14);\n  font-size: 11px;\n  color: var(--op-ink-2, var(--dsw-alias-label-secondary));\n}\n\n/* Tab 2: All-Sessions Range Pills & Clickable Session List */\n.op-pulse-ranges {\n  display: flex;\n  align-items: center;\n  gap: 5px;\n}\n\n.op-pulse-range-pill {\n  appearance: none;\n  padding: 3px 9px;\n  border-radius: 999px;\n  corner-shape: round !important;\n  border: 1px solid var(--op-line-1, rgba(220, 230, 255, 0.10));\n  background: rgba(255, 255, 255, 0.03);\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n  font: inherit;\n  font-size: 11px;\n  font-weight: 500;\n  cursor: pointer;\n}\n\n.op-pulse-range-pill[data-active=\"1\"] {\n  background: rgba(156, 192, 255, 0.16);\n  border-color: rgba(156, 192, 255, 0.34);\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n}\n\n.op-pulse-sessions {\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n  max-height: 200px;\n  overflow-y: auto;\n  padding-right: 2px;\n}\n\n.op-pulse-sess-row {\n  appearance: none;\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n  width: 100%;\n  padding: 6px 8px;\n  border-radius: 8px;\n  corner-shape: round !important;\n  border: 1px solid transparent;\n  background: rgba(255, 255, 255, 0.025);\n  color: var(--op-ink-2, var(--dsw-alias-label-secondary));\n  font: inherit;\n  text-align: left;\n  cursor: pointer;\n  transition: background-color 120ms ease, border-color 120ms ease;\n}\n\n.op-pulse-sess-row:hover {\n  background: rgba(218, 228, 255, 0.07);\n  border-color: rgba(220, 230, 255, 0.12);\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n}\n\n.op-pulse-sess-row[data-current=\"1\"] {\n  background: rgba(156, 192, 255, 0.10);\n  border-color: rgba(156, 192, 255, 0.22);\n}\n\n.op-pulse-sess-top {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  font-size: 11.5px;\n}\n\n.op-pulse-sess-title {\n  flex: 1 1 auto;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  font-weight: 500;\n}\n\n.op-pulse-sess-val {\n  flex: 0 0 auto;\n  font-family: var(--op-font-mono, ui-monospace, monospace);\n  font-size: 10.5px;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n}\n\n.op-pulse-sess-bar {\n  width: 100%;\n  height: 3.5px;\n  border-radius: 999px;\n  corner-shape: round !important;\n  background: rgba(255, 255, 255, 0.07);\n  overflow: hidden;\n}\n\n.op-pulse-sess-bar > i {\n  display: block;\n  height: 100%;\n  border-radius: 999px;\n  corner-shape: round !important;\n  background: linear-gradient(90deg, #3186FF, #9B72CB);\n}\n\n.op-pulse-empty {\n  padding: 18px 8px;\n  text-align: center;\n  font-size: 11.5px;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n}\n\n\n/* --- src/client/styles/settings-ui.css --- */\n/* ============================================================================\n * Prism Optical for DSH — Native `settings.general.item` Row Styles\n * Always uses `--dsw-*` fallbacks so rows look native even when theme is OFF.\n * ========================================================================== */\n\n.op-settings-row {\n  display: flex;\n  align-items: center;\n  gap: 16px;\n  padding: 16px 0;\n  color: var(--dsw-alias-label-primary);\n}\n\n.op-settings-text {\n  flex: 1;\n  min-width: 0;\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n}\n\n.op-settings-title {\n  font-size: 14px;\n  line-height: 22px;\n  font-weight: 500;\n}\n\n.op-settings-desc {\n  font-size: 12px;\n  line-height: 18px;\n  color: var(--dsw-alias-label-caption);\n}\n\n.op-segmented {\n  display: inline-flex;\n  flex: none;\n  gap: 2px;\n  padding: 2px;\n  border-radius: var(--dsw-radius-sm, 8px);\n  background: var(--dsw-alias-interactive-bg-hover);\n  border: 1px solid var(--dsw-alias-border-l1);\n}\n\n.op-seg-btn {\n  font: inherit;\n  font-size: 13px;\n  line-height: 18px;\n  padding: 4px 11px;\n  border: 0;\n  border-radius: calc(var(--dsw-radius-sm, 8px) - 2px);\n  background: transparent;\n  color: var(--dsw-alias-label-secondary);\n  cursor: pointer;\n  transition: background-color 140ms ease, color 140ms ease;\n}\n\n.op-seg-btn:hover {\n  color: var(--dsw-alias-label-primary);\n}\n\n.op-seg-btn[aria-pressed=\"true\"] {\n  background: var(--dsw-alias-bg-layer-1);\n  color: var(--dsw-alias-label-primary);\n  box-shadow: var(--dsw-shadow-lv1);\n}\n\n.op-action-btn {\n  font: inherit;\n  font-size: 13px;\n  line-height: 18px;\n  padding: 6px 13px;\n  border-radius: var(--dsw-radius-sm, 8px);\n  border: 1px solid var(--dsw-alias-border-l2);\n  background: var(--dsw-alias-bg-layer-1);\n  color: var(--dsw-alias-label-primary);\n  cursor: pointer;\n  transition: border-color 140ms ease, background-color 140ms ease;\n}\n\n.op-action-btn:hover {\n  border-color: var(--dsw-alias-brand-primary);\n  background: var(--dsw-alias-interactive-bg-hover);\n}\n"
+    const BUNDLED_CSS = "/* --- src/client/styles/tokens.css --- */\n/* ============================================================================\n * Prism Optical for DSH (`dsh-obsidian-prism`) — Design Tokens & DSH Mapping\n * Phase 1: Four optical themes + 5 industrial accents + 3 corner scales + fonts\n *\n * Strictly scoped under `html[data-dsh-prism=\"on\"]` so disabling the theme\n * restores stock DeepSeek Harness visuals instantaneously and losslessly.\n * Zero `:has()` selectors to protect Blink style recalculation budgets.\n *\n * Ported for DeepSeek Harness on 2026-12-04 (GPL-3.0-only).\n * Upstream design tokens: Obsidian Prism (https://github.com/RMvdesi/obsidian-prism).\n * ========================================================================== */\n\nhtml[data-dsh-prism=\"on\"] {\n  --op-ease-out: cubic-bezier(0.16, 1, 0.3, 1);\n  --op-ease-standard: cubic-bezier(0.2, 0, 0, 1);\n  --op-ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);\n\n  --op-prism-cobalt: #4285F4;\n  --op-prism-iris: #9B72CB;\n  --op-prism-coral: #EA4335;\n  --op-prism-amber: #FBBC04;\n  --op-ambient-mul: 1;\n  --op-accent-mul: 1;\n  --op-aura-opacity: 0.72;\n\n  /* Default balanced radii */\n  --op-r-xs: 4px;\n  --op-r-sm: 8px;\n  --op-r-md: 12px;\n  --op-r-lg: 16px;\n  --op-r-xl: 20px;\n\n  /* Typography defaults (inherit host unless explicitly selected) */\n  --op-font-sans-default: 'Inter', 'Segoe UI Variable', 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei UI', system-ui, sans-serif;\n  --op-font-mono-default: 'Cascadia Code', 'JetBrains Mono', Consolas, ui-monospace, monospace;\n}\n\n/* --------------------------------------------------------------------------\n * Theme 1: Daylight Crystal (obsidian + crystal + light)\n * -------------------------------------------------------------------------- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"obsidian\"][data-dsh-prism-light=\"crystal\"] body:not([data-ds-dark-theme]) {\n  color-scheme: light;\n  --op-surface-0: #F4F7FB;\n  --op-surface-1: #FFFFFF;\n  --op-surface-2: #ECF1F9;\n  --op-surface-3: #E3ECF8;\n  --op-sidebar: #E8EEF6;\n  --op-overlay: rgba(15, 23, 42, 0.36);\n\n  --op-ink-1: #0F172A;\n  --op-ink-2: #334155;\n  --op-ink-3: #4B5B73;\n  --op-ink-4: #596880;\n  --op-ink-dim: #94A3B8;\n\n  --op-line-1: rgba(15, 23, 42, 0.11);\n  --op-line-2: rgba(15, 23, 42, 0.15);\n  --op-line-3: rgba(15, 23, 42, 0.20);\n  --op-line-4: rgba(15, 23, 42, 0.28);\n\n  --op-accent: #2563EB;\n  --op-accent-deep: #1D4ED8;\n  --op-accent-soft: rgba(37, 99, 235, 0.10);\n  --op-accent-soft-2: rgba(37, 99, 235, 0.16);\n  --op-on-accent: #FFFFFF;\n\n  --op-hover: rgba(15, 23, 42, 0.055);\n  --op-active: rgba(37, 99, 235, 0.12);\n  --op-menu: rgba(252, 253, 255, 0.94);\n  --op-menu-head: rgba(244, 247, 251, 0.96);\n  --op-popover: rgba(255, 255, 255, 0.94);\n  --op-toast-bg: #0F172A;\n  --op-toast-ink: #F8FAFC;\n  --op-tooltip-bg: #1E293B;\n  --op-switch-thumb: #FFFFFF;\n\n  --op-code-bg: #EDF2FA;\n  --op-code-banner: #E5EDF8;\n  --op-code-inline: #E9EFF8;\n  --op-bubble: #EAF1FB;\n  --op-bubble-hl: #DCE8FA;\n  --op-selection: rgba(37, 99, 235, 0.22);\n  --op-scroll: rgba(75, 91, 115, 0.34);\n  --op-scroll-hover: rgba(37, 99, 235, 0.56);\n\n  --op-specular: rgba(255, 255, 255, 0.94);\n  --op-menu-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(241, 246, 255, 0.45) 42%, transparent);\n  --op-shadow-1: 0 1px 3px rgba(15, 23, 42, 0.07), 0 1px 2px rgba(15, 23, 42, 0.04);\n  --op-shadow-2: 0 6px 18px -4px rgba(15, 23, 42, 0.10), 0 2px 6px rgba(15, 23, 42, 0.05);\n  --op-shadow-3: 0 0 0 1px rgba(15, 23, 42, 0.08), 0 16px 38px -10px rgba(30, 58, 138, 0.18);\n  --op-aura-a: rgba(37, 99, 235, 0.12);\n  --op-aura-b: rgba(124, 58, 237, 0.09);\n  --op-aura-c: rgba(14, 165, 233, 0.10);\n}\n\n/* --------------------------------------------------------------------------\n * Theme 2: Obsidian Deep Space (obsidian + dark)\n * -------------------------------------------------------------------------- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"obsidian\"] body[data-ds-dark-theme] {\n  color-scheme: dark;\n  --op-surface-0: #0B0B0E;\n  --op-surface-1: #141418;\n  --op-surface-2: #1C1C22;\n  --op-surface-3: #22232B;\n  --op-sidebar: #09090B;\n  --op-overlay: rgba(9, 9, 11, 0.74);\n\n  --op-ink-1: #F2F2F5;\n  --op-ink-2: #C4C4CE;\n  --op-ink-3: #8A8A98;\n  --op-ink-4: #626270;\n  --op-ink-dim: #464652;\n\n  --op-line-1: rgba(218, 228, 255, 0.055);\n  --op-line-2: rgba(218, 228, 255, 0.085);\n  --op-line-3: rgba(218, 228, 255, 0.13);\n  --op-line-4: rgba(218, 228, 255, 0.20);\n\n  --op-accent: #669DF6;\n  --op-accent-deep: #8AB4F8;\n  --op-accent-soft: rgba(102, 157, 246, 0.13);\n  --op-accent-soft-2: rgba(102, 157, 246, 0.21);\n  --op-on-accent: #FFFFFF;\n\n  --op-hover: rgba(255, 255, 255, 0.055);\n  --op-active: rgba(102, 157, 246, 0.16);\n  --op-menu: rgba(13, 14, 18, 0.92);\n  --op-menu-head: rgba(19, 20, 25, 0.96);\n  --op-popover: rgba(23, 24, 30, 0.92);\n  --op-toast-bg: #1A1E29;\n  --op-toast-ink: #F2F2F5;\n  --op-tooltip-bg: #1A1E29;\n  --op-switch-thumb: #F2F2F5;\n\n  --op-code-bg: #101218;\n  --op-code-banner: #151821;\n  --op-code-inline: #1A1E29;\n  --op-bubble: rgba(255, 255, 255, 0.055);\n  --op-bubble-hl: rgba(102, 157, 246, 0.16);\n  --op-selection: rgba(102, 157, 246, 0.28);\n  --op-scroll: rgba(146, 148, 156, 0.34);\n  --op-scroll-hover: rgba(214, 218, 228, 0.54);\n\n  --op-specular: rgba(255, 255, 255, 0.11);\n  --op-menu-sheen: linear-gradient(180deg, rgba(182, 206, 255, 0.06), rgba(255, 255, 255, 0.02) 24%, transparent 56%);\n  --op-shadow-1: 0 2px 6px rgba(0, 0, 0, 0.36);\n  --op-shadow-2: 0 8px 22px -6px rgba(0, 0, 0, 0.56), 0 2px 6px rgba(0, 0, 0, 0.34);\n  --op-shadow-3: 0 0 0 1px rgba(220, 230, 255, 0.09), 0 18px 44px -12px rgba(0, 0, 0, 0.72);\n  --op-aura-a: rgba(66, 133, 244, 0.24);\n  --op-aura-b: rgba(155, 114, 203, 0.18);\n  --op-aura-c: rgba(92, 198, 252, 0.16);\n}\n\n/* --------------------------------------------------------------------------\n * Theme 3: Warm Alabaster Light (warm light OR obsidian + alabaster light)\n * -------------------------------------------------------------------------- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"warm\"] body:not([data-ds-dark-theme]),\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"obsidian\"][data-dsh-prism-light=\"alabaster\"] body:not([data-ds-dark-theme]) {\n  color-scheme: light;\n  --op-surface-0: #F6F4EE;\n  --op-surface-1: #FFFFFF;\n  --op-surface-2: #F1EEE6;\n  --op-surface-3: #EAE4D8;\n  --op-sidebar: #EBE6DC;\n  --op-overlay: rgba(32, 24, 16, 0.34);\n\n  --op-ink-1: #1C1814;\n  --op-ink-2: #3F3830;\n  --op-ink-3: #574F45;\n  --op-ink-4: #645B50;\n  --op-ink-dim: #9D9385;\n\n  --op-line-1: rgba(42, 32, 20, 0.11);\n  --op-line-2: rgba(42, 32, 20, 0.16);\n  --op-line-3: rgba(42, 32, 20, 0.22);\n  --op-line-4: rgba(42, 32, 20, 0.30);\n\n  --op-accent: #C25934;\n  --op-accent-deep: #B54D28;\n  --op-accent-soft: rgba(194, 89, 52, 0.11);\n  --op-accent-soft-2: rgba(194, 89, 52, 0.18);\n  --op-on-accent: #FFFFFF;\n\n  --op-hover: rgba(42, 32, 20, 0.055);\n  --op-active: rgba(194, 89, 52, 0.13);\n  --op-menu: rgba(253, 251, 247, 0.96);\n  --op-menu-head: rgba(246, 244, 238, 0.97);\n  --op-popover: rgba(255, 255, 255, 0.95);\n  --op-toast-bg: #2B241D;\n  --op-toast-ink: #FAF8F5;\n  --op-tooltip-bg: #2B241D;\n  --op-switch-thumb: #FFFFFF;\n\n  --op-code-bg: #EFECE3;\n  --op-code-banner: #E8E3D8;\n  --op-code-inline: #EFEBE1;\n  --op-bubble: #EFECE2;\n  --op-bubble-hl: #E7DFD1;\n  --op-selection: rgba(194, 89, 52, 0.22);\n  --op-scroll: rgba(102, 92, 78, 0.34);\n  --op-scroll-hover: rgba(194, 89, 52, 0.56);\n\n  --op-specular: rgba(255, 255, 255, 0.95);\n  --op-menu-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(250, 246, 238, 0.54) 42%, transparent);\n  --op-shadow-1: 0 1px 3px rgba(42, 32, 20, 0.07), 0 1px 2px rgba(42, 32, 20, 0.04);\n  --op-shadow-2: 0 6px 18px -4px rgba(68, 52, 32, 0.10), 0 2px 6px rgba(42, 32, 20, 0.05);\n  --op-shadow-3: 0 0 0 1px rgba(42, 32, 20, 0.08), 0 14px 32px -10px rgba(68, 52, 32, 0.16);\n  --op-aura-a: rgba(194, 89, 52, 0.10);\n  --op-aura-b: rgba(217, 119, 6, 0.08);\n  --op-aura-c: rgba(234, 88, 12, 0.08);\n}\n\n/* --------------------------------------------------------------------------\n * Theme 4: Alabaster Warm Charcoal Dark (warm + dark)\n * -------------------------------------------------------------------------- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"warm\"] body[data-ds-dark-theme] {\n  color-scheme: dark;\n  --op-surface-0: #141413;\n  --op-surface-1: #1B1A18;\n  --op-surface-2: #22201D;\n  --op-surface-3: #2B2723;\n  --op-sidebar: #10100F;\n  --op-overlay: rgba(0, 0, 0, 0.64);\n\n  --op-ink-1: #F2EFE9;\n  --op-ink-2: #CEC8BC;\n  --op-ink-3: #A39E93;\n  --op-ink-4: #6E6A61;\n  --op-ink-dim: #524E47;\n\n  --op-line-1: rgba(245, 240, 230, 0.06);\n  --op-line-2: rgba(245, 240, 230, 0.09);\n  --op-line-3: rgba(245, 240, 230, 0.14);\n  --op-line-4: rgba(245, 240, 230, 0.22);\n\n  --op-accent: #D97757;\n  --op-accent-deep: #E59377;\n  --op-accent-soft: rgba(217, 119, 87, 0.14);\n  --op-accent-soft-2: rgba(217, 119, 87, 0.22);\n  --op-on-accent: #FFFFFF;\n\n  --op-hover: rgba(245, 240, 230, 0.055);\n  --op-active: rgba(217, 119, 87, 0.17);\n  --op-menu: rgba(24, 22, 20, 0.94);\n  --op-menu-head: rgba(27, 25, 23, 0.96);\n  --op-popover: rgba(25, 24, 22, 0.93);\n  --op-toast-bg: #23201D;\n  --op-toast-ink: #F2EFE9;\n  --op-tooltip-bg: #23201D;\n  --op-switch-thumb: #F2EFE9;\n\n  --op-code-bg: #171614;\n  --op-code-banner: #1E1C19;\n  --op-code-inline: #23201D;\n  --op-bubble: rgba(245, 240, 230, 0.06);\n  --op-bubble-hl: rgba(217, 119, 87, 0.17);\n  --op-selection: rgba(217, 119, 87, 0.28);\n  --op-scroll: rgba(180, 174, 162, 0.34);\n  --op-scroll-hover: rgba(217, 119, 87, 0.56);\n\n  --op-specular: rgba(255, 248, 236, 0.10);\n  --op-menu-sheen: linear-gradient(180deg, rgba(240, 180, 140, 0.07), rgba(255, 248, 236, 0.02) 24%, transparent 56%);\n  --op-shadow-1: 0 2px 6px rgba(0, 0, 0, 0.38);\n  --op-shadow-2: 0 10px 26px -6px rgba(0, 0, 0, 0.54), 0 2px 6px rgba(0, 0, 0, 0.34);\n  --op-shadow-3: 0 0 0 1px rgba(245, 235, 220, 0.10), 0 18px 42px -12px rgba(0, 0, 0, 0.72);\n  --op-aura-a: rgba(217, 119, 87, 0.24);\n  --op-aura-b: rgba(246, 189, 96, 0.16);\n  --op-aura-c: rgba(229, 147, 119, 0.15);\n}\n\n/* --------------------------------------------------------------------------\n * Five Industrial Accent Overrides (Dark & Light)\n * -------------------------------------------------------------------------- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-accent=\"cobalt\"] body[data-ds-dark-theme] {\n  --op-accent: #669DF6;\n  --op-accent-deep: #8AB4F8;\n  --op-accent-soft: rgba(102, 157, 246, 0.14);\n  --op-accent-soft-2: rgba(102, 157, 246, 0.22);\n  --op-on-accent: #FFFFFF;\n  --op-aura-a: rgba(59, 130, 246, 0.25);\n  --op-aura-b: rgba(56, 189, 248, 0.18);\n  --op-aura-c: rgba(96, 165, 250, 0.16);\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-accent=\"cobalt\"] body:not([data-ds-dark-theme]) {\n  --op-accent: #2563EB;\n  --op-accent-deep: #1D4ED8;\n  --op-accent-soft: rgba(37, 99, 235, 0.10);\n  --op-accent-soft-2: rgba(37, 99, 235, 0.17);\n  --op-on-accent: #FFFFFF;\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-accent=\"iris\"] body[data-ds-dark-theme] {\n  --op-accent: #A58AF8;\n  --op-accent-deep: #BBA6FF;\n  --op-accent-soft: rgba(165, 138, 248, 0.15);\n  --op-accent-soft-2: rgba(165, 138, 248, 0.23);\n  --op-on-accent: #FFFFFF;\n  --op-aura-a: rgba(139, 92, 246, 0.26);\n  --op-aura-b: rgba(192, 132, 252, 0.18);\n  --op-aura-c: rgba(167, 139, 250, 0.16);\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-accent=\"iris\"] body:not([data-ds-dark-theme]) {\n  --op-accent: #7C3AED;\n  --op-accent-deep: #6D28D9;\n  --op-accent-soft: rgba(124, 58, 237, 0.10);\n  --op-accent-soft-2: rgba(124, 58, 237, 0.17);\n  --op-on-accent: #FFFFFF;\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-accent=\"amber\"] body[data-ds-dark-theme] {\n  --op-accent: #F2B84B;\n  --op-accent-deep: #F6CB75;\n  --op-accent-soft: rgba(242, 184, 75, 0.15);\n  --op-accent-soft-2: rgba(242, 184, 75, 0.24);\n  --op-on-accent: #14120E;\n  --op-aura-a: rgba(245, 158, 11, 0.24);\n  --op-aura-b: rgba(234, 88, 12, 0.16);\n  --op-aura-c: rgba(251, 191, 36, 0.15);\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-accent=\"amber\"] body:not([data-ds-dark-theme]) {\n  --op-accent: #D97706;\n  --op-accent-deep: #B45309;\n  --op-accent-soft: rgba(217, 119, 6, 0.11);\n  --op-accent-soft-2: rgba(217, 119, 6, 0.18);\n  --op-on-accent: #FFFFFF;\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-accent=\"mono\"] body[data-ds-dark-theme] {\n  --op-accent: #D4D7E0;\n  --op-accent-deep: #E2E5EE;\n  --op-accent-soft: rgba(212, 215, 224, 0.12);\n  --op-accent-soft-2: rgba(212, 215, 224, 0.20);\n  --op-on-accent: #0E0F14;\n  --op-accent-mul: 0.36;\n  --op-aura-a: rgba(226, 232, 240, 0.14);\n  --op-aura-b: rgba(148, 163, 184, 0.10);\n  --op-aura-c: rgba(203, 213, 225, 0.10);\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-accent=\"mono\"] body:not([data-ds-dark-theme]) {\n  --op-accent: #334155;\n  --op-accent-deep: #1E293B;\n  --op-accent-soft: rgba(51, 65, 85, 0.10);\n  --op-accent-soft-2: rgba(51, 65, 85, 0.16);\n  --op-on-accent: #F8FAFC;\n  --op-accent-mul: 0.36;\n}\n\n/* --------------------------------------------------------------------------\n * Three Corner Geometry Scales\n * -------------------------------------------------------------------------- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-corners=\"sharp\"] {\n  --op-r-xs: 2px;\n  --op-r-sm: 4px;\n  --op-r-md: 8px;\n  --op-r-lg: 10px;\n  --op-r-xl: 14px;\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-corners=\"balanced\"] {\n  --op-r-xs: 4px;\n  --op-r-sm: 8px;\n  --op-r-md: 12px;\n  --op-r-lg: 16px;\n  --op-r-xl: 20px;\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-corners=\"soft\"] {\n  --op-r-xs: 6px;\n  --op-r-sm: 10px;\n  --op-r-md: 15px;\n  --op-r-lg: 20px;\n  --op-r-xl: 24px;\n}\n\n/* --------------------------------------------------------------------------\n * Ambient & Dark Aura Multipliers\n * -------------------------------------------------------------------------- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-ambient=\"0\"] { --op-ambient-mul: 0; }\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-ambient=\"35\"] { --op-ambient-mul: 0.42; }\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-ambient=\"70\"] { --op-ambient-mul: 0.74; }\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-ambient=\"100\"] { --op-ambient-mul: 1; }\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-aura=\"subtle\"] { --op-aura-opacity: 0.34; }\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-aura=\"balanced\"] { --op-aura-opacity: 0.56; }\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-aura=\"vivid\"] { --op-aura-opacity: 0.85; }\n\n/* --------------------------------------------------------------------------\n * Semantic Mapping onto DeepSeek Harness `--dsw-*` Design Tokens\n * (Extra attribute specificity ensures clean takeover over other DSH skins\n * when Prism is active; skipped when palette=\"host\")\n * -------------------------------------------------------------------------- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette]:not([data-dsh-prism-palette=\"host\"]) body {\n  --dsw-alias-bg-base: var(--op-surface-0);\n  --dsw-alias-bg-layer-1: var(--op-surface-1);\n  --dsw-alias-bg-layer-2: var(--op-surface-1);\n  --dsw-alias-bg-layer-3: var(--op-surface-2);\n  --dsw-alias-bg-module-platform: var(--op-surface-2);\n  --dsw-alias-bg-multi-select: var(--op-accent-soft);\n  --dsw-alias-bg-overlay: var(--op-overlay);\n  --dsw-alias-bg-skeleton: var(--op-hover);\n  --dsw-alias-bg-document-preview: var(--op-surface-2);\n  --dsw-alias-bg-document-selection: var(--op-selection);\n  --dsw-alias-label-document-preview: var(--op-ink-2);\n\n  --dsw-alias-label-primary: var(--op-ink-1);\n  --dsw-alias-label-primary-dimmed: var(--op-ink-1);\n  --dsw-alias-label-primary-bluish: var(--op-accent-deep);\n  --dsw-alias-label-primary-foreground: var(--op-on-accent);\n  --dsw-alias-label-primary-inverted: var(--op-surface-0);\n  --dsw-alias-label-secondary: var(--op-ink-2);\n  --dsw-alias-label-tertiary: var(--op-ink-3);\n  --dsw-alias-label-caption: var(--op-ink-4);\n  --dsw-alias-label-dimmed: var(--op-ink-dim);\n  --dsw-alias-label-deep-diving: var(--op-accent);\n  --dsw-alias-label-deep-diving-shimmer: var(--op-accent-deep);\n\n  --dsw-alias-border-l1: var(--op-line-1);\n  --dsw-alias-border-l2: var(--op-line-2);\n  --dsw-alias-border-l2-darkmode-thin: var(--op-line-1);\n  --dsw-alias-border-l3: var(--op-line-3);\n  --dsw-alias-border-l4: var(--op-line-4);\n\n  --dsw-alias-brand-primary: var(--op-accent);\n  --dsw-alias-brand-text: var(--op-ink-1);\n  --dsw-alias-brand-primary-invert: var(--op-surface-0);\n  --dsw-alias-button-primary-fill: var(--op-accent);\n  --dsw-alias-button-primary-hover: var(--op-accent-deep);\n  --dsw-alias-button-primary-dimmed: var(--op-accent-soft);\n  --dsw-alias-button-info-fill: var(--op-accent);\n  --dsw-alias-button-info-hover: var(--op-accent-deep);\n  --dsw-alias-state-business-primary: var(--op-accent);\n  --dsw-alias-state-business-tertiary: var(--op-accent-soft);\n  --dsw-alias-link: var(--op-accent-deep);\n  --dsw-alias-menu-icon: var(--op-ink-2);\n\n  --dsw-alias-interactive-bg-hover: var(--op-hover);\n  --dsw-alias-interactive-bg-hover-solid: var(--op-surface-2);\n  --dsw-alias-interactive-bg-hover-accent: var(--op-active);\n  --dsw-alias-interactive-bg-active: var(--op-active);\n\n  --dsw-menu-surface-fill: var(--op-menu);\n  --dsw-specific-menu: var(--op-menu);\n  --dsw-alias-menu-group-header-fill: var(--op-menu-head);\n  --dsw-alias-toast-bg: var(--op-toast-bg);\n  --dsw-alias-toast-label: var(--op-toast-ink);\n  --dsw-alias-tooltip-bg: var(--op-tooltip-bg);\n  --dsw-alias-switch-thumb: var(--op-switch-thumb);\n  --dsw-alias-settings-card-fill: var(--op-surface-1);\n\n  --dsw-specific-sidebar-fill: var(--op-sidebar);\n  --dsw-specific-sidebar-nav-item-active: var(--op-accent-soft);\n  --dsw-specific-sidebar-nav-item-active-accent: var(--op-accent-soft-2);\n  --dsw-specific-sidebar-nav-item-hover: var(--op-hover);\n  --dsw-specific-input-major: var(--op-surface-1);\n  --dsw-specific-selector: var(--op-surface-2);\n  --dsw-specific-tip: var(--op-surface-2);\n  --dsw-specific-bubble: var(--op-bubble);\n  --dsw-specific-bubble-highlight: var(--op-bubble-hl);\n\n  --dsw-alias-markdown-code-block: var(--op-code-bg);\n  --dsw-alias-markdown-code-block-banner: var(--op-code-banner);\n  --dsw-alias-markdown-inline-code: var(--op-code-inline);\n  --dsw-alias-markdown-tag: var(--op-surface-2);\n  --dsw-alias-markdown-placeholder: var(--op-surface-2);\n  --dsw-alias-markdown-citation: var(--op-surface-2);\n\n  --dsh-scrollbar-thumb: var(--op-scroll);\n  --dsh-scrollbar-thumb-hover: var(--op-scroll-hover);\n  --dsw-elevation-stroke-color: var(--op-line-2);\n  --dsw-shadow-lv1: var(--op-shadow-1);\n  --dsw-shadow-lv1-blur: var(--op-shadow-1);\n  --dsw-shadow-lv2: var(--op-shadow-2);\n  --dsw-shadow-lv3: var(--op-shadow-3);\n}\n\n/* Radii apply across all palettes including Follow Host */\nhtml[data-dsh-prism=\"on\"] body {\n  --dsw-radius-xs: var(--op-r-xs);\n  --dsw-radius-sm: var(--op-r-sm);\n  --dsw-radius-md: var(--op-r-md);\n  --dsw-radius-lg: var(--op-r-lg);\n  --dsw-radius-xl: var(--op-r-xl);\n}\n\n/* --------------------------------------------------------------------------\n * Typography Overrides (Chat & Code Fonts + Ligatures)\n * -------------------------------------------------------------------------- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-chat-font=\"system-sans\"] body {\n  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI Variable', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei UI', system-ui, sans-serif;\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-chat-font=\"noto-sans\"] body {\n  font-family: 'Noto Sans SC', 'Noto Sans', 'PingFang SC', 'Microsoft YaHei UI', system-ui, sans-serif;\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-chat-font=\"inter\"] body {\n  font-family: 'Inter', 'Segoe UI Variable', 'PingFang SC', 'Noto Sans SC', system-ui, sans-serif;\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-chat-font=\"harmony\"] body {\n  font-family: 'HarmonyOS Sans SC', 'HarmonyOS Sans', 'PingFang SC', 'Microsoft YaHei UI', system-ui, sans-serif;\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-code-font=\"jetbrains\"] {\n  --op-code-stack: 'JetBrains Mono', 'Cascadia Code', 'Fira Code', Consolas, ui-monospace, monospace;\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-code-font=\"cascadia\"] {\n  --op-code-stack: 'Cascadia Code', 'Cascadia Mono', 'Fira Code', Consolas, ui-monospace, monospace;\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-code-font=\"sfmono\"] {\n  --op-code-stack: 'SF Mono', SFMono-Regular, Menlo, Monaco, Consolas, ui-monospace, monospace;\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-code-font=\"jetbrains\"] pre,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-code-font=\"jetbrains\"] code,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-code-font=\"cascadia\"] pre,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-code-font=\"cascadia\"] code,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-code-font=\"sfmono\"] pre,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-code-font=\"sfmono\"] code {\n  font-family: var(--op-code-stack);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-ligatures=\"1\"] pre,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-ligatures=\"1\"] code {\n  font-variant-ligatures: contextual common-ligatures;\n  font-feature-settings: \"calt\" 1, \"liga\" 1;\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-ligatures=\"0\"] pre,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-ligatures=\"0\"] code {\n  font-variant-ligatures: none;\n  font-feature-settings: \"calt\" 0, \"liga\" 0;\n}\n\n\n/* --- src/client/styles/surfaces.css --- */\n/* ============================================================================\n * Prism Optical for DSH — Smoked Glass Surfaces, Scrollbars, Reading & Aura\n * Zero `filter: blur()` full-screen passes, zero continuous aura animations,\n * zero `:has()` selectors. Strictly scoped under `html[data-dsh-prism=\"on\"]`.\n * ========================================================================== */\n\nhtml[data-dsh-prism=\"on\"] ::selection {\n  background: var(--op-selection, rgba(102, 157, 246, 0.25));\n  color: inherit;\n}\n\nhtml[data-dsh-prism=\"on\"] ::-webkit-scrollbar {\n  width: 6px;\n  height: 6px;\n}\n\nhtml[data-dsh-prism=\"on\"] ::-webkit-scrollbar-track {\n  background: transparent;\n}\n\nhtml[data-dsh-prism=\"on\"] ::-webkit-scrollbar-thumb {\n  background-color: var(--op-scroll, rgba(146, 148, 156, 0.34));\n  border-radius: 999px;\n}\n\nhtml[data-dsh-prism=\"on\"] ::-webkit-scrollbar-thumb:hover {\n  background-color: var(--op-scroll-hover, rgba(214, 218, 228, 0.54));\n}\n\n/* Windows title strip continuity */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-chrome=\"canvas\"]:not([data-dsh-prism-palette=\"host\"]) body > span[style*=\"--dsw-specific-sidebar-fill\"] {\n  background-color: var(--op-surface-0) !important;\n}\n\n/* Smoked Glass popovers & dropdown menus ONLY (never heavy blur on full-screen dialogs or enhanced slider menu) */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-glass=\"1\"] [role=\"menu\"]:not([data-op-mp-enhanced=\"1\"]),\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-glass=\"1\"] [role=\"listbox\"] {\n  backdrop-filter: blur(12px) saturate(125%);\n  -webkit-backdrop-filter: blur(12px) saturate(125%);\n  box-shadow: inset 0 1px 0 var(--op-specular, rgba(255, 255, 255, 0.1)), var(--dsw-shadow-lv3);\n  background-image: var(--op-menu-sheen, none);\n}\n\n/* Crisp specular hairline on dialogs without expensive full-screen backdrop blur */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-glass=\"1\"] [role=\"dialog\"] {\n  box-shadow: inset 0 1px 0 var(--op-specular, rgba(255, 255, 255, 0.1)), var(--dsw-shadow-lv3);\n}\n\n/* Subtle DSH hero & empty-state typography tint matching active palette */\nhtml[data-dsh-prism=\"on\"]:not([data-dsh-prism-palette=\"host\"]) [class*=\"_composerHero\"] [class*=\"_headline\"] {\n  letter-spacing: -0.015em;\n}\n\n/* CJK prose reading rhythm */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-cjk=\"1\"] article p,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-cjk=\"1\"] article li,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-cjk=\"1\"] .markdown-body p,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-cjk=\"1\"] .markdown-body li {\n  line-height: 1.72;\n  letter-spacing: 0.006em;\n}\n\n/* --------------------------------------------------------------------------\n * Volumetric Horizon Prism Glow (`#dsh-prism-aura`)\n * Hosts the WebGL2/2D volumetric dispersion canvas (0.5x DPR, 0fps idle sleep)\n * with pure radial-gradient CSS fallback when canvas is unavailable.\n * -------------------------------------------------------------------------- */\n#dsh-prism-aura {\n  position: fixed;\n  inset: 0;\n  pointer-events: none;\n  z-index: 1;\n  overflow: hidden;\n  contain: strict;\n  opacity: calc(var(--op-ambient-mul, 1) * var(--op-accent-mul, 1) * var(--op-aura-opacity, 0.52));\n  transition: opacity 240ms var(--op-ease-out, ease);\n  will-change: opacity;\n}\n\n/* When WebGL2/2D volumetric shader is active, let the shader own full alpha & dispersion */\nhtml[data-dsh-prism=\"on\"] #dsh-prism-aura[data-horizon-mode] {\n  background: none !important;\n  opacity: 1;\n}\n\nhtml[data-dsh-prism=\"on\"] #dsh-prism-aura[data-horizon-mode]::after {\n  display: none !important;\n}\n\n#dsh-prism-aura > .op-horizon-canvas {\n  position: absolute;\n  left: 0;\n  right: 0;\n  bottom: 0;\n  width: 100%;\n  height: 34%;\n  display: block;\n  pointer-events: none;\n  contain: strict;\n}\n\nhtml[data-dsh-prism=\"off\"] #dsh-prism-aura,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-ambient=\"0\"] #dsh-prism-aura,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-wallpaper=\"on\"] #dsh-prism-aura {\n  opacity: 0 !important;\n  visibility: hidden;\n}\n\n/* Polar Silk (prism) — CSS fallback when canvas is unavailable */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-aura-style=\"prism\"] #dsh-prism-aura:not([data-horizon-mode]) {\n  background:\n    radial-gradient(44% 34% at 22% 102%, var(--op-aura-a, rgba(66, 133, 244, 0.14)), transparent 74%),\n    radial-gradient(40% 30% at 54% 104%, var(--op-aura-b, rgba(155, 114, 203, 0.11)), transparent 76%),\n    radial-gradient(36% 28% at 84% 100%, var(--op-aura-c, rgba(92, 198, 252, 0.10)), transparent 76%);\n}\n\n/* Abyssal Glow (neon) — CSS fallback when canvas is unavailable */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-aura-style=\"neon\"] #dsh-prism-aura:not([data-horizon-mode]) {\n  background:\n    radial-gradient(52% 40% at 32% 104%, var(--op-aura-a, rgba(66, 133, 244, 0.20)), transparent 72%),\n    radial-gradient(48% 36% at 72% 104%, var(--op-aura-b, rgba(155, 114, 203, 0.16)), transparent 74%);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-aura-style=\"neon\"] #dsh-prism-aura:not([data-horizon-mode])::after {\n  content: \"\";\n  position: absolute;\n  left: 20%;\n  right: 20%;\n  bottom: 0;\n  height: 1.5px;\n  background: linear-gradient(90deg, transparent, var(--op-accent, #669DF6) 35%, var(--op-prism-iris, #9B72CB) 65%, transparent);\n  opacity: 0.42;\n}\n\n/* Keep daylight CSS fallback crisp and subtle */\nhtml[data-dsh-prism=\"on\"] body:not([data-ds-dark-theme]) #dsh-prism-aura:not([data-horizon-mode]) {\n  opacity: calc(var(--op-ambient-mul, 1) * var(--op-accent-mul, 1) * 0.36);\n}\n\n\n/* --- src/client/styles/motion.css --- */\n/* ============================================================================\n * Prism Optical for DSH — Phase 2 Motion, Ripple, Rim & Smooth Caret Styles\n * Strictly scoped to plugin-owned nodes so we never fight DSH or `dsh-motion`.\n * ========================================================================== */\n\n#dsh-prism-ripple {\n  position: fixed;\n  inset: 0;\n  z-index: 1;\n  pointer-events: none;\n  display: none;\n}\n\n#dsh-prism-rim-overlay {\n  position: fixed;\n  inset: 0;\n  z-index: 60;\n  pointer-events: none;\n  display: none;\n}\n\n#dsh-prism-caret {\n  position: fixed;\n  top: 0;\n  left: 0;\n  width: 2px;\n  height: 18px;\n  border-radius: 999px;\n  pointer-events: none;\n  z-index: 99999;\n  opacity: 0;\n  background: var(--op-accent, var(--dsw-alias-brand-primary, #669DF6));\n  box-shadow: 0 0 6px var(--op-accent, rgba(102, 157, 246, 0.55));\n  will-change: transform, opacity;\n  transition:\n    transform 70ms cubic-bezier(0.16, 1, 0.3, 1),\n    height 80ms ease,\n    opacity 110ms ease;\n}\n\n#dsh-prism-caret[data-visible=\"1\"] {\n  opacity: 1;\n  animation: dsh-prism-caret-blink 1.06s cubic-bezier(0.4, 0, 0.2, 1) infinite;\n}\n\n#dsh-prism-caret[data-visible=\"1\"][data-typing=\"1\"] {\n  animation: none;\n  opacity: 1;\n}\n\n[data-dsh-prism-caret-active=\"1\"] {\n  caret-color: transparent !important;\n}\n\n@keyframes dsh-prism-caret-blink {\n  0%, 42% { opacity: 1; }\n  58%, 92% { opacity: 0.12; }\n  100% { opacity: 1; }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  #dsh-prism-ripple,\n  #dsh-prism-rim-overlay,\n  #dsh-prism-caret {\n    display: none !important;\n  }\n  [data-dsh-prism-caret-active=\"1\"] {\n    caret-color: auto !important;\n  }\n}\n\n\n/* --- src/client/styles/workbench.css --- */\n/* ============================================================================\n * Prism Optical for DSH — Phases 3, 4 & 5 Feature Styles\n * Refined visual hierarchy, theme-adaptive ink highlights (Dark & Light safe),\n * unobtrusive compact vial capsule, and clean composer framing. Zero `:has()`.\n * ========================================================================== */\n\n/* --- Phase 3: Custom Static / Video Wallpaper --- */\n#dsh-prism-wallpaper-layer {\n  position: fixed;\n  inset: 0;\n  z-index: 0;\n  pointer-events: none;\n  overflow: hidden;\n  display: none;\n}\n\n#dsh-prism-wallpaper-layer .op-wp-media {\n  position: absolute;\n  inset: -12px;\n  width: calc(100% + 24px);\n  height: calc(100% + 24px);\n  object-fit: cover;\n  opacity: var(--op-wp-opacity, 0.45);\n  filter: blur(var(--op-wp-blur, 4px));\n  transform: translateZ(0);\n}\n\n#dsh-prism-wallpaper-layer .op-wp-scrim {\n  position: absolute;\n  inset: 0;\n  background: var(--op-surface-0, #0B0B0E);\n  opacity: var(--op-wp-scrim, 0.35);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-wallpaper=\"on\"] body {\n  --dsw-alias-bg-base: color-mix(in srgb, var(--op-surface-0, #0B0B0E) calc(var(--op-wp-conv-overlay, 0.4) * 100%), transparent);\n}\n\n/* --- Phase 4: Free-Floating Pixel Mascot Stage (Zero Constraint Box) --- */\n#dsh-prism-mascot-stage {\n  position: fixed;\n  z-index: 42;\n  cursor: grab;\n  user-select: none;\n  touch-action: none;\n  line-height: 0;\n  border: 0;\n  background: transparent;\n  box-shadow: none;\n  display: none;\n}\n\n#dsh-prism-mascot-stage:active {\n  cursor: grabbing;\n}\n\n#dsh-prism-mascot-stage canvas {\n  display: block;\n  image-rendering: pixelated;\n  image-rendering: crisp-edges;\n}\n\n/* --- Phase 4: Compact Shallow-Water Context Vial HUD --- */\n#dsh-prism-vial-hud {\n  position: fixed;\n  right: 14px;\n  bottom: 76px;\n  z-index: 42;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  gap: 3px;\n  padding: 5px 5px 4px;\n  border-radius: 12px;\n  background: var(--op-popover, rgba(23, 24, 30, 0.86));\n  border: 1px solid var(--op-line-2, rgba(218, 228, 255, 0.14));\n  box-shadow: inset 0 1px 0 var(--op-specular, rgba(255, 255, 255, 0.10)), var(--op-shadow-1, 0 2px 8px rgba(0, 0, 0, 0.28));\n  opacity: 0.76;\n  cursor: pointer;\n  user-select: none;\n  transition: transform 150ms var(--op-ease-spring, ease), opacity 160ms ease;\n}\n\n#dsh-prism-vial-hud:hover {\n  opacity: 1;\n  transform: translateY(-2px);\n}\n\n#dsh-prism-vial-hud .op-vial-label {\n  font-size: 9.5px;\n  font-weight: 600;\n  font-variant-numeric: tabular-nums;\n  letter-spacing: 0.01em;\n  color: var(--op-ink-2, var(--dsw-alias-label-secondary));\n  line-height: 1;\n}\n\n/* --- Phase 5: Theme-Adaptive 5-Level Ink Stream Fade-In (Dark & Light safe) --- */\n::highlight(op-stream-f0) { color: color-mix(in srgb, var(--op-ink-1, currentColor) 22%, transparent); }\n::highlight(op-stream-f1) { color: color-mix(in srgb, var(--op-ink-1, currentColor) 44%, transparent); }\n::highlight(op-stream-f2) { color: color-mix(in srgb, var(--op-ink-1, currentColor) 68%, transparent); }\n::highlight(op-stream-f3) { color: color-mix(in srgb, var(--op-ink-1, currentColor) 86%, transparent); }\n::highlight(op-stream-f4) { color: color-mix(in srgb, var(--op-ink-1, currentColor) 95%, transparent); }\n\n/* --- Phase 5: Collapsible Long Code Blocks --- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-code-fold=\"1\"] pre[data-dsh-prism-long-code=\"1\"] {\n  position: relative;\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-code-fold=\"1\"] pre[data-dsh-prism-long-code=\"1\"][data-dsh-prism-collapsed=\"1\"] {\n  max-height: 260px;\n  overflow: hidden;\n  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 74%, transparent 100%);\n  mask-image: linear-gradient(180deg, #000 0%, #000 74%, transparent 100%);\n}\n\n.op-code-fold-btn {\n  position: sticky;\n  bottom: 8px;\n  float: right;\n  margin: 6px 8px 6px 0;\n  padding: 3px 9px;\n  font-size: 11px;\n  font-weight: 500;\n  border-radius: 999px;\n  border: 1px solid var(--op-line-3, var(--dsw-alias-border-l2));\n  background: var(--op-popover, var(--dsw-alias-bg-layer-1));\n  color: var(--op-ink-2, var(--dsw-alias-label-secondary));\n  cursor: pointer;\n  z-index: 3;\n  box-shadow: var(--op-shadow-1, none);\n}\n\n.op-code-fold-btn:hover {\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n  border-color: var(--op-accent, var(--dsw-alias-brand-primary));\n}\n\n/* --- Phase 5: Targeted DSH Studio Composer Polish (strictly DSH `_seat`, never generic `<form>`) --- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-studio-composer=\"1\"] [class*=\"_seat\"] {\n  box-shadow: inset 0 1px 0 var(--op-specular, rgba(255, 255, 255, 0.08)), var(--op-shadow-1, none);\n  transition: box-shadow 180ms var(--op-ease-out, ease), border-color 180ms var(--op-ease-out, ease);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-studio-composer=\"1\"] [class*=\"_seat\"]:focus-within {\n  box-shadow:\n    inset 0 1px 0 var(--op-specular, rgba(255, 255, 255, 0.12)),\n    0 0 0 1px var(--op-accent-soft-2, rgba(102, 157, 246, 0.28)),\n    var(--op-shadow-2, none);\n}\n\n\n/* --- src/client/styles/model-picker.css --- */\n/* ============================================================================\n * Prism Optical for DSH — Unified Obsidian Prism Model Selector & Effort Slider\n * Zero-blur high-contrast smoked obsidian glass surface (avoids Chromium\n * backdrop-filter stall during 120fps slider drag & starfield flow).\n * Strictly scoped under `html[data-dsh-prism=\"on\"]`, zero `:has()`.\n * ========================================================================== */\n\n/* Enhanced DSH model popover container — covers BOTH `role=\"menu\"` (model selected)\n   and `role=\"group\"` (no model selected yet, DSH opens `pane=\"model\"` directly) */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-model-picker=\"1\"] [role=\"menu\"][data-op-mp-enhanced=\"1\"],\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-model-picker=\"1\"] [role=\"group\"][data-op-mp-enhanced=\"1\"] {\n  --dsw-menu-backdrop-filter: none !important;\n  display: flex !important;\n  flex-direction: column !important;\n  gap: 2px !important;\n  min-width: 288px !important;\n  max-width: 344px !important;\n  padding: 8px !important;\n  border-radius: var(--op-radius-lg, 13px) !important;\n  background-color: var(--op-popover, rgba(14, 15, 20, 0.98)) !important;\n  background-image:\n    radial-gradient(110% 48px at 50% 0, rgba(168, 200, 255, 0.065), transparent 72%),\n    var(--op-menu-sheen, linear-gradient(180deg, rgba(182, 206, 255, 0.045), rgba(255, 255, 255, 0.012) 22%, transparent 54%)) !important;\n  border: 1px solid var(--op-line-2, rgba(220, 230, 255, 0.14)) !important;\n  box-shadow:\n    inset 0 1px 0 var(--op-specular, rgba(235, 243, 255, 0.15)),\n    inset 0 0 0 1px rgba(255, 255, 255, 0.03),\n    0 20px 46px -14px rgba(0, 0, 0, 0.76),\n    0 2px 10px -2px rgba(0, 0, 0, 0.45) !important;\n  backdrop-filter: none !important;\n  -webkit-backdrop-filter: none !important;\n  overflow: hidden !important;\n  box-sizing: border-box !important;\n}\n\n/* CRITICAL (DSH MenuSurface): hide DSH's inner `_material` div (`blur(40px) saturate(150%)`)\n   so Chromium never runs a full-menu 40px Gaussian backdrop readback during 120fps slider drag! */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-model-picker=\"1\"] [role=\"menu\"][data-op-mp-enhanced=\"1\"] > div[aria-hidden=\"true\"],\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-model-picker=\"1\"] [role=\"group\"][data-op-mp-enhanced=\"1\"] > div[aria-hidden=\"true\"] {\n  display: none !important;\n  backdrop-filter: none !important;\n  -webkit-backdrop-filter: none !important;\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-model-picker=\"1\"] body:not([data-ds-dark-theme]) [role=\"menu\"][data-op-mp-enhanced=\"1\"],\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-model-picker=\"1\"] body:not([data-ds-dark-theme]) [role=\"group\"][data-op-mp-enhanced=\"1\"] {\n  background-color: var(--op-popover, rgba(252, 253, 255, 0.985)) !important;\n  border-color: var(--op-line-2, rgba(15, 23, 42, 0.12)) !important;\n  box-shadow:\n    inset 0 1px 0 rgba(255, 255, 255, 0.9),\n    0 18px 40px -14px rgba(15, 23, 42, 0.18),\n    0 2px 8px rgba(15, 23, 42, 0.08) !important;\n}\n\n/* Keep remaining official sibling rows (e.g. dsh-codex-effort-slider or team toggle) neatly aligned */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-model-picker=\"1\"] [role=\"menu\"][data-op-mp-enhanced=\"1\"] > button[role=\"menuitem\"]:not([data-op-mp-hidden=\"1\"]),\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-model-picker=\"1\"] [role=\"group\"][data-op-mp-enhanced=\"1\"] > button[role=\"menuitem\"]:not([data-op-mp-hidden=\"1\"]) {\n  flex-shrink: 0;\n  border-radius: 9px !important;\n  margin-top: 2px;\n}\n\n.op-mp-root {\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n  flex: 1 1 auto;\n  min-height: 0;\n  overflow: hidden;\n  font-family: var(--op-font-sans, inherit);\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n  user-select: none;\n}\n\n.op-mp-section-title {\n  flex-shrink: 0;\n  padding: 2px 8px 0;\n  font-size: 11px;\n  font-weight: 500;\n  letter-spacing: 0.02em;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n}\n\n/* Obsidian Prism recessed search bar (matches .agy-fastpick / slash-command-menu) */\n.op-mp-search {\n  flex-shrink: 0;\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  height: 30px;\n  margin: 0 2px;\n  padding: 0 8px 0 9px;\n  border-radius: 8px;\n  corner-shape: round !important;\n  background: var(--op-surface-0, rgba(9, 10, 14, 0.78));\n  border: 1px solid var(--op-line-1, rgba(220, 230, 255, 0.11));\n  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.36);\n  transition: border-color 140ms ease, box-shadow 140ms ease;\n}\n\n.op-mp-search:focus-within {\n  border-color: color-mix(in srgb, var(--op-accent, #669DF6) 54%, transparent);\n  box-shadow:\n    inset 0 1px 2px rgba(0, 0, 0, 0.36),\n    0 0 0 2px color-mix(in srgb, var(--op-accent, #669DF6) 18%, transparent);\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-search {\n  background: rgba(15, 23, 42, 0.035);\n  border-color: rgba(15, 23, 42, 0.11);\n  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.06);\n}\n\n.op-mp-search-icon {\n  flex: 0 0 auto;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n  opacity: 0.8;\n  pointer-events: none;\n}\n\n.op-mp-search:focus-within .op-mp-search-icon {\n  color: var(--op-accent, #669DF6);\n  opacity: 1;\n}\n\n.op-mp-search-input {\n  flex: 1 1 auto;\n  min-width: 0;\n  height: 100%;\n  padding: 0;\n  border: 0 !important;\n  outline: none !important;\n  background: transparent !important;\n  box-shadow: none !important;\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n  font: inherit;\n  font-size: 12px;\n  line-height: 1;\n}\n\n.op-mp-search-input::placeholder {\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n  opacity: 0.72;\n}\n\n.op-mp-search-clear {\n  appearance: none;\n  flex: 0 0 auto;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 18px;\n  height: 18px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  corner-shape: round !important;\n  background: rgba(255, 255, 255, 0.07);\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n  cursor: pointer;\n  transition: background-color 110ms ease, color 110ms ease;\n}\n\n.op-mp-search-clear:hover {\n  background: rgba(255, 255, 255, 0.14);\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-search-clear {\n  background: rgba(15, 23, 42, 0.07);\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-search-clear:hover {\n  background: rgba(15, 23, 42, 0.13);\n}\n\n.op-mp-empty {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  gap: 8px;\n  padding: 22px 12px;\n  text-align: center;\n}\n\n.op-mp-empty-text {\n  font-size: 12px;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n}\n\n.op-mp-empty-action {\n  appearance: none;\n  padding: 4px 10px;\n  border-radius: 999px;\n  corner-shape: round !important;\n  border: 1px solid var(--op-line-2, rgba(220, 230, 255, 0.16));\n  background: rgba(156, 192, 255, 0.10);\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n  font: inherit;\n  font-size: 11px;\n  cursor: pointer;\n  transition: background-color 120ms ease, border-color 120ms ease;\n}\n\n.op-mp-empty-action:hover {\n  background: rgba(156, 192, 255, 0.18);\n  border-color: rgba(156, 192, 255, 0.34);\n}\n\n/* Compact horizontal provider filter pills with sleek 4px webkit progress bar (no Windows arrow buttons) */\n.op-mp-providers {\n  flex-shrink: 0;\n  display: flex;\n  align-items: center;\n  gap: 4px;\n  padding: 2px 4px 7px;\n  overflow-x: auto;\n  overflow-y: hidden;\n  overscroll-behavior-x: contain;\n}\n\n.op-mp-providers::-webkit-scrollbar {\n  height: 4px;\n}\n\n.op-mp-providers::-webkit-scrollbar-button {\n  display: none;\n  width: 0;\n  height: 0;\n}\n\n.op-mp-providers::-webkit-scrollbar-track {\n  background: rgba(255, 255, 255, 0.06);\n  border-radius: 999px;\n}\n\n.op-mp-providers::-webkit-scrollbar-thumb {\n  background-color: rgba(176, 200, 255, 0.34);\n  border-radius: 999px;\n  transition: background-color 140ms ease;\n}\n\n.op-mp-providers:hover::-webkit-scrollbar-thumb {\n  background-color: rgba(176, 206, 255, 0.56);\n}\n\n.op-mp-providers::-webkit-scrollbar-thumb:hover,\n.op-mp-providers::-webkit-scrollbar-thumb:active {\n  background-color: rgba(156, 192, 255, 0.80);\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-providers::-webkit-scrollbar-track {\n  background: rgba(15, 23, 42, 0.06);\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-providers::-webkit-scrollbar-thumb {\n  background-color: rgba(15, 23, 42, 0.22);\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-providers:hover::-webkit-scrollbar-thumb {\n  background-color: rgba(37, 99, 235, 0.42);\n}\n\n.op-mp-providers[data-scroll-r=\"1\"]:not([data-scroll-l=\"1\"]) {\n  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent 100%);\n  mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent 100%);\n}\n\n.op-mp-providers[data-scroll-l=\"1\"]:not([data-scroll-r=\"1\"]) {\n  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 18px);\n  mask-image: linear-gradient(90deg, transparent 0, #000 18px);\n}\n\n.op-mp-providers[data-scroll-l=\"1\"][data-scroll-r=\"1\"] {\n  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);\n  mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);\n}\n\n.op-mp-provider-pill {\n  appearance: none;\n  flex: 0 0 auto;\n  padding: 3px 9px;\n  border-radius: 999px;\n  corner-shape: round !important;\n  border: 1px solid var(--op-line-1, rgba(220, 230, 255, 0.10));\n  background: rgba(255, 255, 255, 0.03);\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n  font: inherit;\n  font-size: 11px;\n  font-weight: 500;\n  cursor: pointer;\n  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;\n}\n\n.op-mp-provider-pill:hover {\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n  background: rgba(218, 228, 255, 0.08);\n}\n\n.op-mp-provider-pill[data-active=\"1\"] {\n  background: rgba(156, 192, 255, 0.16);\n  border-color: rgba(156, 192, 255, 0.34);\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-provider-pill {\n  background: rgba(15, 23, 42, 0.035);\n  border-color: rgba(15, 23, 42, 0.10);\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-provider-pill[data-active=\"1\"] {\n  background: rgba(37, 99, 235, 0.11);\n  border-color: rgba(37, 99, 235, 0.28);\n  color: #1D4ED8;\n}\n\n.op-mp-list {\n  display: flex;\n  flex-direction: column;\n  gap: 3px;\n  flex: 1 1 auto;\n  min-height: 96px;\n  max-height: min(300px, 44vh);\n  overflow-y: auto;\n  overscroll-behavior-y: contain;\n  padding: 2px 2px 4px;\n}\n\n.op-mp-list::-webkit-scrollbar {\n  width: 5px;\n}\n\n.op-mp-list::-webkit-scrollbar-button {\n  display: none;\n  width: 0;\n  height: 0;\n}\n\n.op-mp-list::-webkit-scrollbar-track {\n  background: transparent;\n}\n\n.op-mp-list::-webkit-scrollbar-thumb {\n  background-color: rgba(176, 200, 255, 0.26);\n  border-radius: 999px;\n}\n\n.op-mp-list:hover::-webkit-scrollbar-thumb {\n  background-color: rgba(176, 206, 255, 0.46);\n}\n\n.op-mp-provider-tag {\n  padding: 9px 10px 3px;\n  margin-top: 4px;\n  border-top: 1px solid rgba(220, 232, 255, 0.07);\n  font-size: 10px;\n  font-weight: 600;\n  letter-spacing: 0.05em;\n  text-transform: uppercase;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n  opacity: 0.72;\n}\n\n.op-mp-provider-tag.is-first {\n  padding-top: 2px;\n  margin-top: 0;\n  border-top: 0;\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-provider-tag {\n  border-top-color: rgba(15, 23, 42, 0.07);\n}\n\n.op-mp-row {\n  appearance: none;\n  position: relative;\n  display: flex;\n  align-items: center;\n  gap: 9px;\n  width: 100%;\n  min-height: 34px;\n  padding: 6px 10px;\n  border: 0;\n  border-radius: 8px;\n  background: transparent;\n  color: var(--op-ink-2, var(--dsw-alias-label-secondary));\n  font: inherit;\n  font-size: 12.5px;\n  line-height: 1.35;\n  text-align: left;\n  cursor: pointer;\n  transition: background-color 120ms ease, color 120ms ease, box-shadow 120ms ease, transform 90ms ease;\n}\n\n.op-mp-row:hover {\n  background: rgba(218, 228, 255, 0.065);\n  box-shadow: inset 0 0 0 1px rgba(226, 236, 255, 0.075), inset 0 1px 0 rgba(255, 255, 255, 0.06);\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-row:hover {\n  background: rgba(15, 23, 42, 0.045);\n  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.06);\n}\n\n.op-mp-row[data-selected=\"true\"] {\n  background: rgba(156, 192, 255, 0.11);\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n  font-weight: 500;\n  box-shadow: inset 0 0 0 1px rgba(196, 218, 255, 0.12), inset 0 1px 0 rgba(238, 245, 255, 0.10);\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-row[data-selected=\"true\"] {\n  background: rgba(59, 130, 246, 0.085);\n  box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.18);\n}\n\n/* Signature 2px left vertical glowing accent bar on selected model */\n.op-mp-row[data-selected=\"true\"]::before {\n  content: \"\";\n  position: absolute;\n  left: 3px;\n  top: 7px;\n  bottom: 7px;\n  width: 2px;\n  border-radius: 999px;\n  background: linear-gradient(180deg, var(--op-accent, #669DF6), var(--op-prism-iris, #9B72CB));\n  box-shadow: 0 0 8px var(--op-accent-soft-2, rgba(102, 157, 246, 0.45));\n  pointer-events: none;\n}\n\n.op-mp-row:active {\n  transform: scale(0.988);\n}\n\n.op-mp-row-main {\n  flex: 1 1 auto;\n  min-width: 0;\n  display: inline-flex;\n  align-items: baseline;\n  gap: 6px;\n}\n\n.op-mp-row-name {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.op-mp-row-effort {\n  flex: 0 0 auto;\n  font-size: 11px;\n  font-weight: 500;\n  letter-spacing: 0.01em;\n  opacity: 0.94;\n}\n\n.op-mp-row-effort[data-tier=\"max\"] { color: #A855F7; }\n.op-mp-row-effort[data-tier=\"high\"] { color: #8B5CF6; }\n.op-mp-row-effort[data-tier=\"medium\"] { color: #669DF6; }\n.op-mp-row-effort[data-tier=\"low\"] { color: #60A5FA; }\n\nbody:not([data-ds-dark-theme]) .op-mp-row-effort[data-tier=\"max\"] { color: #7C3AED; }\nbody:not([data-ds-dark-theme]) .op-mp-row-effort[data-tier=\"high\"] { color: #6D28D9; }\nbody:not([data-ds-dark-theme]) .op-mp-row-effort[data-tier=\"medium\"] { color: #2563EB; }\nbody:not([data-ds-dark-theme]) .op-mp-row-effort[data-tier=\"low\"] { color: #0284C7; }\n\n.op-mp-row-check {\n  flex: 0 0 auto;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  color: var(--op-ink-1, #E8ECF6);\n  opacity: 0.92;\n}\n\n/* Brand SVG glyphs (model rows & collapsed trigger) */\n.op-mp-glyph {\n  flex: 0 0 auto;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 15px;\n  height: 15px;\n  opacity: 0.82;\n  transition: opacity 120ms ease, transform 120ms ease;\n}\n\n.op-mp-glyph[data-brand=\"deepseek\"] { color: #669DF6; }\n.op-mp-glyph[data-brand=\"gemini\"]   { color: #669DF6; }\n.op-mp-glyph[data-brand=\"claude\"]   { color: #D97757; }\n.op-mp-glyph[data-brand=\"openai\"]   { color: #CBD5E1; }\n.op-mp-glyph[data-brand=\"zcode\"]    { color: #7C8CFF; }\n.op-mp-glyph[data-brand=\"qwen\"]     { color: #A78BFA; }\n.op-mp-glyph[data-brand=\"kimi\"]     { color: #38BDF8; }\n.op-mp-glyph[data-brand=\"xiaomi\"]   { color: #FF6900; }\n.op-mp-glyph[data-brand=\"spark\"]    { color: var(--op-accent, #669DF6); }\n\nbody:not([data-ds-dark-theme]) .op-mp-glyph[data-brand=\"openai\"] { color: #334155; }\nbody:not([data-ds-dark-theme]) .op-mp-glyph[data-brand=\"deepseek\"],\nbody:not([data-ds-dark-theme]) .op-mp-glyph[data-brand=\"gemini\"] { color: #2563EB; }\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-accent=\"mono\"] .op-mp-glyph {\n  color: var(--op-ink-2, #CBD5E1) !important;\n  filter: none !important;\n}\n\n.op-mp-row:hover .op-mp-glyph,\n.op-mp-row[data-selected=\"true\"] .op-mp-glyph,\n.op-mp-trigger-glyph {\n  opacity: 1;\n}\n\n.op-mp-row[data-selected=\"true\"] .op-mp-glyph,\n.op-mp-trigger-glyph {\n  filter: drop-shadow(0 0 4px color-mix(in srgb, currentColor 45%, transparent));\n}\n\n.op-mp-trigger-glyph {\n  margin-right: 5px;\n}\n\n/* Hairline gradient separator */\n.op-mp-divider {\n  flex-shrink: 0;\n  height: 1px;\n  margin: 4px 6px;\n  border: 0;\n  background: linear-gradient(90deg, transparent, rgba(220, 232, 255, 0.14) 14%, rgba(220, 232, 255, 0.14) 86%, transparent);\n}\n\n.op-mp-trailing-divider {\n  margin: 4px 6px 2px;\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-divider {\n  background: linear-gradient(90deg, transparent, rgba(15, 23, 42, 0.10) 14%, rgba(15, 23, 42, 0.10) 86%, transparent);\n}\n\n/* ============================================================================\n * Built-in GPU-Composited Reasoning Effort Slider (120fps zero-layout drag)\n * ========================================================================== */\n.op-mp-effort {\n  flex-shrink: 0;\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n  padding: 7px 9px 9px;\n  border-radius: 10px;\n  corner-shape: round !important;\n  contain: layout style;\n}\n\n/* Per-Brand Max-Tier Glowing Card Aura */\n.op-mp-effort[data-max=\"1\"] {\n  box-shadow:\n    inset 0 0 0 1px rgba(139, 92, 246, 0.44),\n    0 0 14px -4px rgba(139, 92, 246, 0.45);\n  background: rgba(139, 92, 246, 0.06);\n}\n\n.op-mp-effort[data-theme=\"gemini\"][data-max=\"1\"] {\n  box-shadow:\n    inset 0 0 0 1px rgba(155, 114, 203, 0.52),\n    -4px 0 14px -4px rgba(66, 133, 244, 0.42),\n    4px 0 14px -4px rgba(251, 188, 4, 0.36);\n  background: linear-gradient(90deg, rgba(66, 133, 244, 0.07), rgba(155, 114, 203, 0.07) 40%, rgba(234, 67, 53, 0.06) 72%, rgba(52, 168, 83, 0.07));\n}\n\n.op-mp-effort[data-theme=\"deepseek\"][data-max=\"1\"] {\n  box-shadow:\n    inset 0 0 0 1px rgba(56, 189, 248, 0.48),\n    0 0 15px -4px rgba(14, 165, 233, 0.48);\n  background: rgba(14, 165, 233, 0.065);\n}\n\n.op-mp-effort[data-theme=\"xiaomi\"][data-max=\"1\"] {\n  box-shadow:\n    inset 0 0 0 1px rgba(255, 105, 0, 0.50),\n    0 0 15px -4px rgba(255, 105, 0, 0.46);\n  background: rgba(255, 105, 0, 0.065);\n}\n\n.op-mp-effort[data-theme=\"qwen\"][data-max=\"1\"] {\n  box-shadow:\n    inset 0 0 0 1px rgba(124, 58, 237, 0.46),\n    4px 0 14px -4px rgba(34, 211, 238, 0.40);\n  background: linear-gradient(90deg, rgba(124, 58, 237, 0.07), rgba(34, 211, 238, 0.06));\n}\n\n.op-mp-effort[data-theme=\"openai\"][data-max=\"1\"] {\n  box-shadow:\n    inset 0 0 0 1px rgba(16, 185, 129, 0.48),\n    0 0 14px -4px rgba(16, 185, 129, 0.42);\n  background: rgba(16, 185, 129, 0.06);\n}\n\n.op-mp-effort[data-theme=\"kimi\"][data-max=\"1\"] {\n  box-shadow:\n    inset 0 0 0 1px rgba(186, 230, 253, 0.42),\n    0 0 14px -4px rgba(148, 163, 184, 0.42);\n  background: rgba(148, 163, 184, 0.07);\n}\n\n.op-mp-effort[data-theme=\"zcode\"][data-max=\"1\"] {\n  box-shadow:\n    inset 0 0 0 1px rgba(59, 130, 246, 0.48),\n    0 0 15px -4px rgba(59, 130, 246, 0.45);\n  background: rgba(59, 130, 246, 0.065);\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-effort[data-max=\"1\"] {\n  box-shadow:\n    inset 0 0 0 1px rgba(124, 58, 237, 0.36),\n    0 0 12px -4px rgba(124, 58, 237, 0.28);\n  background: rgba(124, 58, 237, 0.05);\n}\n\n.op-mp-effort-header {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  font-size: 11.5px;\n  overflow-y: clip;\n  overflow-clip-margin: 8px;\n}\n\n.op-mp-effort-title {\n  color: var(--op-ink-2, var(--dsw-alias-label-secondary));\n  font-weight: 500;\n}\n\n.op-mp-effort-value {\n  font-weight: 600;\n  font-variant-numeric: tabular-nums;\n  letter-spacing: 0.01em;\n  color: var(--op-ink-2, var(--dsw-alias-label-secondary));\n  transition: color 150ms ease;\n}\n\n@keyframes op-mp-text-rise {\n  0% { transform: translateY(20%) scale(0.98); opacity: 0.2; }\n  60% { opacity: 1; }\n  85% { transform: translateY(-2%) scale(1.01); }\n  100% { transform: none; opacity: 1; }\n}\n\n.op-mp-effort-value.is-rising {\n  animation: op-mp-text-rise 220ms cubic-bezier(0.2, 0.85, 0.25, 1);\n}\n\n.op-mp-track {\n  position: relative;\n  width: 100%;\n  height: 28px;\n  border-radius: 999px;\n  corner-shape: round !important;\n  background: var(--dsw-alias-border-l1, rgba(255, 255, 255, 0.09));\n  box-shadow:\n    inset 0 1px 2px rgba(0, 0, 0, 0.52),\n    inset 0 0 0 1px rgba(212, 224, 248, 0.12);\n  cursor: pointer;\n  touch-action: none;\n  outline: none;\n  isolation: isolate;\n  contain: layout style paint;\n}\n\n.op-mp-track:focus-visible {\n  box-shadow:\n    inset 0 1px 2px rgba(0, 0, 0, 0.52),\n    0 0 0 2px var(--op-accent, #669DF6);\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-track {\n  background: linear-gradient(180deg, #E2E9F5, #D5DFEE);\n  box-shadow:\n    inset 0 1px 2px rgba(15, 23, 42, 0.16),\n    inset 0 0 0 1px rgba(30, 58, 138, 0.16);\n}\n\n/* Pre-rasterized GPU-only glow halo modulated strictly by opacity (never re-rasters shadow) */\n.op-mp-glow {\n  position: absolute;\n  inset: 0;\n  border-radius: 999px;\n  corner-shape: round !important;\n  box-shadow:\n    0 0 16px rgba(168, 85, 247, 0.50),\n    inset 0 0 0 1px rgba(196, 181, 253, 0.26);\n  opacity: 0;\n  pointer-events: none;\n  will-change: opacity;\n  z-index: 0;\n}\n\n/* Full-width fill layer: canvas themes clip directly in 2D context (zero CSS clip-path thrash),\n   default `codex` clips via inline pixel `clipPath` without parent `--p` cascade */\n.op-mp-fill {\n  position: absolute;\n  inset: 0;\n  border-radius: 999px;\n  corner-shape: round !important;\n  overflow: hidden;\n  pointer-events: none;\n  z-index: 1;\n  background-repeat: no-repeat;\n}\n\n/* Violet nebula overlay + smooth continuous sweep */\n.op-mp-nebula {\n  position: absolute;\n  inset: 0;\n  background: linear-gradient(90deg, #3B1178 0%, #6D28D9 30%, #9333EA 62%, #C084FC 100%);\n  background-repeat: no-repeat;\n  opacity: 0;\n  pointer-events: none;\n  will-change: opacity;\n}\n\n.op-mp-sweep {\n  position: absolute;\n  inset: 0;\n  background: linear-gradient(102deg, transparent 16%, rgba(255, 255, 255, 0.34) 50%, transparent 84%);\n  transform: translate3d(100%, 0, 0);\n  animation: op-mp-sweep-anim 2.2s linear infinite;\n  will-change: transform;\n  pointer-events: none;\n}\n\n@keyframes op-mp-sweep-anim {\n  0% { transform: translate3d(100%, 0, 0); }\n  100% { transform: translate3d(-100%, 0, 0); }\n}\n\n/* Flowing starfield layer: 16 GPU-composited particles sweeping seamlessly across the filled track */\n.op-mp-stars {\n  position: absolute;\n  inset: 0;\n  pointer-events: none;\n  will-change: opacity;\n}\n\n.op-mp-star-lane {\n  position: absolute;\n  left: 0;\n  right: 0;\n  height: 3px;\n  margin-top: -1.5px;\n  pointer-events: none;\n  animation-name: op-mp-star-sweep;\n  animation-timing-function: linear;\n  animation-iteration-count: infinite;\n  will-change: transform, opacity;\n}\n\n.op-mp-star-dot {\n  position: absolute;\n  left: 100%;\n  top: 0;\n  width: 3px;\n  height: 3px;\n  margin-left: -1.5px;\n  border-radius: 50%;\n  corner-shape: round !important;\n  background: #F5F3FF;\n  box-shadow: 0 0 5px rgba(216, 180, 254, 0.95);\n}\n\n@keyframes op-mp-star-sweep {\n  0% { transform: translate3d(0, 0, 0); opacity: 0; }\n  7% { opacity: 1; }\n  93% { opacity: 1; }\n  100% { transform: translate3d(-100%, 0, 0); opacity: 0; }\n}\n\n/* Pause only when Off tier or user explicitly sets Prism motionLevel=\"off\" */\n.op-mp-effort[data-energy=\"0\"] .op-mp-sweep,\n.op-mp-effort[data-energy=\"0\"] .op-mp-star-lane,\nhtml[data-dsh-prism-motion=\"off\"] .op-mp-sweep,\nhtml[data-dsh-prism-motion=\"off\"] .op-mp-star-lane {\n  animation-play-state: paused;\n}\n\n.op-mp-ticks-layer {\n  position: absolute;\n  inset: 0;\n  pointer-events: none;\n  z-index: 2;\n}\n\n.op-mp-tick {\n  position: absolute;\n  top: 50%;\n  width: 3px;\n  height: 3px;\n  margin: -1.5px 0 0 -1.5px;\n  border-radius: 50%;\n  corner-shape: round !important;\n  background: rgba(216, 224, 240, 0.30);\n  pointer-events: none;\n  z-index: 2;\n  transition: opacity 120ms ease, background-color 120ms ease;\n}\n\n/* Codex / Gemini mode hides reached ticks so nebula + starfield stay clean */\n.op-mp-tick[data-on=\"1\"] {\n  opacity: 0;\n}\n\n/* Claude Pixel-Matrix & OpenAI Harmonic keep crisp luminous tick dots visible */\n.op-mp-effort[data-theme=\"claude\"] .op-mp-tick[data-on=\"1\"],\n.op-mp-effort[data-theme=\"openai\"] .op-mp-tick[data-on=\"1\"] {\n  opacity: 1;\n  background: rgba(255, 255, 255, 0.72);\n}\n\n/* Unified Procedural Brand FX Canvas (active for all 8 brand-specific slider themes) */\n.op-mp-fx-canvas {\n  position: absolute;\n  left: 0;\n  top: 0;\n  display: none;\n  pointer-events: none;\n  border-radius: 14px 0 0 14px;\n  corner-shape: round !important;\n}\n\n.op-mp-effort[data-canvas-fx=\"1\"] .op-mp-nebula,\n.op-mp-effort[data-canvas-fx=\"1\"] .op-mp-stars {\n  display: none !important;\n}\n\n.op-mp-effort[data-canvas-fx=\"1\"] .op-mp-fx-canvas {\n  display: block;\n}\n\n/* Per-Brand Track Glow Halo */\n.op-mp-effort[data-theme=\"gemini\"] .op-mp-glow {\n  box-shadow:\n    -4px 0 16px rgba(66, 133, 244, 0.46),\n    0 0 16px rgba(234, 67, 53, 0.38),\n    4px 0 16px rgba(251, 188, 4, 0.42),\n    inset 0 0 0 1px rgba(255, 255, 255, 0.24);\n}\n\n.op-mp-effort[data-theme=\"claude\"] .op-mp-glow {\n  box-shadow:\n    0 0 16px rgba(167, 139, 250, 0.48),\n    inset 0 0 0 1px rgba(196, 181, 253, 0.24);\n}\n\n.op-mp-effort[data-theme=\"deepseek\"] .op-mp-glow {\n  box-shadow:\n    0 0 16px rgba(56, 189, 248, 0.50),\n    inset 0 0 0 1px rgba(125, 211, 252, 0.28);\n}\n\n.op-mp-effort[data-theme=\"xiaomi\"] .op-mp-glow {\n  box-shadow:\n    0 0 16px rgba(255, 105, 0, 0.52),\n    inset 0 0 0 1px rgba(254, 215, 170, 0.26);\n}\n\n.op-mp-effort[data-theme=\"qwen\"] .op-mp-glow {\n  box-shadow:\n    -3px 0 15px rgba(124, 58, 237, 0.48),\n    3px 0 15px rgba(34, 211, 238, 0.44),\n    inset 0 0 0 1px rgba(165, 243, 252, 0.24);\n}\n\n.op-mp-effort[data-theme=\"openai\"] .op-mp-glow {\n  box-shadow:\n    0 0 16px rgba(16, 185, 129, 0.46),\n    inset 0 0 0 1px rgba(167, 243, 208, 0.24);\n}\n\n.op-mp-effort[data-theme=\"kimi\"] .op-mp-glow {\n  box-shadow:\n    0 0 16px rgba(186, 230, 253, 0.42),\n    inset 0 0 0 1px rgba(241, 245, 249, 0.26);\n}\n\n.op-mp-effort[data-theme=\"zcode\"] .op-mp-glow {\n  box-shadow:\n    0 0 16px rgba(59, 130, 246, 0.50),\n    inset 0 0 0 1px rgba(191, 219, 254, 0.28);\n}\n\n/* 100% GPU-composited knob rail (morphs smoothly across all 9 brand silhouettes) */\n.op-mp-knob-rail {\n  position: absolute;\n  top: 0;\n  bottom: 0;\n  left: 14px;\n  right: 14px;\n  pointer-events: none;\n  z-index: 3;\n}\n\n.op-mp-knob-slide {\n  position: absolute;\n  inset: 0;\n  transform: translate3d(0, 0, 0);\n  will-change: transform;\n}\n\n.op-mp-knob {\n  position: absolute;\n  left: 0;\n  top: 50%;\n  width: 28px;\n  height: 28px;\n  margin: -14px 0 0 -14px;\n  border-radius: 50% !important;\n  corner-shape: round !important;\n  background: #FFFFFF;\n  box-shadow:\n    0 1px 5px rgba(0, 0, 0, 0.34),\n    0 0 0 0.5px rgba(0, 0, 0, 0.06);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  pointer-events: none;\n  transition:\n    width 160ms cubic-bezier(0.22, 1, 0.36, 1),\n    height 160ms cubic-bezier(0.22, 1, 0.36, 1),\n    margin 160ms cubic-bezier(0.22, 1, 0.36, 1),\n    border-radius 160ms ease,\n    box-shadow 180ms ease;\n}\n\n.op-mp-knob-ornament {\n  display: none;\n  box-sizing: border-box;\n  pointer-events: none;\n  transition: all 150ms ease;\n}\n\n/* 1. Gemini: pure-white circular orb with subtle chromatic prism rim + jewel dot */\n.op-mp-effort[data-theme=\"gemini\"] .op-mp-knob {\n  box-shadow:\n    0 1px 6px rgba(0, 0, 0, 0.34),\n    -1.5px 0 6px rgba(66, 133, 244, 0.42),\n    1.5px 0 6px rgba(251, 188, 4, 0.38),\n    0 0 0 1px rgba(255, 255, 255, 0.72);\n}\n\n.op-mp-effort[data-theme=\"gemini\"] .op-mp-knob-ornament {\n  display: block;\n  width: 8px;\n  height: 8px;\n  border-radius: 50%;\n  corner-shape: round !important;\n  background: conic-gradient(from 45deg, #4285F4, #9B72CB, #EA4335, #FBBC04, #34A853, #4285F4);\n  opacity: 0.78;\n}\n\n/* 2. Claude: 24x30 rounded-rect grip thumb + vertical center notch `|` */\n.op-mp-effort[data-theme=\"claude\"] .op-mp-knob {\n  width: 24px;\n  height: 30px;\n  margin: -15px 0 0 -12px;\n  border-radius: 7px !important;\n  corner-shape: round !important;\n  box-shadow:\n    0 2px 6px rgba(0, 0, 0, 0.40),\n    0 0 0 0.5px rgba(0, 0, 0, 0.12);\n}\n\n.op-mp-effort[data-theme=\"claude\"] .op-mp-knob-ornament {\n  display: block;\n  width: 2px;\n  height: 10px;\n  border-radius: 999px;\n  corner-shape: round !important;\n  background: rgba(0, 0, 0, 0.28);\n}\n\n/* 3. DeepSeek: 28x28 circular orb + abyssal glowing cyan core dot */\n.op-mp-effort[data-theme=\"deepseek\"] .op-mp-knob {\n  box-shadow:\n    0 1px 6px rgba(0, 0, 0, 0.36),\n    0 0 8px rgba(56, 189, 248, 0.42);\n}\n\n.op-mp-effort[data-theme=\"deepseek\"] .op-mp-knob-ornament {\n  display: block;\n  width: 6.5px;\n  height: 6.5px;\n  border-radius: 50%;\n  corner-shape: round !important;\n  background: radial-gradient(circle at 35% 35%, #7DD3FC, #0284C7);\n  box-shadow: 0 0 5px rgba(14, 165, 233, 0.65);\n}\n\n/* 4. Xiaomi / MiMo: 24x30 rounded pill thumb + Hyper Orange indicator dot */\n.op-mp-effort[data-theme=\"xiaomi\"] .op-mp-knob {\n  width: 24px;\n  height: 30px;\n  margin: -15px 0 0 -12px;\n  border-radius: 9px !important;\n  corner-shape: round !important;\n  box-shadow:\n    0 2px 6px rgba(0, 0, 0, 0.38),\n    0 0 8px rgba(255, 105, 0, 0.36);\n}\n\n.op-mp-effort[data-theme=\"xiaomi\"] .op-mp-knob-ornament {\n  display: block;\n  width: 5.5px;\n  height: 5.5px;\n  border-radius: 50%;\n  corner-shape: round !important;\n  background: #FF6900;\n  box-shadow: 0 0 4px rgba(255, 105, 0, 0.65);\n}\n\n/* 5. Qwen: 26x28 soft rounded thumb + astral violet-cyan hollow ring */\n.op-mp-effort[data-theme=\"qwen\"] .op-mp-knob {\n  width: 26px;\n  height: 28px;\n  margin: -14px 0 0 -13px;\n  border-radius: 11px !important;\n  corner-shape: round !important;\n  box-shadow:\n    0 1px 6px rgba(0, 0, 0, 0.36),\n    0 0 8px rgba(124, 58, 237, 0.36);\n}\n\n.op-mp-effort[data-theme=\"qwen\"] .op-mp-knob-ornament {\n  display: block;\n  width: 10px;\n  height: 10px;\n  border-radius: 50%;\n  corner-shape: round !important;\n  border: 1.7px solid #7C3AED;\n  box-shadow: 0 0 4px rgba(34, 211, 238, 0.55);\n}\n\n/* 6. OpenAI / GPT: 24x30 precision vernier-caliper thumb + dual notches `||` */\n.op-mp-effort[data-theme=\"openai\"] .op-mp-knob {\n  width: 24px;\n  height: 30px;\n  margin: -15px 0 0 -12px;\n  border-radius: 7px !important;\n  corner-shape: round !important;\n  box-shadow:\n    0 2px 6px rgba(0, 0, 0, 0.40),\n    0 0 7px rgba(16, 185, 129, 0.30);\n}\n\n.op-mp-effort[data-theme=\"openai\"] .op-mp-knob-ornament {\n  display: block;\n  width: 6px;\n  height: 10px;\n  border-left: 1.6px solid rgba(6, 78, 59, 0.55);\n  border-right: 1.6px solid rgba(6, 78, 59, 0.55);\n}\n\n/* 7. Kimi / Moonshot: 28x28 full-moon orb + cool silver outer halo ring */\n.op-mp-effort[data-theme=\"kimi\"] .op-mp-knob {\n  box-shadow:\n    0 1px 6px rgba(0, 0, 0, 0.36),\n    0 0 0 2px rgba(186, 230, 253, 0.45),\n    0 0 10px rgba(226, 232, 240, 0.45);\n}\n\n.op-mp-effort[data-theme=\"kimi\"] .op-mp-knob-ornament {\n  display: block;\n  width: 8px;\n  height: 8px;\n  border-radius: 50%;\n  corner-shape: round !important;\n  box-shadow: inset 2.5px -1.5px 0 0 rgba(71, 85, 105, 0.42);\n}\n\n/* 8. GLM / Zhipu (`zcode`): 25x29 crisp beveled prism thumb + rotated diamond facet */\n.op-mp-effort[data-theme=\"zcode\"] .op-mp-knob {\n  width: 25px;\n  height: 29px;\n  margin: -14.5px 0 0 -12.5px;\n  border-radius: 6px !important;\n  corner-shape: round !important;\n  box-shadow:\n    0 2px 6px rgba(0, 0, 0, 0.38),\n    0 0 8px rgba(59, 130, 246, 0.36);\n}\n\n.op-mp-effort[data-theme=\"zcode\"] .op-mp-knob-ornament {\n  display: block;\n  width: 6px;\n  height: 6px;\n  border-radius: 1.5px;\n  background: linear-gradient(135deg, #60A5FA, #1D4ED8);\n  transform: rotate(45deg);\n}\n\n\n/* --- src/client/styles/overview-card.css --- */\n/* ============================================================================\n * Prism Optical for DSH — Top-Right On-Demand Volumetric Overview Card\n * Inspired by Antigravity Obsidian Prism's floating Overview shell & volumetric\n * top canopy light (`style.css` L308-316, L812-838).\n * Strictly scoped under `html[data-dsh-prism=\"on\"]`, zero `:has()` selectors,\n * explicit `corner-shape: round !important;` on circular/pill badges.\n * ========================================================================== */\n\n@keyframes op-ov-breathe {\n  0%, 100% {\n    opacity: 0.42;\n  }\n  50% {\n    opacity: 1;\n  }\n}\n\n@keyframes op-ov-pulse {\n  0%, 100% {\n    opacity: 0.55;\n  }\n  50% {\n    opacity: 1;\n  }\n}\n\n@keyframes op-ov-spin {\n  to {\n    transform: rotate(360deg);\n  }\n}\n\n#dsh-prism-overview-card {\n  position: fixed;\n  top: 56px;\n  right: 14px;\n  z-index: 42;\n  width: 228px;\n  max-height: calc(100vh - 156px);\n  display: flex;\n  flex-direction: column;\n  isolation: isolate;\n  contain: layout style;\n  border-radius: 13px;\n  border: 1px solid rgba(218, 228, 255, 0.13);\n  background-color: var(--op-surface-2, rgba(16, 18, 24, 0.91));\n  color: var(--dsw-alias-label-primary, #F2F2F5);\n  box-shadow:\n    inset 0 1px 0 rgba(235, 243, 255, 0.22),\n    inset 0 2px 12px -6px rgba(102, 157, 246, 0.20),\n    0 20px 48px -14px rgba(0, 0, 0, 0.72),\n    0 2px 8px -2px rgba(0, 0, 0, 0.44);\n  font-family: var(--op-font-sans, 'Inter', 'Segoe UI Variable', 'PingFang SC', 'Microsoft YaHei UI', system-ui, sans-serif);\n  font-size: 12.5px;\n  line-height: 1.38;\n  font-variant-numeric: tabular-nums;\n  user-select: none;\n  overflow: hidden;\n  transform-origin: top right;\n  opacity: 1;\n  transform: translate3d(0, 0, 0) scale(1);\n  transition:\n    opacity 220ms var(--op-ease-out, cubic-bezier(0.16, 1, 0.3, 1)),\n    transform 220ms var(--op-ease-out, cubic-bezier(0.16, 1, 0.3, 1)),\n    width 200ms var(--op-ease-out, cubic-bezier(0.16, 1, 0.3, 1)),\n    border-color 260ms ease,\n    box-shadow 260ms ease;\n}\n\n#dsh-prism-overview-card[data-visible=\"0\"],\nhtml[data-dsh-prism=\"off\"] #dsh-prism-overview-card,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-overview=\"off\"] #dsh-prism-overview-card {\n  opacity: 0;\n  transform: translate3d(0, -6px, 0) scale(0.965);\n  pointer-events: none;\n  visibility: hidden;\n}\n\n#dsh-prism-overview-card[data-collapsed=\"1\"] {\n  width: auto;\n  min-width: 124px;\n  border-radius: 999px;\n  corner-shape: round !important;\n}\n\n/* Volumetric top canopy light (always present as soft optical depth, intensifies when running) */\n#dsh-prism-overview-card::before {\n  content: \"\";\n  position: absolute;\n  inset: 0;\n  border-radius: inherit;\n  pointer-events: none;\n  z-index: 0;\n  background-image:\n    radial-gradient(124% 86px at 50% -6px, rgba(102, 157, 246, 0.16) 0%, rgba(155, 114, 203, 0.09) 46%, transparent 78%),\n    linear-gradient(180deg, rgba(235, 244, 255, 0.06), transparent 36%);\n  transition: opacity 260ms ease;\n}\n\n/* Pointer-proximity subtle prismatic edge rim (0fps when pointer away) */\n#dsh-prism-overview-card > .op-ov-rim {\n  position: absolute;\n  inset: 0;\n  border-radius: inherit;\n  padding: 1px;\n  pointer-events: none;\n  z-index: 3;\n  opacity: var(--op-ov-hover, 0);\n  background: radial-gradient(\n    200px circle at var(--op-ov-px, -999px) var(--op-ov-py, -999px),\n    rgba(255, 255, 255, 0.72),\n    rgba(102, 157, 246, 0.42) 28%,\n    rgba(155, 114, 203, 0.22) 56%,\n    transparent 80%\n  );\n  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);\n  -webkit-mask-composite: xor;\n  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);\n  transition: opacity 180ms ease;\n}\n\n/* Running state volumetric halo — faithful port of upstream obsidian-prism style.css L308-309 */\n#dsh-prism-overview-card[data-running=\"1\"] {\n  border-color: rgba(126, 196, 255, 0.28);\n  box-shadow:\n    inset 0 1px 0 rgba(164, 220, 255, 0.38),\n    inset 0 2px 12px -4px rgba(72, 174, 255, 0.28),\n    0 22px 48px -14px rgba(0, 0, 0, 0.76),\n    0 0 28px -12px rgba(66, 158, 255, 0.24);\n}\n\n#dsh-prism-overview-card[data-running=\"1\"]::before {\n  background-image:\n    radial-gradient(118% 82px at 50% 0, rgba(56, 176, 255, 0.22) 0%, rgba(145, 104, 236, 0.12) 48%, transparent 80%),\n    linear-gradient(180deg, rgba(196, 226, 255, 0.06), transparent 38%);\n}\n\n#dsh-prism-overview-card[data-running=\"1\"]::after {\n  content: \"\";\n  position: absolute;\n  inset: 0;\n  border-radius: inherit;\n  pointer-events: none;\n  z-index: 1;\n  contain: paint;\n  transform: translateZ(0);\n  background: radial-gradient(96% 68px at 50% 0, rgba(92, 204, 255, 0.18), rgba(167, 139, 250, 0.10) 50%, transparent 82%);\n  animation: op-ov-breathe 4s ease-in-out infinite;\n}\n\nhtml[data-dsh-prism-motion=\"off\"] #dsh-prism-overview-card[data-running=\"1\"]::after {\n  animation: none;\n  opacity: 0.72;\n}\n\n/* Accent-aware volumetric canopy tints */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"warm\"] #dsh-prism-overview-card::before,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-accent=\"amber\"] #dsh-prism-overview-card::before {\n  background-image:\n    radial-gradient(124% 86px at 50% -6px, rgba(242, 184, 75, 0.15) 0%, rgba(217, 119, 87, 0.09) 48%, transparent 78%),\n    linear-gradient(180deg, rgba(255, 240, 224, 0.06), transparent 36%);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-accent=\"iris\"] #dsh-prism-overview-card::before {\n  background-image:\n    radial-gradient(124% 86px at 50% -6px, rgba(155, 114, 203, 0.18) 0%, rgba(102, 157, 246, 0.09) 48%, transparent 78%),\n    linear-gradient(180deg, rgba(235, 228, 255, 0.06), transparent 36%);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-accent=\"mono\"] #dsh-prism-overview-card::before {\n  background-image:\n    radial-gradient(124% 86px at 50% -6px, rgba(216, 224, 237, 0.12) 0%, rgba(148, 163, 184, 0.05) 48%, transparent 78%),\n    linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent 36%);\n}\n\n/* Inner content sits above volumetric glow layers */\n.op-ov-inner {\n  position: relative;\n  z-index: 2;\n  display: flex;\n  flex-direction: column;\n  padding: 4px;\n  min-height: 0;\n  overflow-y: auto;\n}\n\n.op-ov-inner::-webkit-scrollbar {\n  width: 4px;\n}\n\n.op-ov-inner::-webkit-scrollbar-thumb {\n  background: rgba(214, 224, 242, 0.22);\n  border-radius: 999px;\n  corner-shape: round !important;\n}\n\n.op-ov-head {\n  appearance: none;\n  border: 0;\n  background: transparent;\n  color: inherit;\n  width: 100%;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  padding: 5px 8px;\n  border-radius: 9px;\n  cursor: pointer;\n  font: inherit;\n  text-align: left;\n  transition: background-color 130ms ease;\n}\n\n.op-ov-head:hover {\n  background: rgba(186, 210, 255, 0.08);\n}\n\n#dsh-prism-overview-card[data-collapsed=\"1\"] .op-ov-head {\n  padding: 5px 11px;\n  border-radius: 999px;\n  corner-shape: round !important;\n}\n\n.op-ov-title-wrap {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  min-width: 0;\n}\n\n.op-ov-title {\n  font-size: 12px;\n  font-weight: 560;\n  letter-spacing: -0.005em;\n  color: var(--dsw-alias-label-secondary, rgba(235, 240, 250, 0.78));\n}\n\n.op-ov-live-dot {\n  width: 6px;\n  height: 6px;\n  border-radius: 50%;\n  corner-shape: round !important;\n  background: #5CC6FC;\n  box-shadow: 0 0 8px rgba(92, 198, 252, 0.85);\n  flex: none;\n  display: none;\n}\n\n#dsh-prism-overview-card[data-running=\"1\"] .op-ov-live-dot {\n  display: inline-block;\n  animation: op-ov-pulse 2.2s ease-in-out infinite;\n}\n\n.op-ov-head-right {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  flex: none;\n  color: var(--dsw-alias-label-tertiary, rgba(206, 216, 235, 0.56));\n}\n\n.op-ov-pill-count {\n  font-size: 11px;\n  font-family: var(--op-font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);\n  padding: 0 5px;\n  border-radius: 999px;\n  corner-shape: round !important;\n  background: rgba(186, 210, 255, 0.10);\n  color: var(--dsw-alias-label-primary, #F2F2F5);\n  display: none;\n}\n\n#dsh-prism-overview-card[data-collapsed=\"1\"] .op-ov-pill-count[data-nonzero=\"1\"] {\n  display: inline-flex;\n}\n\n.op-ov-chevron {\n  width: 13px;\n  height: 13px;\n  opacity: 0.58;\n  transition: transform 160ms var(--op-ease-out, ease), opacity 130ms ease;\n}\n\n.op-ov-head:hover .op-ov-chevron {\n  opacity: 0.92;\n}\n\n#dsh-prism-overview-card[data-collapsed=\"1\"] .op-ov-chevron {\n  transform: rotate(-90deg);\n}\n\n.op-ov-body {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n}\n\n#dsh-prism-overview-card[data-collapsed=\"1\"] .op-ov-body {\n  display: none;\n}\n\n.op-ov-group {\n  display: flex;\n  flex-direction: column;\n  gap: 1px;\n  padding: 2px 0;\n}\n\n.op-ov-divider {\n  height: 1px;\n  margin: 3px 8px;\n  background: linear-gradient(90deg, transparent, rgba(214, 226, 255, 0.12) 14%, rgba(214, 226, 255, 0.12) 86%, transparent);\n  pointer-events: none;\n}\n\n.op-ov-row {\n  position: relative;\n  appearance: none;\n  border: 0;\n  background: transparent;\n  color: var(--dsw-alias-label-secondary, rgba(235, 240, 250, 0.84));\n  width: 100%;\n  min-height: 29px;\n  padding: 4px 8px;\n  border-radius: 8px;\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  cursor: pointer;\n  font: inherit;\n  text-align: left;\n  contain: layout style;\n  transition: background-color 130ms ease, color 130ms ease, box-shadow 130ms ease;\n}\n\n.op-ov-row:hover {\n  background: rgba(186, 210, 255, 0.09);\n  color: var(--dsw-alias-label-primary, #FFFFFF);\n  box-shadow: inset 0 1px 0 rgba(238, 245, 255, 0.07);\n}\n\n.op-ov-row > svg.op-ov-ico {\n  width: 14px;\n  height: 14px;\n  flex: none;\n  opacity: 0.64;\n  transition: opacity 130ms ease;\n}\n\n.op-ov-row:hover > svg.op-ov-ico {\n  opacity: 0.96;\n}\n\n.op-ov-row-label {\n  flex: 1 1 auto;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.op-ov-sec-head {\n  position: relative;\n  appearance: none;\n  border: 0;\n  background: transparent;\n  color: var(--dsw-alias-label-tertiary, rgba(206, 216, 235, 0.68));\n  width: 100%;\n  min-height: 29px;\n  padding: 4px 8px;\n  border-radius: 8px;\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  cursor: pointer;\n  font: inherit;\n  font-size: 12px;\n  text-align: left;\n  transition: background-color 130ms ease, color 130ms ease, box-shadow 130ms ease;\n}\n\n.op-ov-sec-head:hover {\n  background: rgba(186, 210, 255, 0.08);\n  color: var(--dsw-alias-label-primary, #F2F2F5);\n  box-shadow: inset 0 1px 0 rgba(238, 245, 255, 0.06);\n}\n\n.op-ov-sec-head[data-sec-running=\"1\"] {\n  background-image: radial-gradient(84px 140% at 14px 50%, rgba(76, 152, 255, 0.10), transparent);\n  color: var(--dsw-alias-label-primary, #F2F2F5);\n}\n\n.op-ov-sec-count {\n  margin-left: auto;\n  font-family: var(--op-font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);\n  font-size: 11.5px;\n  font-weight: 500;\n  opacity: 0.78;\n}\n\n.op-ov-sec-head:hover .op-ov-sec-count {\n  opacity: 1;\n}\n\n.op-ov-sec-head[data-sec-running=\"1\"] .op-ov-sec-count {\n  opacity: 0.94;\n  text-shadow: 0 0 6px rgba(138, 198, 255, 0.38);\n}\n\n.op-ov-sec-chev {\n  width: 12px;\n  height: 12px;\n  opacity: 0.46;\n  flex: none;\n  transition: transform 150ms var(--op-ease-out, ease), opacity 130ms ease;\n}\n\n.op-ov-sec-head[aria-expanded=\"true\"] .op-ov-sec-chev {\n  transform: rotate(90deg);\n}\n\n.op-ov-sec-head:hover .op-ov-sec-chev {\n  opacity: 0.85;\n}\n\n.op-ov-sec-list {\n  display: flex;\n  flex-direction: column;\n  gap: 1px;\n  padding: 1px 0 2px;\n  max-height: 168px;\n  overflow-y: auto;\n}\n\n.op-ov-sec-list[hidden] {\n  display: none;\n}\n\n.op-ov-item {\n  position: relative;\n  appearance: none;\n  border: 0;\n  background: transparent;\n  color: var(--dsw-alias-label-secondary, rgba(226, 232, 244, 0.82));\n  width: 100%;\n  min-height: 27px;\n  padding: 4px 8px 4px 10px;\n  border-radius: 7px;\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  cursor: pointer;\n  font: inherit;\n  font-size: 12px;\n  text-align: left;\n  contain: layout style;\n  transition: background-color 130ms ease, color 130ms ease, box-shadow 130ms ease;\n}\n\n.op-ov-item:hover {\n  background: rgba(186, 210, 255, 0.09);\n  color: var(--dsw-alias-label-primary, #FFFFFF);\n  box-shadow: inset 0 1px 0 rgba(238, 245, 255, 0.06);\n}\n\n/* Running subagent / task volumetric left pulse bar — from upstream style.css L316 */\n.op-ov-item[data-row-running=\"1\"] {\n  color: var(--dsw-alias-label-primary, #FFFFFF);\n  background-image:\n    radial-gradient(92px 150% at 18px 50%, rgba(72, 152, 255, 0.14), rgba(155, 114, 203, 0.07) 48%, transparent),\n    linear-gradient(90deg, rgba(66, 133, 244, 0.08), rgba(155, 114, 203, 0.04) 56%, transparent);\n  box-shadow: inset 0 1px 0 rgba(196, 224, 255, 0.07);\n}\n\n.op-ov-item[data-row-running=\"1\"]::before {\n  content: \"\";\n  position: absolute;\n  left: 2px;\n  top: 5px;\n  bottom: 5px;\n  width: 1.5px;\n  border-radius: 999px;\n  corner-shape: round !important;\n  background: linear-gradient(transparent, rgba(92, 198, 252, 0.72) 30%, rgba(167, 139, 250, 0.64) 70%, transparent);\n  animation: op-ov-pulse 2.8s ease-in-out infinite;\n  pointer-events: none;\n}\n\n.op-ov-item-dot {\n  width: 6px;\n  height: 6px;\n  border-radius: 50%;\n  corner-shape: round !important;\n  background: rgba(168, 180, 204, 0.42);\n  flex: none;\n}\n\n.op-ov-item[data-row-running=\"1\"] .op-ov-item-dot {\n  background: #5CC6FC;\n  box-shadow: 0 0 6px rgba(66, 142, 255, 0.65), 0 0 12px -2px rgba(155, 114, 203, 0.45);\n}\n\n.op-ov-item[data-row-status=\"failed\"] .op-ov-item-dot {\n  background: #F87171;\n}\n\n.op-ov-item[data-row-status=\"completed\"] .op-ov-item-dot {\n  background: #34D399;\n}\n\n.op-ov-item-text {\n  flex: 1 1 auto;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.op-ov-empty {\n  padding: 4px 10px 6px;\n  font-size: 11.5px;\n  opacity: 0.48;\n}\n\n/* Light theme (Daylight Crystal / Alabaster Warm) */\nhtml[data-dsh-prism=\"on\"] body:not([data-ds-dark-theme]) #dsh-prism-overview-card {\n  background-color: rgba(252, 253, 255, 0.94);\n  color: #0F172A;\n  border-color: rgba(15, 23, 42, 0.12);\n  box-shadow:\n    inset 0 1px 0 rgba(255, 255, 255, 0.96),\n    0 1px 3px rgba(15, 23, 42, 0.08),\n    0 18px 40px -14px rgba(15, 23, 42, 0.22);\n}\n\nhtml[data-dsh-prism=\"on\"] body:not([data-ds-dark-theme]) #dsh-prism-overview-card::before {\n  background-image:\n    radial-gradient(124% 86px at 50% -6px, rgba(37, 99, 235, 0.09) 0%, rgba(124, 58, 237, 0.05) 48%, transparent 78%),\n    linear-gradient(180deg, rgba(255, 255, 255, 0.72), transparent 36%);\n}\n\nhtml[data-dsh-prism=\"on\"] body:not([data-ds-dark-theme]) #dsh-prism-overview-card[data-running=\"1\"] {\n  border-color: rgba(37, 99, 235, 0.24);\n  box-shadow:\n    inset 0 1px 0 rgba(147, 197, 253, 0.65),\n    0 18px 40px -14px rgba(15, 23, 42, 0.24);\n}\n\nhtml[data-dsh-prism=\"on\"] body:not([data-ds-dark-theme]) #dsh-prism-overview-card[data-running=\"1\"]::before {\n  background-image:\n    radial-gradient(114% 76px at 50% 0, rgba(37, 99, 235, 0.10), rgba(124, 58, 237, 0.06) 48%, transparent 80%),\n    linear-gradient(180deg, rgba(255, 255, 255, 0.72), transparent 38%);\n}\n\nhtml[data-dsh-prism=\"on\"] body:not([data-ds-dark-theme]) #dsh-prism-overview-card[data-running=\"1\"]::after {\n  background: radial-gradient(96% 64px at 50% 0, rgba(37, 99, 235, 0.08), rgba(124, 58, 237, 0.04) 50%, transparent 82%);\n}\n\nhtml[data-dsh-prism=\"on\"] body:not([data-ds-dark-theme]) #dsh-prism-overview-card .op-ov-title,\nhtml[data-dsh-prism=\"on\"] body:not([data-ds-dark-theme]) #dsh-prism-overview-card .op-ov-row,\nhtml[data-dsh-prism=\"on\"] body:not([data-ds-dark-theme]) #dsh-prism-overview-card .op-ov-item {\n  color: rgba(15, 23, 42, 0.84);\n}\n\nhtml[data-dsh-prism=\"on\"] body:not([data-ds-dark-theme]) #dsh-prism-overview-card .op-ov-sec-head {\n  color: rgba(15, 23, 42, 0.62);\n}\n\nhtml[data-dsh-prism=\"on\"] body:not([data-ds-dark-theme]) #dsh-prism-overview-card .op-ov-row:hover,\nhtml[data-dsh-prism=\"on\"] body:not([data-ds-dark-theme]) #dsh-prism-overview-card .op-ov-sec-head:hover,\nhtml[data-dsh-prism=\"on\"] body:not([data-ds-dark-theme]) #dsh-prism-overview-card .op-ov-item:hover,\nhtml[data-dsh-prism=\"on\"] body:not([data-ds-dark-theme]) #dsh-prism-overview-card .op-ov-head:hover {\n  background: rgba(15, 23, 42, 0.06);\n  color: #0F172A;\n  box-shadow: none;\n}\n\nhtml[data-dsh-prism=\"on\"] body:not([data-ds-dark-theme]) #dsh-prism-overview-card .op-ov-divider {\n  background: linear-gradient(90deg, transparent, rgba(15, 23, 42, 0.10) 14%, rgba(15, 23, 42, 0.10) 86%, transparent);\n}\n\n\n/* --- src/client/styles/telemetry.css --- */\n/* ============================================================================\n * Prism Optical for DSH — Context Vial & Session Telemetry HUD Styles\n * Visual parity with Obsidian Prism's `pulse-vial-bridge.js` & Home Studio\n * panel: compact composer chip + smoked-glass telemetry popover with 24-node\n * shallow-water glass vial, 3-segment context bar, and all-sessions rollup.\n * Strictly scoped under `html[data-dsh-prism=\"on\"]`, zero `:has()`,\n * explicit `corner-shape: round !important` for DSH superellipse safety.\n * ========================================================================== */\n\n/* Native DSH Bottom 3-Item Telemetry Strip (`2 轮 7 步 · 307 tok/s | 1.3M tok · 缓存命中 72% | 17%`) */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-vial=\"1\"] [data-op-pulse-footer=\"1\"] {\n  cursor: pointer !important;\n  border-radius: 999px !important;\n  corner-shape: round !important;\n  padding-inline: 10px;\n  transition: background-color 140ms ease, box-shadow 140ms ease, color 140ms ease;\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-vial=\"1\"] [data-op-pulse-footer=\"1\"] * {\n  cursor: pointer !important;\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-vial=\"1\"] [data-op-pulse-footer=\"1\"]:hover,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-vial=\"1\"] [data-op-pulse-footer=\"1\"][data-op-pulse-open=\"1\"] {\n  background-color: rgba(156, 192, 255, 0.08) !important;\n  box-shadow: inset 0 0 0 1px rgba(196, 218, 255, 0.14);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-vial=\"1\"] body:not([data-ds-dark-theme]) [data-op-pulse-footer=\"1\"]:hover,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-vial=\"1\"] body:not([data-ds-dark-theme]) [data-op-pulse-footer=\"1\"][data-op-pulse-open=\"1\"] {\n  background-color: rgba(37, 99, 235, 0.07) !important;\n  box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.18);\n}\n\n/* Smoked-Glass Telemetry Popover */\n#dsh-prism-pulse-popover {\n  position: fixed;\n  z-index: 95;\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n  padding: 12px;\n  border-radius: var(--op-radius-lg, 14px);\n  corner-shape: round !important;\n  background-color: var(--op-popover, rgba(14, 15, 20, 0.98));\n  background-image:\n    radial-gradient(110% 52px at 50% 0, rgba(168, 200, 255, 0.065), transparent 72%),\n    var(--op-menu-sheen, linear-gradient(180deg, rgba(182, 206, 255, 0.045), rgba(255, 255, 255, 0.012) 22%, transparent 54%));\n  border: 1px solid var(--op-line-2, rgba(220, 230, 255, 0.14));\n  box-shadow:\n    inset 0 1px 0 var(--op-specular, rgba(235, 243, 255, 0.15)),\n    inset 0 0 0 1px rgba(255, 255, 255, 0.03),\n    0 22px 50px -14px rgba(0, 0, 0, 0.78),\n    0 2px 10px -2px rgba(0, 0, 0, 0.45);\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n  font-family: var(--op-font-sans, inherit);\n  font-variant-numeric: tabular-nums;\n  user-select: none;\n  box-sizing: border-box;\n  animation: op-pulse-pop-in 150ms cubic-bezier(0.22, 1, 0.36, 1);\n}\n\n@keyframes op-pulse-pop-in {\n  0% { opacity: 0; transform: translate3d(0, 6px, 0) scale(0.985); }\n  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }\n}\n\nbody:not([data-ds-dark-theme]) #dsh-prism-pulse-popover {\n  background-color: var(--op-popover, rgba(252, 253, 255, 0.985));\n  border-color: rgba(15, 23, 42, 0.12);\n  box-shadow:\n    inset 0 1px 0 rgba(255, 255, 255, 0.92),\n    0 20px 44px -14px rgba(15, 23, 42, 0.20),\n    0 2px 8px rgba(15, 23, 42, 0.08);\n}\n\n/* Header: Tabs + Compact / Mode actions */\n.op-pulse-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  cursor: grab;\n}\n\n.op-pulse-head[data-dragging=\"1\"] {\n  cursor: grabbing;\n}\n\n.op-pulse-tabs {\n  display: inline-flex;\n  align-items: center;\n  gap: 2px;\n  padding: 2px;\n  border-radius: 9px;\n  corner-shape: round !important;\n  background: rgba(255, 255, 255, 0.04);\n  border: 1px solid var(--op-line-1, rgba(220, 230, 255, 0.09));\n}\n\nbody:not([data-ds-dark-theme]) .op-pulse-tabs {\n  background: rgba(15, 23, 42, 0.04);\n  border-color: rgba(15, 23, 42, 0.08);\n}\n\n.op-pulse-tab {\n  appearance: none;\n  padding: 4px 9px;\n  border: 0;\n  border-radius: 7px;\n  corner-shape: round !important;\n  background: transparent;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n  font: inherit;\n  font-size: 11.5px;\n  font-weight: 500;\n  cursor: pointer;\n  transition: background-color 120ms ease, color 120ms ease;\n}\n\n.op-pulse-tab:hover {\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n}\n\n.op-pulse-tab[data-active=\"1\"] {\n  background: rgba(156, 192, 255, 0.16);\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10);\n}\n\nbody:not([data-ds-dark-theme]) .op-pulse-tab[data-active=\"1\"] {\n  background: #FFFFFF;\n  color: #1D4ED8;\n  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.10);\n}\n\n.op-pulse-acts {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n}\n\n.op-pulse-act {\n  appearance: none;\n  height: 24px;\n  padding: 0 8px;\n  border-radius: 7px;\n  corner-shape: round !important;\n  border: 1px solid var(--op-line-1, rgba(220, 230, 255, 0.12));\n  background: rgba(255, 255, 255, 0.04);\n  color: var(--op-ink-2, var(--dsw-alias-label-secondary));\n  font: inherit;\n  font-size: 11px;\n  font-weight: 500;\n  cursor: pointer;\n  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;\n}\n\n.op-pulse-act:hover {\n  background: rgba(156, 192, 255, 0.14);\n  border-color: rgba(156, 192, 255, 0.30);\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n}\n\n.op-pulse-compact {\n  font-family: var(--op-font-mono, ui-monospace, monospace);\n  color: #60A5FA;\n}\n\nbody:not([data-ds-dark-theme]) .op-pulse-act {\n  background: rgba(15, 23, 42, 0.04);\n  border-color: rgba(15, 23, 42, 0.10);\n}\n\nbody:not([data-ds-dark-theme]) .op-pulse-compact {\n  color: #2563EB;\n}\n\n/* Current Session Grid (Left Vial Rail + Right Telemetry Column) */\n.op-pulse-grid {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr);\n  gap: 12px;\n  align-items: stretch;\n}\n\n.op-pulse-grid.has-vial {\n  grid-template-columns: 112px minmax(0, 1fr);\n}\n\n.op-pulse-rail {\n  display: flex;\n  flex-direction: column;\n  width: 112px;\n}\n\n.op-pulse-well {\n  flex: 1 1 auto;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: space-between;\n  gap: 2px;\n  padding: 7px 6px 6px;\n  border-radius: 12px;\n  corner-shape: round !important;\n  background: rgba(255, 255, 255, 0.025);\n  border: 1px solid var(--op-line-1, rgba(220, 230, 255, 0.09));\n  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);\n}\n\nbody:not([data-ds-dark-theme]) .op-pulse-well {\n  background: #EEF3FA;\n  border-color: rgba(30, 64, 175, 0.11);\n  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.05);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-light=\"alabaster\"] body:not([data-ds-dark-theme]) .op-pulse-well {\n  background: #F2EFE7;\n  border-color: rgba(68, 52, 32, 0.13);\n}\n\n.op-pulse-well-hd {\n  width: 100%;\n  display: flex;\n  align-items: baseline;\n  justify-content: space-between;\n  padding: 0 3px;\n  font-size: 9.5px;\n  letter-spacing: 0.05em;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n}\n\n.op-pulse-well-hd strong {\n  font-size: 11px;\n  font-weight: 700;\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n}\n\n.op-pulse-well-hd strong[data-warn=\"warn\"] { color: #F59E0B; }\n.op-pulse-well-hd strong[data-warn=\"crit\"] { color: #F87171; }\n\n.op-pulse-vial-slot {\n  width: 96px;\n  height: 220px;\n  flex: 0 0 auto;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n}\n\n.op-pulse-vial-cv {\n  display: block;\n  width: 96px;\n  height: 220px;\n  cursor: pointer;\n}\n\n.op-pulse-well-ft {\n  font-size: 10px;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n  text-align: center;\n  white-space: nowrap;\n}\n\n/* Right Main Column */\n.op-pulse-main {\n  display: flex;\n  flex-direction: column;\n  gap: 9px;\n  min-width: 0;\n}\n\n.op-pulse-hero {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n}\n\n.op-pulse-hero-pct {\n  font-size: 24px;\n  font-weight: 700;\n  letter-spacing: -0.03em;\n  line-height: 1;\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n}\n\n.op-pulse-hero-pct[data-warn=\"warn\"] { color: #F59E0B; }\n.op-pulse-hero-pct[data-warn=\"crit\"] { color: #F87171; }\n\n.op-pulse-hero-meta {\n  display: flex;\n  flex-direction: column;\n  align-items: flex-end;\n  gap: 3px;\n}\n\n.op-pulse-cap {\n  font-family: var(--op-font-mono, ui-monospace, monospace);\n  font-size: 11px;\n  color: var(--op-ink-2, var(--dsw-alias-label-secondary));\n}\n\n.op-pulse-pace {\n  padding: 2px 7px;\n  border-radius: 999px;\n  corner-shape: round !important;\n  font-size: 10px;\n  font-weight: 600;\n  background: rgba(52, 211, 153, 0.14);\n  color: #34D399;\n  border: 1px solid rgba(52, 211, 153, 0.28);\n}\n\n.op-pulse-pace[data-warn=\"warn\"] {\n  background: rgba(245, 158, 11, 0.14);\n  color: #F59E0B;\n  border-color: rgba(245, 158, 11, 0.34);\n}\n\n.op-pulse-pace[data-warn=\"crit\"] {\n  background: rgba(239, 68, 68, 0.16);\n  color: #F87171;\n  border-color: rgba(239, 68, 68, 0.36);\n}\n\n/* 3-Segment Stacked Context Breakdown Bar */\n.op-pulse-bar-wrap {\n  display: flex;\n  flex-direction: column;\n  gap: 5px;\n}\n\n.op-pulse-bar-trk {\n  position: relative;\n  display: flex;\n  width: 100%;\n  height: 8px;\n  border-radius: 999px;\n  corner-shape: round !important;\n  background: rgba(255, 255, 255, 0.08);\n  overflow: hidden;\n  gap: 1px;\n}\n\nbody:not([data-ds-dark-theme]) .op-pulse-bar-trk {\n  background: rgba(15, 23, 42, 0.09);\n}\n\n.op-pulse-seg {\n  display: block;\n  height: 100%;\n  min-width: 0;\n  cursor: pointer;\n  transition: width 220ms ease, filter 120ms ease;\n}\n\n.op-pulse-seg:hover {\n  filter: brightness(1.22);\n}\n\n.op-pulse-seg.is-s0,\n.op-pulse-dot.is-s0 { background: #3186FF; }\n.op-pulse-seg.is-s1,\n.op-pulse-dot.is-s1 { background: #5CC6FC; }\n.op-pulse-seg.is-s2,\n.op-pulse-dot.is-s2 { background: #9B72CB; }\n\n.op-pulse-thresh {\n  position: absolute;\n  left: 85%;\n  top: 0;\n  bottom: 0;\n  width: 1.5px;\n  background: rgba(245, 158, 11, 0.72);\n  pointer-events: none;\n}\n\n.op-pulse-legend {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 8px;\n  font-size: 10.5px;\n  color: var(--op-ink-2, var(--dsw-alias-label-secondary));\n}\n\n.op-pulse-legend-item {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  cursor: default;\n}\n\n.op-pulse-dot {\n  display: inline-block;\n  width: 6px;\n  height: 6px;\n  border-radius: 50%;\n  corner-shape: round !important;\n}\n\n.op-pulse-bar-cap {\n  font-size: 10.5px;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n}\n\n/* 4-Tile Session KPI Grid */\n.op-pulse-kpis {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 6px;\n}\n\n.op-pulse-kpi {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  padding: 7px 9px;\n  border-radius: 9px;\n  corner-shape: round !important;\n  background: rgba(255, 255, 255, 0.035);\n  border: 1px solid var(--op-line-1, rgba(220, 230, 255, 0.08));\n}\n\nbody:not([data-ds-dark-theme]) .op-pulse-kpi {\n  background: rgba(15, 23, 42, 0.03);\n  border-color: rgba(15, 23, 42, 0.08);\n}\n\n.op-pulse-kpi-lbl {\n  font-size: 10px;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n}\n\n.op-pulse-kpi-val {\n  font-size: 13.5px;\n  font-weight: 600;\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n}\n\n.op-pulse-kpi-sub {\n  font-size: 10px;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n\n/* Literary Book Equivalent Footer */\n.op-pulse-book {\n  padding: 6px 9px;\n  border-radius: 8px;\n  corner-shape: round !important;\n  background: linear-gradient(90deg, rgba(102, 157, 246, 0.09), rgba(155, 114, 203, 0.08));\n  border: 1px solid rgba(156, 192, 255, 0.14);\n  font-size: 11px;\n  color: var(--op-ink-2, var(--dsw-alias-label-secondary));\n}\n\n/* Tab 2: All-Sessions Range Pills & Clickable Session List */\n.op-pulse-ranges {\n  display: flex;\n  align-items: center;\n  gap: 5px;\n}\n\n.op-pulse-range-pill {\n  appearance: none;\n  padding: 3px 9px;\n  border-radius: 999px;\n  corner-shape: round !important;\n  border: 1px solid var(--op-line-1, rgba(220, 230, 255, 0.10));\n  background: rgba(255, 255, 255, 0.03);\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n  font: inherit;\n  font-size: 11px;\n  font-weight: 500;\n  cursor: pointer;\n}\n\n.op-pulse-range-pill[data-active=\"1\"] {\n  background: rgba(156, 192, 255, 0.16);\n  border-color: rgba(156, 192, 255, 0.34);\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n}\n\n.op-pulse-sessions {\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n  max-height: 200px;\n  overflow-y: auto;\n  padding-right: 2px;\n}\n\n.op-pulse-sess-row {\n  appearance: none;\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n  width: 100%;\n  padding: 6px 8px;\n  border-radius: 8px;\n  corner-shape: round !important;\n  border: 1px solid transparent;\n  background: rgba(255, 255, 255, 0.025);\n  color: var(--op-ink-2, var(--dsw-alias-label-secondary));\n  font: inherit;\n  text-align: left;\n  cursor: pointer;\n  transition: background-color 120ms ease, border-color 120ms ease;\n}\n\n.op-pulse-sess-row:hover {\n  background: rgba(218, 228, 255, 0.07);\n  border-color: rgba(220, 230, 255, 0.12);\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n}\n\n.op-pulse-sess-row[data-current=\"1\"] {\n  background: rgba(156, 192, 255, 0.10);\n  border-color: rgba(156, 192, 255, 0.22);\n}\n\n.op-pulse-sess-top {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  font-size: 11.5px;\n}\n\n.op-pulse-sess-title {\n  flex: 1 1 auto;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  font-weight: 500;\n}\n\n.op-pulse-sess-val {\n  flex: 0 0 auto;\n  font-family: var(--op-font-mono, ui-monospace, monospace);\n  font-size: 10.5px;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n}\n\n.op-pulse-sess-bar {\n  width: 100%;\n  height: 3.5px;\n  border-radius: 999px;\n  corner-shape: round !important;\n  background: rgba(255, 255, 255, 0.07);\n  overflow: hidden;\n}\n\n.op-pulse-sess-bar > i {\n  display: block;\n  height: 100%;\n  border-radius: 999px;\n  corner-shape: round !important;\n  background: linear-gradient(90deg, #3186FF, #9B72CB);\n}\n\n.op-pulse-empty {\n  padding: 18px 8px;\n  text-align: center;\n  font-size: 11.5px;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n}\n\n\n/* --- src/client/styles/settings-ui.css --- */\n/* ============================================================================\n * Prism Optical for DSH — Native `settings.general.item` Row Styles\n * Always uses `--dsw-*` fallbacks so rows look native even when theme is OFF.\n * ========================================================================== */\n\n.op-settings-row {\n  display: flex;\n  align-items: center;\n  gap: 16px;\n  padding: 16px 0;\n  color: var(--dsw-alias-label-primary);\n}\n\n.op-settings-text {\n  flex: 1;\n  min-width: 0;\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n}\n\n.op-settings-title {\n  font-size: 14px;\n  line-height: 22px;\n  font-weight: 500;\n}\n\n.op-settings-desc {\n  font-size: 12px;\n  line-height: 18px;\n  color: var(--dsw-alias-label-caption);\n}\n\n.op-segmented {\n  display: inline-flex;\n  flex: none;\n  gap: 2px;\n  padding: 2px;\n  border-radius: var(--dsw-radius-sm, 8px);\n  background: var(--dsw-alias-interactive-bg-hover);\n  border: 1px solid var(--dsw-alias-border-l1);\n}\n\n.op-seg-btn {\n  font: inherit;\n  font-size: 13px;\n  line-height: 18px;\n  padding: 4px 11px;\n  border: 0;\n  border-radius: calc(var(--dsw-radius-sm, 8px) - 2px);\n  background: transparent;\n  color: var(--dsw-alias-label-secondary);\n  cursor: pointer;\n  transition: background-color 140ms ease, color 140ms ease;\n}\n\n.op-seg-btn:hover {\n  color: var(--dsw-alias-label-primary);\n}\n\n.op-seg-btn[aria-pressed=\"true\"] {\n  background: var(--dsw-alias-bg-layer-1);\n  color: var(--dsw-alias-label-primary);\n  box-shadow: var(--dsw-shadow-lv1);\n}\n\n.op-action-btn {\n  font: inherit;\n  font-size: 13px;\n  line-height: 18px;\n  padding: 6px 13px;\n  border-radius: var(--dsw-radius-sm, 8px);\n  border: 1px solid var(--dsw-alias-border-l2);\n  background: var(--dsw-alias-bg-layer-1);\n  color: var(--dsw-alias-label-primary);\n  cursor: pointer;\n  transition: border-color 140ms ease, background-color 140ms ease;\n}\n\n.op-action-btn:hover {\n  border-color: var(--dsw-alias-brand-primary);\n  background: var(--dsw-alias-interactive-bg-hover);\n}\n"
 
     // === src/shared/config-schema.js ===
 /**
@@ -65,6 +65,7 @@ const CONFIG_SCHEMA = Object.freeze({
   codeFold: Object.freeze({ type: 'boolean', default: true }),
   studioComposer: Object.freeze({ type: 'boolean', default: true }),
   unifiedModelPicker: Object.freeze({ type: 'boolean', default: true }),
+  overviewCardMode: Object.freeze({ type: 'enum', values: Object.freeze(['auto', 'always', 'off']), default: 'auto' }),
   chromeMatch: Object.freeze({ type: 'enum', values: Object.freeze(['sidebar', 'canvas']), default: 'sidebar' }),
   toggleShortcut: Object.freeze({ type: 'string', default: 'ctrl+alt+x', maxLength: 40 }),
   panelShortcut: Object.freeze({ type: 'string', default: 'ctrl+alt+o', maxLength: 40 }),
@@ -235,6 +236,21 @@ const MESSAGES = Object.freeze({
     descStudioComposer: '为对话输入容器应用柔和光学边框与聚焦微光',
     lblUnifiedModelPicker: 'Obsidian Prism 统一模型面板',
     descUnifiedModelPicker: '将 DSH 两级模型菜单整合为单层烟熏玻璃面板：直出品牌图标模型列表 + 同面板发光推理强度滑条',
+    lblOverviewCardMode: '右上角体积光总览浮卡',
+    descOverviewCardMode: '仿 Antigravity 右上角悬浮总览卡（含顶部体积光晕与运行态流光），默认仅在存在子智能体、后台任务或产物时按需出现，展开原生右侧栏自动避让',
+    optOverviewAuto: '按需自动',
+    optOverviewAlways: '始终显示',
+    optOverviewOff: '关闭',
+    ovTitle: '总览',
+    ovReview: '审查',
+    ovFiles: '文件列表',
+    ovTerminal: 'Terminal',
+    ovPlugins: '插件',
+    ovSubagents: '子智能体',
+    ovTasks: '后台任务',
+    ovArtifacts: '产物文档',
+    ovEmpty: '当前会话暂无条目',
+    ovOpenSubagentPanel: '打开子智能体面板',
     mpSectionModels: '模型',
     mpSectionEffort: '推理强度',
     mpFilterAll: '全部',
@@ -415,6 +431,21 @@ const MESSAGES = Object.freeze({
     descStudioComposer: 'Refined optical border and subtle focus halo on the chat composer',
     lblUnifiedModelPicker: 'Obsidian Prism Unified Model Panel',
     descUnifiedModelPicker: 'Unifies DSH model & effort menus into a single smoked-glass panel with brand glyphs and inline glowing effort slider',
+    lblOverviewCardMode: 'Top-Right Volumetric Overview Card',
+    descOverviewCardMode: 'Antigravity-style floating Overview card with volumetric canopy glow; auto-appears only when subagents, tasks, or artifacts exist and yields to right sidebar',
+    optOverviewAuto: 'Auto',
+    optOverviewAlways: 'Always',
+    optOverviewOff: 'Off',
+    ovTitle: 'Overview',
+    ovReview: 'Review',
+    ovFiles: 'Files',
+    ovTerminal: 'Terminal',
+    ovPlugins: 'Plugins',
+    ovSubagents: 'Subagents',
+    ovTasks: 'Background Tasks',
+    ovArtifacts: 'Artifacts',
+    ovEmpty: 'Nothing active in this session',
+    ovOpenSubagentPanel: 'Open Subagents Panel',
     mpSectionModels: 'Models',
     mpSectionEffort: 'Reasoning Effort',
     mpFilterAll: 'All',
@@ -550,6 +581,7 @@ const HTML_ATTRS = [
   'data-dsh-prism-code-fold',
   'data-dsh-prism-studio-composer',
   'data-dsh-prism-model-picker',
+  'data-dsh-prism-overview',
   'data-dsh-prism-chrome',
 ]
 
@@ -611,6 +643,7 @@ function syncHtmlAttributes(cfg) {
   root.setAttribute('data-dsh-prism-code-fold', cfg.codeFold ? '1' : '0')
   root.setAttribute('data-dsh-prism-studio-composer', cfg.studioComposer ? '1' : '0')
   root.setAttribute('data-dsh-prism-model-picker', cfg.unifiedModelPicker ? '1' : '0')
+  root.setAttribute('data-dsh-prism-overview', cfg.overviewCardMode || 'auto')
   root.setAttribute('data-dsh-prism-chrome', cfg.chromeMatch)
 }
 
@@ -691,6 +724,1373 @@ function mountAmbientAura() {
     } catch {
       // ignore teardown errors
     }
+  }
+}
+
+    // === src/client/features/horizon-aura.js ===
+/**
+ * Volumetric WebGL2 Prism Horizon Glow (`#dsh-prism-aura`) for DeepSeek Harness.
+ *
+ * GPL-3.0-only faithful port inspired by upstream Obsidian Prism
+ * (`RMvdesi/obsidian-prism`: `ripple-core.js` HORIZON_FRAGMENT_SHADER + `conv-aura.js`
+ * state-reactive optics).
+ *
+ * Highlights:
+ *   - `#version 300 es` WebGL2 volumetric horizon dispersion (5-stop cobalt/iris/coral/amber/cyan
+ *     prism, neon, warm terracotta, mono titanium, daylight ink wash, anti-banding IGN dithering)
+ *   - Automatic Canvas2D pixel fallback when WebGL2 is unavailable
+ *   - 0.5x DPR render scale & strict 0fps idle sleep (draws 1 static frame at rest, wakes only
+ *     when DSH is actively running, awaiting approval, or playing a start/complete wave)
+ *   - Respects all Studio settings (`darkAuraStyle`, `darkAura`, `ambientIntensity`, `accentTone`,
+ *     `palette`, `lightPreset`, `motionLevel`, `wallpaperEnabled`) and releases WebGL2 cleanly on dispose
+ */
+
+const HORIZON_CORE = (() => {
+  const M = Math
+  const TAU = M.PI * 2
+  const LITTLE_ENDIAN = (() => {
+    try {
+      const b = new ArrayBuffer(4)
+      new Uint32Array(b)[0] = 0x0a0b0c0d
+      return new Uint8Array(b)[0] === 0x0d
+    } catch {
+      return true
+    }
+  })()
+
+  const DEFAULT_HORIZON_AURA = Object.freeze({
+    reach: 0.47,
+    prism: 0,
+    surge: 0,
+    speed: 1,
+  })
+
+  const HORIZON_SPECTRUM_MODES = Object.freeze({
+    default: 0,
+    follow: 0,
+    warm: 1,
+    alabaster: 1,
+    claude: 1,
+    cobalt: 2,
+    iris: 3,
+    amber: 4,
+    mono: 5,
+    graphite: 5,
+    neon: 6,
+  })
+
+  const HORIZON_SEMANTIC_MODES = Object.freeze({
+    none: 0,
+    'awaiting-decision': 1,
+    decision: 1,
+    'error-halted': 2,
+    error: 2,
+    'long-task-complete': 3,
+    'complete-jade': 3,
+  })
+
+  const HORIZON_PRISM_STOPS = [[66, 133, 244], [155, 114, 203], [234, 67, 53], [251, 188, 4], [92, 198, 252]]
+  const HORIZON_NEON_STOPS = [[86, 196, 248], [142, 108, 235], [220, 92, 224], [67, 130, 246]]
+  const HORIZON_DAYLIGHT_STOPS = [[37, 99, 235], [124, 58, 237], [234, 67, 53], [217, 119, 6], [2, 132, 199]]
+  const HP_IDX = [0, 1, 2, 3, 2, 1, 4]
+
+  const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v)
+  const smooth = (t) => {
+    const x = clamp01(t)
+    return x * x * (3 - 2 * x)
+  }
+  const clampFinite = (v, fb, lo, hi) => {
+    const n = Number(v)
+    if (!Number.isFinite(n)) return fb
+    return M.max(lo, M.min(hi, n))
+  }
+  const hash2 = (x, y) => {
+    const s = M.sin(x * 127.1 + y * 311.7) * 43758.5453123
+    return s - M.floor(s)
+  }
+  const valueNoise = (x, y) => {
+    const ix = M.floor(x)
+    const iy = M.floor(y)
+    const fx = smooth(x - ix)
+    const fy = smooth(y - iy)
+    const a = hash2(ix, iy)
+    const b = hash2(ix + 1, iy)
+    const c = hash2(ix, iy + 1)
+    const d = hash2(ix + 1, iy + 1)
+    return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy
+  }
+  const expClamp = (v) => (v > 40 ? 0 : M.exp(-v))
+
+  function resolveCode(v, tbl, max) {
+    if (typeof v === 'number' && Number.isFinite(v)) return M.max(0, M.min(max, M.round(v)))
+    const key = String(v || '').trim().toLowerCase()
+    return Object.prototype.hasOwnProperty.call(tbl, key) ? tbl[key] : 0
+  }
+
+  function resolveHorizonSpectrumCode(mode) {
+    return resolveCode(mode, HORIZON_SPECTRUM_MODES, 6)
+  }
+
+  function resolveHorizonSemanticCode(mode) {
+    return resolveCode(mode, HORIZON_SEMANTIC_MODES, 3)
+  }
+
+  function horizonPrismRgb(t, out, dark = true) {
+    const stops = dark === 2 ? HORIZON_NEON_STOPS : dark === false ? HORIZON_DAYLIGHT_STOPS : HORIZON_PRISM_STOPS
+    const idx = dark && dark !== 2 ? HP_IDX : 0
+    const n = idx ? 7 : stops.length
+    let f = (t - M.floor(t)) * n
+    const i = M.min(n - 1, M.floor(f))
+    f = smooth(f - i)
+    const a = stops[idx ? idx[i] : i]
+    const b = stops[idx ? idx[(i + 1) % n] : (i + 1) % n]
+    for (let k = 0; k < 3; k += 1) out[k] = a[k] + (b[k] - a[k]) * f
+    return out
+  }
+
+  const GLOW_VERT_SHADER = `#version 300 es
+void main() {
+  vec2 corner = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
+  gl_Position = vec4(corner * 2.0 - 1.0, 0.0, 1.0);
+}`
+
+  const HORIZON_FRAGMENT_SHADER = `#version 300 es
+precision mediump float;
+uniform highp vec2 uRes;
+uniform float uDpr;
+uniform highp float uTime;
+uniform float uDark;
+uniform float uReach;
+uniform float uIntensity;
+uniform float uPresence;
+uniform float uPrism;
+uniform float uSurge;
+uniform float uSpeed;
+uniform float uSpectrum;
+uniform float uSemantic;
+uniform vec4 uPre0;
+uniform vec4 uPre1;
+uniform vec4 uSpecModes;
+uniform vec3 uBaseA;
+uniform vec3 uBaseB;
+uniform vec3 uPrismA;
+uniform vec3 uPrismB;
+uniform vec3 uLightA;
+uniform vec3 uLightB;
+uniform vec3 uSurgeLead;
+uniform vec3 uChimeLead;
+uniform vec3 uHotAnchor;
+uniform vec3 uSemA;
+uniform vec3 uSemB;
+out vec4 outColor;
+
+float hash(highp vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+float ign(highp vec2 p) {
+  return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715))));
+}
+float noise(highp vec2 p) {
+  highp vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
+    mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
+    u.y
+  );
+}
+float fbm(highp vec2 p) {
+  float v = 0.0, a = 0.5;
+  for (int i = 0; i < 4; i++) { v += a * noise(p); p = p * 2.03 + 17.1; a *= 0.5; }
+  return v;
+}
+float fbm3(highp vec2 p) {
+  float v = 0.0625, a = 0.5;
+  for (int i = 0; i < 3; i++) { v += a * noise(p); p = p * 2.03 + 17.1; a *= 0.5; }
+  return v;
+}
+float halftone(highp vec2 px, highp vec2 res, float y, highp float t, float cell, float msk) {
+  float persp = 1.0 / (0.55 + y);
+  highp vec2 g = vec2((px.x - res.x * 0.5) * persp, res.y * log(0.55 + y));
+  g.y += 10.0 * sin(g.x * 0.007 + t * 0.42) + 3.2 * sin(g.x * 0.019 - t * 0.28) - t * 1.5;
+  vec2 c = fract(g / cell) - 0.5;
+  float dist = length(c);
+  float aa = clamp(fwidth(dist) * 1.15, 0.035, 0.14);
+  float r = 0.08 + 0.16 * msk;
+  return (1.0 - smoothstep(r - aa, r + aa * 0.35, dist)) * msk;
+}
+const float INV_FIELD_NORM = 1.1304178;
+const vec3 DEEP_SPACE_BLUE = vec3(0.059, 0.090, 0.227);
+const vec3 ZENITH_BLUE = vec3(0.192, 0.525, 1.000);
+const vec3 SKY_BLUE = vec3(0.361, 0.776, 0.988);
+const vec3 HAZE_BLUE = vec3(0.733, 0.886, 1.000);
+const vec3 PRISM_COBALT = vec3(0.259, 0.522, 0.957);
+const vec3 PRISM_IRIS = vec3(0.608, 0.447, 0.796);
+const vec3 DAY_COBALT = vec3(0.145, 0.388, 0.922);
+const vec3 DAY_IRIS = vec3(0.486, 0.227, 0.929);
+const vec3 DAY_CORAL = vec3(0.918, 0.263, 0.208);
+const vec3 DAY_AMBER = vec3(0.851, 0.467, 0.024);
+const vec3 DAY_CERULEAN = vec3(0.008, 0.518, 0.780);
+const vec3 DAY_TERRACOTTA = vec3(0.761, 0.349, 0.204);
+const vec3 DAY_SIENNA = vec3(0.635, 0.247, 0.141);
+highp float sf(highp float t){return smoothstep(0.,1.,fract(t));}
+highp vec3 lmix(highp vec3 a,highp vec3 b,highp float f){return sqrt(max(mix(a*a,b*b,clamp(f,0.,1.)),vec3(0.)));}
+highp vec3 blueLoop(highp float x){
+  highp float t=fract(x)*4.,f=sf(t);
+  highp vec3 i=lmix(DEEP_SPACE_BLUE,ZENITH_BLUE,.84),c=lmix(SKY_BLUE,HAZE_BLUE,.35);
+  return t<1.?lmix(ZENITH_BLUE,i,f):t<2.?lmix(i,SKY_BLUE,f):t<3.?lmix(SKY_BLUE,c,f):lmix(c,ZENITH_BLUE,f);
+}
+highp vec3 prismLoop(highp float x){
+  highp float t=fract(x)*7.,f=sf(t);
+  highp vec3 cr=vec3(.94,.4,.48),am=vec3(.95,.64,.32);
+  return t<1.?lmix(PRISM_COBALT,PRISM_IRIS,f):t<2.?lmix(PRISM_IRIS,cr,f):t<3.?lmix(cr,am,f):t<4.?lmix(am,cr,f):t<5.?lmix(cr,PRISM_IRIS,f):t<6.?lmix(PRISM_IRIS,SKY_BLUE,f):lmix(SKY_BLUE,PRISM_COBALT,f);
+}
+highp vec3 neonLoop(highp float x){
+  highp float t=fract(x)*4.,f=sf(t);
+  highp vec3 m=vec3(.863,.361,.878);
+  return t<1.?lmix(SKY_BLUE,PRISM_IRIS,f):t<2.?lmix(PRISM_IRIS,m,f):t<3.?lmix(m,PRISM_COBALT,f):lmix(PRISM_COBALT,SKY_BLUE,f);
+}
+vec3 daylightInkLoop(float x){
+  float t=fract(x)*5.,f=sf(t);
+  return t<1.?mix(DAY_COBALT,DAY_IRIS,f):t<2.?mix(DAY_IRIS,DAY_CORAL,f):t<3.?mix(DAY_CORAL,DAY_AMBER,f):t<4.?mix(DAY_AMBER,DAY_CERULEAN,f):mix(DAY_CERULEAN,DAY_COBALT,f);
+}
+highp vec3 evalBaseDark(highp float ph){
+  return uSpecModes.x>.5?lmix(uBaseA,uBaseB,.5+.5*sin(ph*6.2831853)):blueLoop(ph);
+}
+highp vec3 evalPrismDark(highp float ph){
+  if(uSpecModes.y>.5)return uSpecModes.y>1.5?neonLoop(ph):lmix(uPrismA,uPrismB,.5+.5*sin(ph*6.2831853+1.1));
+  return prismLoop(ph);
+}
+vec3 evalInkLight(float ph,float washPh){
+  float m=uSpecModes.z;
+  if(m<.5)return daylightInkLoop(ph);
+  float w=.5+.5*sin(ph*6.2831853),sw=.5+.5*sin(washPh);
+  if(m<1.5)return mix(uLightA,uLightB,w);
+  if(m<2.5)return mix(DAY_TERRACOTTA,mix(DAY_AMBER,DAY_SIENNA,sw),.45+.45*w);
+  if(m<3.5)return mix(uLightA,uLightB,sw);
+  return mix(uLightA,uLightB,.5*(w+sw));
+}
+vec3 sm(vec3 a,float p){return uPre1.y>.001?mix(a,mix(uSemA,uSemB,.5+.5*sin(p*6.2831853)),uPre1.y):a;}
+void main() {
+  highp vec2 uv = gl_FragCoord.xy / max(uRes, vec2(1.0));
+  float reach = max(uReach, 0.01);
+  float stretch = uPre1.w;
+  float surgeUp = max(uSurge, 0.0);
+  highp float y=uv.y/reach,yCut=y-.25*stretch;
+  if(yCut>1.6+.22*surgeUp){outColor=vec4(0.);return;}
+  highp float topFeather=1.-smoothstep(1.15+.14*surgeUp,1.58+.22*surgeUp,yCut),t=uTime;
+  highp float waveA=sin(uv.x*5.2-t*.68),waveB=sin(uv.x*8.6+t*.46+1.4),curtain=.5+.32*waveA+.18*waveB;
+  highp float xEdge=mix(.35,1.,smoothstep(0.,.3,uv.x)*(1.-smoothstep(.7,1.,uv.x))),jutWave=(waveA*.65+waveB*.35)*.24;
+  highp float hMin=max(y+stretch*(.36*(-.2975+jutWave)-.048125),0.);
+  highp float glowUpper=exp(-hMin*hMin*4.)*(.76+.42*curtain)*xEdge;
+  if(glowUpper * topFeather < 0.0008&&abs(uSurge)<.0001){outColor=vec4(0.);return;}
+  highp vec2 px=gl_FragCoord.xy/max(uDpr,.5),res=uRes/max(uDpr,.5),p=(px-res*.5)/max(res.y,1.);
+  highp vec2 q=p+.09*vec2(fbm3(p * 2.0+vec2(t*.16,0.)),fbm3(p * 2.0+vec2(3.1,-t*.13)))-.045;
+  highp float jut=(fbm3(vec2(px.x/220.+t*.18,t*.11))-.5)*.68+jutWave;
+  highp float h=max(y+stretch*(.36*jut+.11*(fbm3(vec2(px.x/90.-t*.21,t*.14+3.))-.5)),0.);
+  highp float glow=exp(-h*h*4.)*(.76+.42*curtain)*xEdge;
+  if (glow * topFeather < 0.0008 && abs(uSurge) < 0.0001) { outColor = vec4(0.0); return; }
+  highp float basePhase=px.x/max(res.x,1.)*.9+t*.15+.22*fbm3(q*1.5);
+  float semW=uPre1.y;
+  highp vec3 base=sm(evalBaseDark(basePhase),basePhase);
+  highp float n=fbm(q*3.+t*.16),field=(1.-exp(-1.8*glow*(.75+.45*n)))*INV_FIELD_NORM;
+  float effPrism = uPre1.z;
+  float pPhase = 0.0;
+  if (uDark <= 0.5 || effPrism > 0.0001 || abs(uSurge) > 0.0001) {
+    pPhase = uv.x * 1.18 - t * 0.18 + 0.28 * fbm3(q * 2.1 + vec2(0.0, t * 0.12)) + 0.14 * y;
+  }
+  vec3 dotPrismTint = vec3(0.0);
+  float dotPrismMix = 0.0, dotBoost = 0.0, surgeArc = 0.0, surgeDy = 0.0, chimeWave = 0.0, chimePhase = 0.0;
+  if (effPrism > 0.0001 || abs(uSurge) > 0.0001) {
+    vec3 pCol = sm(evalPrismDark(pPhase), pPhase);
+    if (effPrism > 0.0001) {
+      float wing=smoothstep(.04,.34,field)*(1.-.18*smoothstep(.76,.99,field)),caustics=.62+.38*smoothstep(-.24,.26,jut);
+      base = mix(base, pCol, clamp(effPrism * 1.45, 0.0, 1.0)) * (0.86 + 0.28 * wing * caustics);
+      dotPrismTint=pCol;dotPrismMix=clamp(effPrism*1.25*(.45+.55*caustics),0.,.78);
+    }
+    if (uSurge > 0.0001) {
+      float sp = clamp(uSurge, 0.0, 1.0), xRel = (uv.x - 0.5) * 2.0, xSpan = smoothstep(0.0, 0.22, uv.x) * (1.0 - smoothstep(0.78, 1.0, uv.x)), frontY = uPre0.y - 0.15 * xRel * xRel + 0.06 * jut, dy = y - frontY, arc = (dy >= 0.0 ? exp(-dy * dy * 24.0) : exp(-dy * dy * 5.2)) * uPre0.x * xSpan;
+      surgeArc = arc; surgeDy = dy - sp * 0.35;
+      vec3 surgeLead = sm(uSurgeLead, pPhase + 0.2), surgeTrail = sm(evalPrismDark(pPhase + surgeDy * 1.3), pPhase + surgeDy * 1.3), surgeCol = mix(surgeLead, surgeTrail, 0.62);
+      field = clamp(field + arc * 0.52, 0.0, 1.0);
+      base = mix(base, surgeCol, clamp(arc * 0.78, 0.0, 0.85));
+      dotBoost += arc * 0.58; dotPrismTint = mix(dotPrismTint, surgeCol, clamp(arc * 0.85, 0.0, 1.0)); dotPrismMix = max(dotPrismMix, clamp(arc * 0.82, 0.0, 0.85));
+    } else if (uSurge < -0.0001) {
+      float cp = clamp(-uSurge, 0.0, 1.0), rx = abs(uv.x - 0.5), dr = (rx - uPre0.y) / 0.135, hRip = exp(-dr * dr) + 0.32 * (1.0 - cp) * exp(-rx * rx * 18.0), dsy = y - uPre0.z, vSet = exp(-dsy * dsy * 13.5) * (1.0 - smoothstep(1.05, 1.35, y)), chime = hRip * vSet * uPre0.x;
+      chimeWave = chime; chimePhase = uv.x * 1.5 + rx * 2.0 - cp * 0.35;
+      vec3 chimeLead = sm(uChimeLead, chimePhase), chimeCol = mix(mix(chimeLead, evalPrismDark(chimePhase), 0.22), chimeLead, semW);
+      field = clamp(field + chime * 0.46, 0.0, 1.0);
+      base = mix(base, chimeCol, clamp(chime * 0.82, 0.0, 0.88));
+      dotBoost += chime * 0.42; dotPrismTint = mix(dotPrismTint, chimeCol, clamp(chime * 0.8, 0.0, 1.0)); dotPrismMix = max(dotPrismMix, clamp(chime * 0.75, 0.0, 0.82));
+    }
+  }
+  float hot = 0.75 * smoothstep(0.65, 1.0, field);
+  field *= topFeather;
+  dotBoost *= topFeather;
+  float band = smoothstep(0.3, 0.55, field) * (1.0 - smoothstep(0.7, 0.98, field));
+  float dotMsk = clamp(band * 0.8 * smoothstep(0.12, 0.32, -jut) + dotBoost, 0.0, 1.0);
+  float dA = dotMsk > 0.001 ? halftone(px, res, uv.y, t, 7.0, dotMsk) : 0.0;
+  float grain=hash(px+fract(t*7.)*91.)-.5;
+  vec3 c,dc;float a,da;
+  if(uDark>.5){
+    vec3 fill=base*(1.+.28*hot)*mix(.92,1.24,uIntensity);
+    c=fill+grain*.024;dc=min(fill*1.6,1.);
+    if(dotPrismMix>.0001)dc=mix(dc,min(dotPrismTint*1.22+.08,1.),dotPrismMix);
+    float breathMod=mix(.68,1.24,clamp(uIntensity,0.,1.));
+    a=clamp(field*.56*breathMod*uPresence,0.,1.);
+    da=clamp(dA*sqrt(a)*.78,0.,1.);
+  }else{
+    float washPh = uv.x * 3.1 + t * 0.48 + 1.3 * n;
+    vec3 prismInk = sm(evalInkLight(pPhase, washPh), pPhase);
+    vec3 washBase = sm(uSpecModes.w > 0.5 ? mix(DAY_COBALT, DAY_CERULEAN, 0.5 + 0.5 * sin(washPh)) : evalInkLight(basePhase, washPh), basePhase);
+    float causticsL = 0.48 + 0.52 * smoothstep(-0.24, 0.26, jut);
+    float dichroicW = clamp((0.48 + 0.46 * effPrism) * (0.58 + 0.42 * causticsL), 0.0, 0.94);
+    vec3 inkRgb = mix(washBase, prismInk, dichroicW);
+    if (surgeArc > 0.0001) {
+      vec3 surgeInk = sm(mix(washBase, evalInkLight(pPhase + surgeDy * 1.3, washPh), 0.68), pPhase + surgeDy * 1.3);
+      inkRgb = mix(inkRgb, surgeInk, clamp(surgeArc * 0.85, 0.0, 0.90));
+    } else if (chimeWave > 0.0001) {
+      vec3 chimeInk = sm(mix(washBase, evalInkLight(chimePhase, washPh), 0.45), chimePhase);
+      inkRgb = mix(inkRgb, chimeInk, clamp(chimeWave * 0.86, 0.0, 0.90));
+    }
+    vec3 hotAnchor = mix(uHotAnchor, washBase * 0.88, semW);
+    inkRgb = mix(inkRgb, hotAnchor, hot * 0.24);
+    c = clamp(inkRgb + grain * 0.022, 0.0, 1.0);
+    dc = clamp(mix(washBase * 0.86, prismInk * 0.92, clamp(0.26 + dotPrismMix * 0.68, 0.0, 0.90)), 0.0, 1.0);
+    float effPres = uPre0.w;
+    float washGain = mix(1.02, 1.62, clamp(uIntensity, 0.0, 1.0));
+    a = clamp(field * 0.66 * washGain * effPres, 0.0, 0.84);
+    da = clamp(dA * (0.52 + 0.44 * sqrt(a)) * effPres, 0.0, 0.88);
+  }
+  highp float outAlpha=clamp(a+da*(1.-a),0.,1.);
+  highp vec3 premulRgb=clamp(c,0.,1.)*a*(1.-da)+clamp(dc,0.,1.)*da;
+  if(outAlpha>.0006){
+    highp vec2 dp=gl_FragCoord.xy+fract(t*1.7)*vec2(37.,19.);
+    highp vec3 d3=vec3(ign(dp)-ign(dp.yx+vec2(11.3,27.1)),ign(dp+vec2(17.1,31.7))-ign(dp.yx+vec2(43.9,7.3)),ign(dp+vec2(53.3,13.9))-ign(dp.yx+vec2(29.7,61.1)));
+    highp float dF=smoothstep(.0006,.008,outAlpha);
+    outAlpha=clamp(outAlpha+d3.x*(.85/255.)*dF,0.,1.);
+    premulRgb=clamp(premulRgb+d3*(1.15/255.)*dF,vec3(0.),vec3(outAlpha));
+  }
+  outColor=clamp(vec4(premulRgb,outAlpha),0.,1.);
+}`
+
+  const H_BASE_D = [
+    [0, [0, 0, 0], [0, 0, 0]],
+    [1, [0.67485, 0.35195, 0.25195], [0.851, 0.467, 0.341]],
+    [0, [0, 0, 0], [0, 0, 0]],
+    [1, [0.44, 0.36, 0.82], [0.608, 0.447, 0.796]],
+    [1, [0.82, 0.545, 0.2], [0.949, 0.722, 0.294]],
+    [1, [0.62, 0.659, 0.725], [0.847, 0.878, 0.929]],
+    [0, [0, 0, 0], [0, 0, 0]],
+  ]
+  const H_PRISM_D = [
+    [0, [0, 0, 0], [0, 0, 0]],
+    [1, [0.851, 0.467, 0.341], [0.933, 0.682, 0.365]],
+    [1, [0.259, 0.522, 0.957], [0.361, 0.776, 0.988]],
+    [1, [0.608, 0.447, 0.796], [0.71, 0.56, 0.96]],
+    [1, [0.949, 0.722, 0.294], [0.933, 0.682, 0.365]],
+    [1, [0.62, 0.659, 0.725], [0.847, 0.878, 0.929]],
+    [2, [0, 0, 0], [0, 0, 0]],
+  ]
+  const H_LIGHT = [
+    [0, [0.145, 0.388, 0.922], [0.008, 0.518, 0.78]],
+    [2, [0.761, 0.349, 0.204], [0.635, 0.247, 0.141]],
+    [3, [0.145, 0.388, 0.922], [0.008, 0.518, 0.78]],
+    [1, [0.486, 0.227, 0.929], [0.31, 0.275, 0.898]],
+    [1, [0.851, 0.467, 0.024], [0.706, 0.325, 0.035]],
+    [4, [0.267, 0.318, 0.4], [0.416, 0.475, 0.569]],
+    [1, [0.851, 0.467, 0.024], [0.706, 0.325, 0.035]],
+  ]
+  const H_SEM_D = {
+    1: [[0.949, 0.722, 0.294], [0.95985, 0.76155, 0.3591]],
+    2: [[0.851, 0.345, 0.365], [0.7866, 0.301, 0.325]],
+    3: [[0.314, 0.745, 0.576], [0.33186, 0.75678, 0.73256]],
+  }
+  const H_SEM_L = {
+    1: [[0.851, 0.467, 0.024], [0.793, 0.4102, 0.0284]],
+    2: [[0.863, 0.149, 0.149], [0.77795, 0.13535, 0.13885]],
+    3: [[0.02, 0.588, 0.412], [0.01496, 0.5586, 0.56656]],
+  }
+  const HSL = { 0: [0.361, 0.776, 0.988], 1: [0.933, 0.682, 0.365], 5: [0.847, 0.878, 0.929] }
+  const HCL = { 0: [0.839, 0.933, 1], 1: HSL[1], 5: HSL[5] }
+  const HHA = { 0: [0.19956, 0.36224, 0.92312], 1: [0.635, 0.247, 0.141], 5: [0.267, 0.318, 0.4] }
+  const HG3 = 'baseA,baseB,prismA,prismB,lightA,lightB,surgeLead,chimeLead,hotAnchor,semA,semB'.split(',')
+  const uCap = (k) => 'u' + k[0].toUpperCase() + k.slice(1)
+
+  function computeHorizonUniforms(dark, presence, prism, surge, speed, spectrumCode, semanticCode) {
+    const sp = surge > 1e-4 ? M.min(1, M.max(0, surge)) : 0
+    const cp = surge < -1e-4 ? M.min(1, M.max(0, -surge)) : 0
+    const p1m = sp > 0 ? M.pow(1 - sp, 1.45) : cp > 0 ? M.pow(1 - cp, 1.35) : 1
+    const sc = M.max(0, M.min(6, M.round(Number(spectrumCode) || 0)))
+    const semId = M.floor((Number(semanticCode) || 0) + 0.001)
+    const bd = H_BASE_D[sc] || H_BASE_D[0]
+    const pd = H_PRISM_D[sc] || H_PRISM_D[0]
+    const ld = H_LIGHT[sc] || H_LIGHT[0]
+    const semPair = (dark ? H_SEM_D : H_SEM_L)[semId < 1.5 ? 1 : semId < 2.5 ? 2 : 3]
+    return {
+      pre0: [
+        sp > 0 ? M.sin(sp * M.PI) * (1 - 0.32 * sp) : cp > 0 ? M.sin(cp * M.PI) * (1 - 0.28 * cp) : 0,
+        sp > 0 ? 1.15 * (1 - p1m) : cp > 0 ? 0.04 + 0.43 * (1 - p1m) : 0,
+        cp > 0 ? 0.7 * p1m + 0.04 : 0,
+        M.pow(M.max(0, M.min(1, presence)), 0.68),
+      ],
+      pre1: [
+        semId,
+        semId > 0.5 ? M.max(0, M.min(1, 1 - (semanticCode - semId) / 0.98)) : 0,
+        sc === 5 ? prism * 0.28 : prism,
+        0.6 * (1 + 0.08 * (speed - 1)),
+      ],
+      modes: [bd[0], pd[0], ld[0], sc === 0 ? 1 : 0],
+      baseA: bd[1],
+      baseB: bd[2],
+      prismA: pd[1],
+      prismB: pd[2],
+      lightA: ld[1],
+      lightB: ld[2],
+      surgeLead: HSL[sc] || HSL[0],
+      chimeLead: HCL[sc] || HCL[0],
+      hotAnchor: HHA[sc] || HHA[0],
+      semA: semPair[0],
+      semB: semPair[1],
+    }
+  }
+
+  function linkGlProgram(gl, vsSrc, fsSrc, uniformNames) {
+    const compile = (type, src) => {
+      const sh = gl.createShader(type)
+      if (!sh) throw new Error('createShader failed')
+      gl.shaderSource(sh, src)
+      gl.compileShader(sh)
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+        const log = gl.getShaderInfoLog(sh) || 'compile error'
+        gl.deleteShader(sh)
+        throw new Error(log)
+      }
+      return sh
+    }
+    const vs = compile(gl.VERTEX_SHADER, vsSrc)
+    const fs = compile(gl.FRAGMENT_SHADER, fsSrc)
+    const prog = gl.createProgram()
+    if (!prog) {
+      gl.deleteShader(vs)
+      gl.deleteShader(fs)
+      throw new Error('createProgram failed')
+    }
+    gl.attachShader(prog, vs)
+    gl.attachShader(prog, fs)
+    gl.linkProgram(prog)
+    gl.deleteShader(vs)
+    gl.deleteShader(fs)
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+      const log = gl.getProgramInfoLog(prog) || 'link error'
+      gl.deleteProgram(prog)
+      throw new Error(log)
+    }
+    const u = {}
+    for (const name of uniformNames) {
+      u[name] = gl.getUniformLocation(prog, name)
+    }
+    return { prog, u }
+  }
+
+  function createGLRenderer(canvas) {
+    let gl = null
+    try {
+      gl = canvas?.getContext?.('webgl2', {
+        alpha: true,
+        premultipliedAlpha: true,
+        antialias: false,
+        preserveDrawingBuffer: false,
+        powerPreference: 'low-power',
+      }) || null
+    } catch {
+      gl = null
+    }
+    if (!gl || gl.isContextLost?.()) return null
+    let prog = null
+    let u = {}
+    const free = () => {
+      if (prog) {
+        try { gl.deleteProgram(prog) } catch { /* ignore */ }
+      }
+      prog = null
+    }
+    function build() {
+      free()
+      const names = 'uRes,uDpr,uTime,uDark,uReach,uIntensity,uPresence,uPrism,uSurge,uSpeed,uSpectrum,uSemantic,uPre0,uPre1,uSpecModes'
+        .split(',')
+        .concat(HG3.map(uCap))
+      const built = linkGlProgram(gl, GLOW_VERT_SHADER, HORIZON_FRAGMENT_SHADER, names)
+      prog = built.prog
+      u = built.u
+    }
+    try {
+      build()
+    } catch {
+      free()
+      return null
+    }
+    const u1 = (loc, v) => { if (loc) gl.uniform1f(loc, v) }
+    const u3 = (loc, v) => { if (loc && typeof gl.uniform3f === 'function') gl.uniform3f(loc, v[0], v[1], v[2]) }
+    const u4 = (loc, v) => { if (loc && typeof gl.uniform4f === 'function') gl.uniform4f(loc, v[0], v[1], v[2], v[3]) }
+    return {
+      mode: 'webgl2',
+      build,
+      isContextLost: () => Boolean(gl.isContextLost?.()),
+      clear() {
+        if (!prog || gl.isContextLost?.()) return
+        gl.viewport(0, 0, canvas.width || 1, canvas.height || 1)
+        gl.clearColor(0, 0, 0, 0)
+        gl.clear(gl.COLOR_BUFFER_BIT)
+      },
+      draw(w, h, dpr, timeSec, dark, intensity, presence, reach = DEFAULT_HORIZON_AURA.reach, prism = 0, surge = 0, speed = 1, spectrumCode = 0, semanticCode = 0) {
+        if (!prog || gl.isContextLost?.() || w <= 0 || h <= 0) return
+        const hu = computeHorizonUniforms(dark, presence, prism, surge, speed, spectrumCode, semanticCode)
+        gl.viewport(0, 0, w, h)
+        gl.useProgram(prog)
+        if (u.uRes) gl.uniform2f(u.uRes, w, h)
+        u1(u.uDpr, dpr)
+        u1(u.uTime, timeSec)
+        u1(u.uDark, dark ? 1 : 0)
+        u1(u.uReach, reach)
+        u1(u.uIntensity, intensity)
+        u1(u.uPresence, presence)
+        u1(u.uPrism, prism)
+        u1(u.uSurge, surge)
+        u1(u.uSpeed, speed)
+        u1(u.uSpectrum, spectrumCode)
+        u1(u.uSemantic, semanticCode)
+        u4(u.uPre0, hu.pre0)
+        u4(u.uPre1, hu.pre1)
+        u4(u.uSpecModes, hu.modes)
+        for (const k of HG3) u3(u[uCap(k)], hu[k])
+        gl.clearColor(0, 0, 0, 0)
+        gl.clear(gl.COLOR_BUFFER_BIT)
+        gl.drawArrays(gl.TRIANGLES, 0, 3)
+      },
+      dispose() {
+        free()
+        try { gl.getExtension?.('WEBGL_lose_context')?.loseContext?.() } catch { /* ignore */ }
+      },
+    }
+  }
+
+  function sampleHorizonTone2D(spectrumCode, semanticCode, dark, phase, out) {
+    const w = 0.5 + 0.5 * M.sin(phase * TAU)
+    const set = (r, g, b) => { out[0] = r; out[1] = g; out[2] = b; return out }
+    if (semanticCode === 1) return dark ? set(242 + 8 * w, 184 + 28 * w, 75 + 47 * w) : set(217 - 37 * w, 119 - 36 * w, 6 + 3 * w)
+    if (semanticCode === 2) return dark ? set(217 - 41 * w, 88 - 28 * w, 93 - 25 * w) : set(220 - 62 * w, 38 - 10 * w, 38 - 8 * w)
+    if (semanticCode >= 3) return dark ? set(80 + 12 * w, 190 + 8 * w, 147 + 105 * w) : set(5 - 3 * w, 150 - 18 * w, 105 + 94 * w)
+    if (spectrumCode === 6) return horizonPrismRgb(phase, out, 2)
+    if (spectrumCode === 5) return dark ? set(158 + 58 * w, 168 + 56 * w, 185 + 52 * w) : set(68 + 38 * w, 81 + 40 * w, 102 + 43 * w)
+    if (spectrumCode === 4) return dark ? set(209 + 33 * w, 139 + 45 * w, 51 + 24 * w) : set(217 - 37 * w, 119 - 36 * w, 6 + 3 * w)
+    if (spectrumCode === 3) return dark ? set(112 + 69 * w, 92 + 51 * w, 209 + 36 * w) : set(124 - 45 * w, 58 + 12 * w, 237 - 8 * w)
+    if (spectrumCode === 2) return dark ? set(49 + 43 * w, 134 + 64 * w, 255 - 3 * w) : set(37 - 35 * w, 99 + 33 * w, 235 - 36 * w)
+    if (spectrumCode === 1) return dark ? set(168 + 64 * w, 86 + 72 * w, 58 + 35 * w) : set(194 - 28 * w, 89 + 16 * w, 52 - 22 * w)
+    return horizonPrismRgb(phase, out, dark)
+  }
+
+  function create2DRenderer(canvas) {
+    let ctx = null
+    try {
+      ctx = canvas?.getContext?.('2d') || null
+    } catch {
+      ctx = null
+    }
+    if (!ctx || typeof ctx.createImageData !== 'function') return null
+    let image = null
+    let pixels = null
+    const prismRgb = [0, 0, 0]
+    const surgeRgb = [0, 0, 0]
+    const toneRgb = [0, 0, 0]
+    const ensureImage = (w, h) => {
+      if (!image || image.width !== w || image.height !== h) {
+        image = ctx.createImageData(w, h)
+        pixels = new Uint32Array(image.data.buffer)
+      }
+    }
+    return {
+      mode: '2d',
+      build() {},
+      isContextLost: () => false,
+      clear() {
+        if (typeof ctx.clearRect === 'function') ctx.clearRect(0, 0, canvas.width || 0, canvas.height || 0)
+      },
+      draw(w, h, dpr, timeSec, dark, intensity, presence, reach = DEFAULT_HORIZON_AURA.reach, prism = 0, surge = 0, speed = 1, spectrumCode = 0, semanticCode = 0) {
+        if (w <= 0 || h <= 0) return
+        ensureImage(w, h)
+        pixels.fill(0)
+        const { max, min, sin, exp, pow, round, abs, floor, sqrt, log } = M
+        const cl255 = (v) => round(min(255, max(0, v))) & 255
+        const semInt = floor((Number(semanticCode) || 0) + 0.001)
+        const sTone = (dk, ph, out) => sampleHorizonTone2D(spectrumCode, semInt, dk, ph, out)
+        const rEff = max(0.01, reach)
+        const stretchScale = 1 + 0.08 * (speed - 1)
+        const surgeUp = max(0, surge)
+        const effPrism = spectrumCode === 5 ? prism * 0.28 : prism
+        const hasPrism = effPrism > 0.0001
+        const hasSurge = abs(surge) > 0.0001
+        const customMode = spectrumCode > 0 || semInt > 0
+        const dprS = max(0.5, dpr)
+        const cssW = w / dprS
+        const cssH = h / dprS
+        const step = max(2, round(dpr * 2))
+        const effPresL = dark ? presence : pow(clamp01(presence), 0.68)
+        const washGainL = dark ? 1 : (1.02 + 0.6 * clamp01(intensity))
+        const darkBreathMod = dark ? (0.68 + 0.56 * clamp01(intensity)) : 1
+        const sp0 = surge > 0.0001 ? min(1, surge) : 0
+        const cp0 = surge < -0.0001 ? min(1, -surge) : 0
+        const sEnv = sp0 ? sin(sp0 * M.PI) * (1 - 0.32 * sp0) : 0
+        const fY0 = sp0 ? 1.15 * (1 - pow(1 - sp0, 1.45)) : 0
+        const cEnv = cp0 ? sin(cp0 * M.PI) * (1 - 0.28 * cp0) : 0
+        const p1c = cp0 ? pow(1 - cp0, 1.35) : 1
+        const rR0 = 0.04 + 0.43 * (1 - p1c)
+        const sY0 = 0.7 * p1c + 0.04
+
+        for (let py = 0; py < h; py += step) {
+          const uvY = 1 - py / h
+          const yNorm = uvY / rEff
+          if (yNorm > 1.48 + 0.25 * surgeUp) continue
+          const persp = 1 / (0.55 + uvY)
+          const gyBase = cssH * log(0.55 + uvY)
+          for (let px = 0; px < w; px += step) {
+            const uvX = px / w
+            const cssX = px / dprS
+            const waveA = sin(uvX * 5.2 - timeSec * 0.68)
+            const waveB = sin(uvX * 8.6 + timeSec * 0.46 + 1.4)
+            const curtain = 0.5 + 0.32 * waveA + 0.18 * waveB
+            const jut = (valueNoise(cssX / 220 + timeSec * 0.18, timeSec * 0.11) - 0.5) * 0.68 + (waveA * 0.65 + waveB * 0.35) * 0.24
+            const hJut = max(0, yNorm + 0.25 * stretchScale * jut)
+            const edgeFade = uvX < 0.3 ? 0.35 + 0.65 * smooth(uvX / 0.3) : uvX > 0.7 ? 0.35 + 0.65 * smooth((1 - uvX) / 0.3) : 1
+            const gVal = exp(-hJut * hJut * 4) * (0.76 + 0.42 * curtain) * edgeFade
+            let field = dark ? min(1, gVal * 1.12 * darkBreathMod * presence) : min(1, gVal * 1.12)
+            if (!hasSurge && (dark ? field < 0.008 : field * effPresL < 0.008)) continue
+            const mixSky = 0.5 + 0.5 * sin(uvX * 3.2 + timeSec * 0.48)
+            const pPhase = uvX * 1.18 - timeSec * 0.18 + 0.28 * valueNoise(uvX * 3.1 + 1.7, yNorm * 1.6 - timeSec * 0.12) + 0.14 * yNorm
+            let baseR; let baseG; let baseB
+            let dotR = 0; let dotG = 0; let dotB = 0
+            if (dark) {
+              if (customMode) {
+                sTone(true, uvX * 0.8 + timeSec * 0.12, toneRgb)
+                baseR = toneRgb[0]; baseG = toneRgb[1]; baseB = toneRgb[2]
+              } else {
+                baseR = 49 + 43 * mixSky; baseG = 134 + 64 * mixSky; baseB = 255 - 3 * mixSky
+              }
+            } else {
+              if (customMode) {
+                sTone(false, pPhase, prismRgb)
+                sTone(false, uvX * 0.5 + timeSec * 0.08, toneRgb)
+              } else {
+                horizonPrismRgb(pPhase, prismRgb, false)
+                toneRgb[0] = 37 - 35 * mixSky; toneRgb[1] = 99 + 33 * mixSky; toneRgb[2] = 235 - 36 * mixSky
+              }
+              const causticsL = 0.48 + 0.52 * smooth((jut + 0.24) / 0.5)
+              const ep2 = customMode ? effPrism : prism
+              const dW = min(0.94, (0.48 + 0.46 * ep2) * (0.58 + 0.42 * causticsL))
+              baseR = toneRgb[0] + (prismRgb[0] - toneRgb[0]) * dW
+              baseG = toneRgb[1] + (prismRgb[1] - toneRgb[1]) * dW
+              baseB = toneRgb[2] + (prismRgb[2] - toneRgb[2]) * dW
+              const dm = min(0.9, 0.26 + ep2 * 0.64)
+              dotR = (customMode ? toneRgb[0] * 0.86 : 32) * (1 - dm) + prismRgb[0] * 0.92 * dm
+              dotG = (customMode ? toneRgb[1] * 0.86 : 85) * (1 - dm) + prismRgb[1] * 0.92 * dm
+              dotB = (customMode ? toneRgb[2] * 0.86 : 202) * (1 - dm) + prismRgb[2] * 0.92 * dm
+            }
+            let dotBoost = 0
+            if (hasPrism || hasSurge) {
+              if (dark && hasPrism) {
+                sTone(true, pPhase + 0.18, prismRgb)
+                const wP = min(0.92, (0.35 + 0.65 * effPrism) * smooth((field - 0.04) / 0.32) * (1 - 0.18 * smooth((field - 0.72) / 0.27)) * (0.62 + 0.38 * smooth((jut + 0.24) / 0.5)))
+                baseR += (prismRgb[0] - baseR) * wP
+                baseG += (prismRgb[1] - baseG) * wP
+                baseB += (prismRgb[2] - baseB) * wP
+              }
+              if (sp0) {
+                const xRel = (uvX - 0.5) * 2
+                const xSpan = smooth(uvX / 0.22) * (1 - smooth((uvX - 0.78) / 0.22))
+                const dy = yNorm - (fY0 - 0.15 * xRel * xRel + 0.06 * jut)
+                const arc = (dy >= 0 ? exp(-dy * dy * 24) : exp(-dy * dy * 5.2)) * sEnv * xSpan
+                field = min(1, field + arc * 0.52 * (dark ? presence : 1))
+                sTone(dark, pPhase + dy * 1.3 - sp0 * 0.35, surgeRgb)
+                const wA = min(0.88, arc * 0.82)
+                baseR += ((customMode ? surgeRgb[0] : dark ? 92 : 37) * 0.34 + surgeRgb[0] * 0.66 - baseR) * wA
+                baseG += ((customMode ? surgeRgb[1] : dark ? 198 : 99) * 0.34 + surgeRgb[1] * 0.66 - baseG) * wA
+                baseB += ((customMode ? surgeRgb[2] : dark ? 252 : 235) * 0.34 + surgeRgb[2] * 0.66 - baseB) * wA
+                dotBoost += arc * 0.58 * (dark ? presence : 1)
+              } else if (cp0) {
+                const rx = abs(uvX - 0.5)
+                const dr = (rx - rR0) / 0.135
+                const dsy = yNorm - sY0
+                const chime = (exp(-dr * dr) + 0.32 * (1 - cp0) * expClamp(rx * rx * 18)) * exp(-dsy * dsy * 13.5) * (1 - smooth((yNorm - 1.05) / 0.3)) * cEnv
+                field = min(1, field + chime * 0.46 * (dark ? presence : 1))
+                sTone(dark, uvX * 1.5 + rx * 2 - cp0 * 0.35, surgeRgb)
+                const wC = min(0.88, chime * 0.84)
+                baseR += ((customMode ? surgeRgb[0] : dark ? 214 * 0.78 + surgeRgb[0] * 0.22 : 2 * 0.55 + surgeRgb[0] * 0.45) - baseR) * wC
+                baseG += ((customMode ? surgeRgb[1] : dark ? 238 * 0.78 + surgeRgb[1] * 0.22 : 132 * 0.55 + surgeRgb[1] * 0.45) - baseG) * wC
+                baseB += ((customMode ? surgeRgb[2] : dark ? 255 * 0.78 + surgeRgb[2] * 0.22 : 199 * 0.55 + surgeRgb[2] * 0.45) - baseB) * wC
+                dotBoost += chime * 0.42 * (dark ? presence : 1)
+              }
+            }
+            if (dark ? field < 0.008 : field * effPresL < 0.008) continue
+            const gx = (cssX - cssW * 0.5) * persp
+            const gy = gyBase + 10 * sin(gx * 0.007 + timeSec * 0.42) - timeSec * 1.4
+            const cX = gx / 7 - floor(gx / 7) - 0.5
+            const cY = gy / 7 - floor(gy / 7) - 0.5
+            const dist = sqrt(cX * cX + cY * cY)
+            const band = min(1, smooth((field - 0.25) / 0.25) * (1 - smooth((field - 0.72) / 0.26)) + dotBoost)
+            let fillA; let dotA; let R; let G; let B
+            if (dark) {
+              dotA = dist < 0.26 ? (1 - smooth((dist - 0.12) / 0.14)) * band * 0.65 : 0
+              fillA = field * 0.48
+              const dL = spectrumCode === 5 ? 36 : 56
+              R = cl255(baseR + dotA * (spectrumCode === 5 ? 36 : 72))
+              G = cl255(baseG + dotA * dL)
+              B = cl255(baseB + dotA * (spectrumCode === 5 ? 38 : 24))
+            } else {
+              fillA = min(0.84, field * 0.66 * washGainL * effPresL)
+              dotA = dist < 0.24 ? min(0.88, (1 - smooth((dist - 0.14) / 0.1)) * band * (0.52 + 0.44 * sqrt(fillA)) * effPresL) : 0
+              const hL = 0.24 * smooth((field - 0.65) / 0.35)
+              const compA = fillA + dotA * (1 - fillA)
+              if (compA <= 0.002) continue
+              const wF = (fillA * (1 - dotA)) / compA
+              const wD = dotA / compA
+              R = cl255((baseR * (1 - hL) + (customMode ? baseR * 0.85 : 46) * hL) * wF + dotR * wD)
+              G = cl255((baseG * (1 - hL) + (customMode ? baseG * 0.85 : 92) * hL) * wF + dotG * wD)
+              B = cl255((baseB * (1 - hL) + (customMode ? baseB * 0.85 : 235) * hL) * wF + dotB * wD)
+            }
+            const A = round(clamp01(fillA + dotA * (1 - fillA)) * 255) & 255
+            if (A === 0) continue
+            const packed = LITTLE_ENDIAN
+              ? ((A << 24) | (B << 16) | (G << 8) | R) >>> 0
+              : ((R << 24) | (G << 16) | (B << 8) | A) >>> 0
+            for (let sy = 0; sy < step && py + sy < h; sy += 1) {
+              for (let sx = 0, ro = (py + sy) * w + px; sx < step && px + sx < w; sx += 1) {
+                pixels[ro + sx] = packed
+              }
+            }
+          }
+        }
+        ctx.putImageData(image, 0, 0)
+      },
+      dispose() {},
+    }
+  }
+
+  // Upstream conv-aura.js state-reactive optics constants
+  const CONV_AURA_HEIGHT_RATIO = 0.34
+  const START_MS = 1150
+  const COMP_MS = 1400
+  const DEC_MS = 1600
+  const DA_V = [0.62, 0.76, 0.88, 0.68, 0.90, 0.24, 0.28]
+  const DA_B = [0.46, 0.60, 0.74, 0.50, 0.80, 0.20, 0.25]
+  const scaleConvReach = (r) => M.max(0.08, M.min(0.98, +(r / CONV_AURA_HEIGHT_RATIO).toFixed(4)))
+
+  function computeConvAuraOptics(phase, phaseAt, now, dark, wasRunning, da = 'balanced') {
+    const dt = dark ? (da === 'vivid' ? DA_V : da === 'balanced' ? DA_B : null) : null
+    const idleStr = dt ? dt[0] : dark ? 0.24 : 0.52
+    const runBase = dt ? dt[1] : dark ? 0.34 : 0.64
+    const peakStr = dt ? dt[2] : dark ? 0.48 : 0.78
+    const idlePrism = dt ? dt[3] : dark ? 0.22 : 0.28
+    const runPrism = dt ? dt[4] : 0.72
+    const idleReach = dt ? dt[5] : 0.17
+    const runReach = dt ? dt[6] : 0.23
+    const prog = (ms) => {
+      const v = (now - phaseAt) / ms
+      return v < 0 ? 0 : v > 1 ? 1 : v
+    }
+    const ep = (ms, pw) => 1 - M.pow(1 - prog(ms), pw)
+    const fx = (n) => Number(n.toFixed(4))
+    const mk = (strength, reach, prism, surge, speed, semantic, frameMs) => ({
+      strength,
+      reach: scaleConvReach(reach),
+      prism,
+      surge,
+      speed,
+      semantic,
+      frameMs,
+    })
+
+    if (phase === 'start') {
+      const p = prog(START_MS)
+      const s = M.sin(p * M.PI)
+      const endStr = wasRunning ? runBase : idleStr
+      const endFullReach = wasRunning ? runReach : idleReach
+      const rawReach = p <= 0.5 ? idleReach + (0.26 - idleReach) * s : endFullReach + (0.26 - endFullReach) * s
+      const endPrism = wasRunning ? runPrism : idlePrism
+      const settleEase = M.pow(p, 2.4)
+      const endSpeed = wasRunning ? 1.45 : 0.72
+      return mk(
+        p <= 0.5 ? idleStr + (peakStr - idleStr) * s : endStr + (peakStr - endStr) * s,
+        rawReach,
+        p <= 0.5 ? idlePrism + (0.74 - idlePrism) * s : endPrism + (0.74 - endPrism) * s,
+        fx(0.50 * (1 - 0.32 * settleEase)),
+        fx(1.95 - (1.95 - endSpeed) * settleEase),
+        'none',
+        26
+      )
+    }
+    if (phase === 'running') {
+      return mk(
+        runBase + (dark ? 0.035 : 0.045) * M.sin(now * 0.0021),
+        runReach,
+        runPrism,
+        0.025 * (1 + M.sin(now * 0.0016)),
+        1.45,
+        'none',
+        34
+      )
+    }
+    if (phase === 'awaiting-decision') {
+      const p = prog(DEC_MS)
+      const wave = p < 1 ? M.sin(p * M.PI * 2) * (1 - 0.35 * p) : 0
+      const baseHold = dark ? 0.28 : 0.44
+      return mk(
+        M.max(0.10, baseHold + (dark ? 0.045 : 0.065) * wave),
+        0.19 + 0.025 * M.max(0, wave),
+        0.34,
+        p < 1 ? fx(0.12 * wave) : 0,
+        p < 1 ? 0.85 : 0,
+        'awaiting-decision',
+        38
+      )
+    }
+    if (phase === 'complete') {
+      const ease = ep(COMP_MS, 2.1)
+      const startStr = dark ? 0.42 : 0.70
+      return mk(
+        startStr + (idleStr - startStr) * ease,
+        0.24 + (idleReach - 0.24) * ease,
+        0.78 + (idlePrism - 0.78) * ease,
+        -0.36 * (1 - ease * 0.85),
+        1.45 + (0.72 - 1.45) * ease,
+        'none',
+        30
+      )
+    }
+    return mk(idleStr, idleReach, idlePrism, 0, 0.72, 'none', 110)
+  }
+
+  function resolveConfigSpectrum(cfg, dark) {
+    if (!cfg || typeof cfg !== 'object') return 'default'
+    if (cfg.accentTone && cfg.accentTone !== 'follow') return cfg.accentTone
+    if (cfg.palette === 'warm') return 'warm'
+    if (!dark && cfg.lightPreset === 'alabaster') return 'warm'
+    if (dark && cfg.darkAuraStyle === 'neon') return 'neon'
+    return 'default'
+  }
+
+  function mountHorizonCanvas(canvas) {
+    if (!canvas) return null
+    const ren = createGLRenderer(canvas) || create2DRenderer(canvas)
+    if (!ren) return null
+    let cssW = 0
+    let cssH = 0
+    let dpr = 0.5
+    let flowSec = 2.4
+    let lastClk = null
+    let holdSem = 0
+    let semMix = 0
+
+    const onContextLost = (e) => {
+      try { e?.preventDefault?.() } catch { /* ignore */ }
+    }
+    const onContextRestored = () => {
+      try { ren.build() } catch { /* ignore */ }
+    }
+    if (typeof canvas.addEventListener === 'function') {
+      canvas.addEventListener('webglcontextlost', onContextLost)
+      canvas.addEventListener('webglcontextrestored', onContextRestored)
+    }
+
+    function resize(w, h, nextDpr) {
+      const nw = M.max(0, M.round(Number(w) || 0))
+      const nh = M.max(0, M.round(Number(h) || 0))
+      const nd = clampFinite(nextDpr, 0.5, 0.5, 1.25)
+      if (nw <= 0 || nh <= 0) return false
+      const pw = M.max(1, M.round(nw * nd))
+      const ph = M.max(1, M.round(nh * nd))
+      if (nw !== cssW || nh !== cssH || nd !== dpr || canvas.width !== pw || canvas.height !== ph) {
+        cssW = nw
+        cssH = nh
+        dpr = nd
+        canvas.width = pw
+        canvas.height = ph
+        return true
+      }
+      return false
+    }
+
+    function drawFrame(nowMs, params) {
+      if (canvas.width <= 0 || canvas.height <= 0) return false
+      const dark = params.dark !== false
+      const amb = clampFinite(params.ambientIntensity, 1, 0, 1)
+      const str = clampFinite(params.strength, 0.5, 0, 1) * amb
+      if (amb <= 0 || str <= 0) {
+        ren.clear()
+        return false
+      }
+      const still = Boolean(params.still)
+      const speed = clampFinite(params.speed, 1, 0, 3)
+      const reach = clampFinite(params.reach, DEFAULT_HORIZON_AURA.reach, 0.05, 1)
+      const prism = clampFinite(params.prism, 0.35, 0, 1)
+      const surge = clampFinite(params.surge, 0, -1, 1)
+      const specCode = resolveHorizonSpectrumCode(params.spectrum)
+      const semCode = resolveHorizonSemanticCode(params.semantic)
+
+      let dt = 0
+      if (still) {
+        if (flowSec === 0) flowSec = 2.4
+        lastClk = nowMs
+      } else {
+        if (lastClk === null || nowMs < lastClk) {
+          lastClk = nowMs
+        } else {
+          dt = M.min(0.25, M.max(0, (nowMs - lastClk) / 1000))
+          lastClk = nowMs
+          flowSec += dt * speed
+        }
+      }
+
+      if (semCode > 0) holdSem = semCode
+      if (still) {
+        semMix = semCode > 0 ? 1 : 0
+      } else {
+        const tgt = semCode > 0 ? 1 : 0
+        semMix += (tgt - semMix) * M.min(1, M.max(0.05, dt / 0.42))
+        if (M.abs(tgt - semMix) < 0.01) semMix = tgt
+      }
+      const effSem = holdSem > 0 && semMix > 0.005 ? holdSem + (1 - semMix) * 0.98 : 0
+      const breath = still ? 0.66 : 0.50 + 0.22 * M.sin(flowSec * 1.15) + 0.06 * M.sin(flowSec * 2.05 + 0.9)
+      const inten = breath * (0.55 + 0.45 * str)
+      const pres = str >= 0.999 ? 1 : M.pow(str, 0.78)
+      ren.draw(
+        canvas.width,
+        canvas.height,
+        dpr,
+        12 + flowSec,
+        dark,
+        inten,
+        pres,
+        reach,
+        prism,
+        surge,
+        speed,
+        specCode,
+        effSem
+      )
+      return true
+    }
+
+    return {
+      mode: ren.mode,
+      resize,
+      drawFrame,
+      clear: () => ren.clear(),
+      dispose() {
+        if (typeof canvas.removeEventListener === 'function') {
+          canvas.removeEventListener('webglcontextlost', onContextLost)
+          canvas.removeEventListener('webglcontextrestored', onContextRestored)
+        }
+        ren.dispose()
+      },
+    }
+  }
+
+  return {
+    HORIZON_FRAGMENT_SHADER,
+    START_MS,
+    COMP_MS,
+    DEC_MS,
+    computeHorizonUniforms,
+    computeConvAuraOptics,
+    resolveHorizonSpectrumCode,
+    resolveHorizonSemanticCode,
+    resolveConfigSpectrum,
+    mountHorizonCanvas,
+  }
+})()
+
+function computeHorizonAuraOptics(phase, phaseAt, now, dark, wasRunning, darkAura = 'balanced') {
+  return HORIZON_CORE.computeConvAuraOptics(phase, phaseAt, now, dark, wasRunning, darkAura)
+}
+
+function resolveHorizonSpectrum(cfg, dark = true) {
+  return HORIZON_CORE.resolveConfigSpectrum(cfg, dark)
+}
+
+function computeHorizonShaderUniforms(dark, presence, prism, surge, speed, spectrumCode, semanticCode) {
+  return HORIZON_CORE.computeHorizonUniforms(dark, presence, prism, surge, speed, spectrumCode, semanticCode)
+}
+
+function createHorizonAuraController(store, ctx) {
+  if (typeof document === 'undefined' || typeof window === 'undefined') {
+    return { dispose() {}, triggerPhase() {} }
+  }
+
+  const host = document.getElementById('dsh-prism-aura')
+  if (!host) return { dispose() {}, triggerPhase() {} }
+
+  let canvas = host.querySelector('canvas.op-horizon-canvas')
+  if (!canvas) {
+    canvas = document.createElement('canvas')
+    canvas.className = 'op-horizon-canvas'
+    canvas.setAttribute('aria-hidden', 'true')
+    host.appendChild(canvas)
+  }
+
+  const renderer = HORIZON_CORE.mountHorizonCanvas(canvas)
+  if (!renderer) {
+    if (canvas.parentNode === host) host.removeChild(canvas)
+    return { dispose() {}, triggerPhase() {} }
+  }
+
+  host.setAttribute('data-horizon-mode', renderer.mode)
+
+  let disposed = false
+  let rafId = 0
+  let pollTimer = null
+  let windowBlurred = false
+  let phase = 'idle'
+  let phaseAt = 0
+  let wasRunning = false
+  let lastDrawAt = -Infinity
+  let dirty = true
+
+  const nowMs = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now())
+
+  const isDarkTheme = () => {
+    try {
+      return Boolean(document.body && document.body.hasAttribute('data-ds-dark-theme'))
+    } catch {
+      return true
+    }
+  }
+
+  const prefersReducedMotion = () => {
+    try {
+      return Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+    } catch {
+      return false
+    }
+  }
+
+  const readAmbientScale = (cfg) => {
+    const raw = Number(cfg?.ambientIntensity)
+    if (!Number.isFinite(raw)) return 1
+    return raw <= 0 ? 0 : Math.min(1, raw / 100)
+  }
+
+  const isSuppressed = (cfg) => {
+    if (!cfg || !cfg.enabled) return true
+    if (readAmbientScale(cfg) <= 0) return true
+    if (cfg.wallpaperEnabled && document.documentElement?.getAttribute('data-dsh-prism-wallpaper') === 'on') {
+      return true
+    }
+    return false
+  }
+
+  const detectDshActivity = () => {
+    let running = false
+    let awaiting = false
+    try {
+      const sessSvc = ctx && typeof ctx.get === 'function' ? (ctx.get('sessions') || ctx.sessions) : ctx?.sessions
+      const srSvc = ctx && typeof ctx.get === 'function' ? ctx.get('sidebarRight') : null
+      const activeId = (typeof srSvc?.mounted?.getSnapshot === 'function' ? srSvc.mounted.getSnapshot() : null)
+        || document.querySelector('[data-op-pulse-anchor][data-op-session-id]')?.getAttribute('data-op-session-id')
+        || null
+      const snap = typeof sessSvc?.list?.getSnapshot === 'function' ? sessSvc.list.getSnapshot() : null
+      if (snap && snap.byId) {
+        if (activeId && snap.byId[activeId]) {
+          running = Boolean(snap.byId[activeId].running)
+        } else {
+          for (const row of Object.values(snap.byId)) {
+            if (row && row.running && row.origin !== 'subagent') {
+              running = true
+              break
+            }
+          }
+        }
+      }
+    } catch { /* ignore */ }
+
+    if (!running) {
+      try {
+        const stopBtn = document.querySelector(
+          'button[aria-label*="Stop" i], button[aria-label*="停止"], [data-testid="stop-button"], [data-testid="input-cancel-button"]'
+        )
+        if (stopBtn && stopBtn.offsetParent !== null) running = true
+      } catch { /* ignore */ }
+    }
+
+    try {
+      const decNode = document.querySelector('[data-approval-key], [data-question-key]')
+      if (decNode && decNode.offsetParent !== null) awaiting = true
+    } catch { /* ignore */ }
+
+    return { running, awaiting }
+  }
+
+  const syncCanvasSize = () => {
+    const w = Math.max(1, Math.round(window.innerWidth || 0))
+    const h = Math.max(1, Math.round((window.innerHeight || 0) * 0.34))
+    const rawDpr = Number(window.devicePixelRatio) || 1
+    const scaledDpr = Math.max(0.5, Math.min(1.0, +(rawDpr * 0.5).toFixed(3)))
+    if (renderer.resize(w, h, scaledDpr)) {
+      dirty = true
+    }
+  }
+
+  const stopLoop = () => {
+    if (rafId) {
+      cancelAnimationFrame(rafId)
+      rafId = 0
+    }
+  }
+
+  const shouldAnimate = (cfg) => {
+    if (disposed || document.hidden || windowBlurred) return false
+    if (isSuppressed(cfg)) return false
+    if (cfg.motionLevel === 'off' || prefersReducedMotion()) return false
+    return phase === 'running' || phase === 'start' || phase === 'complete' || phase === 'awaiting-decision'
+  }
+
+  const renderOnce = (still) => {
+    if (disposed) return
+    const cfg = store.get()
+    if (isSuppressed(cfg)) {
+      renderer.clear()
+      stopLoop()
+      return
+    }
+    syncCanvasSize()
+    const now = nowMs()
+    const dark = isDarkTheme()
+    const optics = HORIZON_CORE.computeConvAuraOptics(phase, phaseAt, now, dark, wasRunning, cfg.darkAura || 'balanced')
+    const spectrum = HORIZON_CORE.resolveConfigSpectrum(cfg, dark)
+    const ambScale = readAmbientScale(cfg)
+    const motionMul = cfg.motionLevel === 'ultra' ? 1.12 : cfg.motionLevel === 'subtle' ? 0.88 : 1
+    renderer.drawFrame(now, {
+      dark,
+      still,
+      strength: Math.min(1, optics.strength * motionMul),
+      reach: optics.reach,
+      prism: optics.prism,
+      surge: optics.surge,
+      speed: optics.speed,
+      semantic: optics.semantic,
+      spectrum,
+      ambientIntensity: ambScale,
+    })
+    lastDrawAt = now
+    dirty = false
+  }
+
+  const tick = () => {
+    rafId = 0
+    if (disposed) return
+    const cfg = store.get()
+    if (!shouldAnimate(cfg)) {
+      if (!isSuppressed(cfg) && !document.hidden) renderOnce(true)
+      return
+    }
+    const now = nowMs()
+    if (phase === 'start' && now - phaseAt >= HORIZON_CORE.START_MS) {
+      phase = wasRunning ? 'running' : 'idle'
+      phaseAt = now
+    } else if (phase === 'complete' && now - phaseAt >= HORIZON_CORE.COMP_MS) {
+      phase = 'idle'
+      phaseAt = now
+      renderOnce(true)
+      return
+    }
+    const dark = isDarkTheme()
+    const optics = HORIZON_CORE.computeConvAuraOptics(phase, phaseAt, now, dark, wasRunning, cfg.darkAura || 'balanced')
+    if (dirty || now - lastDrawAt >= optics.frameMs) {
+      renderOnce(false)
+    }
+    if (shouldAnimate(cfg)) {
+      rafId = requestAnimationFrame(tick)
+    }
+  }
+
+  const scheduleRender = (forceStatic = false) => {
+    if (disposed) return
+    const cfg = store.get()
+    if (isSuppressed(cfg)) {
+      stopLoop()
+      renderer.clear()
+      return
+    }
+    if (document.hidden || windowBlurred) {
+      stopLoop()
+      return
+    }
+    if (forceStatic || !shouldAnimate(cfg)) {
+      stopLoop()
+      renderOnce(true)
+      return
+    }
+    if (!rafId) {
+      rafId = requestAnimationFrame(tick)
+    }
+  }
+
+  const syncActivityPhase = () => {
+    if (disposed || document.hidden) return
+    const cfg = store.get()
+    if (isSuppressed(cfg)) return
+    const { running, awaiting } = detectDshActivity()
+    const now = nowMs()
+    if (awaiting) {
+      if (phase !== 'awaiting-decision') {
+        phase = 'awaiting-decision'
+        phaseAt = now
+        dirty = true
+        scheduleRender()
+      }
+      return
+    }
+    if (running) {
+      if (!wasRunning) {
+        wasRunning = true
+        phase = 'start'
+        phaseAt = now
+        dirty = true
+        scheduleRender()
+      } else if (phase !== 'running' && phase !== 'start') {
+        phase = 'running'
+        phaseAt = now
+        dirty = true
+        scheduleRender()
+      }
+      return
+    }
+    if (wasRunning) {
+      wasRunning = false
+      phase = 'complete'
+      phaseAt = now
+      dirty = true
+      scheduleRender()
+    } else if (phase === 'awaiting-decision') {
+      phase = 'idle'
+      phaseAt = now
+      dirty = true
+      scheduleRender(true)
+    }
+  }
+
+  let resizeTimer = null
+  const onResize = () => {
+    if (resizeTimer) clearTimeout(resizeTimer)
+    resizeTimer = setTimeout(() => {
+      resizeTimer = null
+      syncCanvasSize()
+      scheduleRender()
+    }, 90)
+  }
+
+  const onVisibility = () => {
+    if (document.hidden) {
+      stopLoop()
+    } else {
+      dirty = true
+      syncActivityPhase()
+      scheduleRender()
+    }
+  }
+
+  const onBlur = () => {
+    windowBlurred = true
+    stopLoop()
+  }
+
+  const onFocus = () => {
+    windowBlurred = false
+    dirty = true
+    syncActivityPhase()
+    scheduleRender()
+  }
+
+  window.addEventListener('resize', onResize, { passive: true })
+  window.addEventListener('blur', onBlur)
+  window.addEventListener('focus', onFocus)
+  document.addEventListener('visibilitychange', onVisibility)
+
+  // Observe body dark-theme attribute + html wallpaper attribute changes
+  let bodyObs = null
+  let htmlObs = null
+  if (typeof MutationObserver === 'function') {
+    bodyObs = new MutationObserver(() => {
+      dirty = true
+      scheduleRender()
+    })
+    if (document.body) {
+      bodyObs.observe(document.body, { attributes: true, attributeFilter: ['data-ds-dark-theme'] })
+    }
+    htmlObs = new MutationObserver(() => {
+      dirty = true
+      scheduleRender()
+    })
+    if (document.documentElement) {
+      htmlObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-dsh-prism-wallpaper'] })
+    }
+  }
+
+  const unsubStore = store.subscribe(() => {
+    dirty = true
+    scheduleRender()
+  })
+
+  // Subscribe to DSH sessions list if available for instant start/complete pulses
+  let unsubSessions = null
+  try {
+    const sessSvc = ctx && typeof ctx.get === 'function' ? (ctx.get('sessions') || ctx.sessions) : ctx?.sessions
+    if (typeof sessSvc?.list?.subscribe === 'function') {
+      unsubSessions = sessSvc.list.subscribe(() => syncActivityPhase())
+    }
+  } catch { /* ignore */ }
+
+  // Low-frequency fallback poll (700ms) only when visible
+  pollTimer = setInterval(() => {
+    if (!document.hidden && !windowBlurred) syncActivityPhase()
+  }, 700)
+
+  // Initial static frame
+  syncCanvasSize()
+  syncActivityPhase()
+  scheduleRender(true)
+
+  return {
+    mode: renderer.mode,
+    triggerPhase(nextPhase) {
+      if (disposed) return
+      phase = String(nextPhase || 'idle')
+      phaseAt = nowMs()
+      wasRunning = phase === 'running' || phase === 'start'
+      dirty = true
+      scheduleRender()
+    },
+    dispose() {
+      disposed = true
+      stopLoop()
+      if (resizeTimer) clearTimeout(resizeTimer)
+      if (pollTimer) clearInterval(pollTimer)
+      window.removeEventListener('resize', onResize)
+      window.removeEventListener('blur', onBlur)
+      window.removeEventListener('focus', onFocus)
+      document.removeEventListener('visibilitychange', onVisibility)
+      try { if (bodyObs) bodyObs.disconnect() } catch { /* ignore */ }
+      try { if (htmlObs) htmlObs.disconnect() } catch { /* ignore */ }
+      try { if (unsubStore) unsubStore() } catch { /* ignore */ }
+      try { if (unsubSessions) unsubSessions() } catch { /* ignore */ }
+      try { renderer.dispose() } catch { /* ignore */ }
+      try {
+        host.removeAttribute('data-horizon-mode')
+        if (canvas && canvas.parentNode) canvas.parentNode.removeChild(canvas)
+      } catch { /* ignore */ }
+    },
   }
 }
 
@@ -8281,6 +9681,793 @@ function attachModelPickerController(ctx, React, store) {
   return () => {}
 }
 
+    // === src/client/features/overview-card.js ===
+/**
+ * Top-Right On-Demand Volumetric Overview Card (`#dsh-prism-overview-card`) for DSH.
+ *
+ * Inspired by Antigravity Obsidian Prism's floating Overview panel (`style.css` L308-316):
+ *   - On-demand by default (`overviewCardMode: 'auto'`): hidden in plain/blank chats,
+ *     automatically appears when the active session has subagents, background tasks,
+ *     or plans/artifacts; configurable to `always` or `off` in Prism Studio.
+ *   - Automatically yields (hides) whenever DSH's native right sidebar is expanded
+ *     or on narrow viewports (< 960px).
+ *   - Volumetric top canopy light + cyan-violet breathing halo when running +
+ *     1.5px glowing pulse bar on active subagents/tasks + pointer-proximity edge rim.
+ *   - Wired strictly to real DSH services (`sessions`, `jobs`, `sidebarRight`,
+ *     `betterSidebar`, `uiWorkspace`) and live DOM cards with zero synthetic items.
+ *   - Pure DOM creation (zero raw HTML injection) and lossless teardown on dispose.
+ */
+
+const OV_CARD_ID = 'dsh-prism-overview-card'
+const OV_SVG_NS = 'http://www.w3.org/2000/svg'
+
+function ovIsSideThread(summary) {
+  if (!summary || typeof summary !== 'object') return false
+  const title = String(summary.displayTitle || summary.title || '').trim()
+  return title.startsWith('Side: ')
+}
+
+function collectSessionSubagents(byId, activeSessionId) {
+  if (!byId || typeof byId !== 'object' || !activeSessionId) {
+    return { items: [], runningCount: 0, treeIds: new Set(activeSessionId ? [activeSessionId] : []) }
+  }
+  const treeIds = new Set([activeSessionId])
+  // Iteratively expand uninterrupted subagent lineage under activeSessionId
+  let grew = true
+  let guard = 0
+  while (grew && guard < 16) {
+    grew = false
+    guard += 1
+    for (const [id, row] of Object.entries(byId)) {
+      if (!row || treeIds.has(id)) continue
+      if (row.origin === 'subagent' && row.parentId && treeIds.has(row.parentId) && !ovIsSideThread(row)) {
+        treeIds.add(id)
+        grew = true
+      }
+    }
+  }
+
+  const items = []
+  let runningCount = 0
+  for (const id of treeIds) {
+    if (id === activeSessionId) continue
+    const row = byId[id]
+    if (!row) continue
+    const running = Boolean(row.running)
+    if (running) runningCount += 1
+    items.push({
+      id,
+      title: String(row.displayTitle || row.title || id).trim(),
+      running,
+      updatedAt: Number(row.updatedAt) || 0,
+    })
+  }
+  items.sort((a, b) => {
+    if (a.running !== b.running) return a.running ? -1 : 1
+    return b.updatedAt - a.updatedAt
+  })
+  return { items, runningCount, treeIds }
+}
+
+function collectSessionJobs(jobsSnapshot, treeIds, byId = {}) {
+  const rowsMap = jobsSnapshot && typeof jobsSnapshot === 'object' && jobsSnapshot.rows && typeof jobsSnapshot.rows === 'object'
+    ? jobsSnapshot.rows
+    : null
+  if (!rowsMap || !treeIds || treeIds.size === 0) {
+    return { items: [], runningCount: 0 }
+  }
+  const seen = new Set()
+  const items = []
+  let runningCount = 0
+  for (const [watchedId, list] of Object.entries(rowsMap)) {
+    if (!Array.isArray(list)) continue
+    for (const job of list) {
+      if (!job || !job.id || seen.has(job.id)) continue
+      if (job.owner !== undefined && !treeIds.has(job.owner)) continue
+      if (job.owner === undefined && !treeIds.has(watchedId)) continue
+      seen.add(job.id)
+      const status = String(job.status || 'running')
+      const running = status === 'running' || status === 'stopping'
+      if (running) runningCount += 1
+      const label = String(job.command || job.title || job.description || job.id).trim()
+      const ownerLabel = String(byId[job.owner ?? watchedId]?.displayTitle || '').trim()
+      items.push({
+        id: job.id,
+        label,
+        ownerLabel,
+        status,
+        running,
+      })
+    }
+  }
+  items.sort((a, b) => (a.running === b.running ? 0 : a.running ? -1 : 1))
+  return { items, runningCount }
+}
+
+function shouldShowOverviewCard({
+  enabled,
+  mode,
+  rightSidebarOpen,
+  viewportWidth,
+  inConversation,
+  subagentCount,
+  taskCount,
+  artifactCount,
+}) {
+  if (!enabled || mode === 'off') return false
+  if (rightSidebarOpen) return false
+  if (typeof viewportWidth === 'number' && viewportWidth > 0 && viewportWidth < 960) return false
+  if (!inConversation) return false
+  if (mode === 'always') return true
+  return (Number(subagentCount) || 0) > 0 || (Number(taskCount) || 0) > 0 || (Number(artifactCount) || 0) > 0
+}
+
+function ovCreateSvgIcon(paths, className = 'op-ov-ico') {
+  const mk = (tag) => (typeof document.createElementNS === 'function'
+    ? document.createElementNS(OV_SVG_NS, tag)
+    : document.createElement(tag))
+  const svg = mk('svg')
+  svg.setAttribute('viewBox', '0 0 16 16')
+  svg.setAttribute('fill', 'none')
+  svg.setAttribute('stroke', 'currentColor')
+  svg.setAttribute('stroke-width', '1.4')
+  svg.setAttribute('stroke-linecap', 'round')
+  svg.setAttribute('stroke-linejoin', 'round')
+  svg.setAttribute('aria-hidden', 'true')
+  svg.setAttribute('class', className)
+  for (const d of paths) {
+    const p = mk('path')
+    p.setAttribute('d', d)
+    svg.appendChild(p)
+  }
+  return svg
+}
+
+const OV_ICONS = Object.freeze({
+  review: ['M9.5 2H4a1.2 1.2 0 0 0-1.2 1.2v9.6A1.2 1.2 0 0 0 4 14h8a1.2 1.2 0 0 0 1.2-1.2V5.7L9.5 2z', 'M9.5 2v3.7h3.7', 'M5.5 9.4l1.6 1.6 3.4-3.4'],
+  files: ['M4 2.2h5.2L12.8 5.8V13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V3.2a1 1 0 0 1 1-1z', 'M9.2 2.2v3.6h3.6', 'M5.5 8.5h5', 'M5.5 11h3.4'],
+  terminal: ['M2.2 3.2h11.6a1 1 0 0 1 1 1v7.6a1 1 0 0 1-1 1H2.2a1 1 0 0 1-1-1V4.2a1 1 0 0 1 1-1z', 'M4.8 6.4L7 8.4l-2.2 2', 'M8.5 10.4h2.8'],
+  plugins: ['M6.3 2.5a1.5 1.5 0 0 1 3 0v1.1h2.4a1 1 0 0 1 1 1v2.4h1.1a1.5 1.5 0 0 1 0 3h-1.1v2.4a1 1 0 0 1-1 1H4.3a1 1 0 0 1-1-1V4.6a1 1 0 0 1 1-1h2V2.5z'],
+  artifact: ['M4 2.2h5.2L12.8 5.8V13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V3.2a1 1 0 0 1 1-1z', 'M9.2 2.2v3.6h3.6', 'M5.6 9.2h4.8'],
+  chevronDown: ['M4.2 6.2L8 10l3.8-3.8'],
+  chevronRight: ['M6.2 4.2L10 8l-3.8 3.8'],
+})
+
+function ovIsElementVisible(el) {
+  if (!el || !el.isConnected) return false
+  try {
+    const rect = typeof el.getBoundingClientRect === 'function' ? el.getBoundingClientRect() : null
+    if (rect && (rect.width <= 0 || rect.height <= 0)) return false
+    if (typeof getComputedStyle === 'function') {
+      const st = getComputedStyle(el)
+      if (st.display === 'none' || st.visibility === 'hidden' || st.opacity === '0') return false
+    }
+    return true
+  } catch {
+    return false
+  }
+}
+
+function createOverviewCardController(store, ctx, deps = {}) {
+  if (typeof document === 'undefined' || !document.body) {
+    return { dispose() {}, refresh() {} }
+  }
+
+  let disposed = false
+  let collapsed = false
+  let subExpanded = false
+  let taskExpanded = false
+  let artExpanded = true
+  let watchedSessionId = null
+  let releaseJobWatch = null
+  let pollTimer = null
+  let lastRenderSig = ''
+
+  const card = document.createElement('aside')
+  card.id = OV_CARD_ID
+  card.setAttribute('aria-label', 'Session Overview')
+  card.setAttribute('data-visible', '0')
+  card.setAttribute('data-collapsed', '0')
+  card.setAttribute('data-running', '0')
+
+  const rim = document.createElement('div')
+  rim.className = 'op-ov-rim'
+  rim.setAttribute('aria-hidden', 'true')
+  card.appendChild(rim)
+
+  const inner = document.createElement('div')
+  inner.className = 'op-ov-inner'
+  card.appendChild(inner)
+
+  // Header
+  const headBtn = document.createElement('button')
+  headBtn.type = 'button'
+  headBtn.className = 'op-ov-head'
+  const titleWrap = document.createElement('span')
+  titleWrap.className = 'op-ov-title-wrap'
+  const liveDot = document.createElement('span')
+  liveDot.className = 'op-ov-live-dot'
+  const titleSpan = document.createElement('span')
+  titleSpan.className = 'op-ov-title'
+  titleWrap.appendChild(liveDot)
+  titleWrap.appendChild(titleSpan)
+
+  const headRight = document.createElement('span')
+  headRight.className = 'op-ov-head-right'
+  const pillCount = document.createElement('span')
+  pillCount.className = 'op-ov-pill-count'
+  const headChev = ovCreateSvgIcon(OV_ICONS.chevronDown, 'op-ov-chevron')
+  headRight.appendChild(pillCount)
+  headRight.appendChild(headChev)
+  headBtn.appendChild(titleWrap)
+  headBtn.appendChild(headRight)
+  inner.appendChild(headBtn)
+
+  const body = document.createElement('div')
+  body.className = 'op-ov-body'
+  inner.appendChild(body)
+
+  // Quick actions group
+  const actionsGroup = document.createElement('div')
+  actionsGroup.className = 'op-ov-group'
+  body.appendChild(actionsGroup)
+
+  const mkActionRow = (iconKey, onClick) => {
+    const btn = document.createElement('button')
+    btn.type = 'button'
+    btn.className = 'op-ov-row'
+    const ico = ovCreateSvgIcon(OV_ICONS[iconKey])
+    const lbl = document.createElement('span')
+    lbl.className = 'op-ov-row-label'
+    btn.appendChild(ico)
+    btn.appendChild(lbl)
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation()
+      onClick()
+    })
+    return { btn, lbl }
+  }
+
+  const getService = (name) => {
+    try {
+      if (ctx && typeof ctx.get === 'function') return ctx.get(name)
+      return ctx?.[name]
+    } catch {
+      return undefined
+    }
+  }
+
+  const openSidebarTab = (type, fallbackLabel) => {
+    try {
+      const bs = getService('betterSidebar')
+      if (bs && typeof bs.openTab === 'function') {
+        bs.openTab({ type, title: fallbackLabel })
+        return true
+      }
+    } catch { /* ignore */ }
+    try {
+      const sr = getService('sidebarRight')
+      if (sr && typeof sr.openTab === 'function') {
+        sr.openTab(type)
+        return true
+      }
+    } catch { /* ignore */ }
+    try {
+      const expandBtn = document.querySelector('[data-sidebar-right-expand]')
+      if (expandBtn && typeof expandBtn.click === 'function') {
+        expandBtn.click()
+        return true
+      }
+    } catch { /* ignore */ }
+    return false
+  }
+
+  const openPluginsView = () => {
+    try {
+      const navCandidates = document.querySelectorAll('nav button, nav a, aside button, aside a, [role="navigation"] button, [role="navigation"] a')
+      for (const node of navCandidates) {
+        if (!ovIsElementVisible(node)) continue
+        const txt = String(node.textContent || '').trim()
+        if (txt === '插件' || txt === 'Plugins') {
+          node.click()
+          return true
+        }
+      }
+    } catch { /* ignore */ }
+    try {
+      if (deps.studio && typeof deps.studio.open === 'function') {
+        deps.studio.open()
+        return true
+      }
+    } catch { /* ignore */ }
+    return false
+  }
+
+  const rowReview = mkActionRow('review', () => openSidebarTab('git', 'Git'))
+  const rowFiles = mkActionRow('files', () => openSidebarTab('editor', 'Files'))
+  const rowTerminal = mkActionRow('terminal', () => openSidebarTab('terminal', 'Terminal'))
+  const rowPlugins = mkActionRow('plugins', openPluginsView)
+  actionsGroup.appendChild(rowReview.btn)
+  actionsGroup.appendChild(rowFiles.btn)
+  actionsGroup.appendChild(rowTerminal.btn)
+  actionsGroup.appendChild(rowPlugins.btn)
+
+  const mkDivider = () => {
+    const d = document.createElement('div')
+    d.className = 'op-ov-divider'
+    d.setAttribute('aria-hidden', 'true')
+    return d
+  }
+
+  const mkAccordion = (initialExpanded, onToggle) => {
+    const wrap = document.createElement('div')
+    wrap.className = 'op-ov-group'
+    const btn = document.createElement('button')
+    btn.type = 'button'
+    btn.className = 'op-ov-sec-head'
+    btn.setAttribute('aria-expanded', initialExpanded ? 'true' : 'false')
+    const lbl = document.createElement('span')
+    const count = document.createElement('span')
+    count.className = 'op-ov-sec-count'
+    count.textContent = '0'
+    const chev = ovCreateSvgIcon(OV_ICONS.chevronRight, 'op-ov-sec-chev')
+    btn.appendChild(lbl)
+    btn.appendChild(count)
+    btn.appendChild(chev)
+
+    const list = document.createElement('div')
+    list.className = 'op-ov-sec-list'
+    if (!initialExpanded) list.hidden = true
+
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation()
+      onToggle()
+    })
+    wrap.appendChild(btn)
+    wrap.appendChild(list)
+    return { wrap, btn, lbl, count, list }
+  }
+
+  body.appendChild(mkDivider())
+  const secSubagents = mkAccordion(subExpanded, () => {
+    subExpanded = !subExpanded
+    secSubagents.btn.setAttribute('aria-expanded', subExpanded ? 'true' : 'false')
+    secSubagents.list.hidden = !subExpanded
+  })
+  body.appendChild(secSubagents.wrap)
+
+  body.appendChild(mkDivider())
+  const secTasks = mkAccordion(taskExpanded, () => {
+    taskExpanded = !taskExpanded
+    secTasks.btn.setAttribute('aria-expanded', taskExpanded ? 'true' : 'false')
+    secTasks.list.hidden = !taskExpanded
+  })
+  body.appendChild(secTasks.wrap)
+
+  body.appendChild(mkDivider())
+  const secArtifacts = mkAccordion(artExpanded, () => {
+    artExpanded = !artExpanded
+    secArtifacts.btn.setAttribute('aria-expanded', artExpanded ? 'true' : 'false')
+    secArtifacts.list.hidden = !artExpanded
+  })
+  body.appendChild(secArtifacts.wrap)
+
+  headBtn.addEventListener('click', (e) => {
+    e.stopPropagation()
+    collapsed = !collapsed
+    card.setAttribute('data-collapsed', collapsed ? '1' : '0')
+    headBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true')
+  })
+
+  // Pointer-proximity optical rim inside card (zero animation loop)
+  const onPointerMove = (e) => {
+    try {
+      const rect = card.getBoundingClientRect()
+      card.style.setProperty('--op-ov-px', `${(e.clientX - rect.left).toFixed(1)}px`)
+      card.style.setProperty('--op-ov-py', `${(e.clientY - rect.top).toFixed(1)}px`)
+      card.style.setProperty('--op-ov-hover', '1')
+    } catch { /* ignore */ }
+  }
+  const onPointerLeave = () => {
+    try {
+      card.style.setProperty('--op-ov-hover', '0')
+    } catch { /* ignore */ }
+  }
+  card.addEventListener('pointermove', onPointerMove, { passive: true })
+  card.addEventListener('pointerleave', onPointerLeave, { passive: true })
+
+  document.body.appendChild(card)
+
+  const readRightSidebarOpen = () => {
+    try {
+      for (const el of document.querySelectorAll('[data-sidebar-right-expand]')) {
+        if (ovIsElementVisible(el)) return false
+      }
+      for (const el of document.querySelectorAll('[data-sidebar-right-toggle]')) {
+        if (ovIsElementVisible(el)) return true
+      }
+      const sr = getService('sidebarRight')
+      if (typeof sr?.isExpanded === 'function') return Boolean(sr.isExpanded())
+    } catch { /* ignore */ }
+    return false
+  }
+
+  const readActiveSessionId = () => {
+    try {
+      const sr = getService('sidebarRight')
+      const mountedId = typeof sr?.mounted?.getSnapshot === 'function' ? sr.mounted.getSnapshot() : null
+      if (mountedId) return mountedId
+    } catch { /* ignore */ }
+    try {
+      const anchor = document.querySelector('[data-op-pulse-anchor][data-op-session-id]')
+      const anchoredId = anchor?.getAttribute('data-op-session-id')
+      if (anchoredId) return anchoredId
+    } catch { /* ignore */ }
+    try {
+      const match = /\/sessions?\/([^/?#]+)/i.exec(String(window.location?.pathname || '') + String(window.location?.hash || ''))
+      if (match && match[1]) return decodeURIComponent(match[1])
+    } catch { /* ignore */ }
+    return null
+  }
+
+  const detectInConversation = (activeSessionId) => {
+    if (activeSessionId) return true
+    try {
+      const composer = document.querySelector('[data-composer-card], [contenteditable="true"], textarea')
+      return Boolean(composer && ovIsElementVisible(composer))
+    } catch {
+      return false
+    }
+  }
+
+  const scanDomSubagentBadge = () => {
+    try {
+      const candidates = document.querySelectorAll('header button, header span, [class*="header"] button, [class*="topBar"] button')
+      for (const el of candidates) {
+        if (!ovIsElementVisible(el)) continue
+        const txt = String(el.textContent || '').trim()
+        if (!txt || txt.length > 40) continue
+        const m = /(\d+)\s*(?:个子智能体|subagents?)/i.exec(txt)
+        if (m) return Number(m[1]) || 0
+      }
+    } catch { /* ignore */ }
+    return 0
+  }
+
+  const scanArtifacts = (activeSessionId) => {
+    const results = []
+    const seenKeys = new Set()
+
+    // 1. Live DSH plan / artifact DOM cards in current conversation
+    try {
+      const nodes = document.querySelectorAll('[data-plan-card], [data-plan-artifacts] button, [data-testid*="artifact-card"], [class*="planCard"]')
+      for (const node of nodes) {
+        if (!ovIsElementVisible(node)) continue
+        const heading = node.querySelector('h1, h2, h3, h4, strong, [class*="title"]')
+        const rawLabel = String(heading?.textContent || node.getAttribute('aria-label') || node.textContent || '').trim()
+        const label = rawLabel.split('\n')[0].trim().slice(0, 48)
+        if (!label) continue
+        const key = `dom:${label}`
+        if (seenKeys.has(key)) continue
+        seenKeys.add(key)
+        results.push({ key, label, kind: 'dom', node })
+      }
+    } catch { /* ignore */ }
+
+    // 2. Open right-sidebar tabs bound to the active session (files/diffs/previews)
+    try {
+      const sr = getService('sidebarRight')
+      const openTabs = typeof sr?.openTabs?.getSnapshot === 'function' ? sr.openTabs.getSnapshot() : null
+      if (Array.isArray(openTabs)) {
+        for (const tab of openTabs) {
+          if (!tab || (activeSessionId && tab.sessionId && tab.sessionId !== activeSessionId)) continue
+          if (tab.kind === 'subagent' || tab.kind === 'terminal') continue
+          const label = String(tab.title || tab.contentId || tab.kind || '').trim().slice(0, 48)
+          if (!label) continue
+          const key = `tab:${tab.tabId || label}`
+          if (seenKeys.has(key)) continue
+          seenKeys.add(key)
+          results.push({ key, label, kind: 'tab', tabId: tab.tabId })
+        }
+      }
+    } catch { /* ignore */ }
+
+    return results
+  }
+
+  const syncJobWatcher = (activeSessionId, visible) => {
+    const targetId = visible && activeSessionId ? activeSessionId : null
+    if (targetId === watchedSessionId) return
+    if (typeof releaseJobWatch === 'function') {
+      try { releaseJobWatch() } catch { /* ignore */ }
+      releaseJobWatch = null
+    }
+    watchedSessionId = targetId
+    if (!targetId) return
+    try {
+      const jobsSvc = getService('jobs')
+      if (jobsSvc && typeof jobsSvc.watchRows === 'function') {
+        releaseJobWatch = jobsSvc.watchRows(targetId)
+      }
+    } catch { /* ignore */ }
+  }
+
+  const syncTopOffset = () => {
+    try {
+      const expandBtn = document.querySelector('[data-sidebar-right-expand]')
+      if (expandBtn && ovIsElementVisible(expandBtn)) {
+        const rect = expandBtn.getBoundingClientRect()
+        const topPx = Math.max(50, Math.min(92, Math.round(rect.bottom + 10)))
+        card.style.top = `${topPx}px`
+        return
+      }
+    } catch { /* ignore */ }
+    card.style.top = '56px'
+  }
+
+  const clearChildren = (node) => {
+    while (node.firstChild) node.removeChild(node.firstChild)
+  }
+
+  const render = () => {
+    if (disposed) return
+    const cfg = store.get()
+    const { t } = createTranslator(cfg.language)
+
+    const rightOpen = readRightSidebarOpen()
+    const activeSessionId = readActiveSessionId()
+    const inConversation = detectInConversation(activeSessionId)
+
+    const sessSvc = getService('sessions')
+    const sessSnap = typeof sessSvc?.list?.getSnapshot === 'function' ? sessSvc.list.getSnapshot() : null
+    const byId = sessSnap?.byId || {}
+    const activeRow = activeSessionId ? byId[activeSessionId] : null
+
+    const subData = collectSessionSubagents(byId, activeSessionId)
+    const domSubCount = subData.items.length === 0 ? scanDomSubagentBadge() : 0
+    const subagentCount = Math.max(subData.items.length, domSubCount)
+
+    const jobsSvc = getService('jobs')
+    const jobsSnap = typeof jobsSvc?.state?.getSnapshot === 'function' ? jobsSvc.state.getSnapshot() : null
+    const jobData = collectSessionJobs(jobsSnap, subData.treeIds, byId)
+    const taskCount = jobData.items.length
+
+    const artifacts = scanArtifacts(activeSessionId)
+    const artifactCount = artifacts.length
+
+    const visible = shouldShowOverviewCard({
+      enabled: cfg.enabled,
+      mode: cfg.overviewCardMode || 'auto',
+      rightSidebarOpen: rightOpen,
+      viewportWidth: typeof window !== 'undefined' ? window.innerWidth : 1280,
+      inConversation,
+      subagentCount,
+      taskCount,
+      artifactCount,
+    })
+
+    syncJobWatcher(activeSessionId, visible)
+    card.setAttribute('data-visible', visible ? '1' : '0')
+    if (!visible) return
+
+    syncTopOffset()
+
+    const isRunning = Boolean(activeRow?.running) || subData.runningCount > 0 || jobData.runningCount > 0
+    card.setAttribute('data-running', isRunning ? '1' : '0')
+
+    const totalCount = subagentCount + taskCount + artifactCount
+    const sig = [
+      cfg.language,
+      isRunning ? 1 : 0,
+      subagentCount,
+      subData.runningCount,
+      taskCount,
+      jobData.runningCount,
+      artifactCount,
+      subData.items.slice(0, 6).map((x) => `${x.id}:${x.running ? 1 : 0}:${x.title}`).join('|'),
+      jobData.items.slice(0, 6).map((x) => `${x.id}:${x.status}:${x.label}`).join('|'),
+      artifacts.slice(0, 6).map((x) => x.key).join('|'),
+    ].join('::')
+
+    if (sig === lastRenderSig) return
+    lastRenderSig = sig
+
+    // Labels
+    titleSpan.textContent = t('ovTitle')
+    pillCount.textContent = String(totalCount)
+    pillCount.setAttribute('data-nonzero', totalCount > 0 ? '1' : '0')
+    rowReview.lbl.textContent = t('ovReview')
+    rowFiles.lbl.textContent = t('ovFiles')
+    rowTerminal.lbl.textContent = t('ovTerminal')
+    rowPlugins.lbl.textContent = t('ovPlugins')
+
+    secSubagents.lbl.textContent = t('ovSubagents')
+    secSubagents.count.textContent = String(subagentCount)
+    secSubagents.btn.setAttribute('data-sec-running', subData.runningCount > 0 ? '1' : '0')
+
+    secTasks.lbl.textContent = t('ovTasks')
+    secTasks.count.textContent = String(taskCount)
+    secTasks.btn.setAttribute('data-sec-running', jobData.runningCount > 0 ? '1' : '0')
+
+    secArtifacts.lbl.textContent = t('ovArtifacts')
+    secArtifacts.count.textContent = String(artifactCount)
+
+    // Render subagent rows
+    clearChildren(secSubagents.list)
+    if (subData.items.length === 0) {
+      if (domSubCount > 0) {
+        const openRow = document.createElement('button')
+        openRow.type = 'button'
+        openRow.className = 'op-ov-item'
+        const dot = document.createElement('span')
+        dot.className = 'op-ov-item-dot'
+        const txt = document.createElement('span')
+        txt.className = 'op-ov-item-text'
+        txt.textContent = t('ovOpenSubagentPanel')
+        openRow.appendChild(dot)
+        openRow.appendChild(txt)
+        openRow.addEventListener('click', () => openSidebarTab('subagent', t('ovSubagents')))
+        secSubagents.list.appendChild(openRow)
+      } else {
+        const empty = document.createElement('div')
+        empty.className = 'op-ov-empty'
+        empty.textContent = t('ovEmpty')
+        secSubagents.list.appendChild(empty)
+      }
+    } else {
+      for (const item of subData.items.slice(0, 8)) {
+        const rowBtn = document.createElement('button')
+        rowBtn.type = 'button'
+        rowBtn.className = 'op-ov-item'
+        rowBtn.setAttribute('data-row-running', item.running ? '1' : '0')
+        rowBtn.title = item.title
+        const dot = document.createElement('span')
+        dot.className = 'op-ov-item-dot'
+        const txt = document.createElement('span')
+        txt.className = 'op-ov-item-text'
+        txt.textContent = item.title
+        rowBtn.appendChild(dot)
+        rowBtn.appendChild(txt)
+        rowBtn.addEventListener('click', () => {
+          try {
+            const ws = getService('uiWorkspace')
+            if (ws && typeof ws.openSession === 'function') {
+              ws.openSession(item.id)
+              return
+            }
+          } catch { /* ignore */ }
+          openSidebarTab('subagent', t('ovSubagents'))
+        })
+        secSubagents.list.appendChild(rowBtn)
+      }
+    }
+
+    // Render background task rows
+    clearChildren(secTasks.list)
+    if (jobData.items.length === 0) {
+      const empty = document.createElement('div')
+      empty.className = 'op-ov-empty'
+      empty.textContent = t('ovEmpty')
+      secTasks.list.appendChild(empty)
+    } else {
+      for (const job of jobData.items.slice(0, 8)) {
+        const rowBtn = document.createElement('button')
+        rowBtn.type = 'button'
+        rowBtn.className = 'op-ov-item'
+        rowBtn.setAttribute('data-row-running', job.running ? '1' : '0')
+        rowBtn.setAttribute('data-row-status', job.status)
+        rowBtn.title = job.label
+        const dot = document.createElement('span')
+        dot.className = 'op-ov-item-dot'
+        const txt = document.createElement('span')
+        txt.className = 'op-ov-item-text'
+        txt.textContent = job.label
+        rowBtn.appendChild(dot)
+        rowBtn.appendChild(txt)
+        rowBtn.addEventListener('click', () => openSidebarTab('subagent', t('ovTasks')))
+        secTasks.list.appendChild(rowBtn)
+      }
+    }
+
+    // Render artifact rows
+    clearChildren(secArtifacts.list)
+    if (artifacts.length === 0) {
+      const empty = document.createElement('div')
+      empty.className = 'op-ov-empty'
+      empty.textContent = t('ovEmpty')
+      secArtifacts.list.appendChild(empty)
+    } else {
+      for (const art of artifacts.slice(0, 8)) {
+        const rowBtn = document.createElement('button')
+        rowBtn.type = 'button'
+        rowBtn.className = 'op-ov-item'
+        rowBtn.title = art.label
+        const ico = ovCreateSvgIcon(OV_ICONS.artifact)
+        const txt = document.createElement('span')
+        txt.className = 'op-ov-item-text'
+        txt.textContent = art.label
+        rowBtn.appendChild(ico)
+        rowBtn.appendChild(txt)
+        rowBtn.addEventListener('click', () => {
+          if (art.kind === 'dom' && art.node && typeof art.node.scrollIntoView === 'function') {
+            art.node.scrollIntoView({ behavior: 'smooth', block: 'center' })
+          } else if (art.kind === 'tab' && art.tabId) {
+            try {
+              const sr = getService('sidebarRight')
+              if (sr && typeof sr.focus === 'function') sr.focus(art.tabId)
+            } catch { /* ignore */ }
+          }
+        })
+        secArtifacts.list.appendChild(rowBtn)
+      }
+    }
+  }
+
+  // Event-driven subscriptions
+  const unsubs = []
+  unsubs.push(store.subscribe(() => render()))
+
+  try {
+    const sessSvc = getService('sessions')
+    if (typeof sessSvc?.list?.subscribe === 'function') {
+      unsubs.push(sessSvc.list.subscribe(() => render()))
+    }
+  } catch { /* ignore */ }
+
+  try {
+    const srSvc = getService('sidebarRight')
+    if (typeof srSvc?.mounted?.subscribe === 'function') {
+      unsubs.push(srSvc.mounted.subscribe(() => render()))
+    }
+    if (typeof srSvc?.openTabs?.subscribe === 'function') {
+      unsubs.push(srSvc.openTabs.subscribe(() => render()))
+    }
+  } catch { /* ignore */ }
+
+  try {
+    const jobsSvc = getService('jobs')
+    if (typeof jobsSvc?.state?.subscribe === 'function') {
+      unsubs.push(jobsSvc.state.subscribe(() => render()))
+    }
+  } catch { /* ignore */ }
+
+  const onResize = () => render()
+  const onVis = () => {
+    if (!document.hidden) render()
+  }
+  window.addEventListener('resize', onResize, { passive: true })
+  document.addEventListener('visibilitychange', onVis)
+
+  // Lightweight 650ms sync for right-sidebar open/close & DOM plan cards (paused when hidden)
+  pollTimer = setInterval(() => {
+    if (!document.hidden) render()
+  }, 650)
+
+  render()
+
+  return {
+    refresh: render,
+    dispose() {
+      disposed = true
+      if (pollTimer) clearInterval(pollTimer)
+      if (typeof releaseJobWatch === 'function') {
+        try { releaseJobWatch() } catch { /* ignore */ }
+        releaseJobWatch = null
+      }
+      window.removeEventListener('resize', onResize)
+      document.removeEventListener('visibilitychange', onVis)
+      card.removeEventListener('pointermove', onPointerMove)
+      card.removeEventListener('pointerleave', onPointerLeave)
+      for (const u of unsubs) {
+        try { if (typeof u === 'function') u() } catch { /* ignore */ }
+      }
+      try {
+        if (card.parentNode) card.parentNode.removeChild(card)
+      } catch { /* ignore */ }
+    },
+  }
+}
+
     // === src/client/features/session-telemetry.js ===
 /**
  * Phase 5+: Obsidian Prism Context Vial & Session Telemetry HUD for DSH.
@@ -9460,6 +11647,7 @@ function attachSessionTelemetryController(ctx, React, store) {
         hidden: true,
         'aria-hidden': 'true',
         'data-op-pulse-anchor': '1',
+        'data-op-session-id': sessionId || '',
       })
     }
 
@@ -9999,6 +12187,11 @@ function createStudioPanel(store, services = {}) {
     const secWorkbench = el('section', { className: 'section' }, [
       el('div', { className: 'sec-title', text: t('secWorkbench') }),
       renderToggle(t('lblUnifiedModelPicker'), t('descUnifiedModelPicker'), cfg.unifiedModelPicker, (v) => store.update({ unifiedModelPicker: v })),
+      renderSegmented(t('lblOverviewCardMode'), t('descOverviewCardMode'), cfg.overviewCardMode, [
+        ['auto', t('optOverviewAuto')],
+        ['always', t('optOverviewAlways')],
+        ['off', t('optOverviewOff')],
+      ], (v) => store.update({ overviewCardMode: v })),
       renderToggle(t('lblStreamFade'), t('descStreamFade'), cfg.streamFade, (v) => store.update({ streamFade: v })),
       renderToggle(t('lblCodeFold'), t('descCodeFold'), cfg.codeFold, (v) => store.update({ codeFold: v })),
       renderToggle(t('lblStudioComposer'), t('descStudioComposer'), cfg.studioComposer, (v) => store.update({ studioComposer: v })),
@@ -10298,6 +12491,8 @@ function attachSettingsRows(ctx, React, store, studio) {
 
 
 
+
+
 const STYLE_ELEMENT_ID = 'dsh-obsidian-prism-styles'
 
 function matchCombo(ev, combo) {
@@ -10352,6 +12547,7 @@ function createClientPlugin(React, bundledCss, version) {
           }
 
           const stopAura = mountAmbientAura()
+          const horizonAura = createHorizonAuraController(store, ctx)
           const wallpaper = createWallpaperController(store)
           const ripple = createMatrixRippleController(store)
           const prismRim = createPrismRimController(store)
@@ -10362,6 +12558,7 @@ function createClientPlugin(React, bundledCss, version) {
           const stopModelPicker = attachModelPickerController(ctx, React, store)
           const stopTelemetry = attachSessionTelemetryController(ctx, React, store)
           const studio = createStudioPanel(store, { wallpaper, mascots })
+          const overviewCard = createOverviewCardController(store, ctx, { studio })
           const stopSettings = attachSettingsRows(ctx, React, store, studio)
 
           const onGlobalKey = (ev) => {
@@ -10402,6 +12599,7 @@ function createClientPlugin(React, bundledCss, version) {
           const dispose = () => {
             document.removeEventListener('keydown', onGlobalKey)
             try { stopSettings() } catch { /* ignore */ }
+            try { overviewCard.dispose() } catch { /* ignore */ }
             try { studio.dispose() } catch { /* ignore */ }
             try { stopTelemetry() } catch { /* ignore */ }
             try { stopModelPicker() } catch { /* ignore */ }
@@ -10412,6 +12610,7 @@ function createClientPlugin(React, bundledCss, version) {
             try { prismRim.dispose() } catch { /* ignore */ }
             try { ripple.dispose() } catch { /* ignore */ }
             try { wallpaper.dispose() } catch { /* ignore */ }
+            try { horizonAura.dispose() } catch { /* ignore */ }
             try { stopAura() } catch { /* ignore */ }
             try {
               const s = document.getElementById(STYLE_ELEMENT_ID)

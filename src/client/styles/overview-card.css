@@ -1,0 +1,581 @@
+/* ============================================================================
+ * Prism Optical for DSH — Top-Right On-Demand Volumetric Overview Card
+ * Inspired by Antigravity Obsidian Prism's floating Overview shell & volumetric
+ * top canopy light (`style.css` L308-316, L812-838).
+ * Strictly scoped under `html[data-dsh-prism="on"]`, zero `:has()` selectors,
+ * explicit `corner-shape: round !important;` on circular/pill badges.
+ * ========================================================================== */
+
+@keyframes op-ov-breathe {
+  0%, 100% {
+    opacity: 0.42;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes op-ov-pulse {
+  0%, 100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes op-ov-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+#dsh-prism-overview-card {
+  position: fixed;
+  top: 56px;
+  right: 14px;
+  z-index: 42;
+  width: 228px;
+  max-height: calc(100vh - 156px);
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+  contain: layout style;
+  border-radius: 13px;
+  border: 1px solid rgba(218, 228, 255, 0.13);
+  background-color: var(--op-surface-2, rgba(16, 18, 24, 0.91));
+  color: var(--dsw-alias-label-primary, #F2F2F5);
+  box-shadow:
+    inset 0 1px 0 rgba(235, 243, 255, 0.22),
+    inset 0 2px 12px -6px rgba(102, 157, 246, 0.20),
+    0 20px 48px -14px rgba(0, 0, 0, 0.72),
+    0 2px 8px -2px rgba(0, 0, 0, 0.44);
+  font-family: var(--op-font-sans, 'Inter', 'Segoe UI Variable', 'PingFang SC', 'Microsoft YaHei UI', system-ui, sans-serif);
+  font-size: 12.5px;
+  line-height: 1.38;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+  overflow: hidden;
+  transform-origin: top right;
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    opacity 220ms var(--op-ease-out, cubic-bezier(0.16, 1, 0.3, 1)),
+    transform 220ms var(--op-ease-out, cubic-bezier(0.16, 1, 0.3, 1)),
+    width 200ms var(--op-ease-out, cubic-bezier(0.16, 1, 0.3, 1)),
+    border-color 260ms ease,
+    box-shadow 260ms ease;
+}
+
+#dsh-prism-overview-card[data-visible="0"],
+html[data-dsh-prism="off"] #dsh-prism-overview-card,
+html[data-dsh-prism="on"][data-dsh-prism-overview="off"] #dsh-prism-overview-card {
+  opacity: 0;
+  transform: translate3d(0, -6px, 0) scale(0.965);
+  pointer-events: none;
+  visibility: hidden;
+}
+
+#dsh-prism-overview-card[data-collapsed="1"] {
+  width: auto;
+  min-width: 124px;
+  border-radius: 999px;
+  corner-shape: round !important;
+}
+
+/* Volumetric top canopy light (always present as soft optical depth, intensifies when running) */
+#dsh-prism-overview-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    radial-gradient(124% 86px at 50% -6px, rgba(102, 157, 246, 0.16) 0%, rgba(155, 114, 203, 0.09) 46%, transparent 78%),
+    linear-gradient(180deg, rgba(235, 244, 255, 0.06), transparent 36%);
+  transition: opacity 260ms ease;
+}
+
+/* Pointer-proximity subtle prismatic edge rim (0fps when pointer away) */
+#dsh-prism-overview-card > .op-ov-rim {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  z-index: 3;
+  opacity: var(--op-ov-hover, 0);
+  background: radial-gradient(
+    200px circle at var(--op-ov-px, -999px) var(--op-ov-py, -999px),
+    rgba(255, 255, 255, 0.72),
+    rgba(102, 157, 246, 0.42) 28%,
+    rgba(155, 114, 203, 0.22) 56%,
+    transparent 80%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  transition: opacity 180ms ease;
+}
+
+/* Running state volumetric halo — faithful port of upstream obsidian-prism style.css L308-309 */
+#dsh-prism-overview-card[data-running="1"] {
+  border-color: rgba(126, 196, 255, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(164, 220, 255, 0.38),
+    inset 0 2px 12px -4px rgba(72, 174, 255, 0.28),
+    0 22px 48px -14px rgba(0, 0, 0, 0.76),
+    0 0 28px -12px rgba(66, 158, 255, 0.24);
+}
+
+#dsh-prism-overview-card[data-running="1"]::before {
+  background-image:
+    radial-gradient(118% 82px at 50% 0, rgba(56, 176, 255, 0.22) 0%, rgba(145, 104, 236, 0.12) 48%, transparent 80%),
+    linear-gradient(180deg, rgba(196, 226, 255, 0.06), transparent 38%);
+}
+
+#dsh-prism-overview-card[data-running="1"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 1;
+  contain: paint;
+  transform: translateZ(0);
+  background: radial-gradient(96% 68px at 50% 0, rgba(92, 204, 255, 0.18), rgba(167, 139, 250, 0.10) 50%, transparent 82%);
+  animation: op-ov-breathe 4s ease-in-out infinite;
+}
+
+html[data-dsh-prism-motion="off"] #dsh-prism-overview-card[data-running="1"]::after {
+  animation: none;
+  opacity: 0.72;
+}
+
+/* Accent-aware volumetric canopy tints */
+html[data-dsh-prism="on"][data-dsh-prism-palette="warm"] #dsh-prism-overview-card::before,
+html[data-dsh-prism="on"][data-dsh-prism-accent="amber"] #dsh-prism-overview-card::before {
+  background-image:
+    radial-gradient(124% 86px at 50% -6px, rgba(242, 184, 75, 0.15) 0%, rgba(217, 119, 87, 0.09) 48%, transparent 78%),
+    linear-gradient(180deg, rgba(255, 240, 224, 0.06), transparent 36%);
+}
+
+html[data-dsh-prism="on"][data-dsh-prism-accent="iris"] #dsh-prism-overview-card::before {
+  background-image:
+    radial-gradient(124% 86px at 50% -6px, rgba(155, 114, 203, 0.18) 0%, rgba(102, 157, 246, 0.09) 48%, transparent 78%),
+    linear-gradient(180deg, rgba(235, 228, 255, 0.06), transparent 36%);
+}
+
+html[data-dsh-prism="on"][data-dsh-prism-accent="mono"] #dsh-prism-overview-card::before {
+  background-image:
+    radial-gradient(124% 86px at 50% -6px, rgba(216, 224, 237, 0.12) 0%, rgba(148, 163, 184, 0.05) 48%, transparent 78%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent 36%);
+}
+
+/* Inner content sits above volumetric glow layers */
+.op-ov-inner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.op-ov-inner::-webkit-scrollbar {
+  width: 4px;
+}
+
+.op-ov-inner::-webkit-scrollbar-thumb {
+  background: rgba(214, 224, 242, 0.22);
+  border-radius: 999px;
+  corner-shape: round !important;
+}
+
+.op-ov-head {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 9px;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  transition: background-color 130ms ease;
+}
+
+.op-ov-head:hover {
+  background: rgba(186, 210, 255, 0.08);
+}
+
+#dsh-prism-overview-card[data-collapsed="1"] .op-ov-head {
+  padding: 5px 11px;
+  border-radius: 999px;
+  corner-shape: round !important;
+}
+
+.op-ov-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.op-ov-title {
+  font-size: 12px;
+  font-weight: 560;
+  letter-spacing: -0.005em;
+  color: var(--dsw-alias-label-secondary, rgba(235, 240, 250, 0.78));
+}
+
+.op-ov-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  corner-shape: round !important;
+  background: #5CC6FC;
+  box-shadow: 0 0 8px rgba(92, 198, 252, 0.85);
+  flex: none;
+  display: none;
+}
+
+#dsh-prism-overview-card[data-running="1"] .op-ov-live-dot {
+  display: inline-block;
+  animation: op-ov-pulse 2.2s ease-in-out infinite;
+}
+
+.op-ov-head-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  color: var(--dsw-alias-label-tertiary, rgba(206, 216, 235, 0.56));
+}
+
+.op-ov-pill-count {
+  font-size: 11px;
+  font-family: var(--op-font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  padding: 0 5px;
+  border-radius: 999px;
+  corner-shape: round !important;
+  background: rgba(186, 210, 255, 0.10);
+  color: var(--dsw-alias-label-primary, #F2F2F5);
+  display: none;
+}
+
+#dsh-prism-overview-card[data-collapsed="1"] .op-ov-pill-count[data-nonzero="1"] {
+  display: inline-flex;
+}
+
+.op-ov-chevron {
+  width: 13px;
+  height: 13px;
+  opacity: 0.58;
+  transition: transform 160ms var(--op-ease-out, ease), opacity 130ms ease;
+}
+
+.op-ov-head:hover .op-ov-chevron {
+  opacity: 0.92;
+}
+
+#dsh-prism-overview-card[data-collapsed="1"] .op-ov-chevron {
+  transform: rotate(-90deg);
+}
+
+.op-ov-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+#dsh-prism-overview-card[data-collapsed="1"] .op-ov-body {
+  display: none;
+}
+
+.op-ov-group {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 2px 0;
+}
+
+.op-ov-divider {
+  height: 1px;
+  margin: 3px 8px;
+  background: linear-gradient(90deg, transparent, rgba(214, 226, 255, 0.12) 14%, rgba(214, 226, 255, 0.12) 86%, transparent);
+  pointer-events: none;
+}
+
+.op-ov-row {
+  position: relative;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary, rgba(235, 240, 250, 0.84));
+  width: 100%;
+  min-height: 29px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  contain: layout style;
+  transition: background-color 130ms ease, color 130ms ease, box-shadow 130ms ease;
+}
+
+.op-ov-row:hover {
+  background: rgba(186, 210, 255, 0.09);
+  color: var(--dsw-alias-label-primary, #FFFFFF);
+  box-shadow: inset 0 1px 0 rgba(238, 245, 255, 0.07);
+}
+
+.op-ov-row > svg.op-ov-ico {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  opacity: 0.64;
+  transition: opacity 130ms ease;
+}
+
+.op-ov-row:hover > svg.op-ov-ico {
+  opacity: 0.96;
+}
+
+.op-ov-row-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.op-ov-sec-head {
+  position: relative;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--dsw-alias-label-tertiary, rgba(206, 216, 235, 0.68));
+  width: 100%;
+  min-height: 29px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  transition: background-color 130ms ease, color 130ms ease, box-shadow 130ms ease;
+}
+
+.op-ov-sec-head:hover {
+  background: rgba(186, 210, 255, 0.08);
+  color: var(--dsw-alias-label-primary, #F2F2F5);
+  box-shadow: inset 0 1px 0 rgba(238, 245, 255, 0.06);
+}
+
+.op-ov-sec-head[data-sec-running="1"] {
+  background-image: radial-gradient(84px 140% at 14px 50%, rgba(76, 152, 255, 0.10), transparent);
+  color: var(--dsw-alias-label-primary, #F2F2F5);
+}
+
+.op-ov-sec-count {
+  margin-left: auto;
+  font-family: var(--op-font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  font-size: 11.5px;
+  font-weight: 500;
+  opacity: 0.78;
+}
+
+.op-ov-sec-head:hover .op-ov-sec-count {
+  opacity: 1;
+}
+
+.op-ov-sec-head[data-sec-running="1"] .op-ov-sec-count {
+  opacity: 0.94;
+  text-shadow: 0 0 6px rgba(138, 198, 255, 0.38);
+}
+
+.op-ov-sec-chev {
+  width: 12px;
+  height: 12px;
+  opacity: 0.46;
+  flex: none;
+  transition: transform 150ms var(--op-ease-out, ease), opacity 130ms ease;
+}
+
+.op-ov-sec-head[aria-expanded="true"] .op-ov-sec-chev {
+  transform: rotate(90deg);
+}
+
+.op-ov-sec-head:hover .op-ov-sec-chev {
+  opacity: 0.85;
+}
+
+.op-ov-sec-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 1px 0 2px;
+  max-height: 168px;
+  overflow-y: auto;
+}
+
+.op-ov-sec-list[hidden] {
+  display: none;
+}
+
+.op-ov-item {
+  position: relative;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary, rgba(226, 232, 244, 0.82));
+  width: 100%;
+  min-height: 27px;
+  padding: 4px 8px 4px 10px;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  contain: layout style;
+  transition: background-color 130ms ease, color 130ms ease, box-shadow 130ms ease;
+}
+
+.op-ov-item:hover {
+  background: rgba(186, 210, 255, 0.09);
+  color: var(--dsw-alias-label-primary, #FFFFFF);
+  box-shadow: inset 0 1px 0 rgba(238, 245, 255, 0.06);
+}
+
+/* Running subagent / task volumetric left pulse bar — from upstream style.css L316 */
+.op-ov-item[data-row-running="1"] {
+  color: var(--dsw-alias-label-primary, #FFFFFF);
+  background-image:
+    radial-gradient(92px 150% at 18px 50%, rgba(72, 152, 255, 0.14), rgba(155, 114, 203, 0.07) 48%, transparent),
+    linear-gradient(90deg, rgba(66, 133, 244, 0.08), rgba(155, 114, 203, 0.04) 56%, transparent);
+  box-shadow: inset 0 1px 0 rgba(196, 224, 255, 0.07);
+}
+
+.op-ov-item[data-row-running="1"]::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 5px;
+  bottom: 5px;
+  width: 1.5px;
+  border-radius: 999px;
+  corner-shape: round !important;
+  background: linear-gradient(transparent, rgba(92, 198, 252, 0.72) 30%, rgba(167, 139, 250, 0.64) 70%, transparent);
+  animation: op-ov-pulse 2.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.op-ov-item-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  corner-shape: round !important;
+  background: rgba(168, 180, 204, 0.42);
+  flex: none;
+}
+
+.op-ov-item[data-row-running="1"] .op-ov-item-dot {
+  background: #5CC6FC;
+  box-shadow: 0 0 6px rgba(66, 142, 255, 0.65), 0 0 12px -2px rgba(155, 114, 203, 0.45);
+}
+
+.op-ov-item[data-row-status="failed"] .op-ov-item-dot {
+  background: #F87171;
+}
+
+.op-ov-item[data-row-status="completed"] .op-ov-item-dot {
+  background: #34D399;
+}
+
+.op-ov-item-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.op-ov-empty {
+  padding: 4px 10px 6px;
+  font-size: 11.5px;
+  opacity: 0.48;
+}
+
+/* Light theme (Daylight Crystal / Alabaster Warm) */
+html[data-dsh-prism="on"] body:not([data-ds-dark-theme]) #dsh-prism-overview-card {
+  background-color: rgba(252, 253, 255, 0.94);
+  color: #0F172A;
+  border-color: rgba(15, 23, 42, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 1px 3px rgba(15, 23, 42, 0.08),
+    0 18px 40px -14px rgba(15, 23, 42, 0.22);
+}
+
+html[data-dsh-prism="on"] body:not([data-ds-dark-theme]) #dsh-prism-overview-card::before {
+  background-image:
+    radial-gradient(124% 86px at 50% -6px, rgba(37, 99, 235, 0.09) 0%, rgba(124, 58, 237, 0.05) 48%, transparent 78%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.72), transparent 36%);
+}
+
+html[data-dsh-prism="on"] body:not([data-ds-dark-theme]) #dsh-prism-overview-card[data-running="1"] {
+  border-color: rgba(37, 99, 235, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(147, 197, 253, 0.65),
+    0 18px 40px -14px rgba(15, 23, 42, 0.24);
+}
+
+html[data-dsh-prism="on"] body:not([data-ds-dark-theme]) #dsh-prism-overview-card[data-running="1"]::before {
+  background-image:
+    radial-gradient(114% 76px at 50% 0, rgba(37, 99, 235, 0.10), rgba(124, 58, 237, 0.06) 48%, transparent 80%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.72), transparent 38%);
+}
+
+html[data-dsh-prism="on"] body:not([data-ds-dark-theme]) #dsh-prism-overview-card[data-running="1"]::after {
+  background: radial-gradient(96% 64px at 50% 0, rgba(37, 99, 235, 0.08), rgba(124, 58, 237, 0.04) 50%, transparent 82%);
+}
+
+html[data-dsh-prism="on"] body:not([data-ds-dark-theme]) #dsh-prism-overview-card .op-ov-title,
+html[data-dsh-prism="on"] body:not([data-ds-dark-theme]) #dsh-prism-overview-card .op-ov-row,
+html[data-dsh-prism="on"] body:not([data-ds-dark-theme]) #dsh-prism-overview-card .op-ov-item {
+  color: rgba(15, 23, 42, 0.84);
+}
+
+html[data-dsh-prism="on"] body:not([data-ds-dark-theme]) #dsh-prism-overview-card .op-ov-sec-head {
+  color: rgba(15, 23, 42, 0.62);
+}
+
+html[data-dsh-prism="on"] body:not([data-ds-dark-theme]) #dsh-prism-overview-card .op-ov-row:hover,
+html[data-dsh-prism="on"] body:not([data-ds-dark-theme]) #dsh-prism-overview-card .op-ov-sec-head:hover,
+html[data-dsh-prism="on"] body:not([data-ds-dark-theme]) #dsh-prism-overview-card .op-ov-item:hover,
+html[data-dsh-prism="on"] body:not([data-ds-dark-theme]) #dsh-prism-overview-card .op-ov-head:hover {
+  background: rgba(15, 23, 42, 0.06);
+  color: #0F172A;
+  box-shadow: none;
+}
+
+html[data-dsh-prism="on"] body:not([data-ds-dark-theme]) #dsh-prism-overview-card .op-ov-divider {
+  background: linear-gradient(90deg, transparent, rgba(15, 23, 42, 0.10) 14%, rgba(15, 23, 42, 0.10) 86%, transparent);
+}
