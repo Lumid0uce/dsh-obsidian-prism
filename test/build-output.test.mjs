@@ -200,6 +200,7 @@ test('Built client.js mounts, switches palette live, and tears down losslessly',
   assert.equal(findById(docEl, 'dsh-obsidian-prism-styles'), null)
   assert.equal(findById(docEl, 'dsh-prism-aura'), null)
   assert.equal(findById(docEl, 'dsh-prism-overview-card'), null)
+  assert.equal(findById(docEl, 'dsh-prism-overview-edge-tab'), null)
   assert.equal(findById(docEl, 'dsh-prism-ripple'), null)
   assert.equal(findById(docEl, 'dsh-prism-mascot-stage'), null)
   assert.equal(findById(docEl, 'dsh-prism-vial-hud'), null)

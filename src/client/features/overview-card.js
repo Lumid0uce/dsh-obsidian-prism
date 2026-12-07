@@ -16,6 +16,7 @@
 import { createTranslator } from '../../shared/i18n.js'
 
 const OV_CARD_ID = 'dsh-prism-overview-card'
+const OV_EDGE_TAB_ID = 'dsh-prism-overview-edge-tab'
 const OV_SVG_NS = 'http://www.w3.org/2000/svg'
 
 function ovIsSideThread(summary) {
@@ -148,6 +149,8 @@ const OV_ICONS = Object.freeze({
   artifact: ['M4 2.2h5.2L12.8 5.8V13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V3.2a1 1 0 0 1 1-1z', 'M9.2 2.2v3.6h3.6', 'M5.6 9.2h4.8'],
   chevronDown: ['M4.2 6.2L8 10l3.8-3.8'],
   chevronRight: ['M6.2 4.2L10 8l-3.8 3.8'],
+  panelRightClose: ['M2.2 2.8h11.6a1 1 0 0 1 1 1v8.4a1 1 0 0 1-1 1H2.2a1 1 0 0 1-1-1V3.8a1 1 0 0 1 1-1z', 'M10.2 2.8v10.4', 'M5.4 6.2L7.4 8l-2 1.8'],
+  panelRightOpen: ['M2.2 2.8h11.6a1 1 0 0 1 1 1v8.4a1 1 0 0 1-1 1H2.2a1 1 0 0 1-1-1V3.8a1 1 0 0 1 1-1z', 'M10.2 2.8v10.4', 'M7.4 6.2L5.4 8l2 1.8'],
 })
 
 function ovIsElementVisible(el) {
@@ -176,8 +179,12 @@ export function createOverviewCardController(store, ctx, deps = {}) {
   let taskExpanded = false
   let artExpanded = true
   let watchedSessionId = null
+  let lastSessionId = null
   let releaseJobWatch = null
   let pollTimer = null
+  let revealRafId = 0
+  let wantsCardVisible = false
+  let hasAnimatedEntry = false
   let lastRenderSig = ''
 
   const card = document.createElement('aside')
@@ -213,7 +220,7 @@ export function createOverviewCardController(store, ctx, deps = {}) {
   headRight.className = 'op-ov-head-right'
   const pillCount = document.createElement('span')
   pillCount.className = 'op-ov-pill-count'
-  const headChev = ovCreateSvgIcon(OV_ICONS.chevronDown, 'op-ov-chevron')
+  const headChev = ovCreateSvgIcon(OV_ICONS.panelRightClose, 'op-ov-chevron')
   headRight.appendChild(pillCount)
   headRight.appendChild(headChev)
   headBtn.appendChild(titleWrap)
@@ -369,11 +376,67 @@ export function createOverviewCardController(store, ctx, deps = {}) {
   })
   body.appendChild(secArtifacts.wrap)
 
+  // Compact smoked-glass edge tab docked on the right edge when user slides card away
+  const edgeTab = document.createElement('button')
+  edgeTab.type = 'button'
+  edgeTab.id = OV_EDGE_TAB_ID
+  edgeTab.setAttribute('aria-label', 'Show Overview')
+  edgeTab.setAttribute('data-visible', '0')
+  edgeTab.setAttribute('data-running', '0')
+  const edgeIco = ovCreateSvgIcon(OV_ICONS.panelRightOpen, 'op-ov-edge-ico')
+  const edgeDot = document.createElement('span')
+  edgeDot.className = 'op-ov-edge-dot'
+  const edgeCount = document.createElement('span')
+  edgeCount.className = 'op-ov-edge-count'
+  edgeTab.appendChild(edgeIco)
+  edgeTab.appendChild(edgeDot)
+  edgeTab.appendChild(edgeCount)
+
+  const setCardVisible = (nextVisible, animateFromRight = false) => {
+    wantsCardVisible = nextVisible
+    if (revealRafId && typeof cancelAnimationFrame === 'function') {
+      cancelAnimationFrame(revealRafId)
+      revealRafId = 0
+    }
+    if (!nextVisible) {
+      card.setAttribute('data-visible', '0')
+      return
+    }
+    const alreadyOpen = card.getAttribute('data-visible') === '1'
+    if (alreadyOpen && !animateFromRight) return
+    if (typeof requestAnimationFrame === 'function' && (!hasAnimatedEntry || animateFromRight)) {
+      hasAnimatedEntry = true
+      card.setAttribute('data-visible', '0')
+      revealRafId = requestAnimationFrame(() => {
+        revealRafId = requestAnimationFrame(() => {
+          revealRafId = 0
+          if (!disposed && wantsCardVisible) {
+            card.setAttribute('data-visible', '1')
+          }
+        })
+      })
+    } else {
+      hasAnimatedEntry = true
+      card.setAttribute('data-visible', '1')
+    }
+  }
+
   headBtn.addEventListener('click', (e) => {
     e.stopPropagation()
-    collapsed = !collapsed
-    card.setAttribute('data-collapsed', collapsed ? '1' : '0')
-    headBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true')
+    collapsed = true
+    card.setAttribute('data-collapsed', '1')
+    headBtn.setAttribute('aria-expanded', 'false')
+    setCardVisible(false)
+    edgeTab.setAttribute('data-visible', '1')
+  })
+
+  edgeTab.addEventListener('click', (e) => {
+    e.stopPropagation()
+    collapsed = false
+    card.setAttribute('data-collapsed', '0')
+    headBtn.setAttribute('aria-expanded', 'true')
+    edgeTab.setAttribute('data-visible', '0')
+    setCardVisible(true, true)
   })
 
   // Pointer-proximity optical rim inside card (zero animation loop)
@@ -394,6 +457,7 @@ export function createOverviewCardController(store, ctx, deps = {}) {
   card.addEventListener('pointerleave', onPointerLeave, { passive: true })
 
   document.body.appendChild(card)
+  document.body.appendChild(edgeTab)
 
   const readRightSidebarOpen = () => {
     try {
@@ -510,16 +574,17 @@ export function createOverviewCardController(store, ctx, deps = {}) {
   }
 
   const syncTopOffset = () => {
+    let topPx = 56
     try {
       const expandBtn = document.querySelector('[data-sidebar-right-expand]')
       if (expandBtn && ovIsElementVisible(expandBtn)) {
         const rect = expandBtn.getBoundingClientRect()
-        const topPx = Math.max(50, Math.min(92, Math.round(rect.bottom + 10)))
-        card.style.top = `${topPx}px`
-        return
+        topPx = Math.max(50, Math.min(92, Math.round(rect.bottom + 10)))
       }
     } catch { /* ignore */ }
-    card.style.top = '56px'
+    const cssTop = `${topPx}px`
+    card.style.top = cssTop
+    edgeTab.style.top = cssTop
   }
 
   const clearChildren = (node) => {
@@ -552,7 +617,15 @@ export function createOverviewCardController(store, ctx, deps = {}) {
     const artifacts = scanArtifacts(activeSessionId)
     const artifactCount = artifacts.length
 
-    const visible = shouldShowOverviewCard({
+    const sessionChanged = activeSessionId !== lastSessionId
+    if (sessionChanged) {
+      lastSessionId = activeSessionId
+      collapsed = false
+      card.setAttribute('data-collapsed', '0')
+      headBtn.setAttribute('aria-expanded', 'true')
+    }
+
+    const eligible = shouldShowOverviewCard({
       enabled: cfg.enabled,
       mode: cfg.overviewCardMode || 'auto',
       rightSidebarOpen: rightOpen,
@@ -563,16 +636,30 @@ export function createOverviewCardController(store, ctx, deps = {}) {
       artifactCount,
     })
 
-    syncJobWatcher(activeSessionId, visible)
-    card.setAttribute('data-visible', visible ? '1' : '0')
-    if (!visible) return
+    syncJobWatcher(activeSessionId, eligible)
+    if (!eligible) {
+      setCardVisible(false)
+      edgeTab.setAttribute('data-visible', '0')
+      return
+    }
 
     syncTopOffset()
 
     const isRunning = Boolean(activeRow?.running) || subData.runningCount > 0 || jobData.runningCount > 0
     card.setAttribute('data-running', isRunning ? '1' : '0')
+    edgeTab.setAttribute('data-running', isRunning ? '1' : '0')
 
     const totalCount = subagentCount + taskCount + artifactCount
+    edgeCount.textContent = totalCount > 0 ? String(totalCount) : ''
+    edgeTab.title = t('ovTitle')
+
+    if (collapsed) {
+      setCardVisible(false)
+      edgeTab.setAttribute('data-visible', '1')
+    } else {
+      edgeTab.setAttribute('data-visible', '0')
+      setCardVisible(true, sessionChanged)
+    }
     const sig = [
       cfg.language,
       isRunning ? 1 : 0,
@@ -767,6 +854,10 @@ export function createOverviewCardController(store, ctx, deps = {}) {
     dispose() {
       disposed = true
       if (pollTimer) clearInterval(pollTimer)
+      if (revealRafId && typeof cancelAnimationFrame === 'function') {
+        cancelAnimationFrame(revealRafId)
+        revealRafId = 0
+      }
       if (typeof releaseJobWatch === 'function') {
         try { releaseJobWatch() } catch { /* ignore */ }
         releaseJobWatch = null
@@ -780,6 +871,7 @@ export function createOverviewCardController(store, ctx, deps = {}) {
       }
       try {
         if (card.parentNode) card.parentNode.removeChild(card)
+        if (edgeTab.parentNode) edgeTab.parentNode.removeChild(edgeTab)
       } catch { /* ignore */ }
     },
   }

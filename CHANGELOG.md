@@ -2,6 +2,14 @@
 
 All notable changes to `dsh-obsidian-prism` will be documented in this file.
 
+## [1.0.0-preview.14] - 2026-12-07 (Right-to-Left Drawer Glide & Edge Handle for Overview Card)
+
+### Improved
+- **Smooth right-to-left gradual slide-in & left-to-right slide-out on the Overview card** (`src/client/styles/overview-card.css`, `src/client/features/overview-card.js`):
+  - Replaced vertical drop animation with a genuine right-to-left horizontal drawer glide (`translate3d(calc(100% + 22px), 0, 0)` → `translate3d(0, 0, 0)`, `340ms cubic-bezier(0.16, 1, 0.3, 1)` on entry, `250ms` exit with delayed `visibility` so slide-out never clips mid-flight), matching Antigravity & Codex's side overview cadence.
+  - Added 2-frame initial paint deferral so first appearance and session switches always play the full right-to-left entrance glide.
+  - Clicking the Overview header slides the card cleanly off to the right edge into a compact smoked-glass right-edge handle (`#dsh-prism-overview-edge-tab`) with live running pulse dot & count badge; clicking the handle glides the Overview card smoothly back in from right to left.
+
 ## [1.0.0-preview.13] - 2026-12-07 (WebGL2 Volumetric Horizon Glow & Top-Right On-Demand Volumetric Overview Card)
 
 ### Added

@@ -219,20 +219,32 @@ test('createOverviewCardController mounts, reacts to subagents, collapses, yield
     assert.equal(card.getAttribute('data-visible'), '1')
     assert.equal(card.getAttribute('data-running'), '1')
 
-    // Click header to collapse into compact pill
+    // Click header to slide card out to the right into docked edge handle
+    const edgeTab = body.children.find((n) => n.id === 'dsh-prism-overview-edge-tab')
+    assert.ok(edgeTab, 'Expected #dsh-prism-overview-edge-tab to mount in body')
     const inner = card.children[1]
     const headBtn = inner.children[0]
     headBtn.click()
     assert.equal(card.getAttribute('data-collapsed'), '1')
+    assert.equal(card.getAttribute('data-visible'), '0', 'Card slides out to right when collapsed')
+    assert.equal(edgeTab.getAttribute('data-visible'), '1', 'Right-edge handle appears to re-open card')
 
-    // Expand right sidebar -> card yields automatically
+    // Click edge tab to slide Overview card back in from right to left
+    edgeTab.click()
+    assert.equal(card.getAttribute('data-collapsed'), '0')
+    assert.equal(card.getAttribute('data-visible'), '1', 'Card slides back in from right to left')
+    assert.equal(edgeTab.getAttribute('data-visible'), '0')
+
+    // Expand right sidebar -> both card and edge handle yield automatically
     rightExpanded = true
     ctrl.refresh()
     assert.equal(card.getAttribute('data-visible'), '0')
+    assert.equal(edgeTab.getAttribute('data-visible'), '0')
 
     // Lossless dispose
     ctrl.dispose()
     assert.equal(body.children.find((n) => n.id === 'dsh-prism-overview-card'), undefined)
+    assert.equal(body.children.find((n) => n.id === 'dsh-prism-overview-edge-tab'), undefined)
   } finally {
     globalThis.document = prevDoc
     globalThis.window = prevWin

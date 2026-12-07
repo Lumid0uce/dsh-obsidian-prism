@@ -56,31 +56,144 @@
   font-variant-numeric: tabular-nums;
   user-select: none;
   overflow: hidden;
-  transform-origin: top right;
+  transform-origin: right center;
+  will-change: transform, opacity;
   opacity: 1;
+  visibility: visible;
   transform: translate3d(0, 0, 0) scale(1);
   transition:
-    opacity 220ms var(--op-ease-out, cubic-bezier(0.16, 1, 0.3, 1)),
-    transform 220ms var(--op-ease-out, cubic-bezier(0.16, 1, 0.3, 1)),
-    width 200ms var(--op-ease-out, cubic-bezier(0.16, 1, 0.3, 1)),
+    opacity 260ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 340ms cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0ms linear 0ms,
     border-color 260ms ease,
     box-shadow 260ms ease;
 }
 
+/* Smooth right-to-left entrance & left-to-right exit (matches Antigravity / Codex drawer glide) */
 #dsh-prism-overview-card[data-visible="0"],
 html[data-dsh-prism="off"] #dsh-prism-overview-card,
 html[data-dsh-prism="on"][data-dsh-prism-overview="off"] #dsh-prism-overview-card {
   opacity: 0;
-  transform: translate3d(0, -6px, 0) scale(0.965);
+  transform: translate3d(calc(100% + 22px), 0, 0) scale(0.985);
   pointer-events: none;
   visibility: hidden;
+  transition:
+    opacity 200ms cubic-bezier(0.4, 0, 1, 1),
+    transform 250ms cubic-bezier(0.4, 0, 1, 1),
+    visibility 0ms linear 250ms;
 }
 
-#dsh-prism-overview-card[data-collapsed="1"] {
-  width: auto;
-  min-width: 124px;
-  border-radius: 999px;
+html[data-dsh-prism-motion="off"] #dsh-prism-overview-card,
+html[data-dsh-prism-motion="off"] #dsh-prism-overview-edge-tab {
+  transition: none !important;
+}
+
+/* Compact smoked-glass right-edge re-open handle when user slides Overview card away */
+#dsh-prism-overview-edge-tab {
+  position: fixed;
+  top: 56px;
+  right: 0;
+  z-index: 42;
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px 0 9px;
+  border-radius: 10px 0 0 10px;
+  border: 1px solid rgba(218, 228, 255, 0.14);
+  border-right: 0;
+  background-color: var(--op-surface-2, rgba(16, 18, 24, 0.90));
+  background-image:
+    radial-gradient(120% 42px at 50% 0, rgba(102, 157, 246, 0.16), rgba(155, 114, 203, 0.08) 56%, transparent 86%),
+    linear-gradient(180deg, rgba(235, 244, 255, 0.06), transparent 42%);
+  color: var(--dsw-alias-label-secondary, rgba(235, 240, 250, 0.86));
+  box-shadow:
+    inset 0 1px 0 rgba(235, 243, 255, 0.22),
+    -8px 10px 28px -8px rgba(0, 0, 0, 0.65);
+  font-family: var(--op-font-sans, 'Inter', 'Segoe UI Variable', 'PingFang SC', 'Microsoft YaHei UI', system-ui, sans-serif);
+  font-size: 11.5px;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  user-select: none;
+  will-change: transform, opacity;
+  opacity: 1;
+  visibility: visible;
+  transform: translate3d(0, 0, 0);
+  transition:
+    opacity 220ms cubic-bezier(0.16, 1, 0.3, 1) 80ms,
+    transform 280ms cubic-bezier(0.16, 1, 0.3, 1) 80ms,
+    visibility 0ms linear 0ms,
+    border-color 180ms ease,
+    color 160ms ease;
+}
+
+#dsh-prism-overview-edge-tab:hover {
+  color: var(--dsw-alias-label-primary, #FFFFFF);
+  border-color: rgba(126, 196, 255, 0.34);
+  padding-right: 13px;
+}
+
+#dsh-prism-overview-edge-tab[data-running="1"] {
+  border-color: rgba(126, 196, 255, 0.30);
+  box-shadow:
+    inset 0 1px 0 rgba(164, 220, 255, 0.36),
+    -8px 10px 28px -8px rgba(0, 0, 0, 0.72),
+    0 0 18px -6px rgba(66, 158, 255, 0.30);
+}
+
+#dsh-prism-overview-edge-tab[data-visible="0"],
+html[data-dsh-prism="off"] #dsh-prism-overview-edge-tab,
+html[data-dsh-prism="on"][data-dsh-prism-overview="off"] #dsh-prism-overview-edge-tab {
+  opacity: 0;
+  transform: translate3d(calc(100% + 6px), 0, 0);
+  pointer-events: none;
+  visibility: hidden;
+  transition:
+    opacity 150ms ease,
+    transform 180ms cubic-bezier(0.4, 0, 1, 1),
+    visibility 0ms linear 180ms;
+}
+
+#dsh-prism-overview-edge-tab .op-ov-edge-ico {
+  width: 13px;
+  height: 13px;
+  opacity: 0.78;
+  flex: none;
+}
+
+#dsh-prism-overview-edge-tab .op-ov-edge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
   corner-shape: round !important;
+  background: #5CC6FC;
+  box-shadow: 0 0 8px rgba(92, 198, 252, 0.85);
+  display: none;
+}
+
+#dsh-prism-overview-edge-tab[data-running="1"] .op-ov-edge-dot {
+  display: inline-block;
+  animation: op-ov-pulse 2.2s ease-in-out infinite;
+}
+
+#dsh-prism-overview-edge-tab .op-ov-edge-count {
+  font-family: var(--op-font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  font-size: 11px;
+  opacity: 0.88;
+}
+
+html[data-dsh-prism="on"] body:not([data-ds-dark-theme]) #dsh-prism-overview-edge-tab {
+  background-color: rgba(252, 253, 255, 0.94);
+  background-image:
+    radial-gradient(120% 42px at 50% 0, rgba(37, 99, 235, 0.09), rgba(124, 58, 237, 0.05) 56%, transparent 86%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.72), transparent 42%);
+  color: #0F172A;
+  border-color: rgba(15, 23, 42, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    -6px 10px 24px -10px rgba(15, 23, 42, 0.22);
 }
 
 /* Volumetric top canopy light (always present as soft optical depth, intensifies when running) */
