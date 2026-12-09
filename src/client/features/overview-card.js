@@ -16,7 +16,8 @@
 import { createTranslator } from '../../shared/i18n.js'
 
 const OV_CARD_ID = 'dsh-prism-overview-card'
-const OV_EDGE_TAB_ID = 'dsh-prism-overview-edge-tab'
+const OV_HEADER_SLOT_NAME = 'conversation.session.header.utilities'
+const OV_HEADER_SLOT_ID = 'dsh-obsidian-prism:overview-toggle'
 const OV_SVG_NS = 'http://www.w3.org/2000/svg'
 
 function ovIsSideThread(summary) {
@@ -186,6 +187,22 @@ export function createOverviewCardController(store, ctx, deps = {}) {
   let wantsCardVisible = false
   let hasAnimatedEntry = false
   let lastRenderSig = ''
+  const headerListeners = new Set()
+  let headerSnap = { showButton: false, open: false, running: false, totalCount: 0, label: 'Overview' }
+
+  const publishHeaderSnap = (next) => {
+    if (
+      next.showButton === headerSnap.showButton
+      && next.open === headerSnap.open
+      && next.running === headerSnap.running
+      && next.totalCount === headerSnap.totalCount
+      && next.label === headerSnap.label
+    ) return
+    headerSnap = next
+    for (const fn of headerListeners) {
+      try { fn(headerSnap) } catch { /* ignore */ }
+    }
+  }
 
   const card = document.createElement('aside')
   card.id = OV_CARD_ID
@@ -376,22 +393,6 @@ export function createOverviewCardController(store, ctx, deps = {}) {
   })
   body.appendChild(secArtifacts.wrap)
 
-  // Compact smoked-glass edge tab docked on the right edge when user slides card away
-  const edgeTab = document.createElement('button')
-  edgeTab.type = 'button'
-  edgeTab.id = OV_EDGE_TAB_ID
-  edgeTab.setAttribute('aria-label', 'Show Overview')
-  edgeTab.setAttribute('data-visible', '0')
-  edgeTab.setAttribute('data-running', '0')
-  const edgeIco = ovCreateSvgIcon(OV_ICONS.panelRightOpen, 'op-ov-edge-ico')
-  const edgeDot = document.createElement('span')
-  edgeDot.className = 'op-ov-edge-dot'
-  const edgeCount = document.createElement('span')
-  edgeCount.className = 'op-ov-edge-count'
-  edgeTab.appendChild(edgeIco)
-  edgeTab.appendChild(edgeDot)
-  edgeTab.appendChild(edgeCount)
-
   const setCardVisible = (nextVisible, animateFromRight = false) => {
     wantsCardVisible = nextVisible
     if (revealRafId && typeof cancelAnimationFrame === 'function') {
@@ -421,22 +422,27 @@ export function createOverviewCardController(store, ctx, deps = {}) {
     }
   }
 
+  const toggleCollapsed = () => {
+    collapsed = !collapsed
+    card.setAttribute('data-collapsed', collapsed ? '1' : '0')
+    headBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true')
+    if (collapsed) {
+      setCardVisible(false)
+    } else {
+      setCardVisible(true, true)
+    }
+    const cfg = store.get()
+    const { t } = createTranslator(cfg.language)
+    publishHeaderSnap({
+      ...headerSnap,
+      open: headerSnap.showButton && !collapsed,
+      label: collapsed ? t('ovToggleOpen') : t('ovToggleClose'),
+    })
+  }
+
   headBtn.addEventListener('click', (e) => {
     e.stopPropagation()
-    collapsed = true
-    card.setAttribute('data-collapsed', '1')
-    headBtn.setAttribute('aria-expanded', 'false')
-    setCardVisible(false)
-    edgeTab.setAttribute('data-visible', '1')
-  })
-
-  edgeTab.addEventListener('click', (e) => {
-    e.stopPropagation()
-    collapsed = false
-    card.setAttribute('data-collapsed', '0')
-    headBtn.setAttribute('aria-expanded', 'true')
-    edgeTab.setAttribute('data-visible', '0')
-    setCardVisible(true, true)
+    if (!collapsed) toggleCollapsed()
   })
 
   // Pointer-proximity optical rim inside card (zero animation loop)
@@ -457,7 +463,77 @@ export function createOverviewCardController(store, ctx, deps = {}) {
   card.addEventListener('pointerleave', onPointerLeave, { passive: true })
 
   document.body.appendChild(card)
-  document.body.appendChild(edgeTab)
+
+  // Integrate toggle button directly into DSH's native top-right session header bar
+  const React = deps.React || null
+  let disposeHeaderSlot = null
+  const registerHeaderSlot = (scope) => {
+    if (disposeHeaderSlot || !React || !scope) return false
+    const slots = typeof scope.get === 'function' ? (scope.get('slots') || scope.slots) : scope.slots
+    if (!slots || typeof slots.register !== 'function' || typeof slots.inject !== 'function') return false
+    const h = React.createElement
+    const OverviewHeaderToggle = () => {
+      const [snap, setSnap] = React.useState(() => headerSnap)
+      React.useEffect(() => {
+        setSnap(headerSnap)
+        headerListeners.add(setSnap)
+        return () => { headerListeners.delete(setSnap) }
+      }, [])
+      if (!snap.showButton) return null
+      const iconPaths = snap.open ? OV_ICONS.panelRightClose : OV_ICONS.panelRightOpen
+      return h(
+        'button',
+        {
+          type: 'button',
+          className: 'op-ov-header-toggle',
+          'data-op-ov-header-toggle': '1',
+          'data-active': snap.open ? '1' : '0',
+          'data-running': snap.running ? '1' : '0',
+          'aria-label': snap.label,
+          'aria-pressed': snap.open,
+          title: snap.label,
+          onClick: (ev) => {
+            if (ev && typeof ev.stopPropagation === 'function') ev.stopPropagation()
+            toggleCollapsed()
+          },
+        },
+        h(
+          'svg',
+          {
+            viewBox: '0 0 16 16',
+            fill: 'none',
+            stroke: 'currentColor',
+            strokeWidth: '1.45',
+            strokeLinecap: 'round',
+            strokeLinejoin: 'round',
+            'aria-hidden': 'true',
+          },
+          iconPaths.map((d, idx) => h('path', { key: idx, d }))
+        ),
+        snap.running ? h('span', { className: 'op-ov-header-dot', 'aria-hidden': 'true' }) : null
+      )
+    }
+    try {
+      disposeHeaderSlot = slots.inject(OV_HEADER_SLOT_NAME, () => slots.register({
+        name: OV_HEADER_SLOT_NAME,
+        id: OV_HEADER_SLOT_ID,
+        order: 12,
+        label: () => 'Prism Session Overview',
+        registrant: 'dsh-obsidian-prism',
+      }, OverviewHeaderToggle))
+      return true
+    } catch {
+      disposeHeaderSlot = null
+      return false
+    }
+  }
+  try {
+    if (!registerHeaderSlot(ctx) && ctx && typeof ctx.inject === 'function') {
+      ctx.inject(['slots'], (child) => {
+        try { registerHeaderSlot(child) } catch { /* fail-open */ }
+      })
+    }
+  } catch { /* fail-open */ }
 
   const readRightSidebarOpen = () => {
     try {
@@ -576,15 +652,14 @@ export function createOverviewCardController(store, ctx, deps = {}) {
   const syncTopOffset = () => {
     let topPx = 56
     try {
-      const expandBtn = document.querySelector('[data-sidebar-right-expand]')
-      if (expandBtn && ovIsElementVisible(expandBtn)) {
-        const rect = expandBtn.getBoundingClientRect()
-        topPx = Math.max(50, Math.min(92, Math.round(rect.bottom + 10)))
+      const anchor = document.querySelector('[data-op-ov-header-toggle="1"]')
+        || document.querySelector('[data-sidebar-right-expand]')
+      if (anchor && ovIsElementVisible(anchor)) {
+        const rect = anchor.getBoundingClientRect()
+        topPx = Math.max(48, Math.min(92, Math.round(rect.bottom + 10)))
       }
     } catch { /* ignore */ }
-    const cssTop = `${topPx}px`
-    card.style.top = cssTop
-    edgeTab.style.top = cssTop
+    card.style.top = `${topPx}px`
   }
 
   const clearChildren = (node) => {
@@ -639,7 +714,13 @@ export function createOverviewCardController(store, ctx, deps = {}) {
     syncJobWatcher(activeSessionId, eligible)
     if (!eligible) {
       setCardVisible(false)
-      edgeTab.setAttribute('data-visible', '0')
+      publishHeaderSnap({
+        showButton: false,
+        open: false,
+        running: false,
+        totalCount: 0,
+        label: t('ovToggleOpen'),
+      })
       return
     }
 
@@ -647,17 +728,21 @@ export function createOverviewCardController(store, ctx, deps = {}) {
 
     const isRunning = Boolean(activeRow?.running) || subData.runningCount > 0 || jobData.runningCount > 0
     card.setAttribute('data-running', isRunning ? '1' : '0')
-    edgeTab.setAttribute('data-running', isRunning ? '1' : '0')
 
     const totalCount = subagentCount + taskCount + artifactCount
-    edgeCount.textContent = totalCount > 0 ? String(totalCount) : ''
-    edgeTab.title = t('ovTitle')
+    const isOpen = !collapsed
+
+    publishHeaderSnap({
+      showButton: true,
+      open: isOpen,
+      running: isRunning,
+      totalCount,
+      label: isOpen ? t('ovToggleClose') : t('ovToggleOpen'),
+    })
 
     if (collapsed) {
       setCardVisible(false)
-      edgeTab.setAttribute('data-visible', '1')
     } else {
-      edgeTab.setAttribute('data-visible', '0')
       setCardVisible(true, sessionChanged)
     }
     const sig = [
@@ -851,6 +936,8 @@ export function createOverviewCardController(store, ctx, deps = {}) {
 
   return {
     refresh: render,
+    toggle: toggleCollapsed,
+    getHeaderState: () => headerSnap,
     dispose() {
       disposed = true
       if (pollTimer) clearInterval(pollTimer)
@@ -858,6 +945,11 @@ export function createOverviewCardController(store, ctx, deps = {}) {
         cancelAnimationFrame(revealRafId)
         revealRafId = 0
       }
+      if (typeof disposeHeaderSlot === 'function') {
+        try { disposeHeaderSlot() } catch { /* ignore */ }
+        disposeHeaderSlot = null
+      }
+      headerListeners.clear()
       if (typeof releaseJobWatch === 'function') {
         try { releaseJobWatch() } catch { /* ignore */ }
         releaseJobWatch = null
@@ -871,7 +963,6 @@ export function createOverviewCardController(store, ctx, deps = {}) {
       }
       try {
         if (card.parentNode) card.parentNode.removeChild(card)
-        if (edgeTab.parentNode) edgeTab.parentNode.removeChild(edgeTab)
       } catch { /* ignore */ }
     },
   }

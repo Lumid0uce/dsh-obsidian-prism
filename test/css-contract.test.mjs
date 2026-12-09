@@ -55,6 +55,7 @@ test('CSS forbids :has() performance traps', () => {
   assert.match(modelPickerCss, /--dsw-menu-backdrop-filter:\s*none\s*!important/)
   assert.match(modelPickerCss, /\[data-op-mp-enhanced="1"\]\s*>\s*div\[aria-hidden="true"\][\s\S]*display:\s*none\s*!important/)
   assert.match(overviewCardCss, /#dsh-prism-overview-card\[data-visible="0"\][\s\S]*translate3d\(calc\(100%\s*\+\s*22px\),\s*0,\s*0\)/)
+  assert.match(overviewCardCss, /\.op-ov-header-toggle[\s\S]*corner-shape:\s*round\s*!important/)
   assert.match(overviewCardCss, /#dsh-prism-overview-card\[data-running="1"\]::after[\s\S]*radial-gradient/)
   assert.match(overviewCardCss, /\.op-ov-live-dot[\s\S]*corner-shape:\s*round\s*!important/)
   assert.match(surfacesCss, /#dsh-prism-aura\s*>\s*\.op-horizon-canvas[\s\S]*height:\s*34%/)

@@ -84,7 +84,7 @@ export function createClientPlugin(React, bundledCss, version) {
           const stopModelPicker = attachModelPickerController(ctx, React, store)
           const stopTelemetry = attachSessionTelemetryController(ctx, React, store)
           const studio = createStudioPanel(store, { wallpaper, mascots })
-          const overviewCard = createOverviewCardController(store, ctx, { studio })
+          const overviewCard = createOverviewCardController(store, ctx, { studio, React })
           const stopSettings = attachSettingsRows(ctx, React, store, studio)
 
           const onGlobalKey = (ev) => {

@@ -185,6 +185,8 @@ test('createOverviewCardController mounts, reacts to subagents, collapses, yield
 
   let sessState = { byId: { s1: { id: 's1', displayTitle: 'Chat 1', running: false } } }
   const sessListeners = new Set()
+  let registeredSlot = null
+  let slotDisposed = false
   const ctx = {
     get(name) {
       if (name === 'sidebarRight') {
@@ -198,17 +200,42 @@ test('createOverviewCardController mounts, reacts to subagents, collapses, yield
           },
         }
       }
+      if (name === 'slots') {
+        return {
+          inject(slotName, factory) {
+            const innerDispose = factory()
+            return () => {
+              if (typeof innerDispose === 'function') innerDispose()
+              slotDisposed = true
+            }
+          },
+          register(opts, Comp) {
+            registeredSlot = { opts, Comp }
+            return () => { registeredSlot = null }
+          },
+        }
+      }
       return undefined
     },
   }
 
+  let reactState = null
+  const mockReact = {
+    createElement: (type, props, ...children) => ({ type, props: props || {}, children }),
+    useState: (init) => [reactState ?? (typeof init === 'function' ? init() : init), (v) => { reactState = v }],
+    useEffect: (fn) => { fn() },
+  }
+
   try {
-    const ctrl = createOverviewCardController(store, ctx)
+    const ctrl = createOverviewCardController(store, ctx, { React: mockReact })
     const card = body.children.find((n) => n.id === 'dsh-prism-overview-card')
     assert.ok(card, 'Expected #dsh-prism-overview-card to mount in body')
     assert.equal(card.getAttribute('data-visible'), '0', 'Hidden initially on plain session in auto mode')
+    assert.ok(registeredSlot, 'Expected header toggle registered in DSH native slot')
+    assert.equal(registeredSlot.opts.name, 'conversation.session.header.utilities')
+    assert.equal(ctrl.getHeaderState().showButton, false)
 
-    // Spawn a running subagent under s1 -> card appears with running volumetric halo
+    // Spawn a running subagent under s1 -> card and native header toggle button appear
     sessState = {
       byId: {
         s1: { id: 's1', displayTitle: 'Chat 1', running: true },
@@ -218,33 +245,41 @@ test('createOverviewCardController mounts, reacts to subagents, collapses, yield
     for (const fn of sessListeners) fn()
     assert.equal(card.getAttribute('data-visible'), '1')
     assert.equal(card.getAttribute('data-running'), '1')
+    assert.equal(ctrl.getHeaderState().showButton, true)
+    assert.equal(ctrl.getHeaderState().open, true)
 
-    // Click header to slide card out to the right into docked edge handle
-    const edgeTab = body.children.find((n) => n.id === 'dsh-prism-overview-edge-tab')
-    assert.ok(edgeTab, 'Expected #dsh-prism-overview-edge-tab to mount in body')
-    const inner = card.children[1]
-    const headBtn = inner.children[0]
-    headBtn.click()
+    // Render native top-bar toggle button and click it to close the Overview card
+    reactState = ctrl.getHeaderState()
+    const btnOpenVNode = registeredSlot.Comp()
+    assert.equal(btnOpenVNode.props['data-op-ov-header-toggle'], '1')
+    assert.equal(btnOpenVNode.props['data-active'], '1')
+    assert.equal(btnOpenVNode.props['data-running'], '1')
+    btnOpenVNode.props.onClick({ stopPropagation() {} })
     assert.equal(card.getAttribute('data-collapsed'), '1')
-    assert.equal(card.getAttribute('data-visible'), '0', 'Card slides out to right when collapsed')
-    assert.equal(edgeTab.getAttribute('data-visible'), '1', 'Right-edge handle appears to re-open card')
+    assert.equal(card.getAttribute('data-visible'), '0', 'Card slides out to right when closed from top bar')
+    assert.equal(ctrl.getHeaderState().showButton, true, 'Top-bar toggle stays visible to reopen card')
+    assert.equal(ctrl.getHeaderState().open, false)
 
-    // Click edge tab to slide Overview card back in from right to left
-    edgeTab.click()
+    // Click native top-bar toggle button again to slide Overview card back in from right to left
+    reactState = ctrl.getHeaderState()
+    const btnClosedVNode = registeredSlot.Comp()
+    assert.equal(btnClosedVNode.props['data-active'], '0')
+    btnClosedVNode.props.onClick({ stopPropagation() {} })
     assert.equal(card.getAttribute('data-collapsed'), '0')
     assert.equal(card.getAttribute('data-visible'), '1', 'Card slides back in from right to left')
-    assert.equal(edgeTab.getAttribute('data-visible'), '0')
+    assert.equal(ctrl.getHeaderState().open, true)
 
-    // Expand right sidebar -> both card and edge handle yield automatically
+    // Expand right sidebar -> both card and top-bar toggle yield automatically
     rightExpanded = true
     ctrl.refresh()
     assert.equal(card.getAttribute('data-visible'), '0')
-    assert.equal(edgeTab.getAttribute('data-visible'), '0')
+    assert.equal(ctrl.getHeaderState().showButton, false)
 
-    // Lossless dispose
+    // Lossless dispose removes card and unregisters native header slot
     ctrl.dispose()
     assert.equal(body.children.find((n) => n.id === 'dsh-prism-overview-card'), undefined)
-    assert.equal(body.children.find((n) => n.id === 'dsh-prism-overview-edge-tab'), undefined)
+    assert.equal(slotDisposed, true)
+    assert.equal(registeredSlot, null)
   } finally {
     globalThis.document = prevDoc
     globalThis.window = prevWin

@@ -2,6 +2,13 @@
 
 All notable changes to `dsh-obsidian-prism` will be documented in this file.
 
+## [1.0.0-preview.15] - 2026-12-09 (Native Top-Header Slot Integration for Overview Toggle)
+
+### Improved
+- **Integrated Overview open/close toggle directly into DSH's native top-right session header bar** (`src/client/features/overview-card.js`, `src/client/styles/overview-card.css`, `src/client/main.js`):
+  - Replaced the standalone floating right-edge handle with a native `28×28` icon button registered into DSH's official `conversation.session.header.utilities` slot (positioned immediately next to DSH's native right-sidebar expand button, right above the Overview card).
+  - Clicking the native top-bar icon toggles the floating Overview window open/closed with the smooth right-to-left slide-in / left-to-right slide-out glide, displays active pressed styling and a live cyan running dot when subagents or background tasks are active, and auto-hides in plain chats (`auto` mode) or when the native right sidebar is expanded.
+
 ## [1.0.0-preview.14] - 2026-12-07 (Right-to-Left Drawer Glide & Edge Handle for Overview Card)
 
 ### Improved
