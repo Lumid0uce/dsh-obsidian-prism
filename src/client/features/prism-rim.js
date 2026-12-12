@@ -89,9 +89,9 @@ export function createPrismRimController(store) {
   let cyRimKey = ''
   let cyRimStops = null
 
-  const resolveCyreneRimStops = (dark) => {
+  const resolveCyreneRimStops = (cfg, dark) => {
     const html = document.documentElement
-    if (!html || html.getAttribute('data-cyrene') !== 'on') return null
+    if (!html || cfg?.palette !== 'host' || html.getAttribute('data-cyrene') !== 'on') return null
     const preset = String(html.getAttribute('data-cyrene-preset') || 'yuebai')
     const cacheKey = `${dark ? 'd' : 'l'}:${preset}`
     if (cacheKey === cyRimKey && cyRimStops) return cyRimStops
@@ -217,7 +217,7 @@ export function createPrismRimController(store) {
     const cfg = store.get()
     const dark = isDark()
     const toneKey = toneKeyOf(cfg, dark)
-    const stops = resolveCyreneRimStops(dark) || (RIM_PALETTES[toneKey] || RIM_PALETTES.default)[dark ? 'dark' : 'light']
+    const stops = resolveCyreneRimStops(cfg, dark) || (RIM_PALETTES[toneKey] || RIM_PALETTES.default)[dark ? 'dark' : 'light']
     const reach = 130
 
     let anyLit = false

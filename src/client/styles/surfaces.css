@@ -4,31 +4,31 @@
  * zero `:has()` selectors. Strictly scoped under `html[data-dsh-prism="on"]`.
  * ========================================================================== */
 
-html[data-dsh-prism="on"]:not([data-cyrene="on"]) ::selection {
+html[data-dsh-prism="on"]:not([data-dsh-prism-palette="host"]) ::selection {
   background: var(--op-selection, rgba(102, 157, 246, 0.25));
   color: inherit;
 }
 
-html[data-dsh-prism="on"]:not([data-cyrene="on"]) ::-webkit-scrollbar {
+html[data-dsh-prism="on"]:not([data-dsh-prism-palette="host"]) ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
-html[data-dsh-prism="on"]:not([data-cyrene="on"]) ::-webkit-scrollbar-track {
+html[data-dsh-prism="on"]:not([data-dsh-prism-palette="host"]) ::-webkit-scrollbar-track {
   background: transparent;
 }
 
-html[data-dsh-prism="on"]:not([data-cyrene="on"]) ::-webkit-scrollbar-thumb {
+html[data-dsh-prism="on"]:not([data-dsh-prism-palette="host"]) ::-webkit-scrollbar-thumb {
   background-color: var(--op-scroll, rgba(146, 148, 156, 0.34));
   border-radius: 999px;
 }
 
-html[data-dsh-prism="on"]:not([data-cyrene="on"]) ::-webkit-scrollbar-thumb:hover {
+html[data-dsh-prism="on"]:not([data-dsh-prism-palette="host"]) ::-webkit-scrollbar-thumb:hover {
   background-color: var(--op-scroll-hover, rgba(214, 218, 228, 0.54));
 }
 
-/* Windows title strip continuity (yields to Cyrene chrome when active) */
-html[data-dsh-prism="on"][data-dsh-prism-chrome="canvas"]:not([data-dsh-prism-palette="host"]):not([data-cyrene="on"]) body > span[style*="--dsw-specific-sidebar-fill"] {
+/* Windows title strip continuity */
+html[data-dsh-prism="on"][data-dsh-prism-chrome="canvas"]:not([data-dsh-prism-palette="host"]) body > span[style*="--dsw-specific-sidebar-fill"] {
   background-color: var(--op-surface-0) !important;
 }
 
@@ -189,8 +189,8 @@ html[data-dsh-prism="on"][data-dsh-prism-bubble="aura"] [class*="_bubble_"]:hove
   opacity: 1;
 }
 
-/* Cyrene live-adapted user bubble tints (月白 / 潮汐 / 夜阑) */
-html[data-dsh-prism="on"][data-cyrene="on"] body {
+/* Cyrene live-adapted user bubble tints (active when palette="host") */
+html[data-dsh-prism="on"][data-dsh-prism-palette="host"][data-cyrene="on"] body {
   --op-bub-prism-fill: linear-gradient(180deg, var(--cy-bubble, var(--cy-surface-2)) 0%, var(--cy-surface-1, var(--cy-bubble)) 100%);
   --op-bub-prism-edge: linear-gradient(180deg, color-mix(in srgb, var(--cy-accent, #E091C0) 36%, transparent) 0%, var(--cy-line-2, rgba(255, 255, 255, 0.12)) 100%);
   --op-bub-prism-hrim: linear-gradient(142deg, color-mix(in srgb, var(--cy-accent, #E091C0) 72%, #FFFFFF) 0%, color-mix(in srgb, var(--cy-brand, #9B72CB) 48%, transparent) 48%, color-mix(in srgb, var(--cy-accent-deep, #E091C0) 64%, transparent) 100%);

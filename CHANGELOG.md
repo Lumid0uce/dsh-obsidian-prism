@@ -2,6 +2,13 @@
 
 All notable changes to `dsh-obsidian-prism` will be documented in this file.
 
+## [1.0.0-preview.18] - 2026-12-12 (Obsidian Prism Primary Optics + Cyrene Decorative Coexistence)
+
+### Changed
+- **Obsidian Prism leads global optical palette by default while keeping Cyrene's decorative elements intact** (`src/client/styles/{tokens,surfaces,overview-card,model-picker,telemetry}.css`, `src/client/features/prism-rim.js`):
+  - Under `palette: 'obsidian'` or `'warm'` (default), Obsidian Prism takes full visual ownership of global `--dsw-*` colors, optical shadows, radii, scrollbars, smoked glass surfaces, volumetric Overview card, unified Model Picker, Context Vial, and Prism Rim—while preserving Cyrene's boot splash cover (`#cy-boot-cover` / `#cy-theme-splash`), sidebar flower emblem & wordmark, conversation line-art watermark (`[data-conversation-content]`), and thinking `♪` note (softly toning down `#cy-theme-ambient` wash to `0.16` so Obsidian Dark stays crisp).
+  - Switching `palette` to `'host'` (`跟随宿主`) in `Ctrl+Alt+O` seamlessly yields global colors to Cyrene and activates the live `--cy-*` token bridge across every Prism overlay and Prism Rim.
+
 ## [1.0.0-preview.17] - 2026-12-12 (Remove Bottom Rainbow Glow & Full Live Coexistence with `dsh-theme-cyrene`)
 
 ### Changed
