@@ -51,8 +51,6 @@ function buildClient() {
     'src/shared/config-schema.js',
     'src/shared/i18n.js',
     'src/client/state.js',
-    'src/client/ambient.js',
-    'src/client/features/horizon-aura.js',
     'src/client/features/motion-engine.js',
     'src/client/features/matrix-ripple.js',
     'src/client/features/prism-rim.js',

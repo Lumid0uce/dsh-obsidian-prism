@@ -10,9 +10,6 @@ const HTML_ATTRS = [
   'data-dsh-prism-palette',
   'data-dsh-prism-light',
   'data-dsh-prism-accent',
-  'data-dsh-prism-aura-style',
-  'data-dsh-prism-aura',
-  'data-dsh-prism-ambient',
   'data-dsh-prism-corners',
   'data-dsh-prism-chat-font',
   'data-dsh-prism-code-font',
@@ -75,9 +72,6 @@ export function syncHtmlAttributes(cfg) {
   root.setAttribute('data-dsh-prism-palette', cfg.palette)
   root.setAttribute('data-dsh-prism-light', cfg.lightPreset)
   root.setAttribute('data-dsh-prism-accent', cfg.accentTone)
-  root.setAttribute('data-dsh-prism-aura-style', cfg.darkAuraStyle)
-  root.setAttribute('data-dsh-prism-aura', cfg.darkAura)
-  root.setAttribute('data-dsh-prism-ambient', cfg.ambientIntensity)
   root.setAttribute('data-dsh-prism-corners', cfg.cornerStyle)
   root.setAttribute('data-dsh-prism-chat-font', cfg.chatFont)
   root.setAttribute('data-dsh-prism-code-font', cfg.codeFont)

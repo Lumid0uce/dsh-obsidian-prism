@@ -2,6 +2,17 @@
 
 All notable changes to `dsh-obsidian-prism` will be documented in this file.
 
+## [1.0.0-preview.17] - 2026-12-12 (Remove Bottom Rainbow Glow & Full Live Coexistence with `dsh-theme-cyrene`)
+
+### Changed
+- **Completely removed the bottom rainbow horizon glow** (`#dsh-prism-aura`, `src/client/ambient.js`, `src/client/features/horizon-aura.js`):
+  - Deleted the bottom WebGL2/CSS rainbow horizon aura layer and its three Studio controls (`darkAuraStyle`, `darkAura`, `ambientIntensity`) to keep the canvas clean and avoid clashing with `dsh-theme-cyrene`'s ambient backdrop and chat watermark. The top-right Overview card's volumetric light glow remains intact.
+- **Full live coexistence with `dsh-theme-cyrene` (`html[data-cyrene="on"]`)**:
+  - **Automatic global yield**: When `dsh-theme-cyrene` is active, `dsh-obsidian-prism` automatically yields all 76 `--dsw-*` palette tokens, radii, scrollbars, text selection, Windows title strip chrome, and the pre-hydration boot background script (`src/host/index.js`) so Cyrene's Yuebai/Chaoxi/Yelan palettes, splash cover, brand slot, thinking note, and chat watermark stay 100% untouched.
+  - **Live `--cy-*` token bridge**: All Prism self-drawn components—the top-right volumetric Overview card (including its canopy glow, running halo, pointer rim, live dots & pulse bars), unified Model Picker popover, Context Vial & Telemetry popover, Context Guard pill, Smooth Caret, and optional `prism`/`aura` user bubbles—dynamically inherit Cyrene's live `--cy-*` variables and shift colors instantly when switching presets or light/dark mode.
+  - **Cyrene-tinted Prism Rim**: When Cyrene is active, the pointer-proximity composer border glow (`src/client/features/prism-rim.js`) automatically switches from the 5-color rainbow to Cyrene's live `--cy-accent` / `--cy-brand` soft glow.
+  - **Shortcut de-confliction**: Changed Prism's default theme toggle shortcut from `Ctrl+Alt+X` to `Ctrl+Alt+Shift+X` (and automatically yields legacy `Ctrl+Alt+X` when `data-cyrene="on"` is active), freeing `Ctrl+Alt+X` exclusively for Cyrene while keeping `Ctrl+Alt+O` for Prism Studio.
+
 ## [1.0.0-preview.16] - 2026-12-12 (Obsidian Prism v1.0.9 Feature Sync: Visual Accents, Session Guards & UX Enhancements)
 
 ### Added

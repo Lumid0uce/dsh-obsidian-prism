@@ -177,7 +177,7 @@ test('Built client.js mounts, switches palette live, and tears down losslessly',
   assert.equal(typeof mockWindow.__dshObsidianPrism.spring, 'function')
   assert.equal(typeof mockWindow.__dshObsidianPrism.sloshVial, 'function')
   assert.ok(findById(docEl, 'dsh-obsidian-prism-styles'), 'Expected injected <style> element')
-  assert.ok(findById(docEl, 'dsh-prism-aura'), 'Expected mounted #dsh-prism-aura layer')
+  assert.equal(findById(docEl, 'dsh-prism-aura'), null, 'Bottom rainbow aura must not be mounted')
   assert.equal(findById(docEl, 'dsh-prism-mascot-stage'), null, 'Mascot stage stays unmounted by default')
   assert.equal(findById(docEl, 'dsh-prism-vial-hud'), null, 'Legacy floating vial HUD retired in favor of inline composer telemetry pill')
 

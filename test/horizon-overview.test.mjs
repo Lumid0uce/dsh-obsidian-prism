@@ -2,11 +2,6 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { DEFAULT_CONFIG, normalizeConfig, validateEntry } from '../src/shared/config-schema.js'
 import {
-  computeHorizonAuraOptics,
-  computeHorizonShaderUniforms,
-  resolveHorizonSpectrum,
-} from '../src/client/features/horizon-aura.js'
-import {
   collectSessionJobs,
   collectSessionSubagents,
   createOverviewCardController,
@@ -21,29 +16,6 @@ test('overviewCardMode config schema defaults to auto and validates enum values'
   assert.equal(validateEntry('overviewCardMode', 'invalid'), false)
   assert.equal(normalizeConfig({ overviewCardMode: 'always' }).overviewCardMode, 'always')
   assert.equal(normalizeConfig({ overviewCardMode: 'bogus' }).overviewCardMode, 'auto')
-})
-
-test('WebGL2 horizon aura resolves spectrum modes and state-reactive optics faithfully', () => {
-  assert.equal(resolveHorizonSpectrum({ palette: 'obsidian', darkAuraStyle: 'prism', accentTone: 'follow' }, true), 'default')
-  assert.equal(resolveHorizonSpectrum({ palette: 'obsidian', darkAuraStyle: 'neon', accentTone: 'follow' }, true), 'neon')
-  assert.equal(resolveHorizonSpectrum({ palette: 'warm', darkAuraStyle: 'prism', accentTone: 'follow' }, true), 'warm')
-  assert.equal(resolveHorizonSpectrum({ palette: 'obsidian', lightPreset: 'alabaster', accentTone: 'follow' }, false), 'warm')
-  assert.equal(resolveHorizonSpectrum({ palette: 'obsidian', darkAuraStyle: 'neon', accentTone: 'amber' }, true), 'amber')
-
-  const idleBalanced = computeHorizonAuraOptics('idle', 0, 1000, true, false, 'balanced')
-  const idleVivid = computeHorizonAuraOptics('idle', 0, 1000, true, false, 'vivid')
-  const runningBalanced = computeHorizonAuraOptics('running', 0, 1000, true, true, 'balanced')
-  const awaiting = computeHorizonAuraOptics('awaiting-decision', 0, 400, true, false, 'balanced')
-  const complete = computeHorizonAuraOptics('complete', 0, 300, true, false, 'balanced')
-
-  assert.ok(idleVivid.strength > idleBalanced.strength, 'vivid dark aura should have higher strength than balanced')
-  assert.ok(runningBalanced.prism > idleBalanced.prism, 'running state should boost chromatic prism dispersion')
-  assert.equal(awaiting.semantic, 'awaiting-decision')
-  assert.ok(complete.surge < 0, 'complete phase should emit negative settling chime surge')
-
-  const monoUniforms = computeHorizonShaderUniforms(true, 0.8, 0.7, 0.4, 1.4, 5, 0)
-  assert.ok(monoUniforms.pre1[2] < 0.25, 'mono spectrum attenuates chromatic prism dispersion')
-  assert.ok(monoUniforms.pre0[0] > 0, 'positive surge activates wave envelope')
 })
 
 test('collectSessionSubagents walks lineage and excludes Side: threads', () => {

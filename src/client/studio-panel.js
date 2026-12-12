@@ -407,8 +407,10 @@ export function createStudioPanel(store, services = {}) {
       el('button', { type: 'button', className: 'close-btn', text: t('btnClose'), onClick: close }),
     ])
 
+    const cyreneActive = Boolean(document.documentElement && document.documentElement.getAttribute('data-cyrene') === 'on')
     const secCore = el('section', { className: 'section' }, [
       el('div', { className: 'sec-title', text: t('secCore') }),
+      cyreneActive ? el('div', { className: 'desc', text: t('cyreneCoexistNotice') }) : null,
       renderToggle(t('lblEnabled'), t('descEnabled'), cfg.enabled, (v) => store.update({ enabled: v })),
       renderSegmented(t('lblPalette'), t('descPalette'), cfg.palette, [
         ['obsidian', t('optPaletteObsidian')],
@@ -430,21 +432,6 @@ export function createStudioPanel(store, services = {}) {
 
     const secOptics = el('section', { className: 'section' }, [
       el('div', { className: 'sec-title', text: t('secOptics') }),
-      renderSegmented(t('lblDarkAuraStyle'), t('descDarkAuraStyle'), cfg.darkAuraStyle, [
-        ['prism', t('optAuraPrism')],
-        ['neon', t('optAuraNeon')],
-      ], (v) => store.update({ darkAuraStyle: v })),
-      renderSegmented(t('lblDarkAura'), t('descDarkAura'), cfg.darkAura, [
-        ['subtle', t('optAuraSubtle')],
-        ['balanced', t('optAuraBalanced')],
-        ['vivid', t('optAuraVivid')],
-      ], (v) => store.update({ darkAura: v })),
-      renderSegmented(t('lblAmbientIntensity'), t('descAmbientIntensity'), cfg.ambientIntensity, [
-        ['0', '0%'],
-        ['35', '35%'],
-        ['70', '70%'],
-        ['100', '100%'],
-      ], (v) => store.update({ ambientIntensity: v })),
       renderToggle(t('lblGlassSurfaces'), t('descGlassSurfaces'), cfg.glassSurfaces, (v) => store.update({ glassSurfaces: v })),
       renderSegmented(t('lblBubbleStyle'), t('descBubbleStyle'), cfg.bubbleStyle, [
         ['classic', t('optBubbleClassic')],

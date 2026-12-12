@@ -371,23 +371,11 @@ html[data-dsh-prism="on"][data-dsh-prism-corners="soft"] {
 }
 
 /* --------------------------------------------------------------------------
- * Ambient & Dark Aura Multipliers
- * -------------------------------------------------------------------------- */
-html[data-dsh-prism="on"][data-dsh-prism-ambient="0"] { --op-ambient-mul: 0; }
-html[data-dsh-prism="on"][data-dsh-prism-ambient="35"] { --op-ambient-mul: 0.42; }
-html[data-dsh-prism="on"][data-dsh-prism-ambient="70"] { --op-ambient-mul: 0.74; }
-html[data-dsh-prism="on"][data-dsh-prism-ambient="100"] { --op-ambient-mul: 1; }
-
-html[data-dsh-prism="on"][data-dsh-prism-aura="subtle"] { --op-aura-opacity: 0.34; }
-html[data-dsh-prism="on"][data-dsh-prism-aura="balanced"] { --op-aura-opacity: 0.56; }
-html[data-dsh-prism="on"][data-dsh-prism-aura="vivid"] { --op-aura-opacity: 0.85; }
-
-/* --------------------------------------------------------------------------
  * Semantic Mapping onto DeepSeek Harness `--dsw-*` Design Tokens
- * (Extra attribute specificity ensures clean takeover over other DSH skins
- * when Prism is active; skipped when palette="host")
+ * (Yields automatically when `palette="host"` OR `dsh-theme-cyrene` is active
+ * on `html[data-cyrene="on"]` so Cyrene keeps 100% of global colors/chrome.)
  * -------------------------------------------------------------------------- */
-html[data-dsh-prism="on"][data-dsh-prism-palette]:not([data-dsh-prism-palette="host"]) body {
+html[data-dsh-prism="on"][data-dsh-prism-palette]:not([data-dsh-prism-palette="host"]):not([data-cyrene="on"]) body {
   --dsw-alias-bg-base: var(--op-surface-0);
   --dsw-alias-bg-layer-1: var(--op-surface-1);
   --dsw-alias-bg-layer-2: var(--op-surface-1);
@@ -471,13 +459,62 @@ html[data-dsh-prism="on"][data-dsh-prism-palette]:not([data-dsh-prism-palette="h
   --dsw-shadow-lv3: var(--op-shadow-3);
 }
 
-/* Radii apply across all palettes including Follow Host */
-html[data-dsh-prism="on"] body {
+/* Radii apply across all standalone palettes (yields to Cyrene when active) */
+html[data-dsh-prism="on"]:not([data-cyrene="on"]) body {
   --dsw-radius-xs: var(--op-r-xs);
   --dsw-radius-sm: var(--op-r-sm);
   --dsw-radius-md: var(--op-r-md);
   --dsw-radius-lg: var(--op-r-lg);
   --dsw-radius-xl: var(--op-r-xl);
+}
+
+/* --------------------------------------------------------------------------
+ * Live Coexistence Token Bridge for `dsh-theme-cyrene` (`html[data-cyrene="on"]`)
+ * Maps Prism's `--op-*` surface/accent/glow variables directly onto Cyrene's
+ * live `--cy-*` palette (月白 / 潮汐 / 夜阑, Light & Dark) so every Prism
+ * overlay (Overview card, Model Picker, Context Vial, Caret) updates live!
+ * -------------------------------------------------------------------------- */
+html[data-dsh-prism="on"][data-cyrene="on"] body {
+  --op-surface-0: var(--cy-surface-0, var(--dsw-alias-bg-base));
+  --op-surface-1: var(--cy-surface-1, var(--dsw-alias-bg-layer-1));
+  --op-surface-2: var(--cy-surface-2, var(--dsw-alias-bg-layer-2));
+  --op-surface-3: var(--cy-surface-3, var(--dsw-alias-bg-layer-3));
+  --op-sidebar: var(--cy-sidebar, var(--dsw-specific-sidebar-fill));
+  --op-overlay: var(--cy-overlay, var(--dsw-alias-bg-overlay));
+
+  --op-ink-1: var(--cy-ink, var(--dsw-alias-label-primary));
+  --op-ink-2: var(--cy-ink-2, var(--dsw-alias-label-secondary));
+  --op-ink-3: var(--cy-ink-3, var(--dsw-alias-label-tertiary));
+  --op-ink-4: var(--cy-ink-4, var(--dsw-alias-label-caption));
+  --op-ink-dim: var(--cy-ink-dim, var(--dsw-alias-label-dimmed));
+
+  --op-line-1: var(--cy-line-1, var(--dsw-alias-border-l1));
+  --op-line-2: var(--cy-line-2, var(--dsw-alias-border-l2));
+  --op-line-3: var(--cy-line-3, var(--dsw-alias-border-l3));
+  --op-line-4: var(--cy-line-4, var(--dsw-alias-border-l4));
+
+  --op-accent: var(--cy-accent, var(--dsw-alias-brand-primary));
+  --op-accent-deep: var(--cy-accent-deep, var(--cy-brand, var(--dsw-alias-brand-primary)));
+  --op-accent-soft: var(--cy-accent-soft, rgba(160, 140, 220, 0.14));
+  --op-accent-soft-2: var(--cy-accent-soft-2, rgba(160, 140, 220, 0.22));
+  --op-on-accent: var(--cy-on-brand, #FFFFFF);
+
+  --op-hover: var(--cy-hover, var(--dsw-alias-interactive-bg-hover));
+  --op-active: var(--cy-active, var(--dsw-alias-interactive-bg-active));
+  --op-menu: var(--cy-menu, var(--dsw-specific-menu));
+  --op-popover: var(--cy-menu, var(--cy-surface-1, var(--dsw-specific-menu)));
+  --op-menu-head: var(--cy-menu-head, var(--cy-surface-2));
+  --op-toast-bg: var(--cy-toast-bg, var(--cy-surface-2));
+  --op-toast-ink: var(--cy-toast-ink, var(--cy-ink));
+  --op-tooltip-bg: var(--cy-tooltip-bg, var(--cy-surface-2));
+  --op-switch-thumb: var(--cy-switch-thumb, #FFFFFF);
+
+  --op-bubble: var(--cy-bubble, var(--dsw-specific-bubble));
+  --op-bubble-hl: var(--cy-bubble-hl, var(--dsw-specific-bubble-highlight));
+  --op-selection: var(--cy-selection, var(--dsw-alias-bg-document-selection));
+  --op-scroll: var(--cy-scroll, var(--dsh-scrollbar-thumb));
+  --op-scroll-hover: var(--cy-scroll-hover, var(--dsh-scrollbar-thumb-hover));
+  --op-menu-sheen: linear-gradient(180deg, color-mix(in srgb, var(--cy-accent, #ffffff) 9%, transparent), transparent 46%);
 }
 
 /* --------------------------------------------------------------------------

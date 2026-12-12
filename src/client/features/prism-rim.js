@@ -82,9 +82,35 @@ export function createPrismRimController(store) {
     const cfg = store.get()
     if (!cfg.enabled || !cfg.prismRim) return false
     if (cfg.motionLevel === 'off' || cfg.motionLevel === 'subtle') return false
-    if (cfg.ambientIntensity === '0') return false
     if (reducedMotion()) return false
     return true
+  }
+
+  let cyRimKey = ''
+  let cyRimStops = null
+
+  const resolveCyreneRimStops = (dark) => {
+    const html = document.documentElement
+    if (!html || html.getAttribute('data-cyrene') !== 'on') return null
+    const preset = String(html.getAttribute('data-cyrene-preset') || 'yuebai')
+    const cacheKey = `${dark ? 'd' : 'l'}:${preset}`
+    if (cacheKey === cyRimKey && cyRimStops) return cyRimStops
+    cyRimKey = cacheKey
+    let accent = ''
+    let brand = ''
+    try {
+      const cs = typeof getComputedStyle === 'function' ? getComputedStyle(document.body || html) : null
+      if (cs) {
+        accent = String(cs.getPropertyValue('--cy-accent') || '').trim()
+        brand = String(cs.getPropertyValue('--cy-brand') || cs.getPropertyValue('--cy-accent-deep') || '').trim()
+      }
+    } catch { /* ignore */ }
+    const a = accent || (dark ? '#E8A5C8' : '#C86D9E')
+    const b = brand || (dark ? '#A98BE8' : '#8A6BC4')
+    cyRimStops = dark
+      ? [[0, 'rgba(255,248,252,0.88)'], [0.34, a], [0.72, b], [1, 'rgba(255,255,255,0)']]
+      : [[0, a], [0.46, b], [0.80, a], [1, 'rgba(255,255,255,0)']]
+    return cyRimStops
   }
 
   const toneKeyOf = (cfg, dark) => {
@@ -190,9 +216,8 @@ export function createPrismRimController(store) {
 
     const cfg = store.get()
     const dark = isDark()
-    const amb = (Number(cfg.ambientIntensity) || 100) / 100
     const toneKey = toneKeyOf(cfg, dark)
-    const stops = (RIM_PALETTES[toneKey] || RIM_PALETTES.default)[dark ? 'dark' : 'light']
+    const stops = resolveCyreneRimStops(dark) || (RIM_PALETTES[toneKey] || RIM_PALETTES.default)[dark ? 'dark' : 'light']
     const reach = 130
 
     let anyLit = false
@@ -223,7 +248,7 @@ export function createPrismRimController(store) {
       const cy = Math.max(b.y, Math.min(ptrY, b.y + b.h))
       const dist = Math.hypot(ptrX - cx, ptrY - cy)
       if (dist > reach) continue
-      const strength = Math.pow(1 - dist / reach, 1.5) * amb * (dark ? 0.85 : 0.65)
+      const strength = Math.pow(1 - dist / reach, 1.5) * (dark ? 0.85 : 0.65)
       if (strength < 0.025) continue
 
       const grad = ctx.createRadialGradient(ptrX, ptrY, 0, ptrX, ptrY, reach)

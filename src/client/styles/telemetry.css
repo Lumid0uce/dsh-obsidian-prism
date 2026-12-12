@@ -74,6 +74,37 @@ body:not([data-ds-dark-theme]) #dsh-prism-pulse-popover {
     0 2px 8px rgba(15, 23, 42, 0.08);
 }
 
+/* Cyrene live-adapted Context Vial & Telemetry Popover */
+html[data-dsh-prism="on"][data-cyrene="on"] #dsh-prism-pulse-popover {
+  background-color: var(--cy-menu, var(--cy-surface-1));
+  background-image:
+    radial-gradient(110% 52px at 50% 0, color-mix(in srgb, var(--cy-accent, #E091C0) 12%, transparent), transparent 72%),
+    linear-gradient(180deg, color-mix(in srgb, var(--cy-accent, #FFFFFF) 6%, transparent), transparent 48%);
+  border-color: var(--cy-line-2, var(--dsw-alias-border-l2));
+  color: var(--cy-ink, var(--dsw-alias-label-primary));
+}
+
+html[data-dsh-prism="on"][data-cyrene="on"] .op-pulse-tab[data-active="1"] {
+  background: color-mix(in srgb, var(--cy-accent, #E091C0) 18%, transparent);
+  color: var(--cy-ink, var(--dsw-alias-label-primary));
+}
+
+html[data-dsh-prism="on"][data-cyrene="on"] .op-pulse-compact {
+  color: var(--cy-accent-deep, var(--cy-accent));
+}
+
+html[data-dsh-prism="on"][data-cyrene="on"] [data-op-pulse-footer="1"]:hover,
+html[data-dsh-prism="on"][data-cyrene="on"] [data-op-pulse-footer="1"][data-op-pulse-open="1"] {
+  background-color: var(--cy-hover, rgba(255, 255, 255, 0.08)) !important;
+  box-shadow: inset 0 0 0 1px var(--cy-line-2, rgba(255, 255, 255, 0.14));
+}
+
+html[data-dsh-prism="on"][data-cyrene="on"] #dsh-prism-context-guard {
+  background: var(--cy-menu, var(--cy-surface-1));
+  border-color: color-mix(in srgb, var(--cy-accent, #E091C0) 44%, var(--cy-line-2, transparent));
+  color: var(--cy-ink, var(--dsw-alias-label-primary));
+}
+
 /* Header: Tabs + Compact / Mode actions */
 .op-pulse-head {
   display: flex;

@@ -52,6 +52,16 @@ html[data-dsh-prism="on"][data-dsh-prism-model-picker="1"] body:not([data-ds-dar
     0 2px 8px rgba(15, 23, 42, 0.08) !important;
 }
 
+/* Cyrene live-adapted model popover surface & canopy glow */
+html[data-dsh-prism="on"][data-cyrene="on"][data-dsh-prism-model-picker="1"] [role="menu"][data-op-mp-enhanced="1"],
+html[data-dsh-prism="on"][data-cyrene="on"][data-dsh-prism-model-picker="1"] [role="group"][data-op-mp-enhanced="1"] {
+  background-color: var(--cy-menu, var(--cy-surface-1)) !important;
+  background-image:
+    radial-gradient(110% 48px at 50% 0, color-mix(in srgb, var(--cy-accent, #E091C0) 12%, transparent), transparent 72%),
+    linear-gradient(180deg, color-mix(in srgb, var(--cy-accent, #FFFFFF) 6%, transparent), transparent 46%) !important;
+  border-color: var(--cy-line-2, var(--dsw-alias-border-l2)) !important;
+}
+
 /* Keep remaining official sibling rows (e.g. dsh-codex-effort-slider or team toggle) neatly aligned */
 html[data-dsh-prism="on"][data-dsh-prism-model-picker="1"] [role="menu"][data-op-mp-enhanced="1"] > button[role="menuitem"]:not([data-op-mp-hidden="1"]),
 html[data-dsh-prism="on"][data-dsh-prism-model-picker="1"] [role="group"][data-op-mp-enhanced="1"] > button[role="menuitem"]:not([data-op-mp-hidden="1"]) {

@@ -20,14 +20,13 @@ test('normalizeConfig maps legacy claude palette to warm and rejects invalid val
     palette: 'claude',
     lightPreset: 'alabaster',
     accentTone: 'iris',
-    ambientIntensity: 70,
     cornerStyle: 'invalid-corner',
     codeLigatures: 'yes-not-bool',
   })
   assert.equal(cfg.palette, 'warm')
   assert.equal(cfg.lightPreset, 'alabaster')
   assert.equal(cfg.accentTone, 'iris')
-  assert.equal(cfg.ambientIntensity, '70')
+  assert.equal(cfg.toggleShortcut, 'ctrl+alt+shift+x')
   assert.equal(cfg.cornerStyle, DEFAULT_CONFIG.cornerStyle)
   assert.equal(cfg.codeLigatures, DEFAULT_CONFIG.codeLigatures)
 })
@@ -37,7 +36,7 @@ test('exportConfigJson and importConfigJson round-trip cleanly', () => {
     palette: 'warm',
     lightPreset: 'alabaster',
     accentTone: 'amber',
-    darkAuraStyle: 'neon',
+    bubbleStyle: 'prism',
     cornerStyle: 'soft',
     codeFont: 'jetbrains',
     codeLigatures: true,

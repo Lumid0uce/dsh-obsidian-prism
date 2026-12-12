@@ -1,5 +1,5 @@
 /**
- * dsh-obsidian-prism v1.0.0-preview.16 — Built Host Entry (do not edit directly; edit src/host/index.js)
+ * dsh-obsidian-prism v1.0.0-preview.17 — Built Host Entry (do not edit directly; edit src/host/index.js)
  * License: GPL-3.0-only — see LICENSE, NOTICE, and THIRD_PARTY_NOTICES.md
  */
 /**
@@ -48,6 +48,11 @@ const BOOT_CSS = [
 
 const BOOT_SCRIPT = `(function(){try{
   if(/([?&])prism=off(&|$)/.test(location.search)) return;
+  if(!/([?&])cyrene=off(&|$)/.test(location.search)){
+    var cyRaw = localStorage.getItem('dsh.cyrene.v1');
+    var cyCfg = cyRaw ? JSON.parse(cyRaw) : null;
+    if((cyCfg && cyCfg.enabled !== false) || document.getElementById('cy-boot-cover') || document.documentElement.getAttribute('data-cyrene') === 'on') return;
+  }
   var raw = localStorage.getItem('dsh.obsidianPrism.v1');
   var cfg = raw ? JSON.parse(raw) : {};
   if(cfg.enabled === false || cfg.palette === 'host') return;

@@ -1,7 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { DEFAULT_CONFIG, normalizeConfig, validateEntry } from '../src/shared/config-schema.js'
-import { computeHorizonAuraOptics } from '../src/client/features/horizon-aura.js'
 import { extractSessionMetrics } from '../src/client/features/session-telemetry.js'
 import {
   clearComposerDraft,
@@ -31,11 +30,9 @@ test('v1.0.9 ported config keys have safe defaults and strict validation', () =>
   assert.equal(normalizeConfig({ bubbleStyle: 'bad' }).bubbleStyle, 'classic')
 })
 
-test('horizon aura idle phase applies gentle dual-harmonic micro-motion', () => {
-  const t1 = computeHorizonAuraOptics('idle', 0, 0, true, false, 'balanced')
-  const t2 = computeHorizonAuraOptics('idle', 0, 1200, true, false, 'balanced')
-  assert.notEqual(t1.strength, t2.strength, 'idle foreground strength should breathe gently across time')
-  assert.ok(Math.abs(t1.strength - t2.strength) < 0.08, 'idle breath amplitude stays subtle')
+test('toggleShortcut defaults to Ctrl+Alt+Shift+X to avoid colliding with Cyrene Ctrl+Alt+X', () => {
+  assert.equal(DEFAULT_CONFIG.toggleShortcut, 'ctrl+alt+shift+x')
+  assert.equal(DEFAULT_CONFIG.panelShortcut, 'ctrl+alt+o')
 })
 
 test('extractSessionMetrics computes both average and latest-turn cache hit rates', () => {

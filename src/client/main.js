@@ -4,8 +4,6 @@
  * the Shadow-DOM Studio panel, with complete lossless teardown on dispose.
  */
 import { clearHtmlAttributes, createPrismStore, syncHtmlAttributes } from './state.js'
-import { mountAmbientAura } from './ambient.js'
-import { createHorizonAuraController } from './features/horizon-aura.js'
 import { createStudioPanel } from './studio-panel.js'
 import { attachSettingsRows } from './settings-rows.js'
 import { createMatrixRippleController } from './features/matrix-ripple.js'
@@ -74,8 +72,6 @@ export function createClientPlugin(React, bundledCss, version) {
             styleEl.textContent = bundledCss
           }
 
-          const stopAura = mountAmbientAura()
-          const horizonAura = createHorizonAuraController(store, ctx)
           const wallpaper = createWallpaperController(store)
           const ripple = createMatrixRippleController(store)
           const prismRim = createPrismRimController(store)
@@ -93,10 +89,14 @@ export function createClientPlugin(React, bundledCss, version) {
 
           const onGlobalKey = (ev) => {
             const cfg = store.get()
+            const cyreneActive = document.documentElement?.getAttribute('data-cyrene') === 'on'
+            const effectiveToggle = (cyreneActive && String(cfg.toggleShortcut || '').toLowerCase() === 'ctrl+alt+x')
+              ? 'ctrl+alt+shift+x'
+              : cfg.toggleShortcut
             if (matchCombo(ev, cfg.panelShortcut)) {
               ev.preventDefault()
               studio.toggle()
-            } else if (matchCombo(ev, cfg.toggleShortcut)) {
+            } else if (matchCombo(ev, effectiveToggle)) {
               ev.preventDefault()
               store.update({ enabled: !cfg.enabled })
             }
@@ -142,8 +142,6 @@ export function createClientPlugin(React, bundledCss, version) {
             try { prismRim.dispose() } catch { /* ignore */ }
             try { ripple.dispose() } catch { /* ignore */ }
             try { wallpaper.dispose() } catch { /* ignore */ }
-            try { horizonAura.dispose() } catch { /* ignore */ }
-            try { stopAura() } catch { /* ignore */ }
             try {
               const s = document.getElementById(STYLE_ELEMENT_ID)
               if (s && s.parentNode) s.parentNode.removeChild(s)
