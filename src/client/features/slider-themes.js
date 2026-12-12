@@ -113,6 +113,19 @@ const SLIDER_THEMES_IMPL = (() => {
   }
 
   const washCache = typeof WeakMap === 'function' ? new WeakMap() : null
+  const getCachedLinearBg = (ctx, key, w, stops) => {
+    if (key && washCache) {
+      const wc = washCache.get(ctx)
+      if (wc && wc.k === key) return wc.g
+    }
+    const g = ctx.createLinearGradient(0, 0, w, 0)
+    for (let i = 0; i < stops.length; i += 1) g.addColorStop(stops[i][0], stops[i][1])
+    if (key && washCache) washCache.set(ctx, { k: key, g })
+    return g
+  }
+
+  // Reusable flat highlight buffer for Claude dark-mode 2-pass batching (0 per-frame allocations)
+  const claudeHiBuf = []
 
   // 1. Claude: Ultracode 6-row Pixel-Matrix Dithering
   const paintClaude = (ctx, w, h, dark, progress, timeSec, intensity) => {
@@ -120,23 +133,18 @@ const SLIDER_THEMES_IMPL = (() => {
     const keepRatio = strength >= 1 ? 1 : 0.25 + 0.75 * strength
     const alphaMul = 0.45 + 0.55 * strength
 
-    let wash = null
     const wKey = progress >= 1 ? `cl|${w}|${dark ? 1 : 0}` : ''
-    if (wKey && washCache) {
-      const wc = washCache.get(ctx)
-      if (wc && wc.k === wKey) wash = wc.g
-    }
-    if (!wash) {
-      const k = 1 - progress
-      const s1 = Math.max(0, Math.min(1, k - 0.08))
-      const s2 = Math.max(s1, Math.min(1, k + 0.18))
-      wash = ctx.createLinearGradient(0, 0, w, 0)
-      const stops = dark
+    const k = 1 - progress
+    const s1 = Math.max(0, Math.min(1, k - 0.08))
+    const s2 = Math.max(s1, Math.min(1, k + 0.18))
+    const wash = getCachedLinearBg(
+      ctx,
+      wKey,
+      w,
+      dark
         ? [[0, 'rgba(112,78,162,0)'], [s1, 'rgba(112,78,162,0)'], [s2, 'rgba(118,84,169,0.3)'], [1, 'rgba(116,84,170,0.75)']]
         : [[0, 'rgba(142,118,192,0)'], [s1, 'rgba(142,118,192,0)'], [s2, 'rgba(142,118,192,0.45)'], [1, 'rgba(142,118,192,1)']]
-      for (let si = 0; si < 4; si += 1) wash.addColorStop(stops[si][0], stops[si][1])
-      if (wKey && washCache) washCache.set(ctx, { k: wKey, g: wash })
-    }
+    )
     ctx.globalAlpha = strength
     ctx.fillStyle = wash
     ctx.fillRect(0, 0, w, h)
@@ -149,6 +157,8 @@ const SLIDER_THEMES_IMPL = (() => {
     const lmap = !dark ? getMergeMap(cols, rows) : null
     const lut = !dark ? getClaudeLightLut() : null
     const size = cell * 0.72
+    let hiLen = 0
+    if (dark) ctx.fillStyle = purple
 
     for (let col = 0; col < cols; col += 1) {
       const x = col * cell
@@ -166,8 +176,8 @@ const SLIDER_THEMES_IMPL = (() => {
         if (u1 < 0) u1 += 1
         let u2 = (t * rw[3] + timeSec * rw[4] + rw[5]) % 1
         if (u2 < 0) u2 += 1
-        const p1 = Math.pow(1 - u1, 2.6 + 3.4 * hash01(col, row, 17))
-        const p2 = Math.pow(1 - u2, 3.4)
+        const p1 = u1 > 0.88 ? 0 : Math.pow(1 - u1, 2.6 + 3.4 * hash01(col, row, 17))
+        const p2 = u2 > 0.88 ? 0 : Math.pow(1 - u2, 3.4)
         const pulse = Math.max(p1, p2 * (0.55 + 0.45 * hash01(col, row, 19))) * 0.85
         let wAmt = clamp01(pulse * (0.35 + 0.65 * t)) * (0.55 + 0.45 * hash01(col, row, 71))
         if (progress < 0.999) {
@@ -212,13 +222,20 @@ const SLIDER_THEMES_IMPL = (() => {
         if (gridAlpha < 0.008) continue
         const y = row * cell
         ctx.globalAlpha = Math.min(1, gridAlpha * 0.55)
-        ctx.fillStyle = purple
         ctx.fillRect(x + 0.5, y + 0.5, size, size)
         if (wAmt > 0.03) {
-          ctx.globalAlpha = Math.min(1, (gridAlpha / alphaMul) * (0.1 + 0.72 * wAmt))
-          ctx.fillStyle = 'rgb(220, 204, 255)'
-          ctx.fillRect(x + 0.5, y + 0.5, size, size)
+          claudeHiBuf[hiLen] = x + 0.5
+          claudeHiBuf[hiLen + 1] = y + 0.5
+          claudeHiBuf[hiLen + 2] = Math.min(1, (gridAlpha / alphaMul) * (0.1 + 0.72 * wAmt))
+          hiLen += 3
         }
+      }
+    }
+    if (dark && hiLen > 0) {
+      ctx.fillStyle = 'rgb(220, 204, 255)'
+      for (let i = 0; i < hiLen; i += 3) {
+        ctx.globalAlpha = claudeHiBuf[i + 2]
+        ctx.fillRect(claudeHiBuf[i], claudeHiBuf[i + 1], size, size)
       }
     }
     ctx.globalAlpha = 1
@@ -295,11 +312,17 @@ const SLIDER_THEMES_IMPL = (() => {
     const str = clamp01(intensity)
     const rev = clamp01(progress)
 
-    // Deep-sea indigo -> sapphire -> ionized ice-cyan base
-    const bg = ctx.createLinearGradient(0, 0, w, 0)
-    bg.addColorStop(0, dark ? 'rgba(15, 29, 74, 0.90)' : 'rgba(29, 78, 216, 0.84)')
-    bg.addColorStop(0.55, dark ? 'rgba(29, 98, 224, 0.92)' : 'rgba(37, 99, 235, 0.88)')
-    bg.addColorStop(1, dark ? 'rgba(56, 189, 248, 0.94)' : 'rgba(2, 132, 199, 0.92)')
+    // Deep-sea indigo -> sapphire -> ionized ice-cyan base (cached per ctx/width/mode)
+    const bg = getCachedLinearBg(
+      ctx,
+      `ds|${w}|${dark ? 1 : 0}`,
+      w,
+      [
+        [0, dark ? 'rgba(15, 29, 74, 0.90)' : 'rgba(29, 78, 216, 0.84)'],
+        [0.55, dark ? 'rgba(29, 98, 224, 0.92)' : 'rgba(37, 99, 235, 0.88)'],
+        [1, dark ? 'rgba(56, 189, 248, 0.94)' : 'rgba(2, 132, 199, 0.92)'],
+      ]
+    )
     ctx.globalAlpha = (0.45 + 0.55 * str) * rev
     ctx.fillStyle = bg
     ctx.fillRect(0, 0, w, h)
@@ -328,6 +351,9 @@ const SLIDER_THEMES_IMPL = (() => {
 
     // Gently rising bioluminescent deep-sea bubbles drifting slightly leftward
     const bubCount = Math.max(6, Math.round(6 + 12 * str))
+    ctx.fillStyle = dark ? '#E0F2FE' : '#FFFFFF'
+    ctx.strokeStyle = dark ? 'rgba(56, 189, 248, 0.55)' : 'rgba(14, 165, 233, 0.55)'
+    ctx.lineWidth = 0.7
     for (let i = 0; i < bubCount; i += 1) {
       const riseSpeed = 0.28 + 0.34 * hash01(i, 7, 19)
       const life = (timeSec * riseSpeed + hash01(i, 8, 31)) % 1
@@ -337,15 +363,10 @@ const SLIDER_THEMES_IMPL = (() => {
       const r = 0.8 + 1.35 * hash01(i, 10, 59)
       const fade = Math.sin(life * Math.PI)
       ctx.globalAlpha = clamp01(fade * str * rev * 0.88)
-      ctx.fillStyle = dark ? '#E0F2FE' : '#FFFFFF'
       ctx.beginPath()
       ctx.arc(x, y, r, 0, Math.PI * 2)
       ctx.fill()
-      if (r > 1.35) {
-        ctx.strokeStyle = dark ? 'rgba(56, 189, 248, 0.55)' : 'rgba(14, 165, 233, 0.55)'
-        ctx.lineWidth = 0.7
-        ctx.stroke()
-      }
+      if (r > 1.35) ctx.stroke()
     }
     ctx.globalAlpha = 1
   }
@@ -355,34 +376,47 @@ const SLIDER_THEMES_IMPL = (() => {
     const str = clamp01(intensity)
     const rev = clamp01(progress)
 
-    const bg = ctx.createLinearGradient(0, 0, w, 0)
-    bg.addColorStop(0, dark ? 'rgba(92, 42, 18, 0.88)' : 'rgba(194, 65, 12, 0.84)')
-    bg.addColorStop(0.5, dark ? 'rgba(255, 105, 0, 0.94)' : 'rgba(234, 88, 12, 0.92)')
-    bg.addColorStop(1, dark ? 'rgba(255, 186, 48, 0.95)' : 'rgba(245, 158, 11, 0.94)')
+    const bg = getCachedLinearBg(
+      ctx,
+      `xm|${w}|${dark ? 1 : 0}`,
+      w,
+      [
+        [0, dark ? 'rgba(92, 42, 18, 0.88)' : 'rgba(194, 65, 12, 0.84)'],
+        [0.5, dark ? 'rgba(255, 105, 0, 0.94)' : 'rgba(234, 88, 12, 0.92)'],
+        [1, dark ? 'rgba(255, 186, 48, 0.95)' : 'rgba(245, 158, 11, 0.94)'],
+      ]
+    )
     ctx.globalAlpha = (0.45 + 0.55 * str) * rev
     ctx.fillStyle = bg
     ctx.fillRect(0, 0, w, h)
 
-    // High-speed diagonal kinetic light streaks racing rightward
+    // High-speed diagonal kinetic light streaks racing rightward (2-segment zero-gradient strokes!)
     const streakCount = Math.max(5, Math.round(5 + 9 * str))
+    const tailColor = dark ? 'rgba(254, 215, 170, 0.44)' : 'rgba(255, 247, 237, 0.52)'
+    const headColor = 'rgba(255, 255, 255, 0.94)'
     ctx.lineCap = 'round'
+    ctx.globalAlpha = clamp01(str * rev * 0.85)
     for (let i = 0; i < streakCount; i += 1) {
       const sp = (0.85 + 0.9 * hash01(i, 11, 23)) * (0.65 + 0.85 * str)
       const u = (timeSec * sp + hash01(i, 12, 37)) % 1.35 - 0.18
       const len = 14 + 22 * hash01(i, 13, 53)
       const x1 = u * w
       const y1 = (0.14 + 0.72 * hash01(i, 14, 71)) * h
-      const x2 = x1 + len
-      const y2 = y1 - len * 0.22
-      const lg = ctx.createLinearGradient(x1, y1, x2, y2)
-      lg.addColorStop(0, 'rgba(255, 237, 213, 0)')
-      lg.addColorStop(0.7, dark ? 'rgba(254, 215, 170, 0.72)' : 'rgba(255, 247, 237, 0.78)')
-      lg.addColorStop(1, 'rgba(255, 255, 255, 0.95)')
-      ctx.globalAlpha = clamp01(str * rev * 0.85)
-      ctx.strokeStyle = lg
+      const dx = len
+      const dy = -len * 0.22
+      const xm = x1 + dx * 0.58
+      const ym = y1 + dy * 0.58
+      const x2 = x1 + dx
+      const y2 = y1 + dy
       ctx.lineWidth = 1.2 + 1.1 * hash01(i, 15, 89)
+      ctx.strokeStyle = tailColor
       ctx.beginPath()
       ctx.moveTo(x1, y1)
+      ctx.lineTo(x2, y2)
+      ctx.stroke()
+      ctx.strokeStyle = headColor
+      ctx.beginPath()
+      ctx.moveTo(xm, ym)
       ctx.lineTo(x2, y2)
       ctx.stroke()
     }
@@ -394,10 +428,16 @@ const SLIDER_THEMES_IMPL = (() => {
     const str = clamp01(intensity)
     const rev = clamp01(progress)
 
-    const bg = ctx.createLinearGradient(0, 0, w, 0)
-    bg.addColorStop(0, dark ? 'rgba(49, 26, 112, 0.92)' : 'rgba(67, 56, 202, 0.86)')
-    bg.addColorStop(0.55, dark ? 'rgba(124, 58, 237, 0.92)' : 'rgba(109, 40, 217, 0.88)')
-    bg.addColorStop(1, dark ? 'rgba(34, 211, 238, 0.92)' : 'rgba(8, 145, 178, 0.90)')
+    const bg = getCachedLinearBg(
+      ctx,
+      `qw|${w}|${dark ? 1 : 0}`,
+      w,
+      [
+        [0, dark ? 'rgba(49, 26, 112, 0.92)' : 'rgba(67, 56, 202, 0.86)'],
+        [0.55, dark ? 'rgba(124, 58, 237, 0.92)' : 'rgba(109, 40, 217, 0.88)'],
+        [1, dark ? 'rgba(34, 211, 238, 0.92)' : 'rgba(8, 145, 178, 0.90)'],
+      ]
+    )
     ctx.globalAlpha = (0.45 + 0.55 * str) * rev
     ctx.fillStyle = bg
     ctx.fillRect(0, 0, w, h)
@@ -408,7 +448,7 @@ const SLIDER_THEMES_IMPL = (() => {
     for (let rIdx = 0; rIdx < 2; rIdx += 1) {
       const phase = rIdx * Math.PI
       ctx.beginPath()
-      for (let x = 0; x <= w; x += 4) {
+      for (let x = 0; x <= w; x += 6) {
         const y = midY + Math.sin(x * 0.055 - timeSec * 2.8 + phase) * amp
         if (x === 0) ctx.moveTo(x, y)
         else ctx.lineTo(x, y)
@@ -423,11 +463,11 @@ const SLIDER_THEMES_IMPL = (() => {
 
     // Glowing phase-crossing star nodes
     const step = 32
+    ctx.globalAlpha = clamp01(str * rev * 0.82)
+    ctx.fillStyle = '#F0FDFA'
     for (let x = 12; x < w - 4; x += step) {
       const t = (x + timeSec * 42) % w
       const y = midY + Math.sin(t * 0.055 - timeSec * 2.8) * amp
-      ctx.globalAlpha = clamp01(str * rev * 0.82)
-      ctx.fillStyle = '#F0FDFA'
       ctx.beginPath()
       ctx.arc(t, y, 1.5, 0, Math.PI * 2)
       ctx.fill()
@@ -440,10 +480,16 @@ const SLIDER_THEMES_IMPL = (() => {
     const str = clamp01(intensity)
     const rev = clamp01(progress)
 
-    const bg = ctx.createLinearGradient(0, 0, w, 0)
-    bg.addColorStop(0, dark ? 'rgba(15, 42, 38, 0.90)' : 'rgba(15, 118, 110, 0.82)')
-    bg.addColorStop(0.55, dark ? 'rgba(16, 185, 129, 0.88)' : 'rgba(5, 150, 105, 0.88)')
-    bg.addColorStop(1, dark ? 'rgba(110, 231, 183, 0.92)' : 'rgba(16, 185, 129, 0.92)')
+    const bg = getCachedLinearBg(
+      ctx,
+      `oa|${w}|${dark ? 1 : 0}`,
+      w,
+      [
+        [0, dark ? 'rgba(15, 42, 38, 0.90)' : 'rgba(15, 118, 110, 0.82)'],
+        [0.55, dark ? 'rgba(16, 185, 129, 0.88)' : 'rgba(5, 150, 105, 0.88)'],
+        [1, dark ? 'rgba(110, 231, 183, 0.92)' : 'rgba(16, 185, 129, 0.92)'],
+      ]
+    )
     ctx.globalAlpha = (0.40 + 0.60 * str) * rev
     ctx.fillStyle = bg
     ctx.fillRect(0, 0, w, h)
@@ -453,6 +499,7 @@ const SLIDER_THEMES_IMPL = (() => {
     const barW = 2.2
     const cols = Math.floor(w / pitch)
     const midY = h * 0.5
+    ctx.fillStyle = dark ? 'rgba(236, 253, 245, 0.88)' : 'rgba(255, 255, 255, 0.90)'
     for (let c = 1; c < cols; c += 1) {
       const x = c * pitch
       const t = x / Math.max(1, w)
@@ -461,7 +508,6 @@ const SLIDER_THEMES_IMPL = (() => {
       const env = (0.28 + 0.72 * t) * (0.35 + 0.65 * str)
       const barH = Math.max(3, (0.22 + 0.56 * Math.abs(w1 * 0.65 + w2 * 0.35)) * h * env)
       ctx.globalAlpha = clamp01((0.28 + 0.64 * t) * str * rev)
-      ctx.fillStyle = dark ? 'rgba(236, 253, 245, 0.88)' : 'rgba(255, 255, 255, 0.90)'
       ctx.fillRect(x, midY - barH * 0.5, barW, barH)
     }
     ctx.globalAlpha = 1
@@ -472,10 +518,16 @@ const SLIDER_THEMES_IMPL = (() => {
     const str = clamp01(intensity)
     const rev = clamp01(progress)
 
-    const bg = ctx.createLinearGradient(0, 0, w, 0)
-    bg.addColorStop(0, dark ? 'rgba(15, 23, 42, 0.92)' : 'rgba(51, 65, 85, 0.85)')
-    bg.addColorStop(0.58, dark ? 'rgba(71, 85, 105, 0.92)' : 'rgba(100, 116, 139, 0.88)')
-    bg.addColorStop(1, dark ? 'rgba(203, 213, 225, 0.95)' : 'rgba(148, 163, 184, 0.94)')
+    const bg = getCachedLinearBg(
+      ctx,
+      `km|${w}|${dark ? 1 : 0}`,
+      w,
+      [
+        [0, dark ? 'rgba(15, 23, 42, 0.92)' : 'rgba(51, 65, 85, 0.85)'],
+        [0.58, dark ? 'rgba(71, 85, 105, 0.92)' : 'rgba(100, 116, 139, 0.88)'],
+        [1, dark ? 'rgba(203, 213, 225, 0.95)' : 'rgba(148, 163, 184, 0.94)'],
+      ]
+    )
     ctx.globalAlpha = (0.45 + 0.55 * str) * rev
     ctx.fillStyle = bg
     ctx.fillRect(0, 0, w, h)
@@ -512,10 +564,16 @@ const SLIDER_THEMES_IMPL = (() => {
     const str = clamp01(intensity)
     const rev = clamp01(progress)
 
-    const bg = ctx.createLinearGradient(0, 0, w, 0)
-    bg.addColorStop(0, dark ? 'rgba(23, 37, 84, 0.92)' : 'rgba(30, 64, 175, 0.86)')
-    bg.addColorStop(0.55, dark ? 'rgba(37, 99, 235, 0.92)' : 'rgba(59, 130, 246, 0.90)')
-    bg.addColorStop(1, dark ? 'rgba(147, 197, 253, 0.94)' : 'rgba(96, 165, 250, 0.92)')
+    const bg = getCachedLinearBg(
+      ctx,
+      `zc|${w}|${dark ? 1 : 0}`,
+      w,
+      [
+        [0, dark ? 'rgba(23, 37, 84, 0.92)' : 'rgba(30, 64, 175, 0.86)'],
+        [0.55, dark ? 'rgba(37, 99, 235, 0.92)' : 'rgba(59, 130, 246, 0.90)'],
+        [1, dark ? 'rgba(147, 197, 253, 0.94)' : 'rgba(96, 165, 250, 0.92)'],
+      ]
+    )
     ctx.globalAlpha = (0.45 + 0.55 * str) * rev
     ctx.fillStyle = bg
     ctx.fillRect(0, 0, w, h)
@@ -524,6 +582,8 @@ const SLIDER_THEMES_IMPL = (() => {
     const cellW = 14
     const cols = Math.ceil(w / cellW) + 2
     const sweepU = (timeSec * 0.52) % 1.4 - 0.2
+    ctx.strokeStyle = '#EFF6FF'
+    ctx.lineWidth = 0.75
     for (let c = -1; c < cols; c += 1) {
       const x0 = c * cellW
       const t = clamp01(x0 / Math.max(1, w))
@@ -541,8 +601,6 @@ const SLIDER_THEMES_IMPL = (() => {
 
       // Crisp diagonal facet edge hairline
       ctx.globalAlpha = clamp01((0.18 + 0.58 * glint) * str * rev)
-      ctx.strokeStyle = '#EFF6FF'
-      ctx.lineWidth = 0.75
       ctx.beginPath()
       ctx.moveTo(x0, h)
       ctx.lineTo(x0 + cellW * 0.65, 0)

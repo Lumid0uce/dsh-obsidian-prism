@@ -943,3 +943,155 @@ test('enhances direct role="group" model pane identically when no model is selec
   assert.equal(searchRow.style.display, '')
   assert.equal(nativeGroups.style.display, '')
 })
+
+test('slider drag uses direct 1:1 GPU opposing-translate clip and decouples Canvas2D cadence', () => {
+  const doc = createMockDoc()
+  const composer = doc.createElement('div')
+  composer.setAttribute('data-composer-card', '')
+  const trigger = doc.createElement('button')
+  trigger.setAttribute('aria-haspopup', 'menu')
+  trigger.setAttribute('aria-expanded', 'true')
+  trigger.setAttribute('aria-controls', 'model-menu-perf')
+  const anchor = doc.createElement('span')
+  composer.appendChild(trigger)
+  composer.appendChild(anchor)
+  doc.body.appendChild(composer)
+
+  const menu = doc.createElement('div')
+  menu.setAttribute('id', 'model-menu-perf')
+  menu.setAttribute('role', 'menu')
+  const rowModel = doc.createElement('button')
+  rowModel.setAttribute('role', 'menuitem')
+  const rowSpan = doc.createElement('span')
+  rowSpan.textContent = '模型'
+  rowModel.appendChild(rowSpan)
+  menu.appendChild(rowModel)
+  doc.body.appendChild(menu)
+
+  const snapshot = {
+    current: { provider: 'xiaomi', model: 'mimo-v2', reasoningEffort: 'low' },
+    groups: [
+      {
+        id: 'xiaomi',
+        name: 'Xiaomi',
+        models: [
+          {
+            id: 'mimo-v2',
+            name: 'MiMo-V2-Pro',
+            reasoning: {
+              defaultEffort: 'medium',
+              efforts: [
+                { id: 'low', name: 'Low' },
+                { id: 'medium', name: 'Medium' },
+                { id: 'high', name: 'High' },
+                { id: 'max', name: 'Max' },
+              ],
+            },
+          },
+        ],
+      },
+    ],
+  }
+
+  let rafIdSeq = 0
+  const rafQueue = new Map()
+  const prevRaf = globalThis.requestAnimationFrame
+  const prevCaf = globalThis.cancelAnimationFrame
+  globalThis.requestAnimationFrame = (fn) => {
+    const id = ++rafIdSeq
+    rafQueue.set(id, fn)
+    return id
+  }
+  globalThis.cancelAnimationFrame = (id) => {
+    rafQueue.delete(id)
+  }
+
+  try {
+    const store = { get: () => ({ ...DEFAULT_CONFIG }), subscribe: () => () => {} }
+    const dirAccess = {
+      getSnapshot: () => snapshot,
+      subscribe: () => () => {},
+      load: () => {},
+      select: () => Promise.resolve(true),
+    }
+
+    const bridge = createSessionModelPickerBridge({ doc, win: {}, anchorEl: anchor, store, dirAccess })
+    bridge.scan()
+
+    const effSection = menu.firstChild.children[5]
+    const track = effSection.children[1]
+    const fillClip = track.children[1]
+    const fill = fillClip.children[0]
+    const fillInner = fill.children[0]
+    const fxCanvas = fillInner.children[2]
+    const knobSlide = track.children[3].children[0]
+
+    assert.equal(fillClip.className, 'op-mp-fill-clip')
+    assert.equal(fill.className, 'op-mp-fill')
+    assert.equal(fillInner.className, 'op-mp-fill-inner')
+
+    let canvasPaints = 0
+    let linearGradients = 0
+    const gradStub = { addColorStop() {} }
+    const ctxStub = {
+      globalAlpha: 1,
+      fillStyle: '',
+      strokeStyle: '',
+      lineWidth: 1,
+      lineCap: 'butt',
+      setTransform() {},
+      clearRect() { canvasPaints += 1 },
+      fillRect() {},
+      beginPath() {},
+      closePath() {},
+      moveTo() {},
+      lineTo() {},
+      quadraticCurveTo() {},
+      arc() {},
+      fill() {},
+      stroke() {},
+      createLinearGradient() { linearGradients += 1; return gradStub },
+      createRadialGradient() { return gradStub },
+    }
+    fxCanvas.getContext = () => ctxStub
+    track.getBoundingClientRect = () => ({ left: 100, top: 200, width: 228, height: 28, right: 328, bottom: 228 })
+
+    // Grab thumb at pct = 0 (left + 14 = 114) and drag rapidly across 6 120Hz frames (8ms each)
+    track.dispatchEvent({ type: 'pointerdown', button: 0, pointerId: 7, clientX: 114, preventDefault() {}, stopPropagation() {} })
+    assert.equal(effSection.getAttribute('data-dragging'), '1')
+    assert.equal(track.getAttribute('data-dragging'), '1')
+
+    canvasPaints = 0
+    linearGradients = 0
+    const xs = [154, 194, 234, 274, 304, 314]
+    let now = 1000
+    for (let i = 0; i < xs.length; i += 1) {
+      now += 8
+      track.dispatchEvent({ type: 'pointermove', pointerId: 7, clientX: xs[i], buttons: 1, stopPropagation() {} })
+      const entries = [...rafQueue.entries()]
+      rafQueue.clear()
+      for (const [, fn] of entries) fn(now)
+    }
+
+    // 1. Direct 1:1 tracking: after final pointermove at x=314 (usable=200 => pct=1.0), knob reaches 200.00px immediately!
+    assert.equal(knobSlide.style.transform, 'translate3d(200.00px, 0, 0)')
+    // 2. Opposing-translate GPU clip: fill shifts -14.00px and fillInner shifts +14.00px, ZERO clipPath/backgroundSize!
+    assert.equal(fill.style.transform, 'translate3d(-14.00px, 0, 0)')
+    assert.equal(fillInner.style.transform, 'translate3d(14.00px, 0, 0)')
+    assert.equal(fill.style.clipPath, '')
+    assert.equal(fill.style.backgroundSize, '')
+    // 3. Decoupled Canvas2D cadence: 6x 8ms (48ms total) drag frames produce <= 2 canvas paints (not 6!)
+    //    and cached Xiaomi linear bg allocates at most 1 gradient across all frames!
+    assert.ok(canvasPaints <= 2, `Expected throttled canvas paints <= 2 over 48ms drag, got ${canvasPaints}`)
+    assert.ok(linearGradients <= 1, `Expected Xiaomi cached bg gradient <= 1 allocation, got ${linearGradients}`)
+
+    track.dispatchEvent({ type: 'pointerup', pointerId: 7, clientX: 314, stopPropagation() {} })
+    assert.equal(effSection.getAttribute('data-dragging'), null)
+    assert.equal(track.getAttribute('data-dragging'), null)
+
+    bridge.dispose()
+  } finally {
+    globalThis.requestAnimationFrame = prevRaf
+    globalThis.cancelAnimationFrame = prevCaf
+  }
+})

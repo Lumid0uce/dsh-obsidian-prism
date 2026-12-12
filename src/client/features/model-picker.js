@@ -920,6 +920,8 @@ export function createSessionModelPickerBridge({
 
     const effValue = doc.createElement('span')
     effValue.className = 'op-mp-effort-value'
+    const effValueTextNode = typeof doc.createTextNode === 'function' ? doc.createTextNode('') : null
+    if (effValueTextNode) effValue.appendChild(effValueTextNode)
 
     effHeader.appendChild(effTitle)
     effHeader.appendChild(effValue)
@@ -935,15 +937,21 @@ export function createSessionModelPickerBridge({
     glowHalo.className = 'op-mp-glow'
     track.appendChild(glowHalo)
 
+    const fillClip = doc.createElement('div')
+    fillClip.className = 'op-mp-fill-clip'
+
     const fill = doc.createElement('div')
     fill.className = 'op-mp-fill'
+
+    const fillInner = doc.createElement('div')
+    fillInner.className = 'op-mp-fill-inner'
 
     const nebula = doc.createElement('div')
     nebula.className = 'op-mp-nebula'
     const sweep = doc.createElement('div')
     sweep.className = 'op-mp-sweep'
     nebula.appendChild(sweep)
-    fill.appendChild(nebula)
+    fillInner.appendChild(nebula)
 
     // All 22 stars pre-rendered ONCE per open menu — continuous fixed 2s duration,
     // per-star opacity reveal & Web Animations `playbackRate` scaling (zero rewind!)
@@ -967,16 +975,18 @@ export function createSessionModelPickerBridge({
       stars.appendChild(lane)
       starNodes.push({ lane, dot, baseB: seed.b, anims: null })
     }
-    fill.appendChild(stars)
+    fillInner.appendChild(stars)
 
     // Unified procedural FX canvas shared by all 8 brand-specific slider themes
     const fxCanvas = doc.createElement('canvas')
     fxCanvas.className = 'op-mp-fx-canvas'
     fxCanvas.width = 240
     fxCanvas.height = 28
-    fill.appendChild(fxCanvas)
+    fillInner.appendChild(fxCanvas)
 
-    track.appendChild(fill)
+    fill.appendChild(fillInner)
+    fillClip.appendChild(fill)
+    track.appendChild(fillClip)
 
     const ticksLayer = doc.createElement('div')
     ticksLayer.className = 'op-mp-ticks-layer'
@@ -1017,9 +1027,12 @@ export function createSessionModelPickerBridge({
       effSection,
       effTitle,
       effValue,
+      effValueTextNode,
       track,
       glowHalo,
+      fillClip,
       fill,
+      fillInner,
       nebula,
       stars,
       fxCanvas,
@@ -1027,11 +1040,16 @@ export function createSessionModelPickerBridge({
       fxAnimStart: 0,
       fxFlowTime: 0,
       fxLastPaintAt: 0,
+      starLastPaintAt: 0,
       fxIntensity: 0,
       fxSpeed: 0,
       knobSlide,
       cachedTrackW: 240,
       cachedTrackH: 28,
+      lastGlowOpacity: '',
+      lastNebulaOpacity: '',
+      lastStarsOpacity: '',
+      lastEffText: '',
       sliderTheme: 'codex',
       hasOffFirst: false,
       riseTimer: 0,
@@ -1075,7 +1093,10 @@ export function createSessionModelPickerBridge({
       }
       view.animState.lastTs = 0
       view.fxLastPaintAt = 0
+      view.starLastPaintAt = 0
       view.snapping = false
+      effSection.removeAttribute('data-dragging')
+      track.removeAttribute('data-dragging')
     }
     view.stopLoop = stopLoop
 
@@ -1158,43 +1179,61 @@ export function createSessionModelPickerBridge({
     }
     view.flushPendingCommit = flushPendingCommit
 
-    // Zero-recalc direct pixel transform update (NEVER mutates parent `--p` CSS var;
-    // canvas themes clip cleanly in Canvas2D with ZERO CSS clip-path mask reallocation!)
+    // Pure GPU-composited opposing-translate3d reveal clip:
+    // ZERO CSS `clip-path` mask reallocation, ZERO `backgroundSize` gradient repaint,
+    // ZERO parent `--p` cascade, and ZERO Canvas2D redraw needed to move the fill edge!
     const applyKnobAndFillGeometry = (pct, isCanvasTheme, vis) => {
       const fw = Math.max(28, view.cachedTrackW || 240)
       const usable = Math.max(1, fw - 28)
       const knobX = pct * usable
       const filledPx = 14 + knobX
       const rightClipPx = Math.max(0, fw - filledPx)
+      const clipStr = rightClipPx.toFixed(2)
 
-      // 1. Direct GPU transform on knobSlide ONLY (0 style recalc on siblings!)
+      // 1. Direct GPU transforms ONLY (all 3 commit atomically on the compositor thread)
       knobSlide.style.transform = `translate3d(${knobX.toFixed(2)}px, 0, 0)`
-      glowHalo.style.opacity = (vis.energy * 0.92).toFixed(3)
+      fill.style.transform = `translate3d(-${clipStr}px, 0, 0)`
+      fillInner.style.transform = `translate3d(${clipStr}px, 0, 0)`
+
+      const glowOp = (vis.energy * 0.92).toFixed(3)
+      if (view.lastGlowOpacity !== glowOp) {
+        view.lastGlowOpacity = glowOp
+        glowHalo.style.opacity = glowOp
+      }
 
       if (isCanvasTheme) {
-        if (fill.style.clipPath !== '') fill.style.clipPath = ''
-        if (fill.style.backgroundImage !== 'none') fill.style.backgroundImage = 'none'
-        if (nebula.style.opacity !== '0') nebula.style.opacity = '0'
-        if (stars.style.opacity !== '0') stars.style.opacity = '0'
+        if (view.lastNebulaOpacity !== '0') {
+          view.lastNebulaOpacity = '0'
+          nebula.style.opacity = '0'
+        }
+        if (view.lastStarsOpacity !== '0') {
+          view.lastStarsOpacity = '0'
+          stars.style.opacity = '0'
+        }
       } else {
-        fill.style.clipPath = `inset(0 ${rightClipPx.toFixed(2)}px 0 0)`
-        const bgSize = `${filledPx.toFixed(1)}px 100%`
-        if (fill.style.backgroundImage !== vis.fillGradient) fill.style.backgroundImage = vis.fillGradient
-        if (fill.style.backgroundSize !== bgSize) fill.style.backgroundSize = bgSize
-        if (nebula.style.backgroundSize !== bgSize) nebula.style.backgroundSize = bgSize
-        nebula.style.opacity = vis.energy.toFixed(3)
-        stars.style.opacity = vis.starOpacity.toFixed(3)
+        const nebOp = vis.energy.toFixed(3)
+        if (view.lastNebulaOpacity !== nebOp) {
+          view.lastNebulaOpacity = nebOp
+          nebula.style.opacity = nebOp
+        }
+        const stOp = vis.starOpacity.toFixed(3)
+        if (view.lastStarsOpacity !== stOp) {
+          view.lastStarsOpacity = stOp
+          stars.style.opacity = stOp
+        }
       }
     }
 
-    const paintCanvasFrame = (pct, now, dtSec) => {
+    const paintCanvasFrame = (_pct, now, dtSec) => {
       if (!usesCanvasFxTheme(view.sliderTheme) || view.fxIntensity <= 0) return
       const cctx = view.fxCtx || (fxCanvas.getContext ? (view.fxCtx = fxCanvas.getContext('2d')) : null)
       if (!cctx) return
 
       const fw = Math.max(28, view.cachedTrackW || 240)
       const tH = Math.max(16, view.cachedTrackH || 28)
-      const dpr = Math.max(1, Math.min(2, (win && win.devicePixelRatio) || (typeof window !== 'undefined' && window.devicePixelRatio) || 1))
+      // Cap DPR at 1.5 (cuts Skia raster fillrate by 44% on 2x displays while staying razor sharp on a 28px bar)
+      const rawDpr = (win && win.devicePixelRatio) || (typeof window !== 'undefined' && window.devicePixelRatio) || 1
+      const dpr = Math.max(1, Math.min(1.5, rawDpr))
       const bw = Math.max(1, Math.round(fw * dpr))
       const bh = Math.max(1, Math.round(tH * dpr))
       if (fxCanvas.width !== bw) fxCanvas.width = bw
@@ -1207,25 +1246,15 @@ export function createSessionModelPickerBridge({
       view.fxFlowTime += dtSec * Math.max(0.18, view.fxSpeed)
 
       const dark = Boolean(doc.body && doc.body.hasAttribute && doc.body.hasAttribute('data-ds-dark-theme'))
-      const filledW = Math.max(1, Math.min(fw, 14 + (fw - 28) * pct))
       if (cctx.setTransform) cctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       cctx.clearRect(0, 0, fw, tH)
-      // Paint at FIXED full track width `fw` inside a `0..filledW` clip rect:
-      // 1) 100% cache hit for Claude `washCache` & `getMergeMap` during drag/snap
-      // 2) Zero horizontal squishing of gradients/waves/stars as the thumb sweeps
-      // 3) Zero Blink CSS `clip-path` mask re-rasterization!
-      const canClip = filledW < fw - 0.5 && cctx.save && cctx.rect && cctx.clip
-      if (canClip) {
-        cctx.save()
-        cctx.beginPath()
-        cctx.rect(0, 0, filledW, tH)
-        cctx.clip()
-      }
+      // Paint at FIXED full track width `fw` with ZERO Canvas2D clipping:
+      // GPU opposing-translate3d on `.op-mp-fill` / `.op-mp-fill-inner` reveals the exact
+      // `[0, filledPx]` span at locked 120fps independently of Canvas2D texture cadence!
       paintThemedSliderCanvas(view.sliderTheme, cctx, fw, tH, dark, pr, view.fxFlowTime, view.fxIntensity)
-      if (canClip) cctx.restore()
     }
 
-    const renderSliderFrame = (pctFloat, shownIdx) => {
+    const renderSliderFrame = (pctFloat, shownIdx, frameNow = 0) => {
       const efforts = view.efforts
       if (efforts.length < 2) return
       const idx = Math.max(0, Math.min(efforts.length - 1, shownIdx))
@@ -1244,38 +1273,47 @@ export function createSessionModelPickerBridge({
         view.lastEnergyActive = energyActive
         effSection.setAttribute('data-energy', energyActive ? '1' : '0')
         if (isCanvasTheme && energyActive) {
-          view.fxAnimStart = nowMs()
+          view.fxAnimStart = frameNow || nowMs()
         }
       }
 
       if (isCanvasTheme) {
+        const prevIntensity = view.fxIntensity
         view.fxIntensity = vis.fxIntensity
         view.fxSpeed = vis.fxSpeed
         if (vis.fxIntensity <= 0 && view.fxCtx) {
           try { view.fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height) } catch { /* ignore */ }
+        } else if (prevIntensity <= 0 && vis.fxIntensity > 0) {
+          // Force immediate first canvas paint when dragging out of Off tier
+          view.fxLastPaintAt = 0
         }
       } else {
-        // Default `codex` smooth per-star reveal opacity + glow scaling + continuous playbackRate
-        const starAnchor = 1 / Math.max(1, efforts.length - 1)
-        const starSpan = Math.max(1e-6, 1 - starAnchor)
-        const starProgress = vis.energy <= 0
-          ? 0
-          : Math.max(0, Math.min(1, (vis.pct - starAnchor) / starSpan))
-        const starGlow = 0.45 + 0.55 * starProgress
-        const totalStars = view.starNodes.length
-        for (let s = 0; s < totalStars; s += 1) {
-          const entry = view.starNodes[s]
-          if (starProgress <= 0) {
-            entry.dot.style.opacity = '0'
-          } else {
-            const threshold = s / totalStars
-            const reveal = Math.max(0, Math.min(1, (starProgress - threshold) / 0.22))
-            const b = entry.baseB * starGlow
-            entry.dot.style.opacity = (reveal * b).toFixed(3)
-            entry.dot.style.transform = `scale(${b.toFixed(3)})`
+        // Default `codex` smooth per-star reveal opacity + glow scaling:
+        // Throttle 22-star DOM style writes to ~30fps during active drag so thumb stays locked 120fps.
+        const tsNow = frameNow || nowMs()
+        if (!dragState || view.starLastPaintAt === 0 || (tsNow - view.starLastPaintAt) >= 34) {
+          view.starLastPaintAt = tsNow
+          const starAnchor = 1 / Math.max(1, efforts.length - 1)
+          const starSpan = Math.max(1e-6, 1 - starAnchor)
+          const starProgress = vis.energy <= 0
+            ? 0
+            : Math.max(0, Math.min(1, (vis.pct - starAnchor) / starSpan))
+          const starGlow = 0.45 + 0.55 * starProgress
+          const totalStars = view.starNodes.length
+          for (let s = 0; s < totalStars; s += 1) {
+            const entry = view.starNodes[s]
+            if (starProgress <= 0) {
+              if (entry.dot.style.opacity !== '0') entry.dot.style.opacity = '0'
+            } else {
+              const threshold = s / totalStars
+              const reveal = Math.max(0, Math.min(1, (starProgress - threshold) / 0.22))
+              const b = entry.baseB * starGlow
+              entry.dot.style.opacity = (reveal * b).toFixed(3)
+              entry.dot.style.transform = `scale(${b.toFixed(3)})`
+            }
           }
+          if (energyActive && !dragState) syncStarPlaybackRates(vis.speedRate)
         }
-        if (energyActive) syncStarPlaybackRates(vis.speedRate)
       }
 
       const isMax = !isOffEffortLevel(level) && efforts.length > 1 && idx === efforts.length - 1
@@ -1285,10 +1323,16 @@ export function createSessionModelPickerBridge({
       }
 
       if (idx !== view.lastAppliedIdx) {
-        const prevTxt = effValue.textContent || ''
+        const prevTxt = view.lastEffText || effValue.textContent || ''
         const nextTxt = String(level.name || level.id)
         view.lastAppliedIdx = idx
-        effValue.textContent = nextTxt
+        view.lastEffText = nextTxt
+        // Update persistent Text node data directly to avoid firing childList MutationObservers on document.body!
+        if (view.effValueTextNode) {
+          view.effValueTextNode.data = nextTxt
+        } else {
+          effValue.textContent = nextTxt
+        }
         effValue.style.color = vis.textColor || ''
         if (!dragState && prevTxt && prevTxt !== nextTxt && effValue.classList && typeof effValue.classList.add === 'function' && store.get().motionLevel !== 'off') {
           effValue.classList.remove('is-rising')
@@ -1304,7 +1348,10 @@ export function createSessionModelPickerBridge({
         track.setAttribute('aria-valuenow', String(idx))
         track.setAttribute('aria-valuetext', nextTxt)
         for (let k = 0; k < view.tickEls.length; k += 1) {
-          view.tickEls[k].setAttribute('data-on', k <= idx ? '1' : '0')
+          const wantOn = k <= idx ? '1' : '0'
+          if (view.tickEls[k].getAttribute('data-on') !== wantOn) {
+            view.tickEls[k].setAttribute('data-on', wantOn)
+          }
         }
         // Defer out-of-containment `.op-mp-list` badge text writes until drag settles
         if (!dragState && view.activeRowBadge) {
@@ -1320,8 +1367,11 @@ export function createSessionModelPickerBridge({
       }
     }
 
-    // SINGLE LOCKSTEP 120FPS LOOP: advances spring AND paints canvas in the exact same frame!
-    // Zero tearing between knob & fill during drag or auto-snap; throttles gently to 30fps only when calm.
+    // SINGLE COMPOSITOR-DRIVEN LOOP:
+    // - Active drag (`dragState.direct`): 1:1 direct GPU transform tracking with ZERO spring lag!
+    // - Release snap / click jump: smooth critically-damped `MOTION_SNAP` spring (~180ms).
+    // - Canvas2D procedural FX: decoupled from thumb edge (GPU opposing-translate handles 120fps
+    //   reveal), so Canvas2D paints calmly at ~24fps during drag and ~30fps when calm!
     const stepLoop = (ts) => {
       dragRaf = 0
       if (disposed || activeMenu !== menu || !view.sliderVisible || doc.hidden) {
@@ -1333,47 +1383,59 @@ export function createSessionModelPickerBridge({
       const dt = aState.lastTs > 0 ? Math.min(0.05, Math.max(0.001, (now - aState.lastTs) / 1000)) : 1 / 60
       aState.lastTs = now
 
-      const p = dragState ? MOTION_DRAG : MOTION_SNAP
-      const e = aState.target - aState.x
-      const wasMoving = Math.abs(e) >= p.epsX || Math.abs(aState.v) >= p.epsV
-      let settled = !wasMoving
+      let settled = true
 
-      if (wasMoving) {
-        const vAbs = Math.min(p.vmax, Math.min(p.K * Math.abs(e), Math.sqrt(2 * p.A * Math.abs(e))))
-        const vDes = e > 0 ? vAbs : (e < 0 ? -vAbs : 0)
-        const acc = Math.max(-p.amax, Math.min(p.amax, p.k * (vDes - aState.v)))
-        aState.v = Math.max(-p.vmax, Math.min(p.vmax, aState.v + acc * dt))
-
-        if (e !== 0 && aState.v * e > 0 && Math.abs(aState.v * dt) >= Math.abs(e)) {
+      if (dragState && dragState.direct) {
+        // Direct 1:1 pointer tracking — ZERO velocity cap, ZERO rubber-band drag lag
+        if (Math.abs(aState.target - aState.x) > 1e-5 || aState.v !== 0) {
           aState.x = aState.target
           aState.v = 0
-        } else {
-          const xRaw = aState.x + aState.v * dt
-          const xClamped = Math.max(0, Math.min(1, xRaw))
-          if (xClamped !== xRaw && ((xClamped === 0 && aState.v < 0) || (xClamped === 1 && aState.v > 0))) {
+          renderSliderFrame(aState.x, indexFromPct(aState.x), now)
+        }
+        settled = true
+      } else {
+        const p = dragState ? MOTION_DRAG : MOTION_SNAP
+        const e = aState.target - aState.x
+        const wasMoving = Math.abs(e) >= p.epsX || Math.abs(aState.v) >= p.epsV
+        settled = !wasMoving
+
+        if (wasMoving) {
+          const vAbs = Math.min(p.vmax, Math.min(p.K * Math.abs(e), Math.sqrt(2 * p.A * Math.abs(e))))
+          const vDes = e > 0 ? vAbs : (e < 0 ? -vAbs : 0)
+          const acc = Math.max(-p.amax, Math.min(p.amax, p.k * (vDes - aState.v)))
+          aState.v = Math.max(-p.vmax, Math.min(p.vmax, aState.v + acc * dt))
+
+          if (e !== 0 && aState.v * e > 0 && Math.abs(aState.v * dt) >= Math.abs(e)) {
+            aState.x = aState.target
+            aState.v = 0
+          } else {
+            const xRaw = aState.x + aState.v * dt
+            const xClamped = Math.max(0, Math.min(1, xRaw))
+            if (xClamped !== xRaw && ((xClamped === 0 && aState.v < 0) || (xClamped === 1 && aState.v > 0))) {
+              aState.v = 0
+            }
+            aState.x = xClamped
+          }
+
+          settled = Math.abs(aState.target - aState.x) < p.epsX && Math.abs(aState.v) < p.epsV
+          if (settled) {
+            aState.x = aState.target
             aState.v = 0
           }
-          aState.x = xClamped
+          const liveIdx = settled ? indexFromPct(aState.target) : indexFromPct(aState.x)
+          renderSliderFrame(aState.x, liveIdx, now)
         }
-
-        settled = Math.abs(aState.target - aState.x) < p.epsX && Math.abs(aState.v) < p.epsV
-        if (settled) {
-          aState.x = aState.target
-          aState.v = 0
-        }
-        const liveIdx = settled ? indexFromPct(aState.target) : indexFromPct(aState.x)
-        renderSliderFrame(aState.x, liveIdx)
       }
 
-      // Paint procedural canvas in strict lockstep with the knob (full native FPS while moving/sweeping, ~30fps when calm)
+      // Decoupled procedural Canvas2D texture cadence:
+      // GPU opposing-translate3d already clips at locked 120fps, so Canvas2D never needs 120fps redraws!
       const isCanvasTheme = usesCanvasFxTheme(view.sliderTheme)
       const motionOff = store.get().motionLevel === 'off'
       const needCanvas = isCanvasTheme && view.fxIntensity > 0 && !motionOff
       if (needCanvas) {
-        const sweeping = (now - view.fxAnimStart) < sweepDurationForTheme(view.sliderTheme)
-        const hot = Boolean(dragState) || !settled || sweeping
-        if (hot || view.fxLastPaintAt === 0 || (now - view.fxLastPaintAt) >= 32) {
-          const paintDt = view.fxLastPaintAt > 0 ? Math.min(0.05, Math.max(0.004, (now - view.fxLastPaintAt) / 1000)) : dt
+        const canvasCadenceMs = dragState ? 42 : 33
+        if (view.fxLastPaintAt === 0 || (now - view.fxLastPaintAt) >= canvasCadenceMs) {
+          const paintDt = view.fxLastPaintAt > 0 ? Math.min(0.05, Math.max(0.008, (now - view.fxLastPaintAt) / 1000)) : dt
           view.fxLastPaintAt = now
           paintCanvasFrame(aState.x, now, paintDt)
         }
@@ -1479,6 +1541,9 @@ export function createSessionModelPickerBridge({
       }
       if (typeof ev.stopPropagation === 'function') ev.stopPropagation()
       dragState.clientX = ev.clientX
+      if (!dragState.direct && Math.abs(ev.clientX - dragState.startClientX) >= 3) {
+        dragState.direct = true
+      }
       const p = Math.max(0, Math.min(1, (dragState.clientX - dragState.left - 14) / dragState.usable))
       dragState.lastIdx = indexFromPct(p)
       view.animState.target = p
@@ -1516,7 +1581,9 @@ export function createSessionModelPickerBridge({
       const pid = dragState.pointerId
       dragState = null
       detachDragListeners()
+      effSection.removeAttribute('data-dragging')
       track.removeAttribute('data-dragging')
+      view.starLastPaintAt = 0
       try { track.releasePointerCapture(pid) } catch { /* ignore */ }
       commitEffortIndex(finalIdx, true)
     }
@@ -1539,17 +1606,29 @@ export function createSessionModelPickerBridge({
       const usable = Math.max(1, (rect ? rect.width : view.cachedTrackW) - 28)
       const left = rect ? rect.left : 0
       const p = Math.max(0, Math.min(1, (ev.clientX - left - 14) / usable))
+      const grabbedThumb = Math.abs(p - view.animState.x) * usable <= 18
       dragState = {
         pointerId: ev.pointerId,
         left,
         usable,
+        startClientX: ev.clientX,
         clientX: ev.clientX,
+        direct: grabbedThumb,
         lastIdx: indexFromPct(p),
         touch: ev.pointerType !== 'mouse',
       }
+      effSection.setAttribute('data-dragging', '1')
       track.setAttribute('data-dragging', '1')
       attachDragListeners()
-      animateTo(p, false)
+      if (grabbedThumb) {
+        view.animState.x = p
+        view.animState.v = 0
+        view.animState.target = p
+        renderSliderFrame(p, indexFromPct(p), nowMs())
+        ensureLoop()
+      } else {
+        animateTo(p, false)
+      }
     })
 
     track.addEventListener('pointermove', (ev) => {

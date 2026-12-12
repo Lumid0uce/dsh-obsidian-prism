@@ -2,6 +2,17 @@
 
 All notable changes to `dsh-obsidian-prism` will be documented in this file.
 
+## [1.0.0-preview.20] - 2026-12-12 (Locked-120fps Reasoning Effort Slider Drag Overhaul)
+
+### Fixed / Optimized
+- **Eliminated drag stutter & pointer lag on the Reasoning Effort Slider (`src/client/features/model-picker.js`, `src/client/styles/model-picker.css`, `src/client/features/slider-themes.js`)**:
+  - **Direct 1:1 pointer tracking during drag**: Removed velocity-capped spring inertia (`MOTION_DRAG`) once the thumb is grabbed or dragged (`>= 3px`), eliminating rubber-band cursor lag while preserving the smooth ~180ms critically-damped `MOTION_SNAP` glide on release, tick clicks, and keyboard navigation.
+  - **Pure GPU opposing-`translate3d` reveal clip (`.op-mp-fill-clip` / `.op-mp-fill` / `.op-mp-fill-inner`)**: Replaced both CSS `clip-path` + `backgroundSize` repaints and Canvas2D `cctx.clip()` per-frame redraws with atomic opposing GPU transforms so the thumb and fill edge glide in strict 120fps lockstep with zero layout or paint invalidation.
+  - **Decoupled Canvas2D cadence & capped 1.5× DPR**: Procedural brand Canvas2D textures now paint calmly at ~24fps during active drag (~30fps when calm) instead of saturating Skia/D3D11 at 120fps on every `pointermove`, with DPR capped at `1.5` (44% lower pixel fillrate on 2× Windows scaling).
+  - **Zero-allocation Canvas2D theme painters**: Cached static linear base gradients across all brand themes (`deepseek`, `xiaomi`, `qwen`, `openai`, `kimi`, `zcode`, `claude`), eliminated 14 per-frame `createLinearGradient()` calls inside Xiaomi speed streaks, batched Claude dark-mode highlights into 2 `fillStyle` passes (down from ~624/frame), and hoisted constant stroke/fill styles out of inner loops.
+  - **Zero mid-drag `box-shadow` repaint & `MutationObserver` storms**: Moved `.op-mp-effort[data-max="1"]` glow onto a pre-rasterized GPU `::before` `opacity` layer, froze tick/value CSS transitions during `[data-dragging="1"]`, throttled `codex` 22-star DOM writes during drag, and updated the effort label via a persistent `Text` node (`Text.data`) instead of `.textContent` so crossing stops never fires `childList` `MutationObserver` callbacks across DSH or co-installed plugins.
+  - Added regression test coverage in `test/model-picker.test.mjs` (`53 / 53` tests passing).
+
 ## [1.0.0-preview.19] - 2026-12-12 (Universal Plugin Coexistence & Automatic Conflict Guard)
 
 ### Added
