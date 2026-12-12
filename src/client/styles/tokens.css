@@ -376,7 +376,7 @@ html[data-dsh-prism="on"][data-dsh-prism-corners="soft"] {
  * than Cyrene while preserving Cyrene's splash, brand emblem, chat watermark &
  * thinking note; switch `palette="host"` anytime to hand colors back to Cyrene.)
  * -------------------------------------------------------------------------- */
-html[data-dsh-prism="on"][data-dsh-prism-palette]:not([data-dsh-prism-palette="host"]) body {
+html[data-dsh-prism="on"][data-dsh-prism-palette]:not([data-dsh-prism-palette="host"]):not([data-dsh-prism-ext-theme-yield="1"]) body {
   --dsw-alias-bg-base: var(--op-surface-0);
   --dsw-alias-bg-layer-1: var(--op-surface-1);
   --dsw-alias-bg-layer-2: var(--op-surface-1);
@@ -460,8 +460,8 @@ html[data-dsh-prism="on"][data-dsh-prism-palette]:not([data-dsh-prism-palette="h
   --dsw-shadow-lv3: var(--op-shadow-3);
 }
 
-/* Radii apply under Obsidian / Warm palettes (yields to Cyrene when palette="host") */
-html[data-dsh-prism="on"]:not([data-dsh-prism-palette="host"]) body {
+/* Radii apply under Obsidian / Warm palettes (yields when palette="host" or host-first conflict yield) */
+html[data-dsh-prism="on"]:not([data-dsh-prism-palette="host"]):not([data-dsh-prism-ext-theme-yield="1"]) body {
   --dsw-radius-xs: var(--op-r-xs);
   --dsw-radius-sm: var(--op-r-sm);
   --dsw-radius-md: var(--op-r-md);
@@ -471,16 +471,17 @@ html[data-dsh-prism="on"]:not([data-dsh-prism-palette="host"]) body {
 
 /* Harmonize Cyrene's pink/purple ambient wash when Obsidian / Warm leads the canvas
    so deep obsidian stays crisp while Cyrene's watermark, flower brand, splash & ♪ stay vivid */
-html[data-dsh-prism="on"]:not([data-dsh-prism-palette="host"])[data-cyrene="on"] #cy-theme-ambient {
+html[data-dsh-prism="on"]:not([data-dsh-prism-palette="host"]):not([data-dsh-prism-ext-theme-yield="1"])[data-cyrene="on"] #cy-theme-ambient {
   opacity: 0.16 !important;
 }
 
 /* --------------------------------------------------------------------------
- * Live Coexistence Token Bridge for `dsh-theme-cyrene` (`palette="host"`)
- * When the user switches Prism's palette to "Follow Host" with Cyrene enabled,
- * every Prism overlay dynamically adopts Cyrene's live `--cy-*` palette!
+ * Live Coexistence Token Bridge for `dsh-theme-cyrene` (`palette="host"` or `host-first`)
+ * When yielding global colors to Cyrene, every Prism overlay dynamically adopts
+ * Cyrene's live `--cy-*` palette!
  * -------------------------------------------------------------------------- */
-html[data-dsh-prism="on"][data-dsh-prism-palette="host"][data-cyrene="on"] body {
+html[data-dsh-prism="on"][data-dsh-prism-palette="host"][data-cyrene="on"] body,
+html[data-dsh-prism="on"][data-dsh-prism-ext-theme-yield="1"][data-cyrene="on"] body {
   --op-surface-0: var(--cy-surface-0, var(--dsw-alias-bg-base));
   --op-surface-1: var(--cy-surface-1, var(--dsw-alias-bg-layer-1));
   --op-surface-2: var(--cy-surface-2, var(--dsw-alias-bg-layer-2));

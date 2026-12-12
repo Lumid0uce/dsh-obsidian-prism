@@ -275,6 +275,65 @@ const SHADOW_CSS = `
   background: #F4F7FB;
   border-color: rgba(15, 23, 42, 0.14);
 }
+.cg-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cg-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  border: 1px solid rgba(218, 228, 255, 0.09);
+  background: rgba(255, 255, 255, 0.03);
+}
+.backdrop[data-light="1"] .cg-row {
+  border-color: rgba(15, 23, 42, 0.09);
+  background: #F8FAFD;
+}
+.cg-row[data-sev="warn"] {
+  border-color: rgba(245, 158, 11, 0.34);
+  background: rgba(245, 158, 11, 0.08);
+}
+.cg-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.cg-name {
+  font-size: 12px;
+  font-weight: 550;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cg-sub {
+  font-size: 11px;
+  opacity: 0.72;
+}
+.cg-badge {
+  flex: none;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 550;
+  background: rgba(52, 211, 153, 0.14);
+  color: #34D399;
+}
+.cg-row[data-sev="warn"] .cg-badge {
+  background: rgba(245, 158, 11, 0.18);
+  color: #FBBF24;
+}
+.backdrop[data-light="1"] .cg-badge {
+  color: #059669;
+}
+.backdrop[data-light="1"] .cg-row[data-sev="warn"] .cg-badge {
+  color: #B45309;
+}
 `
 
 function el(tag, attrs, children) {
@@ -300,6 +359,7 @@ export function createStudioPanel(store, services = {}) {
   const wallpaperSvc = services.wallpaper || null
   const mascotSvc = services.mascots || null
   const uxSvc = services.uxEnhancements || null
+  const conflictSvc = services.conflictGuard || null
   let host = null
   let shadow = null
   let backdrop = null
@@ -648,6 +708,72 @@ export function createStudioPanel(store, services = {}) {
       el('div', { className: 'toast', text: statusText }),
     ])
 
+    const cgReport = conflictSvc && typeof conflictSvc.getReport === 'function'
+      ? conflictSvc.getReport()
+      : { entries: [], count: 0, warningCount: 0 }
+
+    const cgList = el('div', { className: 'cg-list' }, cgReport.entries.length === 0
+      ? [el('div', { className: 'desc', text: t('cgEmptyEnv') })]
+      : cgReport.entries.map((entry) => el('div', { className: 'cg-row', 'data-sev': entry.severity }, [
+        el('div', { className: 'cg-info' }, [
+          el('div', { className: 'cg-name', text: entry.name }),
+          el('div', { className: 'cg-sub', text: t(entry.statusKey) }),
+        ]),
+        entry.fixAction
+          ? el('button', {
+            type: 'button',
+            className: 'btn',
+            text: t(entry.fixAction.labelKey),
+            onClick: () => {
+              store.update(entry.fixAction.patch)
+              if (conflictSvc && typeof conflictSvc.scan === 'function') conflictSvc.scan()
+              setToast(t('cgFixApplied'))
+            },
+          })
+          : el('span', { className: 'cg-badge', text: entry.severity === 'warn' ? t('cgBadgeWarn') : t('cgBadgeOk') }),
+      ])))
+
+    const secCompat = el('section', { className: 'section' }, [
+      el('div', { className: 'sec-title', text: t('secCompat') }),
+      el('div', {
+        className: 'desc',
+        text: `${t('cgSummaryPrefix')} ${cgReport.count} ${t('cgSummaryPlugins')} · ${cgReport.warningCount} ${t('cgSummaryWarns')}`,
+      }),
+      renderSegmented(t('lblConflictMode'), t('descConflictMode'), cfg.conflictMode || 'smart', [
+        ['smart', t('optConflictSmart')],
+        ['host-first', t('optConflictHostFirst')],
+        ['prism-first', t('optConflictPrismFirst')],
+      ], (v) => store.update({ conflictMode: v })),
+      cgList,
+      el('div', { className: 'actions' }, [
+        el('button', {
+          type: 'button',
+          className: 'btn',
+          text: t('btnRescanEnv'),
+          onClick: () => {
+            if (conflictSvc && typeof conflictSvc.scan === 'function') conflictSvc.scan()
+            setToast(t('msgEnvRescanned'))
+          },
+        }),
+        el('button', {
+          type: 'button',
+          className: 'btn',
+          text: t('btnCopyDiag'),
+          onClick: async () => {
+            const payload = conflictSvc && typeof conflictSvc.getDiagnosticsJson === 'function'
+              ? conflictSvc.getDiagnosticsJson()
+              : '{}'
+            try {
+              await navigator.clipboard.writeText(payload)
+              setToast(t('msgDiagCopied'))
+            } catch {
+              window.prompt(t('btnCopyDiag'), payload)
+            }
+          },
+        }),
+      ]),
+    ])
+
     const secAbout = el('section', { className: 'section' }, [
       el('div', { className: 'sec-title', text: t('secAbout') }),
       el('div', { className: 'notice', text: t('phaseNotice') }),
@@ -656,7 +782,7 @@ export function createStudioPanel(store, services = {}) {
 
     const drawer = el('aside', { className: 'drawer', role: 'dialog', 'aria-label': t('brandTitle') }, [
       head,
-      el('div', { className: 'body' }, [secCore, secOptics, secMotion, secWallpaper, secCompanions, secWorkbench, secTypo, secCfg, secAbout]),
+      el('div', { className: 'body' }, [secCore, secOptics, secMotion, secWallpaper, secCompanions, secWorkbench, secTypo, secCompat, secCfg, secAbout]),
     ])
     backdrop.appendChild(drawer)
   }

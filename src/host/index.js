@@ -44,14 +44,15 @@ const BOOT_CSS = [
 
 const BOOT_SCRIPT = `(function(){try{
   if(/([?&])prism=off(&|$)/.test(location.search)) return;
+  if(document.querySelector('[id*="boot-cover"],[id*="splash"]') || document.documentElement.hasAttribute('data-dsh-glass')) return;
   if(!/([?&])cyrene=off(&|$)/.test(location.search)){
     var cyRaw = localStorage.getItem('dsh.cyrene.v1');
     var cyCfg = cyRaw ? JSON.parse(cyRaw) : null;
-    if((cyCfg && cyCfg.enabled !== false) || document.getElementById('cy-boot-cover') || document.documentElement.getAttribute('data-cyrene') === 'on') return;
+    if((cyCfg && cyCfg.enabled !== false) || document.documentElement.getAttribute('data-cyrene') === 'on') return;
   }
   var raw = localStorage.getItem('dsh.obsidianPrism.v1');
   var cfg = raw ? JSON.parse(raw) : {};
-  if(cfg.enabled === false || cfg.palette === 'host') return;
+  if(cfg.enabled === false || cfg.palette === 'host' || cfg.conflictMode === 'host-first') return;
   var dark = document.body && document.body.hasAttribute('data-ds-dark-theme')
     || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
   var pal = cfg.palette === 'warm' ? 'warm' : 'obsidian';

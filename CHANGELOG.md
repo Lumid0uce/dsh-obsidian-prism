@@ -2,6 +2,19 @@
 
 All notable changes to `dsh-obsidian-prism` will be documented in this file.
 
+## [1.0.0-preview.19] - 2026-12-12 (Universal Plugin Coexistence & Automatic Conflict Guard)
+
+### Added
+- **Universal Plugin Coexistence & Conflict Guard (`src/client/features/conflict-guard.js`)**:
+  - Automatically scans diverse DSH environments on startup and DOM mutations to recognize both well-known DSH ecosystem plugins (`dsh-theme-cyrene`, `@michengai/dsh-codex-ui`, `dsh-plugin-wallpaper-engine`, `dsh-codex-effort-slider`, `dsh-pet`, `dsh-better-sidebar`, `dsh-motion`, `dsh-unlag`, `dsh-context`) AND unknown third-party themes/skins/wallpapers via generic `data-plugin-css` & `--dsw-*` stylesheet heuristics.
+  - **Automatic protection out-of-the-box**:
+    - Guards against double Gaussian `backdrop-filter` blur GPU stalls (`data-dsh-prism-ext-glass="1"`) when an external glass engine (e.g. `dsh-codex-ui`) is active.
+    - Respects `ev.defaultPrevented` on global hotkeys and yields legacy `Ctrl+Alt+X` whenever any external theme is detected.
+    - Yields pre-hydration boot background (`src/host/index.js`) to any existing splash/boot-cover or glass host.
+    - Adds `conflictMode` (`smart` / `host-first` / `prism-first`) in Studio Panel so users running Prism purely for interactive modules over any other theme can auto-yield global `--dsw-*` tokens cleanly.
+  - **Studio Panel Compatibility & Diagnostics Card**: Lists every detected co-installed plugin with harmonized/overlap badges, 1-click conflict resolution buttons (e.g. switch to external theme or disable duplicate wallpaper), live rescan, and a privacy-safe **"Copy Diagnostic JSON"** button (also exposed as `window.__dshObsidianPrism.getConflicts()` / `getDiagnostics()`).
+  - Added full unit test coverage in `test/conflict-guard.test.mjs`.
+
 ## [1.0.0-preview.18] - 2026-12-12 (Obsidian Prism Primary Optics + Cyrene Decorative Coexistence)
 
 ### Changed

@@ -18,6 +18,7 @@ import { createOverviewCardController } from './features/overview-card.js'
 import { attachSessionTelemetryController } from './features/session-telemetry.js'
 import { createSessionGuardsController } from './features/session-guards.js'
 import { createUxEnhancementsController } from './features/ux-enhancements.js'
+import { createConflictGuardController } from './features/conflict-guard.js'
 
 const STYLE_ELEMENT_ID = 'dsh-obsidian-prism-styles'
 
@@ -83,14 +84,17 @@ export function createClientPlugin(React, bundledCss, version) {
           const stopTelemetry = attachSessionTelemetryController(ctx, React, store)
           const sessionGuards = createSessionGuardsController(store, ctx)
           const uxEnhancements = createUxEnhancementsController(store)
-          const studio = createStudioPanel(store, { wallpaper, mascots, uxEnhancements })
+          const conflictGuard = createConflictGuardController(store, ctx, version)
+          const studio = createStudioPanel(store, { wallpaper, mascots, uxEnhancements, conflictGuard })
           const overviewCard = createOverviewCardController(store, ctx, { studio, React })
           const stopSettings = attachSettingsRows(ctx, React, store, studio)
 
           const onGlobalKey = (ev) => {
+            if (ev.defaultPrevented) return
             const cfg = store.get()
-            const cyreneActive = document.documentElement?.getAttribute('data-cyrene') === 'on'
-            const effectiveToggle = (cyreneActive && String(cfg.toggleShortcut || '').toLowerCase() === 'ctrl+alt+x')
+            const extThemeActive = document.documentElement?.getAttribute('data-cyrene') === 'on'
+              || document.documentElement?.getAttribute('data-dsh-prism-ext-theme') === '1'
+            const effectiveToggle = (extThemeActive && String(cfg.toggleShortcut || '').toLowerCase() === 'ctrl+alt+x')
               ? 'ctrl+alt+shift+x'
               : cfg.toggleShortcut
             if (matchCombo(ev, cfg.panelShortcut)) {
@@ -112,6 +116,8 @@ export function createClientPlugin(React, bundledCss, version) {
               closeStudio: () => studio.close(),
               toggleStudio: () => studio.toggle(),
               toggleTheme: () => store.update({ enabled: !store.get().enabled }),
+              getConflicts: () => conflictGuard.getReport(),
+              getDiagnostics: () => conflictGuard.getDiagnosticsJson(),
               spring: motion.spring,
               springLinear: motion.springLinear,
               sloshVial: (impulse = 1.6) => {
@@ -131,6 +137,7 @@ export function createClientPlugin(React, bundledCss, version) {
             try { stopSettings() } catch { /* ignore */ }
             try { overviewCard.dispose() } catch { /* ignore */ }
             try { studio.dispose() } catch { /* ignore */ }
+            try { conflictGuard.dispose() } catch { /* ignore */ }
             try { uxEnhancements.dispose() } catch { /* ignore */ }
             try { sessionGuards.dispose() } catch { /* ignore */ }
             try { stopTelemetry() } catch { /* ignore */ }

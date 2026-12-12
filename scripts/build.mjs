@@ -66,6 +66,7 @@ function buildClient() {
     'src/client/features/session-telemetry.js',
     'src/client/features/session-guards.js',
     'src/client/features/ux-enhancements.js',
+    'src/client/features/conflict-guard.js',
     'src/client/studio-panel.js',
     'src/client/settings-rows.js',
     'src/client/main.js',
