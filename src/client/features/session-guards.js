@@ -1,0 +1,415 @@
+/**
+ * Practical Session Guards for DSH (`dsh-obsidian-prism`):
+ *   1. Cross-Restart Composer Draft Protection (inspired by Obsidian Prism v1.0.9 Ch25)
+ *      - Automatically saves unsent composer text per session to `localStorage` (LRU 32)
+ *      - Restores unsent draft cleanly after DSH restart or session switch when composer is empty
+ *      - Clears immediately when the message is submitted or manually cleared
+ *   2. Context Auto-Compact Guard (inspired by Obsidian Prism v1.0.9 Ch24)
+ *      - Watches live DSH session `contextPressure`
+ *      - Shows a sleek smoked-glass non-intrusive reminder pill at >= 85% fill with one-click `/compact`
+ *      - Remembers per-session dismissal until context drops below 70% after compaction
+ *
+ * Pure DOM creation (zero raw HTML injection), lossless teardown on dispose.
+ */
+import { createTranslator } from '../../shared/i18n.js'
+import { extractSessionMetrics } from './session-telemetry.js'
+
+const SG_DRAFTS_KEY = 'dsh.obsidianPrism.drafts.v1'
+const SG_GUARD_ID = 'dsh-prism-context-guard'
+const SG_MAX_SESSIONS = 32
+const SG_MAX_DRAFT_CHARS = 32768
+const SG_HIGH_WATERMARK = 0.85
+const SG_RESET_WATERMARK = 0.70
+
+function sgReadDraftStore(storage) {
+  try {
+    const raw = storage?.getItem?.(SG_DRAFTS_KEY)
+    if (!raw) return {}
+    const parsed = JSON.parse(raw)
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {}
+  } catch {
+    return {}
+  }
+}
+
+function sgWriteDraftStore(storage, map) {
+  try {
+    if (!storage || typeof storage.setItem !== 'function') return false
+    const entries = Object.entries(map)
+      .filter(([, v]) => v && typeof v.text === 'string' && v.text.trim().length > 0)
+      .sort((a, b) => (Number(b[1].at) || 0) - (Number(a[1].at) || 0))
+      .slice(0, SG_MAX_SESSIONS)
+    const pruned = Object.fromEntries(entries)
+    storage.setItem(SG_DRAFTS_KEY, JSON.stringify(pruned))
+    return true
+  } catch {
+    return false
+  }
+}
+
+export function saveComposerDraft(storage, sessionId, text) {
+  const key = String(sessionId || '').trim()
+  if (!key || !storage) return false
+  const map = sgReadDraftStore(storage)
+  const clean = typeof text === 'string' ? text.slice(0, SG_MAX_DRAFT_CHARS) : ''
+  if (!clean.trim()) {
+    if (Object.prototype.hasOwnProperty.call(map, key)) {
+      delete map[key]
+      sgWriteDraftStore(storage, map)
+    }
+    return false
+  }
+  map[key] = { text: clean, at: Date.now() }
+  return sgWriteDraftStore(storage, map)
+}
+
+export function loadComposerDraft(storage, sessionId) {
+  const key = String(sessionId || '').trim()
+  if (!key || !storage) return ''
+  const map = sgReadDraftStore(storage)
+  const entry = map[key]
+  return entry && typeof entry.text === 'string' ? entry.text : ''
+}
+
+export function clearComposerDraft(storage, sessionId) {
+  const key = String(sessionId || '').trim()
+  if (!key || !storage) return false
+  const map = sgReadDraftStore(storage)
+  if (!Object.prototype.hasOwnProperty.call(map, key)) return false
+  delete map[key]
+  return sgWriteDraftStore(storage, map)
+}
+
+export function evaluateContextGuard({
+  enabled,
+  contextGuard,
+  sessionId,
+  usedFraction,
+  dismissedSessions,
+}) {
+  if (!enabled || !contextGuard) return false
+  const sid = String(sessionId || '').trim()
+  if (!sid) return false
+  const frac = Number(usedFraction)
+  if (!Number.isFinite(frac) || frac < SG_HIGH_WATERMARK) return false
+  if (dismissedSessions && typeof dismissedSessions.has === 'function' && dismissedSessions.has(sid)) {
+    return false
+  }
+  return true
+}
+
+function sgFindComposerInput(doc) {
+  if (!doc || typeof doc.querySelector !== 'function') return null
+  return doc.querySelector('[data-lexical-editor="true"][contenteditable="true"]')
+    || doc.querySelector('[contenteditable="true"][role="textbox"]')
+    || doc.querySelector('textarea')
+    || null
+}
+
+function sgReadEditorText(el) {
+  if (!el) return ''
+  if (String(el.tagName || '').toUpperCase() === 'TEXTAREA') {
+    return String(el.value || '')
+  }
+  return String(el.innerText ?? el.textContent ?? '').replace(/\u200b/g, '')
+}
+
+function sgWriteEditorText(doc, el, text) {
+  if (!el || !text) return false
+  try {
+    if (typeof el.focus === 'function') el.focus()
+    if (String(el.tagName || '').toUpperCase() === 'TEXTAREA') {
+      const proto = typeof HTMLTextAreaElement !== 'undefined' ? HTMLTextAreaElement.prototype : null
+      const desc = proto ? Object.getOwnPropertyDescriptor(proto, 'value') : null
+      if (desc && typeof desc.set === 'function') desc.set.call(el, text)
+      else el.value = text
+      el.dispatchEvent(new Event('input', { bubbles: true }))
+      return true
+    }
+    if (typeof doc.execCommand === 'function') {
+      const ok = doc.execCommand('insertText', false, text)
+      if (ok) return true
+    }
+    el.textContent = text
+    el.dispatchEvent(new Event('input', { bubbles: true }))
+    return true
+  } catch {
+    return false
+  }
+}
+
+export function createSessionGuardsController(store, ctx) {
+  if (typeof document === 'undefined' || !document.body) {
+    return { dispose() {}, checkNow() {} }
+  }
+
+  let disposed = false
+  let saveTimer = null
+  let pollTimer = null
+  let lastSessionId = null
+  let restoredForSession = new Set()
+  const dismissedSessions = new Set()
+  let guardNode = null
+  let guardLabel = null
+  let guardCompactBtn = null
+  let currentGuardSid = ''
+
+  const storage = typeof localStorage !== 'undefined' ? localStorage : null
+
+  const getService = (name) => {
+    try {
+      if (ctx && typeof ctx.get === 'function') return ctx.get(name)
+      return ctx?.[name]
+    } catch {
+      return undefined
+    }
+  }
+
+  const readActiveSessionId = () => {
+    try {
+      const sr = getService('sidebarRight')
+      const mid = typeof sr?.mounted?.getSnapshot === 'function' ? sr.mounted.getSnapshot() : null
+      if (mid) return mid
+    } catch { /* ignore */ }
+    try {
+      const anchor = document.querySelector('[data-op-pulse-anchor][data-op-session-id]')
+      const aid = anchor?.getAttribute('data-op-session-id')
+      if (aid) return aid
+    } catch { /* ignore */ }
+    return null
+  }
+
+  const removeGuardBanner = () => {
+    try {
+      if (guardNode && guardNode.parentNode) guardNode.parentNode.removeChild(guardNode)
+    } catch { /* ignore */ }
+    guardNode = null
+    guardLabel = null
+    guardCompactBtn = null
+    currentGuardSid = ''
+  }
+
+  const ensureGuardBanner = (sid, pctInt) => {
+    const cfg = store.get()
+    const { t } = createTranslator(cfg.language)
+    if (!guardNode) {
+      const wrap = document.createElement('div')
+      wrap.id = SG_GUARD_ID
+      wrap.setAttribute('role', 'status')
+      wrap.setAttribute('aria-live', 'polite')
+
+      const dot = document.createElement('span')
+      dot.className = 'op-cg-dot'
+      dot.setAttribute('aria-hidden', 'true')
+
+      const lbl = document.createElement('span')
+      lbl.className = 'op-cg-text'
+
+      const act = document.createElement('button')
+      act.type = 'button'
+      act.className = 'op-cg-btn'
+      act.addEventListener('click', (ev) => {
+        ev.stopPropagation()
+        const editor = sgFindComposerInput(document)
+        let inserted = false
+        if (editor) {
+          inserted = sgWriteEditorText(document, editor, '/compact')
+        }
+        try {
+          if (!inserted && navigator?.clipboard?.writeText) {
+            navigator.clipboard.writeText('/compact')
+          }
+        } catch { /* ignore */ }
+        if (currentGuardSid) dismissedSessions.add(currentGuardSid)
+        removeGuardBanner()
+      })
+
+      const close = document.createElement('button')
+      close.type = 'button'
+      close.className = 'op-cg-close'
+      close.textContent = '×'
+      close.addEventListener('click', (ev) => {
+        ev.stopPropagation()
+        if (currentGuardSid) dismissedSessions.add(currentGuardSid)
+        removeGuardBanner()
+      })
+
+      wrap.appendChild(dot)
+      wrap.appendChild(lbl)
+      wrap.appendChild(act)
+      wrap.appendChild(close)
+      document.body.appendChild(wrap)
+      guardNode = wrap
+      guardLabel = lbl
+      guardCompactBtn = act
+    }
+
+    currentGuardSid = sid
+    if (guardLabel) {
+      guardLabel.textContent = `${t('cgWarnPrefix')} ${pctInt}% · ${t('cgWarnHint')}`
+    }
+    if (guardCompactBtn) {
+      guardCompactBtn.textContent = t('cgActionCompact')
+    }
+  }
+
+  const checkContextGuard = () => {
+    if (disposed) return
+    const cfg = store.get()
+    if (!cfg.enabled || !cfg.contextGuard) {
+      removeGuardBanner()
+      return
+    }
+    const sid = readActiveSessionId()
+    if (!sid) {
+      removeGuardBanner()
+      return
+    }
+    const sessSvc = getService('sessions')
+    const snap = typeof sessSvc?.list?.getSnapshot === 'function' ? sessSvc.list.getSnapshot() : null
+    const row = snap?.byId?.[sid] || null
+    if (!row) {
+      removeGuardBanner()
+      return
+    }
+    const metrics = extractSessionMetrics(row, cfg.vialCeilingK)
+    if (metrics.usedFraction < SG_RESET_WATERMARK && dismissedSessions.has(sid)) {
+      dismissedSessions.delete(sid)
+    }
+    const show = evaluateContextGuard({
+      enabled: cfg.enabled,
+      contextGuard: cfg.contextGuard,
+      sessionId: sid,
+      usedFraction: metrics.usedFraction,
+      dismissedSessions,
+    })
+    if (!show) {
+      removeGuardBanner()
+      return
+    }
+    ensureGuardBanner(sid, Math.round(metrics.usedFraction * 100))
+  }
+
+  const tryRestoreDraft = (sid) => {
+    const cfg = store.get()
+    if (!cfg.enabled || !cfg.composerDrafts || !sid || !storage) return
+    if (restoredForSession.has(sid)) return
+    const editor = sgFindComposerInput(document)
+    if (!editor) return
+    restoredForSession.add(sid)
+    const currentText = sgReadEditorText(editor).trim()
+    if (currentText.length > 0) return
+    const saved = loadComposerDraft(storage, sid)
+    if (!saved.trim()) return
+    sgWriteEditorText(document, editor, saved)
+  }
+
+  const scheduleDraftSave = () => {
+    if (disposed || !storage) return
+    const cfg = store.get()
+    if (!cfg.enabled || !cfg.composerDrafts) return
+    if (saveTimer) clearTimeout(saveTimer)
+    saveTimer = setTimeout(() => {
+      saveTimer = null
+      if (disposed) return
+      const sid = readActiveSessionId() || '__default__'
+      const editor = sgFindComposerInput(document)
+      if (!editor) return
+      const text = sgReadEditorText(editor)
+      if (text.trim()) saveComposerDraft(storage, sid, text)
+      else clearComposerDraft(storage, sid)
+    }, 260)
+  }
+
+  const onInput = (ev) => {
+    const cfg = store.get()
+    if (!cfg.enabled || !cfg.composerDrafts) return
+    const t = ev.target
+    if (!t) return
+    const editor = sgFindComposerInput(document)
+    if (editor && (t === editor || (typeof editor.contains === 'function' && editor.contains(t)))) {
+      scheduleDraftSave()
+    }
+  }
+
+  const onKeyDown = (ev) => {
+    const cfg = store.get()
+    if (!cfg.enabled || !cfg.composerDrafts || !storage) return
+    if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing && !ev.ctrlKey && !ev.altKey && !ev.metaKey) {
+      const editor = sgFindComposerInput(document)
+      if (editor && (ev.target === editor || (typeof editor.contains === 'function' && editor.contains(ev.target)))) {
+        const sid = readActiveSessionId() || '__default__'
+        if (saveTimer) {
+          clearTimeout(saveTimer)
+          saveTimer = null
+        }
+        clearComposerDraft(storage, sid)
+      }
+    }
+  }
+
+  const onClick = (ev) => {
+    const cfg = store.get()
+    if (!cfg.enabled || !cfg.composerDrafts || !storage) return
+    const btn = ev.target && typeof ev.target.closest === 'function' ? ev.target.closest('button') : null
+    if (!btn) return
+    const aria = String(btn.getAttribute('aria-label') || '')
+    const isSubmit = btn.type === 'submit' || /\b(?:send|submit)\b|发送/i.test(aria)
+    if (isSubmit) {
+      const sid = readActiveSessionId() || '__default__'
+      clearComposerDraft(storage, sid)
+    }
+  }
+
+  const syncAll = () => {
+    if (disposed) return
+    const sid = readActiveSessionId()
+    if (sid !== lastSessionId) {
+      lastSessionId = sid
+      if (sid) tryRestoreDraft(sid)
+    } else if (sid && !restoredForSession.has(sid)) {
+      tryRestoreDraft(sid)
+    }
+    checkContextGuard()
+  }
+
+  document.addEventListener('input', onInput, true)
+  document.addEventListener('keydown', onKeyDown, true)
+  document.addEventListener('click', onClick, true)
+
+  const unsubs = [store.subscribe(() => syncAll())]
+  try {
+    const sessSvc = getService('sessions')
+    if (typeof sessSvc?.list?.subscribe === 'function') {
+      unsubs.push(sessSvc.list.subscribe(() => checkContextGuard()))
+    }
+  } catch { /* ignore */ }
+  try {
+    const srSvc = getService('sidebarRight')
+    if (typeof srSvc?.mounted?.subscribe === 'function') {
+      unsubs.push(srSvc.mounted.subscribe(() => syncAll()))
+    }
+  } catch { /* ignore */ }
+
+  pollTimer = setInterval(() => {
+    if (!document.hidden) syncAll()
+  }, 1500)
+
+  syncAll()
+
+  return {
+    checkNow: syncAll,
+    dispose() {
+      disposed = true
+      if (saveTimer) clearTimeout(saveTimer)
+      if (pollTimer) clearInterval(pollTimer)
+      document.removeEventListener('input', onInput, true)
+      document.removeEventListener('keydown', onKeyDown, true)
+      document.removeEventListener('click', onClick, true)
+      for (const u of unsubs) {
+        try { if (typeof u === 'function') u() } catch { /* ignore */ }
+      }
+      removeGuardBanner()
+    },
+  }
+}

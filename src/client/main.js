@@ -18,6 +18,8 @@ import { createWorkbenchEnhancer } from './features/workbench-enhancer.js'
 import { attachModelPickerController } from './features/model-picker.js'
 import { createOverviewCardController } from './features/overview-card.js'
 import { attachSessionTelemetryController } from './features/session-telemetry.js'
+import { createSessionGuardsController } from './features/session-guards.js'
+import { createUxEnhancementsController } from './features/ux-enhancements.js'
 
 const STYLE_ELEMENT_ID = 'dsh-obsidian-prism-styles'
 
@@ -83,7 +85,9 @@ export function createClientPlugin(React, bundledCss, version) {
           const workbench = createWorkbenchEnhancer(store)
           const stopModelPicker = attachModelPickerController(ctx, React, store)
           const stopTelemetry = attachSessionTelemetryController(ctx, React, store)
-          const studio = createStudioPanel(store, { wallpaper, mascots })
+          const sessionGuards = createSessionGuardsController(store, ctx)
+          const uxEnhancements = createUxEnhancementsController(store)
+          const studio = createStudioPanel(store, { wallpaper, mascots, uxEnhancements })
           const overviewCard = createOverviewCardController(store, ctx, { studio, React })
           const stopSettings = attachSettingsRows(ctx, React, store, studio)
 
@@ -127,6 +131,8 @@ export function createClientPlugin(React, bundledCss, version) {
             try { stopSettings() } catch { /* ignore */ }
             try { overviewCard.dispose() } catch { /* ignore */ }
             try { studio.dispose() } catch { /* ignore */ }
+            try { uxEnhancements.dispose() } catch { /* ignore */ }
+            try { sessionGuards.dispose() } catch { /* ignore */ }
             try { stopTelemetry() } catch { /* ignore */ }
             try { stopModelPicker() } catch { /* ignore */ }
             try { workbench.dispose() } catch { /* ignore */ }

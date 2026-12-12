@@ -176,7 +176,105 @@ body:not([data-ds-dark-theme]) .op-pulse-compact {
   color: #2563EB;
 }
 
-/* Current Session Grid (Left Vial Rail + Right Telemetry Column) */
+/* Clickable Cache Hit Rate KPI toggle (Latest / Avg) & Context Guard Toast */
+.op-pulse-kpi-btn {
+  appearance: none;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.op-pulse-kpi-btn:hover {
+  background: rgba(156, 192, 255, 0.08);
+  border-color: rgba(156, 192, 255, 0.24);
+}
+
+body:not([data-ds-dark-theme]) .op-pulse-kpi-btn:hover {
+  background: rgba(37, 99, 235, 0.06);
+  border-color: rgba(37, 99, 235, 0.22);
+}
+
+#dsh-prism-context-guard {
+  position: fixed;
+  left: 50%;
+  bottom: 112px;
+  transform: translateX(-50%);
+  z-index: 64;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px 6px 12px;
+  border-radius: 999px;
+  corner-shape: round !important;
+  background: var(--op-popover, rgba(18, 20, 28, 0.94));
+  border: 1px solid rgba(251, 188, 4, 0.34);
+  box-shadow: inset 0 1px 0 rgba(255, 240, 200, 0.16), 0 14px 36px -10px rgba(0, 0, 0, 0.68);
+  color: var(--op-ink-1, #F2F2F5);
+  font-family: var(--op-font-sans, inherit);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  animation: op-pulse-pop-in 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+body:not([data-ds-dark-theme]) #dsh-prism-context-guard {
+  background: rgba(255, 253, 248, 0.96);
+  border-color: rgba(217, 119, 6, 0.32);
+  color: #1C1814;
+  box-shadow: inset 0 1px 0 #FFFFFF, 0 14px 32px -10px rgba(15, 23, 42, 0.18);
+}
+
+.op-cg-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  corner-shape: round !important;
+  background: #F59E0B;
+  box-shadow: 0 0 8px rgba(245, 158, 11, 0.72);
+  flex: none;
+}
+
+.op-cg-btn {
+  appearance: none;
+  border: 1px solid rgba(245, 158, 11, 0.36);
+  background: rgba(245, 158, 11, 0.14);
+  color: #FCD34D;
+  border-radius: 999px;
+  corner-shape: round !important;
+  padding: 2px 9px;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 560;
+  cursor: pointer;
+  transition: background-color 130ms ease, border-color 130ms ease;
+}
+
+.op-cg-btn:hover {
+  background: rgba(245, 158, 11, 0.24);
+  border-color: rgba(251, 191, 36, 0.56);
+}
+
+body:not([data-ds-dark-theme]) .op-cg-btn {
+  color: #B45309;
+  background: rgba(217, 119, 6, 0.10);
+}
+
+.op-cg-close {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  opacity: 0.62;
+  font-size: 14px;
+  line-height: 1;
+  padding: 0 3px;
+  cursor: pointer;
+}
+
+.op-cg-close:hover {
+  opacity: 1;
+}
 .op-pulse-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -209,15 +307,17 @@ body:not([data-ds-dark-theme]) .op-pulse-compact {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
+/* Light-theme borderless floating porcelain vial well (upstream v1.0.9 #356) */
 body:not([data-ds-dark-theme]) .op-pulse-well {
-  background: #EEF3FA;
-  border-color: rgba(30, 64, 175, 0.11);
-  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.05);
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
 }
 
 html[data-dsh-prism="on"][data-dsh-prism-light="alabaster"] body:not([data-ds-dark-theme]) .op-pulse-well {
-  background: #F2EFE7;
-  border-color: rgba(68, 52, 32, 0.13);
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
 }
 
 .op-pulse-well-hd {

@@ -66,6 +66,8 @@ function buildClient() {
     'src/client/features/model-picker.js',
     'src/client/features/overview-card.js',
     'src/client/features/session-telemetry.js',
+    'src/client/features/session-guards.js',
+    'src/client/features/ux-enhancements.js',
     'src/client/studio-panel.js',
     'src/client/settings-rows.js',
     'src/client/main.js',

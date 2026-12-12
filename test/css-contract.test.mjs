@@ -59,6 +59,9 @@ test('CSS forbids :has() performance traps', () => {
   assert.match(overviewCardCss, /#dsh-prism-overview-card\[data-running="1"\]::after[\s\S]*radial-gradient/)
   assert.match(overviewCardCss, /\.op-ov-live-dot[\s\S]*corner-shape:\s*round\s*!important/)
   assert.match(surfacesCss, /#dsh-prism-aura\s*>\s*\.op-horizon-canvas[\s\S]*height:\s*34%/)
+  assert.match(surfacesCss, /\[data-dsh-prism-bubble="prism"\]\s*\[class\*="_bubble_"\]/)
+  assert.match(surfacesCss, /\[data-dsh-prism-bubble="aura"\]\s*\[class\*="_bubble_"\]/)
+  assert.match(telemetryCss, /#dsh-prism-context-guard[\s\S]*corner-shape:\s*round\s*!important/)
   assert.equal(/\[data-composer-card\]::before/.test(withoutComments), false, 'Composer must not have a permanent static rainbow ::before hairline when pointer is away')
 })
 

@@ -839,7 +839,15 @@ void main() {
         30
       )
     }
-    return mk(idleStr, idleReach, idlePrism, 0, 0.72, 'none', 110)
+    return mk(
+      idleStr + (dark ? 0.024 : 0.036) * M.sin(now * 0.0014) + (dark ? 0.012 : 0.018) * M.sin(now * 0.0023 + 1.1),
+      idleReach,
+      idlePrism,
+      0,
+      0.48,
+      'none',
+      85
+    )
   }
 
   function resolveConfigSpectrum(cfg, dark) {
@@ -1119,11 +1127,21 @@ export function createHorizonAuraController(store, ctx) {
     }
   }
 
+  const isBatterySaving = () => {
+    try {
+      return document.documentElement?.getAttribute('data-dsh-prism-battery-saver') === '1'
+    } catch {
+      return false
+    }
+  }
+
   const shouldAnimate = (cfg) => {
     if (disposed || document.hidden || windowBlurred) return false
     if (isSuppressed(cfg)) return false
-    if (cfg.motionLevel === 'off' || prefersReducedMotion()) return false
-    return phase === 'running' || phase === 'start' || phase === 'complete' || phase === 'awaiting-decision'
+    if (cfg.motionLevel === 'off' || prefersReducedMotion() || isBatterySaving()) return false
+    if (phase === 'running' || phase === 'start' || phase === 'complete' || phase === 'awaiting-decision') return true
+    // Upstream v1.0.9 #213: gentle low-frequency dual-harmonic idle micro-motion in foreground focus
+    return phase === 'idle' && (cfg.motionLevel === 'standard' || cfg.motionLevel === 'ultra')
   }
 
   const renderOnce = (still) => {
@@ -1304,7 +1322,7 @@ export function createHorizonAuraController(store, ctx) {
       scheduleRender()
     })
     if (document.documentElement) {
-      htmlObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-dsh-prism-wallpaper'] })
+      htmlObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-dsh-prism-wallpaper', 'data-dsh-prism-battery-saver'] })
     }
   }
 
@@ -1327,10 +1345,10 @@ export function createHorizonAuraController(store, ctx) {
     if (!document.hidden && !windowBlurred) syncActivityPhase()
   }, 700)
 
-  // Initial static frame
+  // Initial render (static or gentle foreground idle breath)
   syncCanvasSize()
   syncActivityPhase()
-  scheduleRender(true)
+  scheduleRender(false)
 
   return {
     mode: renderer.mode,

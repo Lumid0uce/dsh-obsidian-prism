@@ -2,6 +2,23 @@
 
 All notable changes to `dsh-obsidian-prism` will be documented in this file.
 
+## [1.0.0-preview.16] - 2026-12-12 (Obsidian Prism v1.0.9 Feature Sync: Visual Accents, Session Guards & UX Enhancements)
+
+### Added
+- **Visual Optics Package (ported from Obsidian Prism `v1.0.9`)**:
+  - **User Message Bubble Material (`bubbleStyle`: `classic` / `prism` / `aura`)** (`src/client/styles/surfaces.css`): On-demand prismatic hairline rim (`prism`) and dual-corner volumetric aurora wash (`aura`) targeting DSH `[class*="_bubble_"]` across all 4 light/dark palettes, with zero extra CSS overhead when `classic`.
+  - **Foreground Gentle Idle Horizon Breathing (`horizon-aura.js`)**: Restored low-frequency dual-harmonic idle micro-motion (~12fps) in foreground focus (`motionLevel` `standard`/`ultra`), dropping straight to `0fps` deep sleep on blur, hidden tab, `motionLevel: 'off'`, or active low-battery saver.
+  - **Dual Light Theme Porcelain Polish (`surfaces.css`, `telemetry.css`)**: Borderless floating light-theme vertical vial well (`.op-pulse-well`) and single-hairline light + `soft` corner menu/listbox framing without double borders.
+- **Session Guards & Telemetry Package**:
+  - **Cross-Restart Composer Draft Protection (`src/client/features/session-guards.js`)**: Automatically persists unsent input per session in `localStorage` (LRU 32), restores cleanly into empty composers across switches/restarts, and clears immediately upon send.
+  - **Context High-Water `/compact` Guard (`src/client/features/session-guards.js`)**: Non-intrusive smoked-glass pill above the composer at >= 85% context usage with one-click `/compact` insert & per-session dismissal (auto-resets below 70%).
+  - **Cache Hit Rate Latest / Avg Click Toggle (`src/client/features/session-telemetry.js`)**: Click the Cache Hit KPI tile in the telemetry popover to toggle between Session Average and Latest Turn cache hit rates.
+- **Interactive UX & Power Package (`src/client/features/ux-enhancements.js`)**:
+  - **Live `custom.css` Hot-Editor**: Edit and persist custom CSS right inside the `Ctrl+Alt+O` Studio panel with instant live injection and lossless removal on disable/dispose.
+  - **Windows Middle-Click Hold/Cruise Autoscroll**: Smooth click-to-cruise or hold-and-drag scrolling with a smoked-glass circular reticle inside scrollable DSH panes (skips links/buttons/inputs).
+  - **Strict Input Focus Guard** (opt-in) & **Low-Battery Transient Power Saver** (`navigator.getBattery()` <= 35% unplugged).
+  - Added full unit test coverage in `test/v109-features.test.mjs`.
+
 ## [1.0.0-preview.15] - 2026-12-09 (Native Top-Header Slot Integration for Overview Toggle)
 
 ### Improved

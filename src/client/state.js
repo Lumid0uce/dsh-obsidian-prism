@@ -18,6 +18,8 @@ const HTML_ATTRS = [
   'data-dsh-prism-code-font',
   'data-dsh-prism-ligatures',
   'data-dsh-prism-glass',
+  'data-dsh-prism-bubble',
+  'data-dsh-prism-battery-saver',
   'data-dsh-prism-cjk',
   'data-dsh-prism-motion',
   'data-dsh-prism-ripple',
@@ -81,6 +83,7 @@ export function syncHtmlAttributes(cfg) {
   root.setAttribute('data-dsh-prism-code-font', cfg.codeFont)
   root.setAttribute('data-dsh-prism-ligatures', cfg.codeLigatures ? '1' : '0')
   root.setAttribute('data-dsh-prism-glass', cfg.glassSurfaces ? '1' : '0')
+  root.setAttribute('data-dsh-prism-bubble', cfg.bubbleStyle || 'classic')
   root.setAttribute('data-dsh-prism-cjk', cfg.cjkReading ? '1' : '0')
   root.setAttribute('data-dsh-prism-motion', cfg.motionLevel)
   root.setAttribute('data-dsh-prism-ripple', cfg.rippleMode)

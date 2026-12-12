@@ -254,6 +254,27 @@ const SHADOW_CSS = `
   line-height: 1.55;
   opacity: 0.74;
 }
+.css-editor {
+  width: 100%;
+  min-height: 92px;
+  resize: vertical;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(218, 228, 255, 0.14);
+  background: rgba(8, 10, 14, 0.72);
+  color: inherit;
+  font-family: 'Cascadia Code', 'JetBrains Mono', Consolas, ui-monospace, monospace;
+  font-size: 11.5px;
+  line-height: 1.48;
+  outline: none;
+}
+.css-editor:focus {
+  border-color: #669DF6;
+}
+.backdrop[data-light="1"] .css-editor {
+  background: #F4F7FB;
+  border-color: rgba(15, 23, 42, 0.14);
+}
 `
 
 function el(tag, attrs, children) {
@@ -278,6 +299,7 @@ function el(tag, attrs, children) {
 export function createStudioPanel(store, services = {}) {
   const wallpaperSvc = services.wallpaper || null
   const mascotSvc = services.mascots || null
+  const uxSvc = services.uxEnhancements || null
   let host = null
   let shadow = null
   let backdrop = null
@@ -424,6 +446,11 @@ export function createStudioPanel(store, services = {}) {
         ['100', '100%'],
       ], (v) => store.update({ ambientIntensity: v })),
       renderToggle(t('lblGlassSurfaces'), t('descGlassSurfaces'), cfg.glassSurfaces, (v) => store.update({ glassSurfaces: v })),
+      renderSegmented(t('lblBubbleStyle'), t('descBubbleStyle'), cfg.bubbleStyle, [
+        ['classic', t('optBubbleClassic')],
+        ['prism', t('optBubblePrism')],
+        ['aura', t('optBubbleAura')],
+      ], (v) => store.update({ bubbleStyle: v })),
     ])
 
     const secMotion = el('section', { className: 'section' }, [
@@ -514,6 +541,11 @@ export function createStudioPanel(store, services = {}) {
       renderToggle(t('lblStreamFade'), t('descStreamFade'), cfg.streamFade, (v) => store.update({ streamFade: v })),
       renderToggle(t('lblCodeFold'), t('descCodeFold'), cfg.codeFold, (v) => store.update({ codeFold: v })),
       renderToggle(t('lblStudioComposer'), t('descStudioComposer'), cfg.studioComposer, (v) => store.update({ studioComposer: v })),
+      renderToggle(t('lblComposerDrafts'), t('descComposerDrafts'), cfg.composerDrafts, (v) => store.update({ composerDrafts: v })),
+      renderToggle(t('lblContextGuard'), t('descContextGuard'), cfg.contextGuard, (v) => store.update({ contextGuard: v })),
+      renderToggle(t('lblMiddleAutoscroll'), t('descMiddleAutoscroll'), cfg.middleAutoscroll, (v) => store.update({ middleAutoscroll: v })),
+      renderToggle(t('lblStrictInputFocus'), t('descStrictInputFocus'), cfg.strictInputFocus, (v) => store.update({ strictInputFocus: v })),
+      renderToggle(t('lblBatterySaver'), t('descBatterySaver'), cfg.batterySaver, (v) => store.update({ batterySaver: v })),
     ])
 
     const secTypo = el('section', { className: 'section' }, [
@@ -545,8 +577,45 @@ export function createStudioPanel(store, services = {}) {
       ], (v) => store.update({ language: v })),
     ])
 
+    const customCssInput = el('textarea', {
+      className: 'css-editor',
+      spellcheck: 'false',
+      placeholder: t('phCustomCss'),
+    })
+    customCssInput.value = uxSvc && typeof uxSvc.getCustomCss === 'function' ? uxSvc.getCustomCss() : ''
+
     const secCfg = el('section', { className: 'section' }, [
       el('div', { className: 'sec-title', text: t('secConfig') }),
+      el('div', { className: 'row' }, [
+        el('div', { className: 'lbl', text: t('lblCustomCss') }),
+        el('div', { className: 'desc', text: t('descCustomCss') }),
+        customCssInput,
+        el('div', { className: 'actions' }, [
+          el('button', {
+            type: 'button',
+            className: 'btn',
+            text: t('btnApplyCustomCss'),
+            onClick: () => {
+              if (uxSvc && typeof uxSvc.setCustomCss === 'function') {
+                uxSvc.setCustomCss(customCssInput.value)
+                setToast(t('msgCustomCssSaved'))
+              }
+            },
+          }),
+          el('button', {
+            type: 'button',
+            className: 'btn',
+            text: t('btnClearCustomCss'),
+            onClick: () => {
+              customCssInput.value = ''
+              if (uxSvc && typeof uxSvc.clearCustomCss === 'function') {
+                uxSvc.clearCustomCss()
+                setToast(t('msgCustomCssCleared'))
+              }
+            },
+          }),
+        ]),
+      ]),
       el('div', { className: 'desc', text: t('shortcutHint') }),
       el('div', { className: 'actions' }, [
         el('button', {

@@ -28,6 +28,7 @@ import { estimateDshContextTokens } from './liquid-vial.js'
 import { mountPhysicalWaterVial } from './vial-core.js'
 
 const VIAL_MODE_STORAGE_KEY = 'dsh.obsidianPrism.vialMode.v1'
+const CACHE_MODE_STORAGE_KEY = 'dsh.obsidianPrism.cacheMode.v1'
 const POPOVER_ID = 'dsh-prism-pulse-popover'
 
 const BOOK_SCALE = Object.freeze([
@@ -132,6 +133,28 @@ export function extractSessionMetrics(row, fallbackCeilingK = 200) {
   const billedTotal = inputTotal + outputTokens
   const cacheHitRate = inputTotal > 0 ? cacheRead / inputTotal : null
 
+  // Latest-turn cache hit rate from contextTimeline.requests (upstream v1.0.9 #365)
+  let latestCacheHitRate = null
+  let latestCacheRead = 0
+  if (Array.isArray(tl?.requests) && tl.requests.length > 0) {
+    for (let i = tl.requests.length - 1; i >= 0; i -= 1) {
+      const req = tl.requests[i]
+      if (!req || typeof req !== 'object') continue
+      const u = req.usage || req.tokenUsage || req
+      const rRead = toFiniteNonNeg(u.cacheReadTokens ?? u.cache_read_input_tokens)
+      const rUncached = toFiniteNonNeg(u.uncachedInputTokens ?? u.inputTokens ?? u.input_tokens)
+      const rWrite = toFiniteNonNeg(u.cacheWriteTokens ?? u.cache_creation_input_tokens) || 0
+      if (rRead !== null || rUncached !== null) {
+        const tot = (rRead || 0) + (rUncached || 0) + rWrite
+        if (tot > 0) {
+          latestCacheRead = rRead || 0
+          latestCacheHitRate = latestCacheRead / tot
+          break
+        }
+      }
+    }
+  }
+
   const turns = toFiniteNonNeg(tl?.counts?.turns)
   const steps = toFiniteNonNeg(tl?.counts?.steps)
     ?? (Array.isArray(tl?.requests) ? tl.requests.length : null)
@@ -157,6 +180,8 @@ export function extractSessionMetrics(row, fallbackCeilingK = 200) {
     outputTokens,
     cacheRead,
     cacheHitRate,
+    latestCacheRead,
+    latestCacheHitRate,
     turns,
     steps,
     tps,
@@ -924,11 +949,42 @@ export function attachSessionTelemetryController(ctx, React, store) {
                 ? `${t('pulseIn')} ${formatCompactTokens(m.inputTotal)} · ${t('pulseOut')} ${formatCompactTokens(m.outputTokens)}`
                 : t('pulseNoData')
             )
-            addKpi(
-              t('pulseKpiCache'),
-              m.cacheHitRate !== null ? `${Math.round(m.cacheHitRate * 100)}%` : '—',
-              m.cacheRead > 0 ? `${t('pulseCacheRead')} ${formatCompactTokens(m.cacheRead)}` : t('pulseCacheEmpty')
-            )
+            let cacheMode = 'avg'
+            try {
+              if (typeof localStorage !== 'undefined' && localStorage.getItem(CACHE_MODE_STORAGE_KEY) === 'latest') {
+                cacheMode = 'latest'
+              }
+            } catch { /* ignore */ }
+            const useLatestCache = cacheMode === 'latest' && m.latestCacheHitRate !== null
+            const shownCacheRate = useLatestCache ? m.latestCacheHitRate : m.cacheHitRate
+            const shownCacheRead = useLatestCache ? m.latestCacheRead : m.cacheRead
+            const cacheModeTag = useLatestCache ? t('pulseCacheLatest') : t('pulseCacheAvg')
+
+            const cacheCard = doc.createElement('button')
+            cacheCard.type = 'button'
+            cacheCard.className = 'op-pulse-kpi op-pulse-kpi-btn'
+            cacheCard.title = t('pulseCacheToggleTip')
+            const cLbl = doc.createElement('div')
+            cLbl.className = 'op-pulse-kpi-lbl'
+            cLbl.textContent = `${t('pulseKpiCache')} · ${cacheModeTag}`
+            const cVal = doc.createElement('div')
+            cVal.className = 'op-pulse-kpi-val'
+            cVal.textContent = shownCacheRate !== null ? `${Math.round(shownCacheRate * 100)}%` : '—'
+            const cSub = doc.createElement('div')
+            cSub.className = 'op-pulse-kpi-sub'
+            cSub.textContent = shownCacheRead > 0 ? `${t('pulseCacheRead')} ${formatCompactTokens(shownCacheRead)}` : t('pulseCacheEmpty')
+            cacheCard.appendChild(cLbl)
+            cacheCard.appendChild(cVal)
+            cacheCard.appendChild(cSub)
+            cacheCard.addEventListener('click', (ev) => {
+              ev.stopPropagation()
+              const nextMode = cacheMode === 'latest' ? 'avg' : 'latest'
+              try {
+                if (typeof localStorage !== 'undefined') localStorage.setItem(CACHE_MODE_STORAGE_KEY, nextMode)
+              } catch { /* ignore */ }
+              renderPopoverBody()
+            })
+            kpis.appendChild(cacheCard)
             addKpi(
               t('pulseKpiFree'),
               formatCompactTokens(m.freeTokens),
