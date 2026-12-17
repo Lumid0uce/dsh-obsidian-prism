@@ -2,6 +2,19 @@
 
 All notable changes to `dsh-obsidian-prism` will be documented in this file.
 
+## [1.0.0-preview.24] - 2026-12-17 (Critical DSH 0.3.0 Startup & Cyrene Coexistence Hotfix)
+
+### Fixed
+- **Critical Classic `<script>` Global Scope Collision (`scripts/build.mjs`, `client.js`)**:
+  - In DSH `0.3.0`, `MainScriptRealm` loads every plugin's `client.js` as a classic `<script src="...">` tag in the same global lexical environment. Because `dsh-theme-cyrene` declares top-level `const MODULE_ID = 'dsh-theme-cyrene'`, our previous top-level `const MODULE_ID` / `const VERSION` outside `window.__ModuleLoader__.load(...)` threw `SyntaxError: Identifier 'MODULE_ID' has already been declared` at parse time — stalling DSH startup and preventing `dsh-obsidian-prism` from executing at all.
+  - Moved `MODULE_ID` and `VERSION` strictly inside `factory(require)` so `client.js` has **zero** global top-level declarations; now immune to colliding with `dsh-theme-cyrene`, any other plugin, or `dsh-unlag` / HMR script reloads.
+- **DSH `0.3.0` Host Wallpaper Route Contract (`src/host/index.js`)**:
+  - Replaced duplicate `exact` + trailing-slash `prefix` (`/api/dsh-obsidian-prism/wallpapers/`) registrations with a single DSH `0.3.0`-compliant `{ kind: 'prefix', path: '/api/dsh-obsidian-prism/wallpapers', auth: 'anonymous', handler }` route (no trailing slash), fixing wallpaper media matching (`pathname === prefix || pathname.startsWith(prefix + '/')`) and anonymous `<img>`/`<video>` loading.
+- **Rebuild-Safe Singleton Owner Guard (`src/client/main.js`)**:
+  - Verified `#dsh-obsidian-prism-styles` is still mounted before short-circuiting duplicate `apply()` calls, ensuring clean re-mount if the host rebuilds `<head>` during a hot reload.
+- **Regression Verification (`test/build-output.test.mjs`)**:
+  - Added a `node:vm` MainScriptRealm regression test that loads `const MODULE_ID = 'dsh-theme-cyrene'` followed by two consecutive evaluations of `client.js` in the same shared global realm.
+
 ## [1.0.0-preview.23] - 2026-12-17 (Obsidian Prism v1.1.0 Craftsmanship Overhaul — 6 Major Pillars)
 
 ### Upgraded / Added

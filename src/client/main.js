@@ -48,11 +48,13 @@ export function createClientPlugin(React, bundledCss, version) {
         const start = () => {
           if (mounted || typeof document === 'undefined') return
           // Global single-instance owner guard: DSH Desktop can evaluate a client bundle
-          // twice across restarts/reloads; never allow two copies to fight over DOM/menus.
+          // twice across restarts/reloads; never allow two copies to fight over DOM/menus,
+          // but re-mount cleanly if the previous <style> element was detached during a rebuild.
           if (typeof window !== 'undefined') {
             const prevOwner = window.__dshObsidianPrismOwner
             if (prevOwner && prevOwner.token !== ownerToken) {
-              if (prevOwner.version === version && prevOwner.active) return
+              const prevStyleAlive = Boolean(document.getElementById(STYLE_ELEMENT_ID))
+              if (prevOwner.version === version && prevOwner.active && prevStyleAlive) return
               try {
                 if (typeof prevOwner.dispose === 'function') prevOwner.dispose()
               } catch { /* ignore */ }

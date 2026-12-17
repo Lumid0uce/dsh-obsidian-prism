@@ -84,13 +84,13 @@ function buildClient() {
  * License: GPL-3.0-only — see LICENSE, NOTICE, and THIRD_PARTY_NOTICES.md.
  */
 
-const MODULE_ID = ${JSON.stringify(pkg.name)}
-const VERSION = ${JSON.stringify(pkg.version)}
-
 window.__ModuleLoader__.load({
-  id: MODULE_ID,
+  id: ${JSON.stringify(pkg.name)},
   factory(require) {
     'use strict'
+
+    const MODULE_ID = ${JSON.stringify(pkg.name)}
+    const VERSION = ${JSON.stringify(pkg.version)}
 
     let React = null
     try {

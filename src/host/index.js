@@ -172,10 +172,10 @@ function mountWallpaperRoutes(scope, logger) {
   const registerAll = () => {
     const disposers = []
     try {
-      const d1 = reg({ kind: 'exact', path: WALLPAPER_ROUTE_PREFIX, handler })
+      // DSH 0.3.0+ WebServer `prefix` route takes an absolute path with NO trailing slash
+      // and matches both `path` verbatim (JSON list) and `path/<file>` (media stream).
+      const d1 = reg({ kind: 'prefix', path: WALLPAPER_ROUTE_PREFIX, auth: 'anonymous', handler })
       if (typeof d1 === 'function') disposers.push(d1)
-      const d2 = reg({ kind: 'prefix', path: `${WALLPAPER_ROUTE_PREFIX}/`, handler })
-      if (typeof d2 === 'function') disposers.push(d2)
     } catch (error) {
       logger?.debug?.('[dsh-obsidian-prism] wallpaper route registration skipped:', error?.message ?? error)
     }

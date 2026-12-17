@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
+import vm from 'node:vm'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -58,12 +59,14 @@ test('Built host index.js registers webserver/index-inject defensively', async (
       }
     },
   })
-  assert.equal(registeredRoutes.length, 2)
-  assert.equal(registeredRoutes[0].kind, 'exact')
-  assert.equal(registeredRoutes[1].kind, 'prefix')
+  assert.equal(registeredRoutes.length, 1)
+  assert.equal(registeredRoutes[0].kind, 'prefix')
+  assert.equal(registeredRoutes[0].path, '/api/dsh-obsidian-prism/wallpapers')
+  assert.equal(registeredRoutes[0].path.endsWith('/'), false, 'DSH 0.3.0 prefix routes must not end with trailing slash')
+  assert.equal(registeredRoutes[0].auth, 'anonymous')
   assert.equal(typeof effectCleanup, 'function')
   effectCleanup()
-  assert.equal(disposedCount, 2)
+  assert.equal(disposedCount, 1)
 
   // Headless host without ctx.on must not throw
   assert.doesNotThrow(() => hostMod.apply({}))
@@ -91,6 +94,45 @@ test('Built client.js loads via __ModuleLoader__ and passes syntax/zero-innerHTM
 
   const plugin = loadedModule.factory(() => null)
   assert.equal(typeof plugin.apply, 'function')
+})
+
+test('Built client.js has zero global top-level declarations and coexists with Cyrene in DSH 0.3.0 MainScriptRealm', () => {
+  const clientCode = fs.readFileSync(path.join(ROOT, 'client.js'), 'utf8')
+  const firstLoaderCall = clientCode.indexOf('window.__ModuleLoader__')
+  assert.ok(firstLoaderCall >= 0, 'Expected window.__ModuleLoader__ call')
+  const preamble = clientCode.slice(0, firstLoaderCall)
+  assert.equal(
+    /^\s*(?:const|let|var|class|function)\b/m.test(preamble),
+    false,
+    'Built client.js must not declare top-level bindings outside window.__ModuleLoader__.load(...)'
+  )
+
+  // Simulate DSH 0.3.0 MainScriptRealm loading multiple classic <script> tags into one shared global lexical scope:
+  // 1) dsh-theme-cyrene declares top-level `const MODULE_ID = 'dsh-theme-cyrene'`
+  // 2) dsh-obsidian-prism/client.js loads immediately after in the same realm
+  // 3) dsh-obsidian-prism/client.js is re-evaluated a second time (HMR / dsh-unlag)
+  const loaded = []
+  const realmCtx = vm.createContext({
+    window: {
+      __ModuleLoader__: {
+        load(def) {
+          loaded.push(def)
+        },
+      },
+    },
+  })
+  vm.runInContext("const MODULE_ID = 'dsh-theme-cyrene'; const VERSION = '0.37.0';", realmCtx, {
+    filename: 'dsh-theme-cyrene/client.js',
+  })
+  assert.doesNotThrow(() => {
+    vm.runInContext(clientCode, realmCtx, { filename: 'dsh-obsidian-prism/client.js' })
+  })
+  assert.doesNotThrow(() => {
+    vm.runInContext(clientCode, realmCtx, { filename: 'dsh-obsidian-prism/client.js#reload' })
+  })
+  assert.equal(loaded.length, 2)
+  assert.equal(loaded[0].id, 'dsh-obsidian-prism')
+  assert.equal(loaded[1].id, 'dsh-obsidian-prism')
 })
 
 test('Built client.js mounts, switches palette live, and tears down losslessly', () => {

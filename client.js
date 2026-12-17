@@ -1,16 +1,16 @@
 /**
- * dsh-obsidian-prism v1.0.0-preview.23 — Built Browser Entry (do not edit directly; run `npm run build`)
+ * dsh-obsidian-prism v1.0.0-preview.24 — Built Browser Entry (do not edit directly; run `npm run build`)
  * Community DeepSeek Harness (DSH) port inspired by Obsidian Prism (RMvdesi/obsidian-prism).
  * License: GPL-3.0-only — see LICENSE, NOTICE, and THIRD_PARTY_NOTICES.md.
  */
 
-const MODULE_ID = "dsh-obsidian-prism"
-const VERSION = "1.0.0-preview.23"
-
 window.__ModuleLoader__.load({
-  id: MODULE_ID,
+  id: "dsh-obsidian-prism",
   factory(require) {
     'use strict'
+
+    const MODULE_ID = "dsh-obsidian-prism"
+    const VERSION = "1.0.0-preview.24"
 
     let React = null
     try {
@@ -15482,11 +15482,13 @@ function createClientPlugin(React, bundledCss, version) {
         const start = () => {
           if (mounted || typeof document === 'undefined') return
           // Global single-instance owner guard: DSH Desktop can evaluate a client bundle
-          // twice across restarts/reloads; never allow two copies to fight over DOM/menus.
+          // twice across restarts/reloads; never allow two copies to fight over DOM/menus,
+          // but re-mount cleanly if the previous <style> element was detached during a rebuild.
           if (typeof window !== 'undefined') {
             const prevOwner = window.__dshObsidianPrismOwner
             if (prevOwner && prevOwner.token !== ownerToken) {
-              if (prevOwner.version === version && prevOwner.active) return
+              const prevStyleAlive = Boolean(document.getElementById(STYLE_ELEMENT_ID))
+              if (prevOwner.version === version && prevOwner.active && prevStyleAlive) return
               try {
                 if (typeof prevOwner.dispose === 'function') prevOwner.dispose()
               } catch { /* ignore */ }
