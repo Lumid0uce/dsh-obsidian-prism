@@ -2,6 +2,15 @@
 
 All notable changes to `dsh-obsidian-prism` will be documented in this file.
 
+## [1.0.0-preview.25] - 2026-12-17 (Bottom Telemetry Dock Unified Click & Capsule Binding Fix)
+
+### Fixed
+- **Unified Bottom Session Telemetry Click Interception (`src/client/features/session-telemetry.js`)**:
+  - Removed the `preview.22` bypass on `[data-composer-stat="activity"]` (`3 轮 77 步 · 249 tok/s`) and `[data-composer-stat="usage"]` (`14.5M tok · 缓存命中 95%`), so normal left-clicking **any** part of DSH's bottom telemetry dock opens Obsidian Prism's unified WebGL2 Context Vial + Throughput Sparkline + TTFT/Wall-time + All-Sessions HUD (`Shift+Click` continues to open DSH's native popover).
+  - Included `sessionId` in dock binding effect dependencies, enabled `characterData: true` observation, and accepted `[data-composer-dock]` as soon as any `[data-composer-stat]` or `<button>` mounts so switching sessions never drops capsule binding.
+- **Bottom Telemetry Capsule Framing (`src/client/styles/telemetry.css`)**:
+  - Added `width: fit-content; margin-inline: auto;` and crisp smoked-glass hairline contrast so the optical capsule cleanly wraps all 3 pills (`ActivityPill`, `UsagePill`, `ContextMeter`).
+
 ## [1.0.0-preview.24] - 2026-12-17 (Critical DSH 0.3.0 Startup & Cyrene Coexistence Hotfix)
 
 ### Fixed

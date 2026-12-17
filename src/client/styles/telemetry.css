@@ -34,10 +34,14 @@ html[data-dsh-prism="on"][data-dsh-prism-vial="1"] body:not([data-ds-dark-theme]
 
 /* Bottom Telemetry Capsule Skin (`capsule-skin`) — smoked optical capsule frame with Mica sync */
 html[data-dsh-prism="on"][data-dsh-prism-vial="1"][data-dsh-prism-capsule="1"] [data-op-pulse-footer="1"] {
-  background-color: color-mix(in srgb, var(--op-mica-input, var(--op-surface-1, rgba(22, 24, 30, 0.85))) 84%, transparent) !important;
-  border: 1px solid var(--op-line-1, rgba(220, 230, 255, 0.11));
-  box-shadow: inset 0 1px 0 var(--op-specular, rgba(255, 255, 255, 0.08));
-  padding-block: 2px;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  margin-top: 4px;
+  background-color: color-mix(in srgb, var(--op-mica-input, var(--op-surface-1, rgba(22, 24, 30, 0.88))) 88%, transparent) !important;
+  border: 1px solid var(--op-line-2, rgba(220, 230, 255, 0.14));
+  box-shadow: inset 0 1px 0 var(--op-specular, rgba(255, 255, 255, 0.09)), 0 4px 14px -8px rgba(0, 0, 0, 0.55);
+  padding: 2px 12px;
 }
 
 html[data-dsh-prism="on"][data-dsh-prism-vial="1"][data-dsh-prism-capsule="1"] body:not([data-ds-dark-theme]) [data-op-pulse-footer="1"] {

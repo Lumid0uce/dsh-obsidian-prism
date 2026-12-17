@@ -272,7 +272,9 @@ export function findNativeFooterStrip(composerEl) {
   const parent = composerEl.parentElement
   if (parent && typeof parent.querySelector === 'function') {
     const dock = parent.querySelector('[data-composer-dock]')
-    if (dock && isCandidate(dock)) return dock
+    if (dock && (isCandidate(dock) || (dock.querySelector && dock.querySelector('[data-composer-stat], button')))) {
+      return dock
+    }
   }
 
   // 1. Walk up to 5 ancestor levels from `[data-composer-card]` checking following siblings
@@ -553,14 +555,9 @@ export function attachSessionTelemetryController(ctx, React, store) {
           if (!boundFooter) return
           const target = ev.target
           if (!target || !boundFooter.contains(target)) return
-          // Shift+Click always falls through to DSH's native breakdown dialog
+          // Shift+Click always falls through to DSH's native Activity/Usage/ContextMeter dialog;
+          // normal left-click anywhere on the bottom dock opens Prism's unified WebGL2 Vial & Telemetry HUD.
           if (ev.shiftKey) return
-          // DSH 0.3.0+ native ActivityPill / UsagePill dialogs stay clickable natively!
-          // Clicking the ContextMeter ring/% pill (or any non-stat area of the dock) opens Prism's Vial HUD.
-          if (typeof target.closest === 'function') {
-            const statPill = target.closest('[data-composer-stat="activity"], [data-composer-stat="usage"]')
-            if (statPill && boundFooter.contains(statPill)) return
-          }
           ev.preventDefault()
           ev.stopPropagation()
           if (typeof ev.stopImmediatePropagation === 'function') ev.stopImmediatePropagation()
@@ -617,7 +614,7 @@ export function attachSessionTelemetryController(ctx, React, store) {
           || document.body
         if (typeof MutationObserver === 'function' && observeRoot) {
           observer = new MutationObserver(() => scheduleBind())
-          observer.observe(observeRoot, { childList: true, subtree: true })
+          observer.observe(observeRoot, { childList: true, subtree: true, characterData: true })
         }
 
         return () => {
@@ -628,7 +625,7 @@ export function attachSessionTelemetryController(ctx, React, store) {
           }
           unbind()
         }
-      }, [cfg.enabled, cfg.vialEnabled, cfg.language, open, findComposer])
+      }, [cfg.enabled, cfg.vialEnabled, cfg.language, open, sessionId, findComposer])
 
       // Popover portal (pure DOM, anchored cleanly above DSH's native bottom 3-item strip)
       React.useEffect(() => {
