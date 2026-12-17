@@ -1,20 +1,27 @@
 /**
- * Phase 5 — Workbench & Reading Enhancements
+ * Phase 5+ — Velvet Stream Choreography & Workbench Enhancements
  *
- * 1. Five-level ink streaming fade-in via `CSS.highlights` (`op-stream-f0..f4`),
- *    observing `childList` only (never full-page `characterData` broadcasts).
- * 2. Manual Collapse / Expand toggle for long code blocks (`>= 48` lines).
+ * Upgraded to align with upstream Obsidian Prism's `stream-choreography.js`:
+ *   1. Five-level ink streaming feathering via `CSS.highlights` (`op-stream-f0..f4`)
+ *      with 52ms coalesced batching and scoped `characterData` incremental slice
+ *      tracking strictly inside active DSH `[data-streaming]` surfaces (so actual
+ *      streamed tokens feather smoothly from opacity 0.16 → 1.0 over 300ms while
+ *      keeping 0% CPU outside streaming turns).
+ *   2. Manual Collapse / Expand toggle for long code blocks (`>= 48` lines).
  *
- * Authored for DeepSeek Harness on 2026-12-04 (GPL-3.0-only).
+ * Authored for DeepSeek Harness (GPL-3.0-only).
  * Upstream inspiration: Obsidian Prism `stream-choreography.js` & `host-workbench-enhancer.js`.
  */
 import { createTranslator } from '../../shared/i18n.js'
 
 const HIGHLIGHT_BUCKETS = ['op-stream-f0', 'op-stream-f1', 'op-stream-f2', 'op-stream-f3', 'op-stream-f4']
 const STREAM_STEP_MS = 60
+const STREAM_BATCH_MS = 52
 const MAX_ACTIVE_RANGES = 48
 const LONG_CODE_LINE_THRESHOLD = 48
 const CODE_FOLD_BTN_CLASS = 'op-code-fold-btn'
+const STREAM_SKIP_SEL = 'textarea, input, script, style, pre, code, table, #dsh-prism-studio-host, #dsh-prism-pulse-popover, #dsh-prism-overview-card'
+const STREAM_SCOPE_SEL = '[data-streaming], [data-chat-flow], [data-chat-turn], [data-text-interaction-surface], main, [role="main"], article, .markdown-body'
 
 export function countCodeLines(text) {
   if (typeof text !== 'string' || text.length === 0) return 0
@@ -32,9 +39,12 @@ export function createWorkbenchEnhancer(store) {
 
   let observer = null
   let fadeTimer = 0
+  let batchTimer = 0
   let scanTimer = 0
   let destroyed = false
   const activeRanges = []
+  const pendingTextSlices = new Map()
+  const knownTextLengths = new WeakMap()
 
   const supportsHighlights = () => {
     try {
@@ -52,8 +62,18 @@ export function createWorkbenchEnhancer(store) {
     }
   }
 
+  const canStreamFade = () => {
+    const cfg = store.get()
+    return Boolean(cfg.enabled && cfg.streamFade && cfg.motionLevel !== 'off' && !reducedMotion() && supportsHighlights())
+  }
+
   const clearHighlights = () => {
     activeRanges.length = 0
+    pendingTextSlices.clear()
+    if (batchTimer) {
+      clearTimeout(batchTimer)
+      batchTimer = 0
+    }
     if (fadeTimer) {
       clearInterval(fadeTimer)
       fadeTimer = 0
@@ -65,7 +85,7 @@ export function createWorkbenchEnhancer(store) {
   }
 
   const flushHighlights = () => {
-    if (!supportsHighlights()) return
+    if (!supportsHighlights() || document.hidden) return
     const now = Date.now()
     const buckets = [[], [], [], [], []]
     for (let i = activeRanges.length - 1; i >= 0; i--) {
@@ -92,24 +112,71 @@ export function createWorkbenchEnhancer(store) {
     }
   }
 
-  const enqueueTextFade = (textNode) => {
-    const cfg = store.get()
-    if (!cfg.enabled || !cfg.streamFade || cfg.motionLevel === 'off' || reducedMotion() || !supportsHighlights()) return
-    if (!textNode || textNode.nodeType !== 3 || !textNode.data || !textNode.data.trim()) return
-    const parent = textNode.parentElement
-    if (!parent || parent.closest('textarea, input, script, style, #dsh-prism-studio-host')) return
-    if (!parent.closest('main, [role="main"], article, .markdown-body')) return
-    try {
-      const range = new Range()
-      range.selectNodeContents(textNode)
-      if (activeRanges.length >= MAX_ACTIVE_RANGES) activeRanges.shift()
-      activeRanges.push({ range, node: textNode, born: Date.now() })
+  const commitPendingSlices = () => {
+    batchTimer = 0
+    if (destroyed || !canStreamFade()) {
+      pendingTextSlices.clear()
+      return
+    }
+    const now = Date.now()
+    let addedAny = false
+    for (const [textNode, startOffset] of pendingTextSlices.entries()) {
+      if (!textNode || !textNode.isConnected || textNode.nodeType !== 3) continue
+      const len = textNode.data ? textNode.data.length : 0
+      const clampedStart = Math.max(0, Math.min(startOffset, len))
+      if (len <= clampedStart) continue
+      const sliceText = textNode.data.slice(clampedStart, len)
+      if (!sliceText.trim()) continue
+      try {
+        const range = new Range()
+        range.setStart(textNode, clampedStart)
+        range.setEnd(textNode, len)
+        if (activeRanges.length >= MAX_ACTIVE_RANGES) activeRanges.shift()
+        activeRanges.push({ range, node: textNode, born: now })
+        knownTextLengths.set(textNode, len)
+        addedAny = true
+      } catch {
+        // ignore detached text nodes
+      }
+    }
+    pendingTextSlices.clear()
+    if (addedAny) {
       flushHighlights()
       if (!fadeTimer) {
         fadeTimer = setInterval(flushHighlights, STREAM_STEP_MS)
       }
-    } catch {
-      // ignore detached text nodes
+    }
+  }
+
+  const queueTextSlice = (textNode, startOffset) => {
+    if (!canStreamFade() || document.hidden) return
+    if (!textNode || textNode.nodeType !== 3 || !textNode.data || !textNode.data.trim()) return
+    const parent = textNode.parentElement
+    if (!parent || typeof parent.closest !== 'function') return
+    if (parent.closest(STREAM_SKIP_SEL)) return
+    if (!parent.closest(STREAM_SCOPE_SEL)) return
+    const prev = pendingTextSlices.has(textNode) ? pendingTextSlices.get(textNode) : startOffset
+    pendingTextSlices.set(textNode, Math.min(prev, startOffset))
+    if (!batchTimer) {
+      batchTimer = setTimeout(commitPendingSlices, STREAM_BATCH_MS)
+    }
+  }
+
+  const enqueueElementText = (el) => {
+    if (!el || el.nodeType !== 1) return
+    if (typeof el.closest === 'function' && el.closest(STREAM_SKIP_SEL)) return
+    const kids = el.childNodes
+    if (!kids || kids.length === 0) return
+    const limit = Math.min(kids.length, 12)
+    for (let i = 0; i < limit; i++) {
+      const child = kids[i]
+      if (child.nodeType === 3) {
+        queueTextSlice(child, 0)
+      } else if (child.nodeType === 1 && child.childNodes && child.childNodes.length <= 4) {
+        for (let k = 0; k < child.childNodes.length; k++) {
+          if (child.childNodes[k].nodeType === 3) queueTextSlice(child.childNodes[k], 0)
+        }
+      }
     }
   }
 
@@ -175,29 +242,53 @@ export function createWorkbenchEnhancer(store) {
     observer = new MutationObserver((records) => {
       if (destroyed) return
       let sawCode = false
+      const fadeActive = canStreamFade()
       for (let i = 0; i < records.length; i++) {
-        const added = records[i].addedNodes
+        const rec = records[i]
+        if (rec.type === 'characterData') {
+          if (!fadeActive) continue
+          const tNode = rec.target
+          const parent = tNode && tNode.parentElement
+          // Strictly process characterData ONLY inside active streaming containers (zero idle overhead)
+          if (parent && typeof parent.closest === 'function' && parent.closest('[data-streaming], [data-chat-running]')) {
+            const prevLen = knownTextLengths.get(tNode) ?? (typeof rec.oldValue === 'string' ? rec.oldValue.length : 0)
+            const curLen = tNode.data ? tNode.data.length : 0
+            if (curLen > prevLen) {
+              queueTextSlice(tNode, prevLen)
+            } else {
+              knownTextLengths.set(tNode, curLen)
+            }
+          }
+          continue
+        }
+        const added = rec.addedNodes
         if (!added || added.length === 0) continue
         for (let j = 0; j < added.length; j++) {
           const n = added[j]
           if (n.nodeType === 3) {
-            enqueueTextFade(n)
+            if (fadeActive) queueTextSlice(n, 0)
           } else if (n.nodeType === 1) {
             if (n.tagName === 'PRE' || (typeof n.querySelector === 'function' && n.querySelector('pre'))) {
               sawCode = true
             }
-            if (n.childNodes && n.childNodes.length <= 6) {
-              for (let k = 0; k < n.childNodes.length; k++) {
-                if (n.childNodes[k].nodeType === 3) enqueueTextFade(n.childNodes[k])
-              }
-            }
+            if (fadeActive) enqueueElementText(n)
           }
         }
       }
       if (sawCode) scheduleCodeScan()
     })
-    observer.observe(document.body, { childList: true, subtree: true })
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+      characterDataOldValue: true,
+    })
   }
+
+  const onVis = () => {
+    if (document.hidden) clearHighlights()
+  }
+  document.addEventListener('visibilitychange', onVis)
 
   const sync = () => {
     const cfg = store.get()
@@ -219,6 +310,7 @@ export function createWorkbenchEnhancer(store) {
     dispose() {
       destroyed = true
       unsub()
+      document.removeEventListener('visibilitychange', onVis)
       if (observer) {
         observer.disconnect()
         observer = null

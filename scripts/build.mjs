@@ -43,6 +43,7 @@ function buildClient() {
     'src/client/styles/model-picker.css',
     'src/client/styles/overview-card.css',
     'src/client/styles/telemetry.css',
+    'src/client/styles/context-annotations.css',
     'src/client/styles/settings-ui.css',
   ]
   const combinedCss = cssFiles.map((f) => `/* --- ${f} --- */\n${readUtf8(f)}`).join('\n\n')
@@ -67,6 +68,7 @@ function buildClient() {
     'src/client/features/session-guards.js',
     'src/client/features/ux-enhancements.js',
     'src/client/features/conflict-guard.js',
+    'src/client/features/context-annotations.js',
     'src/client/studio-panel.js',
     'src/client/settings-rows.js',
     'src/client/main.js',

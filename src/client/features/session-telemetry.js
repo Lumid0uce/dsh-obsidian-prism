@@ -174,6 +174,14 @@ export function extractSessionMetrics(row, fallbackCeilingK = 200) {
     }
   }
 
+  const ttftRawMs = toFiniteNonNeg(ss?.ttftMs)
+  const ttftSteps = toFiniteNonNeg(ss?.ttftSteps)
+  const ttftMs = (ttftRawMs !== null && ttftSteps && ttftSteps > 0)
+    ? (ttftRawMs / ttftSteps)
+    : null
+  const llmMs = toFiniteNonNeg(ss?.llmMs) || 0
+  const toolMs = toFiniteNonNeg(ss?.toolMs) || 0
+
   return {
     exact,
     title: String(row?.displayTitle || row?.title || '').trim(),
@@ -194,6 +202,9 @@ export function extractSessionMetrics(row, fallbackCeilingK = 200) {
     turns,
     steps,
     tps,
+    ttftMs,
+    llmMs,
+    toolMs,
     model: typeof tl?.model === 'string' ? tl.model : '',
   }
 }
@@ -382,6 +393,32 @@ function insertCompactIntoComposer(doc, composerEl) {
  * Mounts the Obsidian Prism Context Vial & Session Telemetry HUD into DSH's
  * `conversation.input.right` slot via non-blocking Cordis sub-injection.
  */
+function formatWallMs(ms) {
+  if (!Number.isFinite(ms) || ms <= 0) return '—'
+  if (ms < 1000) return `${Math.round(ms)}ms`
+  const sec = ms / 1000
+  if (sec < 60) return `${sec.toFixed(1)}s`
+  const m = Math.floor(sec / 60)
+  const r = Math.round(sec % 60)
+  return `${m}m${r}s`
+}
+
+function renderSpeedSparklinePoints(samples, w = 220, h = 28) {
+  if (!Array.isArray(samples) || samples.length === 0) return { line: '', area: '' }
+  const vals = samples.length === 1 ? [samples[0], samples[0]] : samples
+  const maxV = Math.max(1, ...vals)
+  const minV = Math.min(...vals) * 0.65
+  const span = Math.max(1, maxV - minV)
+  const pts = vals.map((v, idx) => {
+    const x = (idx / (vals.length - 1)) * (w - 4) + 2
+    const y = h - 3 - ((v - minV) / span) * (h - 6)
+    return [Number(x.toFixed(1)), Number(y.toFixed(1))]
+  })
+  const line = pts.map(([x, y]) => `${x},${y}`).join(' ')
+  const area = `${pts[0][0]},${h} ${line} ${pts[pts.length - 1][0]},${h}`
+  return { line, area }
+}
+
 export function attachSessionTelemetryController(ctx, React, store) {
   if (!React || typeof React.createElement !== 'function') return () => {}
   const h = React.createElement
@@ -705,6 +742,7 @@ export function attachSessionTelemetryController(ctx, React, store) {
         }
 
         let currentTabRefs = null
+        const tpsHistory = []
 
         const updateCurrentTabInPlace = (m) => {
           if (!currentTabRefs) return false
@@ -788,6 +826,35 @@ export function attachSessionTelemetryController(ctx, React, store) {
           }
           if (currentTabRefs.freeVal) currentTabRefs.freeVal.textContent = formatCompactTokens(m.freeTokens)
           if (currentTabRefs.freeSub) currentTabRefs.freeSub.textContent = `${t('pulseWindow')} ${formatCompactTokens(m.contextWindow)}`
+          if (currentTabRefs.speedCard) {
+            if (m.tps !== null && Number.isFinite(m.tps) && m.tps > 0) {
+              const lastSample = tpsHistory[tpsHistory.length - 1]
+              if (lastSample === undefined || Math.abs(lastSample - m.tps) >= 0.4 || m.running) {
+                tpsHistory.push(m.tps)
+                if (tpsHistory.length > 20) tpsHistory.shift()
+              }
+            }
+            const showSpeed = curCfg.capsuleSkin !== false && (m.tps !== null || m.ttftMs !== null || m.llmMs > 0)
+            currentTabRefs.speedCard.style.display = showSpeed ? '' : 'none'
+            if (showSpeed) {
+              const latestTps = tpsHistory.length ? tpsHistory[tpsHistory.length - 1] : m.tps
+              const recent5 = tpsHistory.slice(-5)
+              const avg5 = recent5.length ? recent5.reduce((a, b) => a + b, 0) / recent5.length : latestTps
+              if (currentTabRefs.spLatest) currentTabRefs.spLatest.textContent = latestTps !== null ? `${latestTps.toFixed(0)} tok/s` : '—'
+              if (currentTabRefs.spAvg5) currentTabRefs.spAvg5.textContent = avg5 !== null ? `${avg5.toFixed(0)} tok/s` : '—'
+              if (currentTabRefs.spTtft) currentTabRefs.spTtft.textContent = formatWallMs(m.ttftMs)
+              if (currentTabRefs.spWall) {
+                currentTabRefs.spWall.textContent = m.llmMs > 0
+                  ? `${formatWallMs(m.llmMs)}${m.toolMs > 0 ? ` / ${formatWallMs(m.toolMs)}` : ''}`
+                  : '—'
+              }
+              if (currentTabRefs.spLine && currentTabRefs.spArea) {
+                const geom = renderSpeedSparklinePoints(tpsHistory.length ? tpsHistory : (m.tps ? [m.tps] : []))
+                currentTabRefs.spLine.setAttribute('points', geom.line)
+                currentTabRefs.spArea.setAttribute('points', geom.area)
+              }
+            }
+          }
           if (currentTabRefs.bookEl) {
             const bookText = pickBookEquivalent(m.billedTotal || m.usedTokens, locale)
             currentTabRefs.bookEl.textContent = bookText
@@ -1165,6 +1232,67 @@ export function attachSessionTelemetryController(ctx, React, store) {
             )
             col.appendChild(kpis)
 
+            // Throughput & Latency Sparkline Card (Ch13 Speed Card)
+            if (m.tps !== null && Number.isFinite(m.tps) && m.tps > 0 && tpsHistory.length === 0) {
+              tpsHistory.push(m.tps)
+            }
+            const showSpeedInit = curCfg.capsuleSkin !== false && (m.tps !== null || m.ttftMs !== null || m.llmMs > 0)
+            const speedCard = doc.createElement('div')
+            speedCard.className = 'op-pulse-speed-card'
+            speedCard.style.display = showSpeedInit ? '' : 'none'
+
+            const spHead = doc.createElement('div')
+            spHead.className = 'op-pulse-speed-hd'
+            const spTitle = doc.createElement('span')
+            spTitle.textContent = t('pulseSpeedTitle')
+            const spLatest = doc.createElement('strong')
+            spLatest.textContent = m.tps !== null ? `${m.tps.toFixed(0)} tok/s` : '—'
+            spHead.appendChild(spTitle)
+            spHead.appendChild(spLatest)
+            speedCard.appendChild(spHead)
+
+            const SVG_NS = 'http://www.w3.org/2000/svg'
+            const spSvg = doc.createElementNS(SVG_NS, 'svg')
+            spSvg.setAttribute('class', 'op-pulse-spark')
+            spSvg.setAttribute('viewBox', '0 0 220 28')
+            spSvg.setAttribute('preserveAspectRatio', 'none')
+            spSvg.setAttribute('aria-hidden', 'true')
+            const spGeom = renderSpeedSparklinePoints(tpsHistory.length ? tpsHistory : (m.tps ? [m.tps] : []))
+            const spArea = doc.createElementNS(SVG_NS, 'polygon')
+            spArea.setAttribute('class', 'op-pulse-spark-area')
+            spArea.setAttribute('points', spGeom.area)
+            const spLine = doc.createElementNS(SVG_NS, 'polyline')
+            spLine.setAttribute('class', 'op-pulse-spark-line')
+            spLine.setAttribute('points', spGeom.line)
+            spSvg.appendChild(spArea)
+            spSvg.appendChild(spLine)
+            speedCard.appendChild(spSvg)
+
+            const spGrid = doc.createElement('div')
+            spGrid.className = 'op-pulse-speed-meta'
+            const mkSpStat = (lbl, val) => {
+              const box = doc.createElement('div')
+              box.className = 'op-pulse-speed-stat'
+              const l = doc.createElement('span')
+              l.textContent = lbl
+              const v = doc.createElement('b')
+              v.textContent = val
+              box.appendChild(l)
+              box.appendChild(v)
+              spGrid.appendChild(box)
+              return v
+            }
+            const recent5Init = tpsHistory.slice(-5)
+            const avg5Init = recent5Init.length ? recent5Init.reduce((a, b) => a + b, 0) / recent5Init.length : m.tps
+            const spAvg5 = mkSpStat(t('pulseSpeedAvg5'), avg5Init !== null ? `${avg5Init.toFixed(0)} tok/s` : '—')
+            const spTtft = mkSpStat(t('pulseSpeedTtft'), formatWallMs(m.ttftMs))
+            const spWall = mkSpStat(
+              t('pulseSpeedLlm'),
+              m.llmMs > 0 ? `${formatWallMs(m.llmMs)}${m.toolMs > 0 ? ` / ${formatWallMs(m.toolMs)}` : ''}` : '—'
+            )
+            speedCard.appendChild(spGrid)
+            col.appendChild(speedCard)
+
             // Literary Book Equivalent
             const bookText = pickBookEquivalent(m.billedTotal || m.usedTokens, locale)
             const book = doc.createElement('div')
@@ -1191,6 +1319,13 @@ export function attachSessionTelemetryController(ctx, React, store) {
               cSub,
               freeVal: freeTile.valEl,
               freeSub: freeTile.subEl,
+              speedCard,
+              spLatest,
+              spAvg5,
+              spTtft,
+              spWall,
+              spLine,
+              spArea,
               bookEl: book,
             }
 

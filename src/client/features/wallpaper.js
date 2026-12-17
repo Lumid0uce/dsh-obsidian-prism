@@ -1,21 +1,86 @@
 /**
- * Phase 3 — Custom Static & Video Wallpaper Controller (`#dsh-prism-wallpaper-layer`)
+ * Phase 3+ — Wallpaper Studio Engine (`#dsh-prism-wallpaper-layer`)
  *
- * Supports local JPG/PNG/WebP/GIF/AVIF images and MP4/WebM videos stored in
- * browser IndexedDB (`dsh_obsidian_prism_media`) with automatic fallback to
- * host-served `/api/dsh-obsidian-prism/wallpapers`. Pauses video at 0fps on
- * tab hide / window blur / prefers-reduced-motion and auto-yields ripple canvas.
+ * Upgraded to align with upstream Obsidian Prism's Wallpaper Studio (`Ch7`):
+ *   - Multi-wallpaper local IndexedDB library (up to 12 images/videos with auto thumbnails,
+ *     seamless migration from legacy single-item v1 storage)
+ *   - L1 5-Zone Mica downsampling sampler (`30×17` offscreen canvas) publishing readable
+ *     `--op-mica-side`, `--op-mica-input`, and `--op-mica-accent` CSS variables
+ *   - One-click Wallpaper Admire Mode (`Alt+Shift+W` or Prism Dock button; Escape/click exits)
+ *   - 0fps automatic video pause on tab hide / window blur / prefers-reduced-motion
  *
- * Authored for DeepSeek Harness on 2026-12-04 (GPL-3.0-only).
- * Upstream inspiration: Obsidian Prism Wallpaper Beta (`Ch7`).
+ * Authored for DeepSeek Harness (GPL-3.0-only).
+ * Upstream inspiration: Obsidian Prism Wallpaper Studio (`vendor/wallpaper/mica-sampler.js`).
  */
+import { createTranslator } from '../../shared/i18n.js'
 
 const WP_LAYER_ID = 'dsh-prism-wallpaper-layer'
+const WP_ADMIRE_PILL_ID = 'dsh-prism-admire-pill'
 const WP_DB_NAME = 'dsh_obsidian_prism_media'
 const WP_STORE_NAME = 'wallpapers'
 const WP_RECORD_KEY = 'active'
+const WP_LIBRARY_KEY = 'library_v2'
+const WP_MAX_LIBRARY = 12
 const WP_ALLOWED_EXT_RE = /\.(?:jpe?g|png|webp|gif|avif|mp4|webm)$/i
 const WP_VIDEO_EXT_RE = /\.(?:mp4|webm)$/i
+
+function wpClampByte(v) {
+  return Math.max(0, Math.min(255, Math.round(v)))
+}
+
+/**
+ * Pure, headless-testable 5-zone Mica palette derivation from an RGBA downsampled buffer.
+ * Keeps surface lightness anchored to dark obsidian or light porcelain so UI text stays crisp.
+ */
+export function computeMicaVarsFromRgba(rgba, width, height, isDark = true) {
+  if (!rgba || !rgba.length || width <= 0 || height <= 0) return null
+  const avgRect = (x0f, y0f, x1f, y1f) => {
+    const x0 = Math.max(0, Math.floor(width * x0f))
+    const x1 = Math.min(width, Math.max(x0 + 1, Math.ceil(width * x1f)))
+    const y0 = Math.max(0, Math.floor(height * y0f))
+    const y1 = Math.min(height, Math.max(y0 + 1, Math.ceil(height * y1f)))
+    let r = 0
+    let g = 0
+    let b = 0
+    let count = 0
+    for (let y = y0; y < y1; y += 1) {
+      for (let x = x0; x < x1; x += 1) {
+        const idx = (y * width + x) * 4
+        r += rgba[idx] || 0
+        g += rgba[idx + 1] || 0
+        b += rgba[idx + 2] || 0
+        count += 1
+      }
+    }
+    if (!count) return [20, 22, 28]
+    return [r / count, g / count, b / count]
+  }
+
+  const sideRaw = avgRect(0, 0, 0.24, 1)
+  const inputRaw = avgRect(0.18, 0.76, 0.82, 1)
+  const centerRaw = avgRect(0.2, 0.2, 0.8, 0.8)
+
+  const anchor = isDark ? [14, 15, 20] : [248, 250, 253]
+  const mix = (raw, weight) => [
+    wpClampByte(anchor[0] * (1 - weight) + raw[0] * weight),
+    wpClampByte(anchor[1] * (1 - weight) + raw[1] * weight),
+    wpClampByte(anchor[2] * (1 - weight) + raw[2] * weight),
+  ]
+
+  const sideRgb = mix(sideRaw, isDark ? 0.16 : 0.10)
+  const inputRgb = mix(inputRaw, isDark ? 0.14 : 0.08)
+  const accRgb = [
+    wpClampByte(centerRaw[0] * 0.65 + (isDark ? 70 : 25)),
+    wpClampByte(centerRaw[1] * 0.65 + (isDark ? 70 : 25)),
+    wpClampByte(centerRaw[2] * 0.65 + (isDark ? 70 : 25)),
+  ]
+
+  return {
+    side: `rgba(${sideRgb[0]}, ${sideRgb[1]}, ${sideRgb[2]}, ${isDark ? 0.84 : 0.88})`,
+    input: `rgba(${inputRgb[0]}, ${inputRgb[1]}, ${inputRgb[2]}, ${isDark ? 0.88 : 0.92})`,
+    accent: `rgb(${accRgb[0]}, ${accRgb[1]}, ${accRgb[2]})`,
+  }
+}
 
 function openWallpaperDb() {
   return new Promise((resolve, reject) => {
@@ -35,34 +100,48 @@ function openWallpaperDb() {
   })
 }
 
-async function idbGetActive() {
+async function idbGetKey(key) {
   const db = await openWallpaperDb()
   return new Promise((resolve, reject) => {
     const tx = db.transaction(WP_STORE_NAME, 'readonly')
-    const req = tx.objectStore(WP_STORE_NAME).get(WP_RECORD_KEY)
+    const req = tx.objectStore(WP_STORE_NAME).get(key)
     req.onsuccess = () => resolve(req.result || null)
     req.onerror = () => reject(req.error)
   })
 }
 
-async function idbPutActive(record) {
+async function idbPutKey(key, val) {
   const db = await openWallpaperDb()
   return new Promise((resolve, reject) => {
     const tx = db.transaction(WP_STORE_NAME, 'readwrite')
-    tx.objectStore(WP_STORE_NAME).put(record, WP_RECORD_KEY)
+    tx.objectStore(WP_STORE_NAME).put(val, key)
     tx.oncomplete = () => resolve()
     tx.onerror = () => reject(tx.error)
   })
 }
 
-async function idbDeleteActive() {
+async function idbDeleteKey(key) {
   const db = await openWallpaperDb()
   return new Promise((resolve, reject) => {
     const tx = db.transaction(WP_STORE_NAME, 'readwrite')
-    tx.objectStore(WP_STORE_NAME).delete(WP_RECORD_KEY)
+    tx.objectStore(WP_STORE_NAME).delete(key)
     tx.oncomplete = () => resolve()
     tx.onerror = () => reject(tx.error)
   })
+}
+
+function wpCaptureThumbnail(mediaEl) {
+  try {
+    const cv = document.createElement('canvas')
+    cv.width = 160
+    cv.height = 96
+    const ctx = cv.getContext('2d')
+    if (!ctx) return ''
+    ctx.drawImage(mediaEl, 0, 0, 160, 96)
+    return cv.toDataURL('image/jpeg', 0.72)
+  } catch {
+    return ''
+  }
 }
 
 export function createWallpaperController(store) {
@@ -70,7 +149,12 @@ export function createWallpaperController(store) {
     return {
       async setFile() { return false },
       async clearMedia() {},
+      async selectFromLibrary() { return false },
+      async removeFromLibrary() {},
       getMeta() { return null },
+      getLibrary() { return [] },
+      toggleAdmire() {},
+      isAdmiring() { return false },
       dispose() {},
     }
   }
@@ -78,10 +162,14 @@ export function createWallpaperController(store) {
   let layer = null
   let mediaEl = null
   let scrimEl = null
+  let admirePill = null
   let currentObjectUrl = null
   let currentMeta = null
+  let libraryItems = [] // [{ id, name, kind, thumb, savedAt }]
   let destroyed = false
   let blurred = false
+  let admiring = false
+  let micaSampleCanvas = null
 
   const reducedMotion = () => {
     try {
@@ -96,6 +184,76 @@ export function createWallpaperController(store) {
       try { URL.revokeObjectURL(currentObjectUrl) } catch { /* ignore */ }
     }
     currentObjectUrl = null
+  }
+
+  const clearMicaVars = () => {
+    const root = document.documentElement
+    if (!root) return
+    root.removeAttribute('data-dsh-prism-wallpaper-mica')
+    root.style.removeProperty('--op-mica-side')
+    root.style.removeProperty('--op-mica-input')
+    root.style.removeProperty('--op-mica-accent')
+  }
+
+  const sampleMicaFromMedia = () => {
+    const cfg = store.get()
+    const root = document.documentElement
+    if (!root) return
+    if (!cfg.enabled || !cfg.wallpaperEnabled || cfg.wallpaperMica === false || !mediaEl) {
+      clearMicaVars()
+      return
+    }
+    try {
+      if (!micaSampleCanvas) {
+        micaSampleCanvas = document.createElement('canvas')
+        micaSampleCanvas.width = 30
+        micaSampleCanvas.height = 17
+      }
+      const ctx = micaSampleCanvas.getContext('2d', { willReadFrequently: true })
+      if (!ctx) return
+      ctx.drawImage(mediaEl, 0, 0, 30, 17)
+      const imgData = ctx.getImageData(0, 0, 30, 17)
+      const isDark = Boolean(document.body && document.body.hasAttribute('data-ds-dark-theme'))
+      const mica = computeMicaVarsFromRgba(imgData.data, 30, 17, isDark)
+      if (!mica) return
+      root.setAttribute('data-dsh-prism-wallpaper-mica', '1')
+      root.style.setProperty('--op-mica-side', mica.side)
+      root.style.setProperty('--op-mica-input', mica.input)
+      root.style.setProperty('--op-mica-accent', mica.accent)
+    } catch {
+      clearMicaVars()
+    }
+  }
+
+  const exitAdmire = () => {
+    if (!admiring) return
+    admiring = false
+    if (document.documentElement) document.documentElement.removeAttribute('data-dsh-prism-admire')
+    if (admirePill && admirePill.parentNode) admirePill.parentNode.removeChild(admirePill)
+    admirePill = null
+  }
+
+  const enterAdmire = () => {
+    const cfg = store.get()
+    if (!cfg.enabled || !cfg.wallpaperEnabled || !currentMeta) return
+    if (admiring) return
+    admiring = true
+    if (document.documentElement) document.documentElement.setAttribute('data-dsh-prism-admire', '1')
+    const { t } = createTranslator(cfg.language)
+    admirePill = document.createElement('button')
+    admirePill.id = WP_ADMIRE_PILL_ID
+    admirePill.type = 'button'
+    admirePill.textContent = t('wpAdmireHint')
+    admirePill.addEventListener('click', (ev) => {
+      ev.stopPropagation()
+      exitAdmire()
+    })
+    document.body.appendChild(admirePill)
+  }
+
+  const toggleAdmire = () => {
+    if (admiring) exitAdmire()
+    else enterAdmire()
   }
 
   const syncPlayback = () => {
@@ -118,6 +276,7 @@ export function createWallpaperController(store) {
     const cfg = store.get()
     const root = document.documentElement
     const active = Boolean(cfg.enabled && cfg.wallpaperEnabled && currentMeta)
+    if (!active && admiring) exitAdmire()
     if (root) {
       if (active) root.setAttribute('data-dsh-prism-wallpaper', 'on')
       else root.removeAttribute('data-dsh-prism-wallpaper')
@@ -129,6 +288,8 @@ export function createWallpaperController(store) {
     if (layer) {
       layer.style.display = active ? 'block' : 'none'
     }
+    if (active && cfg.wallpaperMica !== false) sampleMicaFromMedia()
+    else clearMicaVars()
     syncPlayback()
   }
 
@@ -145,7 +306,16 @@ export function createWallpaperController(store) {
     document.body.insertBefore(layer, document.body.firstChild)
   }
 
-  const mountMedia = (src, kind, name) => {
+  const persistLibraryIndex = async () => {
+    try {
+      await idbPutKey(WP_LIBRARY_KEY, {
+        activeId: currentMeta ? currentMeta.id : null,
+        items: libraryItems.slice(0, WP_MAX_LIBRARY),
+      })
+    } catch { /* ignore */ }
+  }
+
+  const mountMedia = (src, kind, name, id = 'active') => {
     if (destroyed) return
     ensureLayer()
     if (mediaEl && mediaEl.parentNode) {
@@ -155,6 +325,20 @@ export function createWallpaperController(store) {
       mediaEl.parentNode.removeChild(mediaEl)
       mediaEl = null
     }
+    const onReady = () => {
+      if (destroyed) return
+      sampleMicaFromMedia()
+      if (id && libraryItems.length > 0) {
+        const entry = libraryItems.find((x) => x.id === id)
+        if (entry && !entry.thumb && mediaEl) {
+          const thumb = wpCaptureThumbnail(mediaEl)
+          if (thumb) {
+            entry.thumb = thumb
+            void persistLibraryIndex()
+          }
+        }
+      }
+    }
     if (kind === 'video') {
       const v = document.createElement('video')
       v.className = 'op-wp-media'
@@ -163,6 +347,7 @@ export function createWallpaperController(store) {
       v.loop = true
       v.playsInline = true
       v.preload = 'auto'
+      v.addEventListener('loadeddata', onReady, { once: true })
       mediaEl = v
     } else {
       const img = document.createElement('img')
@@ -170,21 +355,45 @@ export function createWallpaperController(store) {
       img.alt = ''
       img.decoding = 'async'
       img.src = src
+      img.addEventListener('load', onReady, { once: true })
       mediaEl = img
     }
     layer.insertBefore(mediaEl, scrimEl)
-    currentMeta = { kind, name: name || 'wallpaper' }
+    currentMeta = { id, kind, name: name || 'wallpaper' }
     applyVisualVars()
   }
 
   const hydrateFromStorage = async () => {
     try {
-      const rec = await idbGetActive()
+      const lib = await idbGetKey(WP_LIBRARY_KEY)
       if (destroyed) return
-      if (rec && rec.blob) {
+      if (lib && Array.isArray(lib.items)) {
+        libraryItems = lib.items.slice(0, WP_MAX_LIBRARY)
+        const targetId = lib.activeId || (libraryItems[0] && libraryItems[0].id)
+        if (targetId) {
+          const rec = await idbGetKey(`item:${targetId}`)
+          if (destroyed) return
+          if (rec && rec.blob) {
+            revokeUrl()
+            currentObjectUrl = URL.createObjectURL(rec.blob)
+            mountMedia(currentObjectUrl, rec.kind || 'image', rec.name, targetId)
+            return
+          }
+        }
+      }
+      // Seamless migration from legacy v1 single 'active' key
+      const legacy = await idbGetKey(WP_RECORD_KEY)
+      if (destroyed) return
+      if (legacy && legacy.blob) {
+        const migratedId = `wp-${legacy.savedAt || Date.now()}`
+        libraryItems = [{ id: migratedId, name: legacy.name || 'wallpaper', kind: legacy.kind || 'image', thumb: '', savedAt: legacy.savedAt || Date.now() }]
+        try {
+          await idbPutKey(`item:${migratedId}`, legacy)
+          await idbPutKey(WP_LIBRARY_KEY, { activeId: migratedId, items: libraryItems })
+        } catch { /* ignore */ }
         revokeUrl()
-        currentObjectUrl = URL.createObjectURL(rec.blob)
-        mountMedia(currentObjectUrl, rec.kind || 'image', rec.name)
+        currentObjectUrl = URL.createObjectURL(legacy.blob)
+        mountMedia(currentObjectUrl, legacy.kind || 'image', legacy.name, migratedId)
         return
       }
     } catch {
@@ -198,7 +407,7 @@ export function createWallpaperController(store) {
       const data = await resp.json()
       const first = data && Array.isArray(data.items) ? data.items[0] : null
       if (first && first.url) {
-        mountMedia(first.url, first.kind || 'image', first.name)
+        mountMedia(first.url, first.kind || 'image', first.name, 'host-0')
       }
     } catch {
       // No host wallpaper folder configured; stay silent.
@@ -211,22 +420,60 @@ export function createWallpaperController(store) {
     const isAllowed = (file.type && (file.type.startsWith('image/') || file.type.startsWith('video/'))) || WP_ALLOWED_EXT_RE.test(file.name)
     if (!isAllowed) return false
     const kind = isVideo ? 'video' : 'image'
+    const id = `wp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
+    const record = { blob: file, kind, name: file.name, savedAt: Date.now() }
     try {
-      await idbPutActive({ blob: file, kind, name: file.name, savedAt: Date.now() })
+      await idbPutKey(`item:${id}`, record)
+      await idbPutKey(WP_RECORD_KEY, record)
+      libraryItems = [{ id, name: file.name, kind, thumb: '', savedAt: record.savedAt }, ...libraryItems.filter((x) => x.name !== file.name)].slice(0, WP_MAX_LIBRARY)
+      await idbPutKey(WP_LIBRARY_KEY, { activeId: id, items: libraryItems })
     } catch {
       // Still allow session-only preview even if IndexedDB is blocked
     }
     revokeUrl()
     currentObjectUrl = URL.createObjectURL(file)
-    mountMedia(currentObjectUrl, kind, file.name)
+    mountMedia(currentObjectUrl, kind, file.name, id)
     store.update({ wallpaperEnabled: true })
     return true
   }
 
+  const selectFromLibrary = async (id) => {
+    if (!id) return false
+    try {
+      const rec = await idbGetKey(`item:${id}`)
+      if (!rec || !rec.blob || destroyed) return false
+      revokeUrl()
+      currentObjectUrl = URL.createObjectURL(rec.blob)
+      mountMedia(currentObjectUrl, rec.kind || 'image', rec.name, id)
+      await persistLibraryIndex()
+      store.update({ wallpaperEnabled: true })
+      return true
+    } catch {
+      return false
+    }
+  }
+
+  const removeFromLibrary = async (id) => {
+    if (!id) return
+    libraryItems = libraryItems.filter((x) => x.id !== id)
+    try { await idbDeleteKey(`item:${id}`) } catch { /* ignore */ }
+    if (currentMeta && currentMeta.id === id) {
+      if (libraryItems.length > 0) {
+        await selectFromLibrary(libraryItems[0].id)
+        return
+      }
+      await clearMedia()
+      return
+    }
+    await persistLibraryIndex()
+  }
+
   const clearMedia = async () => {
-    try { await idbDeleteActive() } catch { /* ignore */ }
+    try { await idbDeleteKey(WP_RECORD_KEY) } catch { /* ignore */ }
     revokeUrl()
     currentMeta = null
+    clearMicaVars()
+    exitAdmire()
     if (mediaEl && mediaEl.parentNode) {
       if (mediaEl.tagName === 'VIDEO') {
         try { mediaEl.pause() } catch { /* ignore */ }
@@ -234,6 +481,7 @@ export function createWallpaperController(store) {
       mediaEl.parentNode.removeChild(mediaEl)
       mediaEl = null
     }
+    await persistLibraryIndex()
     store.update({ wallpaperEnabled: false })
     applyVisualVars()
   }
@@ -241,8 +489,24 @@ export function createWallpaperController(store) {
   const onVis = () => syncPlayback()
   const onBlur = () => { blurred = true; syncPlayback() }
   const onFocus = () => { blurred = false; syncPlayback() }
+  const onAdmireKey = (ev) => {
+    if (admiring && ev.key === 'Escape') {
+      ev.preventDefault()
+      exitAdmire()
+      return
+    }
+    if (ev.altKey && ev.shiftKey && !ev.ctrlKey && !ev.metaKey && String(ev.key || '').toLowerCase() === 'w') {
+      ev.preventDefault()
+      toggleAdmire()
+    }
+  }
+  const onAdmireClick = () => {
+    if (admiring) exitAdmire()
+  }
 
   document.addEventListener('visibilitychange', onVis)
+  document.addEventListener('keydown', onAdmireKey)
+  document.addEventListener('click', onAdmireClick)
   window.addEventListener('blur', onBlur)
   window.addEventListener('focus', onFocus)
 
@@ -262,11 +526,20 @@ export function createWallpaperController(store) {
   return {
     setFile,
     clearMedia,
+    selectFromLibrary,
+    removeFromLibrary,
+    toggleAdmire,
+    isAdmiring: () => admiring,
     getMeta: () => currentMeta,
+    getLibrary: () => libraryItems.slice(),
     dispose() {
       destroyed = true
       unsub()
+      exitAdmire()
+      clearMicaVars()
       document.removeEventListener('visibilitychange', onVis)
+      document.removeEventListener('keydown', onAdmireKey)
+      document.removeEventListener('click', onAdmireClick)
       window.removeEventListener('blur', onBlur)
       window.removeEventListener('focus', onFocus)
       revokeUrl()
@@ -275,6 +548,7 @@ export function createWallpaperController(store) {
       mediaEl = null
       scrimEl = null
       currentMeta = null
+      micaSampleCanvas = null
       if (document.documentElement) {
         document.documentElement.removeAttribute('data-dsh-prism-wallpaper')
       }

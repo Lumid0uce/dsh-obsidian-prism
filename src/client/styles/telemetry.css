@@ -32,6 +32,20 @@ html[data-dsh-prism="on"][data-dsh-prism-vial="1"] body:not([data-ds-dark-theme]
   box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.18);
 }
 
+/* Bottom Telemetry Capsule Skin (`capsule-skin`) — smoked optical capsule frame with Mica sync */
+html[data-dsh-prism="on"][data-dsh-prism-vial="1"][data-dsh-prism-capsule="1"] [data-op-pulse-footer="1"] {
+  background-color: color-mix(in srgb, var(--op-mica-input, var(--op-surface-1, rgba(22, 24, 30, 0.85))) 84%, transparent) !important;
+  border: 1px solid var(--op-line-1, rgba(220, 230, 255, 0.11));
+  box-shadow: inset 0 1px 0 var(--op-specular, rgba(255, 255, 255, 0.08));
+  padding-block: 2px;
+}
+
+html[data-dsh-prism="on"][data-dsh-prism-vial="1"][data-dsh-prism-capsule="1"] body:not([data-ds-dark-theme]) [data-op-pulse-footer="1"] {
+  background-color: color-mix(in srgb, var(--op-surface-1, rgba(255, 255, 255, 0.9)) 90%, transparent) !important;
+  border-color: rgba(15, 23, 42, 0.10);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 8px -4px rgba(15, 23, 42, 0.10);
+}
+
 /* Smoked-Glass Telemetry Popover */
 #dsh-prism-pulse-popover {
   position: fixed;
@@ -701,4 +715,76 @@ body:not([data-ds-dark-theme]) .op-pulse-kpi {
   text-align: center;
   font-size: 11.5px;
   color: var(--op-ink-3, var(--dsw-alias-label-tertiary));
+}
+
+/* Ch13 Live Throughput & Latency Sparkline Card */
+.op-pulse-speed-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.028);
+  border: 1px solid var(--op-line-1, rgba(220, 230, 255, 0.09));
+}
+
+body:not([data-ds-dark-theme]) .op-pulse-speed-card {
+  background: rgba(15, 23, 42, 0.025);
+  border-color: rgba(15, 23, 42, 0.09);
+}
+
+.op-pulse-speed-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10.5px;
+  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));
+}
+
+.op-pulse-speed-hd strong {
+  font-family: var(--op-font-mono, ui-monospace, monospace);
+  font-size: 11px;
+  color: var(--op-accent, #669DF6);
+}
+
+.op-pulse-spark {
+  width: 100%;
+  height: 28px;
+  display: block;
+}
+
+.op-pulse-spark-line {
+  fill: none;
+  stroke: var(--op-accent, #669DF6);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.op-pulse-spark-area {
+  fill: color-mix(in srgb, var(--op-accent, #669DF6) 18%, transparent);
+}
+
+.op-pulse-speed-meta {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.op-pulse-speed-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.op-pulse-speed-stat span {
+  font-size: 10px;
+  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));
+}
+
+.op-pulse-speed-stat b {
+  font-size: 11px;
+  font-weight: 600;
+  font-family: var(--op-font-mono, ui-monospace, monospace);
+  color: var(--op-ink-1, var(--dsw-alias-label-primary));
 }

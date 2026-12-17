@@ -1,11 +1,11 @@
 /**
- * dsh-obsidian-prism v1.0.0-preview.22 — Built Browser Entry (do not edit directly; run `npm run build`)
+ * dsh-obsidian-prism v1.0.0-preview.23 — Built Browser Entry (do not edit directly; run `npm run build`)
  * Community DeepSeek Harness (DSH) port inspired by Obsidian Prism (RMvdesi/obsidian-prism).
  * License: GPL-3.0-only — see LICENSE, NOTICE, and THIRD_PARTY_NOTICES.md.
  */
 
 const MODULE_ID = "dsh-obsidian-prism"
-const VERSION = "1.0.0-preview.22"
+const VERSION = "1.0.0-preview.23"
 
 window.__ModuleLoader__.load({
   id: MODULE_ID,
@@ -19,7 +19,7 @@ window.__ModuleLoader__.load({
       React = null
     }
 
-    const BUNDLED_CSS = "/* --- src/client/styles/tokens.css --- */\n/* ============================================================================\n * Prism Optical for DSH (`dsh-obsidian-prism`) — Design Tokens & DSH Mapping\n * Phase 1: Four optical themes + 5 industrial accents + 3 corner scales + fonts\n *\n * Strictly scoped under `html[data-dsh-prism=\"on\"]` so disabling the theme\n * restores stock DeepSeek Harness visuals instantaneously and losslessly.\n * Zero `:has()` selectors to protect Blink style recalculation budgets.\n *\n * Ported for DeepSeek Harness on 2026-12-04 (GPL-3.0-only).\n * Upstream design tokens: Obsidian Prism (https://github.com/RMvdesi/obsidian-prism).\n * ========================================================================== */\n\nhtml[data-dsh-prism=\"on\"] {\n  --op-ease-out: cubic-bezier(0.16, 1, 0.3, 1);\n  --op-ease-standard: cubic-bezier(0.2, 0, 0, 1);\n  --op-ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);\n\n  --op-prism-cobalt: #4285F4;\n  --op-prism-iris: #9B72CB;\n  --op-prism-coral: #EA4335;\n  --op-prism-amber: #FBBC04;\n  --op-ambient-mul: 1;\n  --op-accent-mul: 1;\n  --op-aura-opacity: 0.72;\n\n  /* Default balanced radii */\n  --op-r-xs: 4px;\n  --op-r-sm: 8px;\n  --op-r-md: 12px;\n  --op-r-lg: 16px;\n  --op-r-xl: 20px;\n\n  /* Typography defaults (inherit host unless explicitly selected) */\n  --op-font-sans-default: 'Inter', 'Segoe UI Variable', 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei UI', system-ui, sans-serif;\n  --op-font-mono-default: 'Cascadia Code', 'JetBrains Mono', Consolas, ui-monospace, monospace;\n}\n\n/* --------------------------------------------------------------------------\n * Theme 1: Daylight Crystal (obsidian + crystal + light)\n * -------------------------------------------------------------------------- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"obsidian\"][data-dsh-prism-light=\"crystal\"] body:not([data-ds-dark-theme]) {\n  color-scheme: light;\n  --op-surface-0: #F4F7FB;\n  --op-surface-1: #FFFFFF;\n  --op-surface-2: #ECF1F9;\n  --op-surface-3: #E3ECF8;\n  --op-sidebar: #E8EEF6;\n  --op-overlay: rgba(15, 23, 42, 0.36);\n\n  --op-ink-1: #0F172A;\n  --op-ink-2: #334155;\n  --op-ink-3: #4B5B73;\n  --op-ink-4: #596880;\n  --op-ink-dim: #94A3B8;\n\n  --op-line-1: rgba(15, 23, 42, 0.11);\n  --op-line-2: rgba(15, 23, 42, 0.15);\n  --op-line-3: rgba(15, 23, 42, 0.20);\n  --op-line-4: rgba(15, 23, 42, 0.28);\n\n  --op-accent: #2563EB;\n  --op-accent-deep: #1D4ED8;\n  --op-accent-soft: rgba(37, 99, 235, 0.10);\n  --op-accent-soft-2: rgba(37, 99, 235, 0.16);\n  --op-on-accent: #FFFFFF;\n\n  --op-hover: rgba(15, 23, 42, 0.055);\n  --op-active: rgba(37, 99, 235, 0.12);\n  --op-menu: rgba(252, 253, 255, 0.94);\n  --op-menu-head: rgba(244, 247, 251, 0.96);\n  --op-popover: rgba(255, 255, 255, 0.94);\n  --op-toast-bg: #0F172A;\n  --op-toast-ink: #F8FAFC;\n  --op-tooltip-bg: #1E293B;\n  --op-switch-thumb: #FFFFFF;\n\n  --op-code-bg: #EDF2FA;\n  --op-code-banner: #E5EDF8;\n  --op-code-inline: #E9EFF8;\n  --op-bubble: #EAF1FB;\n  --op-bubble-hl: #DCE8FA;\n  --op-selection: rgba(37, 99, 235, 0.22);\n  --op-scroll: rgba(75, 91, 115, 0.34);\n  --op-scroll-hover: rgba(37, 99, 235, 0.56);\n\n  --op-specular: rgba(255, 255, 255, 0.94);\n  --op-menu-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(241, 246, 255, 0.45) 42%, transparent);\n  --op-shadow-1: 0 1px 3px rgba(15, 23, 42, 0.07), 0 1px 2px rgba(15, 23, 42, 0.04);\n  --op-shadow-2: 0 6px 18px -4px rgba(15, 23, 42, 0.10), 0 2px 6px rgba(15, 23, 42, 0.05);\n  --op-shadow-3: 0 0 0 1px rgba(15, 23, 42, 0.08), 0 16px 38px -10px rgba(30, 58, 138, 0.18);\n  --op-aura-a: rgba(37, 99, 235, 0.12);\n  --op-aura-b: rgba(124, 58, 237, 0.09);\n  --op-aura-c: rgba(14, 165, 233, 0.10);\n}\n\n/* --------------------------------------------------------------------------\n * Theme 2: Obsidian Deep Space (obsidian + dark)\n * -------------------------------------------------------------------------- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"obsidian\"] body[data-ds-dark-theme] {\n  color-scheme: dark;\n  --op-surface-0: #0B0B0E;\n  --op-surface-1: #141418;\n  --op-surface-2: #1C1C22;\n  --op-surface-3: #22232B;\n  --op-sidebar: #09090B;\n  --op-overlay: rgba(9, 9, 11, 0.74);\n\n  --op-ink-1: #F2F2F5;\n  --op-ink-2: #C4C4CE;\n  --op-ink-3: #8A8A98;\n  --op-ink-4: #626270;\n  --op-ink-dim: #464652;\n\n  --op-line-1: rgba(218, 228, 255, 0.055);\n  --op-line-2: rgba(218, 228, 255, 0.085);\n  --op-line-3: rgba(218, 228, 255, 0.13);\n  --op-line-4: rgba(218, 228, 255, 0.20);\n\n  --op-accent: #669DF6;\n  --op-accent-deep: #8AB4F8;\n  --op-accent-soft: rgba(102, 157, 246, 0.13);\n  --op-accent-soft-2: rgba(102, 157, 246, 0.21);\n  --op-on-accent: #FFFFFF;\n\n  --op-hover: rgba(255, 255, 255, 0.055);\n  --op-active: rgba(102, 157, 246, 0.16);\n  --op-menu: rgba(13, 14, 18, 0.92);\n  --op-menu-head: rgba(19, 20, 25, 0.96);\n  --op-popover: rgba(23, 24, 30, 0.92);\n  --op-toast-bg: #1A1E29;\n  --op-toast-ink: #F2F2F5;\n  --op-tooltip-bg: #1A1E29;\n  --op-switch-thumb: #F2F2F5;\n\n  --op-code-bg: #101218;\n  --op-code-banner: #151821;\n  --op-code-inline: #1A1E29;\n  --op-bubble: rgba(255, 255, 255, 0.055);\n  --op-bubble-hl: rgba(102, 157, 246, 0.16);\n  --op-selection: rgba(102, 157, 246, 0.28);\n  --op-scroll: rgba(146, 148, 156, 0.34);\n  --op-scroll-hover: rgba(214, 218, 228, 0.54);\n\n  --op-specular: rgba(255, 255, 255, 0.11);\n  --op-menu-sheen: linear-gradient(180deg, rgba(182, 206, 255, 0.06), rgba(255, 255, 255, 0.02) 24%, transparent 56%);\n  --op-shadow-1: 0 2px 6px rgba(0, 0, 0, 0.36);\n  --op-shadow-2: 0 8px 22px -6px rgba(0, 0, 0, 0.56), 0 2px 6px rgba(0, 0, 0, 0.34);\n  --op-shadow-3: 0 0 0 1px rgba(220, 230, 255, 0.09), 0 18px 44px -12px rgba(0, 0, 0, 0.72);\n  --op-aura-a: rgba(66, 133, 244, 0.24);\n  --op-aura-b: rgba(155, 114, 203, 0.18);\n  --op-aura-c: rgba(92, 198, 252, 0.16);\n}\n\n/* --------------------------------------------------------------------------\n * Theme 3: Warm Alabaster Light (warm light OR obsidian + alabaster light)\n * -------------------------------------------------------------------------- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"warm\"] body:not([data-ds-dark-theme]),\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"obsidian\"][data-dsh-prism-light=\"alabaster\"] body:not([data-ds-dark-theme]) {\n  color-scheme: light;\n  --op-surface-0: #F6F4EE;\n  --op-surface-1: #FFFFFF;\n  --op-surface-2: #F1EEE6;\n  --op-surface-3: #EAE4D8;\n  --op-sidebar: #EBE6DC;\n  --op-overlay: rgba(32, 24, 16, 0.34);\n\n  --op-ink-1: #1C1814;\n  --op-ink-2: #3F3830;\n  --op-ink-3: #574F45;\n  --op-ink-4: #645B50;\n  --op-ink-dim: #9D9385;\n\n  --op-line-1: rgba(42, 32, 20, 0.11);\n  --op-line-2: rgba(42, 32, 20, 0.16);\n  --op-line-3: rgba(42, 32, 20, 0.22);\n  --op-line-4: rgba(42, 32, 20, 0.30);\n\n  --op-accent: #C25934;\n  --op-accent-deep: #B54D28;\n  --op-accent-soft: rgba(194, 89, 52, 0.11);\n  --op-accent-soft-2: rgba(194, 89, 52, 0.18);\n  --op-on-accent: #FFFFFF;\n\n  --op-hover: rgba(42, 32, 20, 0.055);\n  --op-active: rgba(194, 89, 52, 0.13);\n  --op-menu: rgba(253, 251, 247, 0.96);\n  --op-menu-head: rgba(246, 244, 238, 0.97);\n  --op-popover: rgba(255, 255, 255, 0.95);\n  --op-toast-bg: #2B241D;\n  --op-toast-ink: #FAF8F5;\n  --op-tooltip-bg: #2B241D;\n  --op-switch-thumb: #FFFFFF;\n\n  --op-code-bg: #EFECE3;\n  --op-code-banner: #E8E3D8;\n  --op-code-inline: #EFEBE1;\n  --op-bubble: #EFECE2;\n  --op-bubble-hl: #E7DFD1;\n  --op-selection: rgba(194, 89, 52, 0.22);\n  --op-scroll: rgba(102, 92, 78, 0.34);\n  --op-scroll-hover: rgba(194, 89, 52, 0.56);\n\n  --op-specular: rgba(255, 255, 255, 0.95);\n  --op-menu-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(250, 246, 238, 0.54) 42%, transparent);\n  --op-shadow-1: 0 1px 3px rgba(42, 32, 20, 0.07), 0 1px 2px rgba(42, 32, 20, 0.04);\n  --op-shadow-2: 0 6px 18px -4px rgba(68, 52, 32, 0.10), 0 2px 6px rgba(42, 32, 20, 0.05);\n  --op-shadow-3: 0 0 0 1px rgba(42, 32, 20, 0.08), 0 14px 32px -10px rgba(68, 52, 32, 0.16);\n  --op-aura-a: rgba(194, 89, 52, 0.10);\n  --op-aura-b: rgba(217, 119, 6, 0.08);\n  --op-aura-c: rgba(234, 88, 12, 0.08);\n}\n\n/* --------------------------------------------------------------------------\n * Theme 4: Alabaster Warm Charcoal Dark (warm + dark)\n * -------------------------------------------------------------------------- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"warm\"] body[data-ds-dark-theme] {\n  color-scheme: dark;\n  --op-surface-0: #141413;\n  --op-surface-1: #1B1A18;\n  --op-surface-2: #22201D;\n  --op-surface-3: #2B2723;\n  --op-sidebar: #10100F;\n  --op-overlay: rgba(0, 0, 0, 0.64);\n\n  --op-ink-1: #F2EFE9;\n  --op-ink-2: #CEC8BC;\n  --op-ink-3: #A39E93;\n  --op-ink-4: #6E6A61;\n  --op-ink-dim: #524E47;\n\n  --op-line-1: rgba(245, 240, 230, 0.06);\n  --op-line-2: rgba(245, 240, 230, 0.09);\n  --op-line-3: rgba(245, 240, 230, 0.14);\n  --op-line-4: rgba(245, 240, 230, 0.22);\n\n  --op-accent: #D97757;\n  --op-accent-deep: #E59377;\n  --op-accent-soft: rgba(217, 119, 87, 0.14);\n  --op-accent-soft-2: rgba(217, 119, 87, 0.22);\n  --op-on-accent: #FFFFFF;\n\n  --op-hover: rgba(245, 240, 230, 0.055);\n  --op-active: rgba(217, 119, 87, 0.17);\n  --op-menu: rgba(24, 22, 20, 0.94);\n  --op-menu-head: rgba(27, 25, 23, 0.96);\n  --op-popover: rgba(25, 24, 22, 0.93);\n  --op-toast-bg: #23201D;\n  --op-toast-ink: #F2EFE9;\n  --op-tooltip-bg: #23201D;\n  --op-switch-thumb: #F2EFE9;\n\n  --op-code-bg: #171614;\n  --op-code-banner: #1E1C19;\n  --op-code-inline: #23201D;\n  --op-bubble: rgba(245, 240, 230, 0.06);\n  --op-bubble-hl: rgba(217, 119, 87, 0.17);\n  --op-selection: rgba(217, 119, 87, 0.28);\n  --op-scroll: rgba(180, 174, 162, 0.34);\n  --op-scroll-hover: rgba(217, 119, 87, 0.56);\n\n  --op-specular: rgba(255, 248, 236, 0.10);\n  --op-menu-sheen: linear-gradient(180deg, rgba(240, 180, 140, 0.07), rgba(255, 248, 236, 0.02) 24%, transparent 56%);\n  --op-shadow-1: 0 2px 6px rgba(0, 0, 0, 0.38);\n  --op-shadow-2: 0 10px 26px -6px rgba(0, 0, 0, 0.54), 0 2px 6px rgba(0, 0, 0, 0.34);\n  --op-shadow-3: 0 0 0 1px rgba(245, 235, 220, 0.10), 0 18px 42px -12px rgba(0, 0, 0, 0.72);\n  --op-aura-a: rgba(217, 119, 87, 0.24);\n  --op-aura-b: rgba(246, 189, 96, 0.16);\n  --op-aura-c: rgba(229, 147, 119, 0.15);\n}\n\n/* --------------------------------------------------------------------------\n * Five Industrial Accent Overrides (Dark & Light)\n * -------------------------------------------------------------------------- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-accent=\"cobalt\"] body[data-ds-dark-theme] {\n  --op-accent: #669DF6;\n  --op-accent-deep: #8AB4F8;\n  --op-accent-soft: rgba(102, 157, 246, 0.14);\n  --op-accent-soft-2: rgba(102, 157, 246, 0.22);\n  --op-on-accent: #FFFFFF;\n  --op-aura-a: rgba(59, 130, 246, 0.25);\n  --op-aura-b: rgba(56, 189, 248, 0.18);\n  --op-aura-c: rgba(96, 165, 250, 0.16);\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-accent=\"cobalt\"] body:not([data-ds-dark-theme]) {\n  --op-accent: #2563EB;\n  --op-accent-deep: #1D4ED8;\n  --op-accent-soft: rgba(37, 99, 235, 0.10);\n  --op-accent-soft-2: rgba(37, 99, 235, 0.17);\n  --op-on-accent: #FFFFFF;\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-accent=\"iris\"] body[data-ds-dark-theme] {\n  --op-accent: #A58AF8;\n  --op-accent-deep: #BBA6FF;\n  --op-accent-soft: rgba(165, 138, 248, 0.15);\n  --op-accent-soft-2: rgba(165, 138, 248, 0.23);\n  --op-on-accent: #FFFFFF;\n  --op-aura-a: rgba(139, 92, 246, 0.26);\n  --op-aura-b: rgba(192, 132, 252, 0.18);\n  --op-aura-c: rgba(167, 139, 250, 0.16);\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-accent=\"iris\"] body:not([data-ds-dark-theme]) {\n  --op-accent: #7C3AED;\n  --op-accent-deep: #6D28D9;\n  --op-accent-soft: rgba(124, 58, 237, 0.10);\n  --op-accent-soft-2: rgba(124, 58, 237, 0.17);\n  --op-on-accent: #FFFFFF;\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-accent=\"amber\"] body[data-ds-dark-theme] {\n  --op-accent: #F2B84B;\n  --op-accent-deep: #F6CB75;\n  --op-accent-soft: rgba(242, 184, 75, 0.15);\n  --op-accent-soft-2: rgba(242, 184, 75, 0.24);\n  --op-on-accent: #14120E;\n  --op-aura-a: rgba(245, 158, 11, 0.24);\n  --op-aura-b: rgba(234, 88, 12, 0.16);\n  --op-aura-c: rgba(251, 191, 36, 0.15);\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-accent=\"amber\"] body:not([data-ds-dark-theme]) {\n  --op-accent: #D97706;\n  --op-accent-deep: #B45309;\n  --op-accent-soft: rgba(217, 119, 6, 0.11);\n  --op-accent-soft-2: rgba(217, 119, 6, 0.18);\n  --op-on-accent: #FFFFFF;\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-accent=\"mono\"] body[data-ds-dark-theme] {\n  --op-accent: #D4D7E0;\n  --op-accent-deep: #E2E5EE;\n  --op-accent-soft: rgba(212, 215, 224, 0.12);\n  --op-accent-soft-2: rgba(212, 215, 224, 0.20);\n  --op-on-accent: #0E0F14;\n  --op-accent-mul: 0.36;\n  --op-aura-a: rgba(226, 232, 240, 0.14);\n  --op-aura-b: rgba(148, 163, 184, 0.10);\n  --op-aura-c: rgba(203, 213, 225, 0.10);\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-accent=\"mono\"] body:not([data-ds-dark-theme]) {\n  --op-accent: #334155;\n  --op-accent-deep: #1E293B;\n  --op-accent-soft: rgba(51, 65, 85, 0.10);\n  --op-accent-soft-2: rgba(51, 65, 85, 0.16);\n  --op-on-accent: #F8FAFC;\n  --op-accent-mul: 0.36;\n}\n\n/* --------------------------------------------------------------------------\n * Three Corner Geometry Scales\n * -------------------------------------------------------------------------- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-corners=\"sharp\"] {\n  --op-r-xs: 2px;\n  --op-r-sm: 4px;\n  --op-r-md: 8px;\n  --op-r-lg: 10px;\n  --op-r-xl: 14px;\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-corners=\"balanced\"] {\n  --op-r-xs: 4px;\n  --op-r-sm: 8px;\n  --op-r-md: 12px;\n  --op-r-lg: 16px;\n  --op-r-xl: 20px;\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-corners=\"soft\"] {\n  --op-r-xs: 6px;\n  --op-r-sm: 10px;\n  --op-r-md: 15px;\n  --op-r-lg: 20px;\n  --op-r-xl: 24px;\n}\n\n/* --------------------------------------------------------------------------\n * Semantic Mapping onto DeepSeek Harness `--dsw-*` Design Tokens\n * (Obsidian / Warm own global colors & optical contrast with higher specificity\n * than Cyrene while preserving Cyrene's splash, brand emblem, chat watermark &\n * thinking note; switch `palette=\"host\"` anytime to hand colors back to Cyrene.)\n * -------------------------------------------------------------------------- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette]:not([data-dsh-prism-palette=\"host\"]):not([data-dsh-prism-ext-theme-yield=\"1\"]) body {\n  --dsw-alias-bg-base: var(--op-surface-0);\n  --dsw-alias-bg-layer-1: var(--op-surface-1);\n  --dsw-alias-bg-layer-2: var(--op-surface-1);\n  --dsw-alias-bg-layer-3: var(--op-surface-2);\n  --dsw-alias-bg-module-platform: var(--op-surface-2);\n  --dsw-alias-bg-multi-select: var(--op-accent-soft);\n  --dsw-alias-bg-overlay: var(--op-overlay);\n  --dsw-alias-bg-skeleton: var(--op-hover);\n  --dsw-alias-bg-document-preview: var(--op-surface-2);\n  --dsw-alias-bg-document-selection: var(--op-selection);\n  --dsw-alias-label-document-preview: var(--op-ink-2);\n\n  --dsw-alias-label-primary: var(--op-ink-1);\n  --dsw-alias-label-primary-dimmed: var(--op-ink-1);\n  --dsw-alias-label-primary-bluish: var(--op-accent-deep);\n  --dsw-alias-label-primary-foreground: var(--op-on-accent);\n  --dsw-alias-label-primary-inverted: var(--op-surface-0);\n  --dsw-alias-label-secondary: var(--op-ink-2);\n  --dsw-alias-label-tertiary: var(--op-ink-3);\n  --dsw-alias-label-caption: var(--op-ink-4);\n  --dsw-alias-label-dimmed: var(--op-ink-dim);\n  --dsw-alias-label-deep-diving: var(--op-accent);\n  --dsw-alias-label-deep-diving-shimmer: var(--op-accent-deep);\n\n  --dsw-alias-border-l1: var(--op-line-1);\n  --dsw-alias-border-l2: var(--op-line-2);\n  --dsw-alias-border-l2-darkmode-thin: var(--op-line-1);\n  --dsw-alias-border-l3: var(--op-line-3);\n  --dsw-alias-border-l4: var(--op-line-4);\n  --dsw-alias-border-selected: var(--op-accent);\n  --dsw-alias-settings-card-stroke: var(--op-line-2);\n\n  --dsw-alias-brand-primary: var(--op-accent);\n  --dsw-alias-brand-text: var(--op-ink-1);\n  --dsw-alias-brand-primary-invert: var(--op-surface-0);\n  --dsw-alias-button-primary-fill: var(--op-accent);\n  --dsw-alias-button-primary-hover: var(--op-accent-deep);\n  --dsw-alias-button-primary-dimmed: var(--op-accent-soft);\n  --dsw-alias-button-info-fill: var(--op-accent);\n  --dsw-alias-button-info-hover: var(--op-accent-deep);\n  --dsw-alias-button-elevated-fill: var(--op-surface-2);\n  --dsw-alias-button-floating-fill: var(--op-surface-1);\n  --dsw-alias-button-floating-hover: var(--op-surface-2);\n  --dsw-alias-button-ghost-active-fill: var(--op-accent-soft);\n  --dsw-alias-button-ghost-active-hover: var(--op-accent-soft-2);\n  --dsw-alias-button-ghost-active-border: var(--op-line-3);\n  --dsw-alias-appearance-selected-fill: var(--op-accent-soft);\n  --dsw-alias-appearance-selected-border: var(--op-accent);\n  --dsw-alias-state-business-primary: var(--op-accent);\n  --dsw-alias-state-business-tertiary: var(--op-accent-soft);\n  --dsw-alias-link: var(--op-accent-deep);\n  --dsw-alias-menu-icon: var(--op-ink-2);\n\n  --dsw-alias-card-fill: var(--op-surface-1);\n  --dsw-alias-card-fill-hover: var(--op-surface-2);\n  --dsw-alias-card-tile-fill: var(--op-hover);\n  --dsw-alias-hovercard-bg: var(--op-popover);\n  --dsw-alias-hovercard-label-primary: var(--op-ink-1);\n  --dsw-alias-hovercard-label-secondary: var(--op-ink-2);\n  --dsw-alias-hovercard-label-tertiary: var(--op-ink-3);\n  --dsw-alias-turn-trigger-bg: var(--op-hover);\n  --dsw-alias-turn-trigger-bg-hover: var(--op-active);\n\n  --dsw-alias-interactive-bg-hover: var(--op-hover);\n  --dsw-alias-interactive-bg-hover-solid: var(--op-surface-2);\n  --dsw-alias-interactive-bg-hover-accent: var(--op-active);\n  --dsw-alias-interactive-bg-active: var(--op-active);\n\n  --dsw-menu-surface-fill: var(--op-menu);\n  --dsw-specific-menu: var(--op-menu);\n  --dsw-alias-menu-group-header-fill: var(--op-menu-head);\n  --dsw-alias-toast-bg: var(--op-toast-bg);\n  --dsw-alias-toast-label: var(--op-toast-ink);\n  --dsw-alias-tooltip-bg: var(--op-tooltip-bg);\n  --dsw-alias-switch-thumb: var(--op-switch-thumb);\n  --dsw-alias-settings-card-fill: var(--op-surface-1);\n\n  --dsw-specific-sidebar-fill: var(--op-sidebar);\n  --dsw-specific-sidebar-tint: color-mix(in srgb, var(--op-sidebar) 58%, transparent);\n  --dsw-specific-sidebar-glass-fill: var(--op-hover);\n  --dsw-specific-sidebar-glass-hover: var(--op-active);\n  --dsw-specific-sidebar-glass-collapsed-fill: var(--op-hover);\n  --dsw-specific-sidebar-glass-collapsed-hover: var(--op-active);\n  --dsw-specific-sidebar-wash-top: color-mix(in srgb, var(--op-accent) 7%, transparent);\n  --dsw-specific-sidebar-wash-bottom: color-mix(in srgb, var(--op-accent) 4%, transparent);\n  --dsw-specific-sidebar-nav-item-active: var(--op-accent-soft);\n  --dsw-specific-sidebar-nav-item-active-accent: var(--op-accent-soft-2);\n  --dsw-specific-sidebar-nav-item-hover: var(--op-hover);\n  --dsw-specific-input-major: var(--op-surface-1);\n  --dsw-specific-selector: var(--op-surface-2);\n  --dsw-specific-tip: var(--op-surface-2);\n  --dsw-specific-bubble: var(--op-bubble);\n  --dsw-specific-bubble-highlight: var(--op-bubble-hl);\n\n  --dsw-alias-markdown-code-block: var(--op-code-bg);\n  --dsw-alias-markdown-code-block-banner: var(--op-code-banner);\n  --dsw-alias-markdown-inline-code: var(--op-code-inline);\n  --dsw-alias-markdown-tag: var(--op-surface-2);\n  --dsw-alias-markdown-placeholder: var(--op-surface-2);\n  --dsw-alias-markdown-citation: var(--op-surface-2);\n\n  --dsh-scrollbar-thumb: var(--op-scroll);\n  --dsh-scrollbar-thumb-hover: var(--op-scroll-hover);\n  --dsw-alias-scrollbar-bg-l1: var(--op-scroll);\n  --dsw-alias-scrollbar-bg-l2: var(--op-scroll);\n  --dsw-alias-scrollbar-hover-l1: var(--op-scroll-hover);\n  --dsw-alias-scrollbar-hover-l2: var(--op-scroll-hover);\n  --dsw-elevation-stroke-color: var(--op-line-2);\n  --dsw-elevation-soft: var(--op-shadow-1);\n  --dsw-elevation-panel: 0 0 0 0.5px var(--dsw-elevation-stroke-color), var(--op-shadow-2);\n  --dsw-elevation-prominent: 0 0 0 0.5px var(--dsw-elevation-stroke-color), var(--op-shadow-3);\n  --dsw-shadow-lv1: var(--op-shadow-1);\n  --dsw-shadow-lv1-blur: var(--op-shadow-1);\n  --dsw-shadow-lv2: var(--op-shadow-2);\n  --dsw-shadow-lv3: var(--op-shadow-3);\n}\n\n/* Radii apply under Obsidian / Warm palettes (yields when palette=\"host\" or host-first conflict yield) */\nhtml[data-dsh-prism=\"on\"]:not([data-dsh-prism-palette=\"host\"]):not([data-dsh-prism-ext-theme-yield=\"1\"]) body {\n  --dsw-radius-xs: var(--op-r-xs);\n  --dsw-radius-sm: var(--op-r-sm);\n  --dsw-radius-md: var(--op-r-md);\n  --dsw-radius-lg: var(--op-r-lg);\n  --dsw-radius-xl: var(--op-r-xl);\n  --dsw-radius-panel: var(--op-r-lg);\n}\n\n/* Harmonize Cyrene's pink/purple ambient wash when Obsidian / Warm leads the canvas\n   so deep obsidian stays crisp while Cyrene's watermark, flower brand, splash & ♪ stay vivid */\nhtml[data-dsh-prism=\"on\"]:not([data-dsh-prism-palette=\"host\"]):not([data-dsh-prism-ext-theme-yield=\"1\"])[data-cyrene=\"on\"] #cy-theme-ambient {\n  opacity: 0.16 !important;\n}\n\n/* --------------------------------------------------------------------------\n * Live Coexistence Token Bridge for `dsh-theme-cyrene` (`palette=\"host\"` or `host-first`)\n * When yielding global colors to Cyrene, every Prism overlay dynamically adopts\n * Cyrene's live `--cy-*` palette!\n * -------------------------------------------------------------------------- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"] body,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-ext-theme-yield=\"1\"][data-cyrene=\"on\"] body {\n  --op-surface-0: var(--cy-surface-0, var(--dsw-alias-bg-base));\n  --op-surface-1: var(--cy-surface-1, var(--dsw-alias-bg-layer-1));\n  --op-surface-2: var(--cy-surface-2, var(--dsw-alias-bg-layer-2));\n  --op-surface-3: var(--cy-surface-3, var(--dsw-alias-bg-layer-3));\n  --op-sidebar: var(--cy-sidebar, var(--dsw-specific-sidebar-fill));\n  --op-overlay: var(--cy-overlay, var(--dsw-alias-bg-overlay));\n\n  --op-ink-1: var(--cy-ink, var(--dsw-alias-label-primary));\n  --op-ink-2: var(--cy-ink-2, var(--dsw-alias-label-secondary));\n  --op-ink-3: var(--cy-ink-3, var(--dsw-alias-label-tertiary));\n  --op-ink-4: var(--cy-ink-4, var(--dsw-alias-label-caption));\n  --op-ink-dim: var(--cy-ink-dim, var(--dsw-alias-label-dimmed));\n\n  --op-line-1: var(--cy-line-1, var(--dsw-alias-border-l1));\n  --op-line-2: var(--cy-line-2, var(--dsw-alias-border-l2));\n  --op-line-3: var(--cy-line-3, var(--dsw-alias-border-l3));\n  --op-line-4: var(--cy-line-4, var(--dsw-alias-border-l4));\n\n  --op-accent: var(--cy-accent, var(--dsw-alias-brand-primary));\n  --op-accent-deep: var(--cy-accent-deep, var(--cy-brand, var(--dsw-alias-brand-primary)));\n  --op-accent-soft: var(--cy-accent-soft, rgba(160, 140, 220, 0.14));\n  --op-accent-soft-2: var(--cy-accent-soft-2, rgba(160, 140, 220, 0.22));\n  --op-on-accent: var(--cy-on-brand, #FFFFFF);\n\n  --op-hover: var(--cy-hover, var(--dsw-alias-interactive-bg-hover));\n  --op-active: var(--cy-active, var(--dsw-alias-interactive-bg-active));\n  --op-menu: var(--cy-menu, var(--dsw-specific-menu));\n  --op-popover: var(--cy-menu, var(--cy-surface-1, var(--dsw-specific-menu)));\n  --op-menu-head: var(--cy-menu-head, var(--cy-surface-2));\n  --op-toast-bg: var(--cy-toast-bg, var(--cy-surface-2));\n  --op-toast-ink: var(--cy-toast-ink, var(--cy-ink));\n  --op-tooltip-bg: var(--cy-tooltip-bg, var(--cy-surface-2));\n  --op-switch-thumb: var(--cy-switch-thumb, #FFFFFF);\n\n  --op-bubble: var(--cy-bubble, var(--dsw-specific-bubble));\n  --op-bubble-hl: var(--cy-bubble-hl, var(--dsw-specific-bubble-highlight));\n  --op-selection: var(--cy-selection, var(--dsw-alias-bg-document-selection));\n  --op-scroll: var(--cy-scroll, var(--dsh-scrollbar-thumb));\n  --op-scroll-hover: var(--cy-scroll-hover, var(--dsh-scrollbar-thumb-hover));\n  --op-menu-sheen: linear-gradient(180deg, color-mix(in srgb, var(--cy-accent, #ffffff) 9%, transparent), transparent 46%);\n}\n\n/* --------------------------------------------------------------------------\n * Typography Overrides (Chat & Code Fonts + Ligatures)\n * -------------------------------------------------------------------------- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-chat-font=\"system-sans\"] body {\n  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI Variable', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei UI', system-ui, sans-serif;\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-chat-font=\"noto-sans\"] body {\n  font-family: 'Noto Sans SC', 'Noto Sans', 'PingFang SC', 'Microsoft YaHei UI', system-ui, sans-serif;\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-chat-font=\"inter\"] body {\n  font-family: 'Inter', 'Segoe UI Variable', 'PingFang SC', 'Noto Sans SC', system-ui, sans-serif;\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-chat-font=\"harmony\"] body {\n  font-family: 'HarmonyOS Sans SC', 'HarmonyOS Sans', 'PingFang SC', 'Microsoft YaHei UI', system-ui, sans-serif;\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-code-font=\"jetbrains\"] {\n  --op-code-stack: 'JetBrains Mono', 'Cascadia Code', 'Fira Code', Consolas, ui-monospace, monospace;\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-code-font=\"cascadia\"] {\n  --op-code-stack: 'Cascadia Code', 'Cascadia Mono', 'Fira Code', Consolas, ui-monospace, monospace;\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-code-font=\"sfmono\"] {\n  --op-code-stack: 'SF Mono', SFMono-Regular, Menlo, Monaco, Consolas, ui-monospace, monospace;\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-code-font=\"jetbrains\"] pre,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-code-font=\"jetbrains\"] code,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-code-font=\"cascadia\"] pre,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-code-font=\"cascadia\"] code,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-code-font=\"sfmono\"] pre,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-code-font=\"sfmono\"] code {\n  font-family: var(--op-code-stack);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-ligatures=\"1\"] pre,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-ligatures=\"1\"] code {\n  font-variant-ligatures: contextual common-ligatures;\n  font-feature-settings: \"calt\" 1, \"liga\" 1;\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-ligatures=\"0\"] pre,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-ligatures=\"0\"] code {\n  font-variant-ligatures: none;\n  font-feature-settings: \"calt\" 0, \"liga\" 0;\n}\n\n\n/* --- src/client/styles/surfaces.css --- */\n/* ============================================================================\n * Prism Optical for DSH — Smoked Glass Surfaces, Scrollbars, Reading & Aura\n * Zero `filter: blur()` full-screen passes, zero continuous aura animations,\n * zero `:has()` selectors. Strictly scoped under `html[data-dsh-prism=\"on\"]`.\n * ========================================================================== */\n\nhtml[data-dsh-prism=\"on\"]:not([data-dsh-prism-palette=\"host\"]):not([data-dsh-prism-ext-theme-yield=\"1\"]) ::selection {\n  background: var(--op-selection, rgba(102, 157, 246, 0.25));\n  color: inherit;\n}\n\nhtml[data-dsh-prism=\"on\"]:not([data-dsh-prism-palette=\"host\"]):not([data-dsh-prism-ext-theme-yield=\"1\"]) ::-webkit-scrollbar {\n  width: 6px;\n  height: 6px;\n}\n\nhtml[data-dsh-prism=\"on\"]:not([data-dsh-prism-palette=\"host\"]):not([data-dsh-prism-ext-theme-yield=\"1\"]) ::-webkit-scrollbar-track {\n  background: transparent;\n}\n\nhtml[data-dsh-prism=\"on\"]:not([data-dsh-prism-palette=\"host\"]):not([data-dsh-prism-ext-theme-yield=\"1\"]) ::-webkit-scrollbar-thumb {\n  background-color: var(--op-scroll, rgba(146, 148, 156, 0.34));\n  border-radius: 999px;\n}\n\nhtml[data-dsh-prism=\"on\"]:not([data-dsh-prism-palette=\"host\"]):not([data-dsh-prism-ext-theme-yield=\"1\"]) ::-webkit-scrollbar-thumb:hover {\n  background-color: var(--op-scroll-hover, rgba(214, 218, 228, 0.54));\n}\n\n/* Windows title strip continuity */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-chrome=\"canvas\"]:not([data-dsh-prism-palette=\"host\"]):not([data-dsh-prism-ext-theme-yield=\"1\"]) body > span[style*=\"--dsw-specific-sidebar-fill\"] {\n  background-color: var(--op-surface-0) !important;\n}\n\n/* Smoked Glass popovers & dropdown menus ONLY (yields backdrop blur if an external glass engine is active) */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-glass=\"1\"]:not([data-dsh-prism-ext-glass=\"1\"]) [role=\"menu\"]:not([data-op-mp-enhanced=\"1\"]),\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-glass=\"1\"]:not([data-dsh-prism-ext-glass=\"1\"]) [role=\"listbox\"] {\n  backdrop-filter: blur(12px) saturate(125%);\n  -webkit-backdrop-filter: blur(12px) saturate(125%);\n  box-shadow: inset 0 1px 0 var(--op-specular, rgba(255, 255, 255, 0.1)), var(--dsw-shadow-lv3);\n  background-image: var(--op-menu-sheen, none);\n}\n\n/* Crisp specular hairline on dialogs without expensive full-screen backdrop blur */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-glass=\"1\"] [role=\"dialog\"] {\n  box-shadow: inset 0 1px 0 var(--op-specular, rgba(255, 255, 255, 0.1)), var(--dsw-shadow-lv3);\n}\n\n/* Subtle DSH hero & empty-state typography tint matching active palette */\nhtml[data-dsh-prism=\"on\"]:not([data-dsh-prism-palette=\"host\"]) [class*=\"_composerHero\"] [class*=\"_headline\"] {\n  letter-spacing: -0.015em;\n}\n\n/* CJK prose reading rhythm */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-cjk=\"1\"] article p,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-cjk=\"1\"] article li,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-cjk=\"1\"] .markdown-body p,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-cjk=\"1\"] .markdown-body li {\n  line-height: 1.72;\n  letter-spacing: 0.006em;\n}\n\n/* --------------------------------------------------------------------------\n * Dual Light Theme Porcelain Refinement (upstream v1.0.9 #356)\n * Eliminates double borders on light + soft rounded overlay menus & popovers.\n * -------------------------------------------------------------------------- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-glass=\"1\"] body:not([data-ds-dark-theme]) [role=\"menu\"]:not([data-op-mp-enhanced=\"1\"]),\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-glass=\"1\"] body:not([data-ds-dark-theme]) [role=\"listbox\"] {\n  border-color: rgba(15, 23, 42, 0.11);\n  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.94), 0 14px 34px -10px rgba(30, 58, 138, 0.16), 0 2px 6px rgba(15, 23, 42, 0.06);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-corners=\"soft\"] body:not([data-ds-dark-theme]) [role=\"menu\"],\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-corners=\"soft\"] body:not([data-ds-dark-theme]) [role=\"listbox\"] {\n  outline: none !important;\n}\n\n/* --------------------------------------------------------------------------\n * Ch22 Visual Accents — On-Demand User Message Bubble Material (`prism` / `aura`)\n * Zero extra styles when `bubbleStyle === 'classic'`. Zero `:has()` selectors.\n * -------------------------------------------------------------------------- */\nhtml[data-dsh-prism=\"on\"] {\n  --op-bub-prism-fill: linear-gradient(180deg, #121318 0%, #0F1015 56%, #0E0F13 100%);\n  --op-bub-prism-edge: linear-gradient(180deg, #DCE8FA24 0%, #D2E0F80D 22%, #D2E0F806 58%, #D2E0F803 100%);\n  --op-bub-prism-sh: inset 0 1px 0 #FFFFFF0D, 0 6px 18px -12px #000000B8;\n  --op-bub-prism-hrim: linear-gradient(142deg, #C4DEFF6B 0%, #8EBCF62E 14%, #DCE6F814 38%, #DCE6F808 70%, #E8B88624 90%, #F4CA9842 100%);\n  --op-bub-prism-hsheen: linear-gradient(150deg, #D6E6FF0E 0%, #9AC2F806 26%, transparent 56%, #EEBA8406 100%);\n  --op-bub-prism-hsh: inset 0 1px 0 #E0EEFF22, inset 0 -1px 0 #F0C08A0D;\n  --op-bub-aura-fill: radial-gradient(88% 140% at 10% 6%, #72A6F618 0%, transparent 64%), radial-gradient(86% 136% at 92% 96%, #E0A06C12 0%, transparent 66%), linear-gradient(180deg, #12141BE6 0%, #0E0F14C7 100%);\n  --op-bub-aura-hfill: radial-gradient(92% 144% at 12% 4%, #7CB2FF1A 0%, transparent 66%), radial-gradient(88% 140% at 90% 96%, #EAAA7214 0%, transparent 66%), linear-gradient(180deg, #FFFFFF08 0%, transparent 65%);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"warm\"] body[data-ds-dark-theme] {\n  --op-bub-prism-fill: linear-gradient(180deg, #1A1816 0%, #171614 58%, #161513 100%);\n  --op-bub-prism-edge: linear-gradient(180deg, #F8ECDA22 0%, #F2E4D00D 22%, #F2E4D006 58%, #F2E4D003 100%);\n  --op-bub-prism-hrim: linear-gradient(142deg, #F8E8D261 0%, #E4AE8430 14%, #F5E8D612 38%, #F5E8D608 70%, #E2926629 90%, #F0A87847 100%);\n  --op-bub-prism-hsheen: linear-gradient(150deg, #FFF0DC0D 0%, #E0986C06 26%, transparent 56%, #D9775708 100%);\n  --op-bub-aura-fill: radial-gradient(88% 140% at 10% 6%, #D4C6B214 0%, transparent 64%), radial-gradient(86% 136% at 92% 96%, #DB805616 0%, transparent 66%), linear-gradient(180deg, #1B1916E6 0%, #161513C7 100%);\n  --op-bub-aura-hfill: radial-gradient(92% 144% at 12% 4%, #E2D4BE16 0%, transparent 66%), radial-gradient(88% 140% at 90% 96%, #E68C5E18 0%, transparent 66%), linear-gradient(180deg, #FFF6E808 0%, transparent 65%);\n}\n\nhtml[data-dsh-prism=\"on\"] body:not([data-ds-dark-theme]) {\n  --op-bub-prism-fill: linear-gradient(180deg, #FFFFFF 0%, #FAFBFD 60%, #F7F9FD 100%);\n  --op-bub-prism-edge: linear-gradient(180deg, #1E3A8A22 0%, #0F172A10 28%, #0F172A0A 72%, #0F172A07 100%);\n  --op-bub-prism-sh: inset 0 1px 0 #FFFFFF, 0 4px 14px -10px #1E3A8A18;\n  --op-bub-prism-hrim: linear-gradient(142deg, #2563EB5C 0%, #6366F128 14%, #0F172A10 42%, #0F172A09 72%, #D9770626 90%, #E0823442 100%);\n  --op-bub-prism-hsheen: linear-gradient(150deg, #3B82F60A 0%, transparent 52%, #D9770606 100%);\n  --op-bub-prism-hsh: inset 0 1px 0 #FFFFFF, 0 8px 20px -12px #2563EB22;\n  --op-bub-aura-fill: radial-gradient(88% 140% at 10% 6%, #3B82F61A 0%, transparent 64%), radial-gradient(86% 136% at 92% 96%, #D98C4814 0%, transparent 66%), linear-gradient(180deg, #FFFFFFE6 0%, #F6FAFFBA 100%);\n  --op-bub-aura-hfill: radial-gradient(92% 144% at 12% 4%, #3B82F616 0%, transparent 66%), radial-gradient(88% 140% at 90% 96%, #D98C4812 0%, transparent 66%), linear-gradient(180deg, #FFFFFF42 0%, transparent 65%);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"warm\"] body:not([data-ds-dark-theme]),\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"obsidian\"][data-dsh-prism-light=\"alabaster\"] body:not([data-ds-dark-theme]) {\n  --op-bub-prism-fill: linear-gradient(180deg, #FFFDF9 0%, #FBF8F1 60%, #F8F5EC 100%);\n  --op-bub-prism-edge: linear-gradient(180deg, #44342024 0%, #2A201412 28%, #2A20140A 72%, #2A201407 100%);\n  --op-bub-prism-sh: inset 0 1px 0 #FFFFFF, 0 4px 14px -10px #44342018;\n  --op-bub-prism-hrim: linear-gradient(142deg, #40668A52 0%, #907A6224 14%, #2A201410 42%, #2A201409 72%, #C259342B 90%, #C259344A 100%);\n  --op-bub-aura-fill: radial-gradient(88% 140% at 10% 6%, #54769815 0%, transparent 64%), radial-gradient(86% 136% at 92% 96%, #C4623A18 0%, transparent 66%), linear-gradient(180deg, #FFFDF8E6 0%, #F9F5ECBA 100%);\n}\n\n/* DSH 0.3.0+ native floating Session Panel optical surface harmonization */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-glass=\"1\"]:not([data-dsh-prism-palette=\"host\"]):not([data-dsh-prism-ext-theme-yield=\"1\"]) [data-session-panel] {\n  background-color: var(--op-popover, var(--dsw-alias-bg-layer-1));\n  background-image:\n    radial-gradient(120% 72px at 50% -8px, var(--op-aura-a, rgba(102, 157, 246, 0.14)), transparent 76%),\n    var(--op-menu-sheen, none);\n  border: 1px solid var(--op-line-2, var(--dsw-alias-border-l2));\n  box-shadow: inset 0 1px 0 var(--op-specular, rgba(255, 255, 255, 0.12)), var(--op-shadow-3, var(--dsw-elevation-panel));\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-bubble=\"prism\"] [data-message-bubble],\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-bubble=\"prism\"] [class*=\"_bubble_\"] {\n  position: relative !important;\n  isolation: isolate !important;\n  background-color: transparent !important;\n  border: 1px solid transparent !important;\n  background-image: var(--op-bub-prism-fill), var(--op-bub-prism-edge) !important;\n  background-origin: padding-box, border-box !important;\n  background-clip: padding-box, border-box !important;\n  box-shadow: var(--op-bub-prism-sh) !important;\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-bubble=\"prism\"] [data-message-bubble]::before,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-bubble=\"prism\"] [class*=\"_bubble_\"]::before {\n  content: \"\";\n  position: absolute;\n  inset: -1px;\n  padding: 1px;\n  border-radius: inherit;\n  pointer-events: none;\n  z-index: 2;\n  background: var(--op-bub-prism-hrim);\n  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);\n  -webkit-mask-composite: xor;\n  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);\n  opacity: 0;\n  transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-bubble=\"prism\"] [data-message-bubble]::after,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-bubble=\"prism\"] [class*=\"_bubble_\"]::after {\n  content: \"\";\n  position: absolute;\n  inset: 0;\n  border-radius: inherit;\n  pointer-events: none;\n  z-index: 1;\n  background: var(--op-bub-prism-hsheen);\n  box-shadow: var(--op-bub-prism-hsh);\n  opacity: 0;\n  transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-bubble=\"prism\"] [data-message-bubble]:hover::before,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-bubble=\"prism\"] [data-message-bubble]:hover::after,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-bubble=\"prism\"] [class*=\"_bubble_\"]:hover::before,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-bubble=\"prism\"] [class*=\"_bubble_\"]:hover::after {\n  opacity: 1;\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-bubble=\"aura\"] [data-message-bubble],\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-bubble=\"aura\"] [class*=\"_bubble_\"] {\n  position: relative !important;\n  isolation: isolate !important;\n  background-color: transparent !important;\n  background-image: var(--op-bub-aura-fill) !important;\n  border: 1px solid transparent !important;\n  box-shadow: none !important;\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-bubble=\"aura\"] [data-message-bubble]::after,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-bubble=\"aura\"] [class*=\"_bubble_\"]::after {\n  content: \"\";\n  position: absolute;\n  inset: 0;\n  border-radius: inherit;\n  pointer-events: none;\n  z-index: 1;\n  background: var(--op-bub-aura-hfill);\n  opacity: 0;\n  transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-bubble=\"aura\"] [data-message-bubble]:hover::after,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-bubble=\"aura\"] [class*=\"_bubble_\"]:hover::after {\n  opacity: 1;\n}\n\n/* Cyrene live-adapted user bubble tints (active when palette=\"host\") */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"] body {\n  --op-bub-prism-fill: linear-gradient(180deg, var(--cy-bubble, var(--cy-surface-2)) 0%, var(--cy-surface-1, var(--cy-bubble)) 100%);\n  --op-bub-prism-edge: linear-gradient(180deg, color-mix(in srgb, var(--cy-accent, #E091C0) 36%, transparent) 0%, var(--cy-line-2, rgba(255, 255, 255, 0.12)) 100%);\n  --op-bub-prism-hrim: linear-gradient(142deg, color-mix(in srgb, var(--cy-accent, #E091C0) 72%, #FFFFFF) 0%, color-mix(in srgb, var(--cy-brand, #9B72CB) 48%, transparent) 48%, color-mix(in srgb, var(--cy-accent-deep, #E091C0) 64%, transparent) 100%);\n  --op-bub-prism-hsheen: linear-gradient(150deg, color-mix(in srgb, var(--cy-accent, #E091C0) 12%, transparent) 0%, transparent 62%);\n  --op-bub-aura-fill: radial-gradient(88% 140% at 10% 6%, color-mix(in srgb, var(--cy-accent, #E091C0) 18%, transparent) 0%, transparent 64%), radial-gradient(86% 136% at 92% 96%, color-mix(in srgb, var(--cy-brand, #9B72CB) 16%, transparent) 0%, transparent 66%), linear-gradient(180deg, var(--cy-bubble, var(--cy-surface-2)) 0%, var(--cy-surface-1, var(--cy-bubble)) 100%);\n  --op-bub-aura-hfill: radial-gradient(92% 144% at 12% 4%, color-mix(in srgb, var(--cy-accent, #E091C0) 22%, transparent) 0%, transparent 66%), radial-gradient(88% 140% at 90% 96%, color-mix(in srgb, var(--cy-brand, #9B72CB) 18%, transparent) 0%, transparent 66%), linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, transparent 65%);\n}\n\n\n/* --- src/client/styles/motion.css --- */\n/* ============================================================================\n * Prism Optical for DSH — Phase 2 Motion, Ripple, Rim & Smooth Caret Styles\n * Strictly scoped to plugin-owned nodes so we never fight DSH or `dsh-motion`.\n * ========================================================================== */\n\n#dsh-prism-ripple {\n  position: fixed;\n  inset: 0;\n  z-index: 1;\n  pointer-events: none;\n  display: none;\n}\n\n#dsh-prism-rim-overlay {\n  position: fixed;\n  inset: 0;\n  z-index: 60;\n  pointer-events: none;\n  display: none;\n}\n\n#dsh-prism-caret {\n  position: fixed;\n  top: 0;\n  left: 0;\n  width: 2px;\n  height: 18px;\n  border-radius: 999px;\n  corner-shape: round !important;\n  pointer-events: none;\n  z-index: 99999;\n  opacity: 0;\n  background: var(--op-accent, var(--dsw-alias-brand-primary, #669DF6));\n  box-shadow: 0 0 6px var(--op-accent, rgba(102, 157, 246, 0.55));\n  will-change: transform, opacity;\n  transition:\n    transform 70ms cubic-bezier(0.16, 1, 0.3, 1),\n    height 80ms ease,\n    opacity 110ms ease;\n}\n\n#dsh-prism-caret[data-visible=\"1\"] {\n  opacity: 1;\n  animation: dsh-prism-caret-blink 1.06s cubic-bezier(0.4, 0, 0.2, 1) infinite;\n}\n\n#dsh-prism-caret[data-visible=\"1\"][data-typing=\"1\"] {\n  animation: none;\n  opacity: 1;\n}\n\n[data-dsh-prism-caret-active=\"1\"] {\n  caret-color: transparent !important;\n}\n\n@keyframes dsh-prism-caret-blink {\n  0%, 42% { opacity: 1; }\n  58%, 92% { opacity: 0.12; }\n  100% { opacity: 1; }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  #dsh-prism-ripple,\n  #dsh-prism-rim-overlay,\n  #dsh-prism-caret {\n    display: none !important;\n  }\n  [data-dsh-prism-caret-active=\"1\"] {\n    caret-color: auto !important;\n  }\n}\n\n\n/* --- src/client/styles/workbench.css --- */\n/* ============================================================================\n * Prism Optical for DSH — Phases 3, 4 & 5 Feature Styles\n * Refined visual hierarchy, theme-adaptive ink highlights (Dark & Light safe),\n * unobtrusive compact vial capsule, and clean composer framing. Zero `:has()`.\n * ========================================================================== */\n\n/* --- Phase 3: Custom Static / Video Wallpaper --- */\n#dsh-prism-wallpaper-layer {\n  position: fixed;\n  inset: 0;\n  z-index: 0;\n  pointer-events: none;\n  overflow: hidden;\n  display: none;\n}\n\n#dsh-prism-wallpaper-layer .op-wp-media {\n  position: absolute;\n  inset: -12px;\n  width: calc(100% + 24px);\n  height: calc(100% + 24px);\n  object-fit: cover;\n  opacity: var(--op-wp-opacity, 0.45);\n  filter: blur(var(--op-wp-blur, 4px));\n  transform: translateZ(0);\n}\n\n#dsh-prism-wallpaper-layer .op-wp-scrim {\n  position: absolute;\n  inset: 0;\n  background: var(--op-surface-0, #0B0B0E);\n  opacity: var(--op-wp-scrim, 0.35);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-wallpaper=\"on\"] body {\n  --dsw-alias-bg-base: color-mix(in srgb, var(--op-surface-0, #0B0B0E) calc(var(--op-wp-conv-overlay, 0.4) * 100%), transparent);\n}\n\n/* --- Phase 4: Free-Floating Pixel Mascot Stage (Zero Constraint Box) --- */\n#dsh-prism-mascot-stage {\n  position: fixed;\n  z-index: 42;\n  cursor: grab;\n  user-select: none;\n  touch-action: none;\n  line-height: 0;\n  border: 0;\n  background: transparent;\n  box-shadow: none;\n  display: none;\n}\n\n#dsh-prism-mascot-stage:active {\n  cursor: grabbing;\n}\n\n#dsh-prism-mascot-stage canvas {\n  display: block;\n  image-rendering: pixelated;\n  image-rendering: crisp-edges;\n}\n\n/* --- Phase 4: Compact Shallow-Water Context Vial HUD --- */\n#dsh-prism-vial-hud {\n  position: fixed;\n  right: 14px;\n  bottom: 76px;\n  z-index: 42;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  gap: 3px;\n  padding: 5px 5px 4px;\n  border-radius: 12px;\n  background: var(--op-popover, rgba(23, 24, 30, 0.86));\n  border: 1px solid var(--op-line-2, rgba(218, 228, 255, 0.14));\n  box-shadow: inset 0 1px 0 var(--op-specular, rgba(255, 255, 255, 0.10)), var(--op-shadow-1, 0 2px 8px rgba(0, 0, 0, 0.28));\n  opacity: 0.76;\n  cursor: pointer;\n  user-select: none;\n  transition: transform 150ms var(--op-ease-spring, ease), opacity 160ms ease;\n}\n\n#dsh-prism-vial-hud:hover {\n  opacity: 1;\n  transform: translateY(-2px);\n}\n\n#dsh-prism-vial-hud .op-vial-label {\n  font-size: 9.5px;\n  font-weight: 600;\n  font-variant-numeric: tabular-nums;\n  letter-spacing: 0.01em;\n  color: var(--op-ink-2, var(--dsw-alias-label-secondary));\n  line-height: 1;\n}\n\n/* --- Phase 5: Theme-Adaptive 5-Level Ink Stream Fade-In (Dark & Light safe) --- */\n::highlight(op-stream-f0) { color: color-mix(in srgb, var(--op-ink-1, currentColor) 22%, transparent); }\n::highlight(op-stream-f1) { color: color-mix(in srgb, var(--op-ink-1, currentColor) 44%, transparent); }\n::highlight(op-stream-f2) { color: color-mix(in srgb, var(--op-ink-1, currentColor) 68%, transparent); }\n::highlight(op-stream-f3) { color: color-mix(in srgb, var(--op-ink-1, currentColor) 86%, transparent); }\n::highlight(op-stream-f4) { color: color-mix(in srgb, var(--op-ink-1, currentColor) 95%, transparent); }\n\n/* --- Phase 5: Collapsible Long Code Blocks --- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-code-fold=\"1\"] pre[data-dsh-prism-long-code=\"1\"] {\n  position: relative;\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-code-fold=\"1\"] pre[data-dsh-prism-long-code=\"1\"][data-dsh-prism-collapsed=\"1\"] {\n  max-height: 260px;\n  overflow: hidden;\n  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 74%, transparent 100%);\n  mask-image: linear-gradient(180deg, #000 0%, #000 74%, transparent 100%);\n}\n\n.op-code-fold-btn {\n  position: sticky;\n  bottom: 8px;\n  float: right;\n  margin: 6px 8px 6px 0;\n  padding: 3px 9px;\n  font-size: 11px;\n  font-weight: 500;\n  border-radius: 999px;\n  corner-shape: round !important;\n  border: 1px solid var(--op-line-3, var(--dsw-alias-border-l2));\n  background: var(--op-popover, var(--dsw-alias-bg-layer-1));\n  color: var(--op-ink-2, var(--dsw-alias-label-secondary));\n  cursor: pointer;\n  z-index: 3;\n  box-shadow: var(--op-shadow-1, none);\n}\n\n.op-code-fold-btn:hover {\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n  border-color: var(--op-accent, var(--dsw-alias-brand-primary));\n}\n\n/* --- Phase 5: Targeted DSH Studio Composer Polish (`[data-composer-card]` on 0.3.0+, `_seat` legacy) --- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-studio-composer=\"1\"] [data-composer-card],\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-studio-composer=\"1\"] [class*=\"_seat\"] {\n  box-shadow: inset 0 1px 0 var(--op-specular, rgba(255, 255, 255, 0.08)), var(--op-shadow-1, none);\n  transition: box-shadow 180ms var(--op-ease-out, ease), border-color 180ms var(--op-ease-out, ease);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-studio-composer=\"1\"] [data-composer-card]:focus-within,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-studio-composer=\"1\"] [class*=\"_seat\"]:focus-within {\n  box-shadow:\n    inset 0 1px 0 var(--op-specular, rgba(255, 255, 255, 0.12)),\n    0 0 0 1px var(--op-accent-soft-2, rgba(102, 157, 246, 0.28)),\n    var(--op-shadow-2, none);\n}\n\n\n/* --- src/client/styles/model-picker.css --- */\n/* ============================================================================\n * Prism Optical for DSH — Unified Obsidian Prism Model Selector & Effort Slider\n * Zero-blur high-contrast smoked obsidian glass surface (avoids Chromium\n * backdrop-filter stall during 120fps slider drag & starfield flow).\n * Strictly scoped under `html[data-dsh-prism=\"on\"]`, zero `:has()`.\n * ========================================================================== */\n\n/* Enhanced DSH model popover container — covers `role=\"menu\"` (model selected),\n   `role=\"group\"` (no model selected yet, DSH opens `pane=\"model\"` directly),\n   and DSH 0.3.0+ `[data-model-menu]` */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-model-picker=\"1\"] [data-model-menu][data-op-mp-enhanced=\"1\"],\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-model-picker=\"1\"] [role=\"menu\"][data-op-mp-enhanced=\"1\"],\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-model-picker=\"1\"] [role=\"group\"][data-op-mp-enhanced=\"1\"] {\n  --dsw-menu-backdrop-filter: none !important;\n  display: flex !important;\n  flex-direction: column !important;\n  gap: 2px !important;\n  min-width: 288px !important;\n  max-width: 344px !important;\n  padding: 8px !important;\n  border-radius: var(--op-radius-lg, 13px) !important;\n  background-color: var(--op-popover, rgba(14, 15, 20, 0.98)) !important;\n  background-image:\n    radial-gradient(110% 48px at 50% 0, rgba(168, 200, 255, 0.065), transparent 72%),\n    var(--op-menu-sheen, linear-gradient(180deg, rgba(182, 206, 255, 0.045), rgba(255, 255, 255, 0.012) 22%, transparent 54%)) !important;\n  border: 1px solid var(--op-line-2, rgba(220, 230, 255, 0.14)) !important;\n  box-shadow:\n    inset 0 1px 0 var(--op-specular, rgba(235, 243, 255, 0.15)),\n    inset 0 0 0 1px rgba(255, 255, 255, 0.03),\n    0 20px 46px -14px rgba(0, 0, 0, 0.76),\n    0 2px 10px -2px rgba(0, 0, 0, 0.45) !important;\n  backdrop-filter: none !important;\n  -webkit-backdrop-filter: none !important;\n  overflow: hidden !important;\n  box-sizing: border-box !important;\n}\n\n/* CRITICAL (DSH MenuSurface): hide DSH's inner `_material` div (`blur(40px) saturate(150%)`)\n   so Chromium never runs a full-menu 40px Gaussian backdrop readback during 120fps slider drag! */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-model-picker=\"1\"] [data-model-menu][data-op-mp-enhanced=\"1\"] > div[aria-hidden=\"true\"],\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-model-picker=\"1\"] [role=\"menu\"][data-op-mp-enhanced=\"1\"] > div[aria-hidden=\"true\"],\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-model-picker=\"1\"] [role=\"group\"][data-op-mp-enhanced=\"1\"] > div[aria-hidden=\"true\"] {\n  display: none !important;\n  backdrop-filter: none !important;\n  -webkit-backdrop-filter: none !important;\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-model-picker=\"1\"] body:not([data-ds-dark-theme]) [role=\"menu\"][data-op-mp-enhanced=\"1\"],\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-model-picker=\"1\"] body:not([data-ds-dark-theme]) [role=\"group\"][data-op-mp-enhanced=\"1\"] {\n  background-color: var(--op-popover, rgba(252, 253, 255, 0.985)) !important;\n  border-color: var(--op-line-2, rgba(15, 23, 42, 0.12)) !important;\n  box-shadow:\n    inset 0 1px 0 rgba(255, 255, 255, 0.9),\n    0 18px 40px -14px rgba(15, 23, 42, 0.18),\n    0 2px 8px rgba(15, 23, 42, 0.08) !important;\n}\n\n/* Cyrene live-adapted model popover surface & canopy glow */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"][data-dsh-prism-model-picker=\"1\"] [role=\"menu\"][data-op-mp-enhanced=\"1\"],\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"][data-dsh-prism-model-picker=\"1\"] [role=\"group\"][data-op-mp-enhanced=\"1\"] {\n  background-color: var(--cy-menu, var(--cy-surface-1)) !important;\n  background-image:\n    radial-gradient(110% 48px at 50% 0, color-mix(in srgb, var(--cy-accent, #E091C0) 12%, transparent), transparent 72%),\n    linear-gradient(180deg, color-mix(in srgb, var(--cy-accent, #FFFFFF) 6%, transparent), transparent 46%) !important;\n  border-color: var(--cy-line-2, var(--dsw-alias-border-l2)) !important;\n}\n\n/* Keep remaining official sibling rows (e.g. dsh-codex-effort-slider or team toggle) neatly aligned */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-model-picker=\"1\"] [role=\"menu\"][data-op-mp-enhanced=\"1\"] > button[role=\"menuitem\"]:not([data-op-mp-hidden=\"1\"]),\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-model-picker=\"1\"] [role=\"group\"][data-op-mp-enhanced=\"1\"] > button[role=\"menuitem\"]:not([data-op-mp-hidden=\"1\"]) {\n  flex-shrink: 0;\n  border-radius: 9px !important;\n  margin-top: 2px;\n}\n\n.op-mp-root {\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n  flex: 1 1 auto;\n  min-height: 0;\n  overflow: hidden;\n  font-family: var(--op-font-sans, inherit);\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n  user-select: none;\n}\n\n.op-mp-section-title {\n  flex-shrink: 0;\n  padding: 2px 8px 0;\n  font-size: 11px;\n  font-weight: 500;\n  letter-spacing: 0.02em;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n}\n\n/* Obsidian Prism recessed search bar (matches .agy-fastpick / slash-command-menu) */\n.op-mp-search {\n  flex-shrink: 0;\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  height: 30px;\n  margin: 0 2px;\n  padding: 0 8px 0 9px;\n  border-radius: 8px;\n  corner-shape: round !important;\n  background: var(--op-surface-0, rgba(9, 10, 14, 0.78));\n  border: 1px solid var(--op-line-1, rgba(220, 230, 255, 0.11));\n  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.36);\n  transition: border-color 140ms ease, box-shadow 140ms ease;\n}\n\n.op-mp-search:focus-within {\n  border-color: color-mix(in srgb, var(--op-accent, #669DF6) 54%, transparent);\n  box-shadow:\n    inset 0 1px 2px rgba(0, 0, 0, 0.36),\n    0 0 0 2px color-mix(in srgb, var(--op-accent, #669DF6) 18%, transparent);\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-search {\n  background: rgba(15, 23, 42, 0.035);\n  border-color: rgba(15, 23, 42, 0.11);\n  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.06);\n}\n\n.op-mp-search-icon {\n  flex: 0 0 auto;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n  opacity: 0.8;\n  pointer-events: none;\n}\n\n.op-mp-search:focus-within .op-mp-search-icon {\n  color: var(--op-accent, #669DF6);\n  opacity: 1;\n}\n\n.op-mp-search-input {\n  flex: 1 1 auto;\n  min-width: 0;\n  height: 100%;\n  padding: 0;\n  border: 0 !important;\n  outline: none !important;\n  background: transparent !important;\n  box-shadow: none !important;\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n  font: inherit;\n  font-size: 12px;\n  line-height: 1;\n}\n\n.op-mp-search-input::placeholder {\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n  opacity: 0.72;\n}\n\n.op-mp-search-clear {\n  appearance: none;\n  flex: 0 0 auto;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 18px;\n  height: 18px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  corner-shape: round !important;\n  background: rgba(255, 255, 255, 0.07);\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n  cursor: pointer;\n  transition: background-color 110ms ease, color 110ms ease;\n}\n\n.op-mp-search-clear:hover {\n  background: rgba(255, 255, 255, 0.14);\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-search-clear {\n  background: rgba(15, 23, 42, 0.07);\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-search-clear:hover {\n  background: rgba(15, 23, 42, 0.13);\n}\n\n.op-mp-empty {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  gap: 8px;\n  padding: 22px 12px;\n  text-align: center;\n}\n\n.op-mp-empty-text {\n  font-size: 12px;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n}\n\n.op-mp-empty-action {\n  appearance: none;\n  padding: 4px 10px;\n  border-radius: 999px;\n  corner-shape: round !important;\n  border: 1px solid var(--op-line-2, rgba(220, 230, 255, 0.16));\n  background: rgba(156, 192, 255, 0.10);\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n  font: inherit;\n  font-size: 11px;\n  cursor: pointer;\n  transition: background-color 120ms ease, border-color 120ms ease;\n}\n\n.op-mp-empty-action:hover {\n  background: rgba(156, 192, 255, 0.18);\n  border-color: rgba(156, 192, 255, 0.34);\n}\n\n/* Compact horizontal provider filter pills with sleek 4px webkit progress bar (no Windows arrow buttons) */\n.op-mp-providers {\n  flex-shrink: 0;\n  display: flex;\n  align-items: center;\n  gap: 4px;\n  padding: 2px 4px 7px;\n  overflow-x: auto;\n  overflow-y: hidden;\n  overscroll-behavior-x: contain;\n}\n\n.op-mp-providers::-webkit-scrollbar {\n  height: 4px;\n}\n\n.op-mp-providers::-webkit-scrollbar-button {\n  display: none;\n  width: 0;\n  height: 0;\n}\n\n.op-mp-providers::-webkit-scrollbar-track {\n  background: rgba(255, 255, 255, 0.06);\n  border-radius: 999px;\n}\n\n.op-mp-providers::-webkit-scrollbar-thumb {\n  background-color: rgba(176, 200, 255, 0.34);\n  border-radius: 999px;\n  transition: background-color 140ms ease;\n}\n\n.op-mp-providers:hover::-webkit-scrollbar-thumb {\n  background-color: rgba(176, 206, 255, 0.56);\n}\n\n.op-mp-providers::-webkit-scrollbar-thumb:hover,\n.op-mp-providers::-webkit-scrollbar-thumb:active {\n  background-color: rgba(156, 192, 255, 0.80);\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-providers::-webkit-scrollbar-track {\n  background: rgba(15, 23, 42, 0.06);\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-providers::-webkit-scrollbar-thumb {\n  background-color: rgba(15, 23, 42, 0.22);\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-providers:hover::-webkit-scrollbar-thumb {\n  background-color: rgba(37, 99, 235, 0.42);\n}\n\n.op-mp-providers[data-scroll-r=\"1\"]:not([data-scroll-l=\"1\"]) {\n  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent 100%);\n  mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent 100%);\n}\n\n.op-mp-providers[data-scroll-l=\"1\"]:not([data-scroll-r=\"1\"]) {\n  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 18px);\n  mask-image: linear-gradient(90deg, transparent 0, #000 18px);\n}\n\n.op-mp-providers[data-scroll-l=\"1\"][data-scroll-r=\"1\"] {\n  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);\n  mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);\n}\n\n.op-mp-provider-pill {\n  appearance: none;\n  flex: 0 0 auto;\n  padding: 3px 9px;\n  border-radius: 999px;\n  corner-shape: round !important;\n  border: 1px solid var(--op-line-1, rgba(220, 230, 255, 0.10));\n  background: rgba(255, 255, 255, 0.03);\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n  font: inherit;\n  font-size: 11px;\n  font-weight: 500;\n  cursor: pointer;\n  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;\n}\n\n.op-mp-provider-pill:hover {\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n  background: rgba(218, 228, 255, 0.08);\n}\n\n.op-mp-provider-pill[data-active=\"1\"] {\n  background: rgba(156, 192, 255, 0.16);\n  border-color: rgba(156, 192, 255, 0.34);\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-provider-pill {\n  background: rgba(15, 23, 42, 0.035);\n  border-color: rgba(15, 23, 42, 0.10);\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-provider-pill[data-active=\"1\"] {\n  background: rgba(37, 99, 235, 0.11);\n  border-color: rgba(37, 99, 235, 0.28);\n  color: #1D4ED8;\n}\n\n.op-mp-list {\n  display: flex;\n  flex-direction: column;\n  gap: 3px;\n  flex: 1 1 auto;\n  min-height: 96px;\n  max-height: min(300px, 44vh);\n  overflow-y: auto;\n  overscroll-behavior-y: contain;\n  padding: 2px 2px 4px;\n}\n\n.op-mp-list::-webkit-scrollbar {\n  width: 5px;\n}\n\n.op-mp-list::-webkit-scrollbar-button {\n  display: none;\n  width: 0;\n  height: 0;\n}\n\n.op-mp-list::-webkit-scrollbar-track {\n  background: transparent;\n}\n\n.op-mp-list::-webkit-scrollbar-thumb {\n  background-color: rgba(176, 200, 255, 0.26);\n  border-radius: 999px;\n}\n\n.op-mp-list:hover::-webkit-scrollbar-thumb {\n  background-color: rgba(176, 206, 255, 0.46);\n}\n\n.op-mp-provider-tag {\n  padding: 9px 10px 3px;\n  margin-top: 4px;\n  border-top: 1px solid rgba(220, 232, 255, 0.07);\n  font-size: 10px;\n  font-weight: 600;\n  letter-spacing: 0.05em;\n  text-transform: uppercase;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n  opacity: 0.72;\n}\n\n.op-mp-provider-tag.is-first {\n  padding-top: 2px;\n  margin-top: 0;\n  border-top: 0;\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-provider-tag {\n  border-top-color: rgba(15, 23, 42, 0.07);\n}\n\n.op-mp-row {\n  appearance: none;\n  position: relative;\n  display: flex;\n  align-items: center;\n  gap: 9px;\n  width: 100%;\n  min-height: 34px;\n  padding: 6px 10px;\n  border: 0;\n  border-radius: 8px;\n  background: transparent;\n  color: var(--op-ink-2, var(--dsw-alias-label-secondary));\n  font: inherit;\n  font-size: 12.5px;\n  line-height: 1.35;\n  text-align: left;\n  cursor: pointer;\n  transition: background-color 120ms ease, color 120ms ease, box-shadow 120ms ease, transform 90ms ease;\n}\n\n.op-mp-row:hover {\n  background: rgba(218, 228, 255, 0.065);\n  box-shadow: inset 0 0 0 1px rgba(226, 236, 255, 0.075), inset 0 1px 0 rgba(255, 255, 255, 0.06);\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-row:hover {\n  background: rgba(15, 23, 42, 0.045);\n  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.06);\n}\n\n.op-mp-row[data-selected=\"true\"] {\n  background: rgba(156, 192, 255, 0.11);\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n  font-weight: 500;\n  box-shadow: inset 0 0 0 1px rgba(196, 218, 255, 0.12), inset 0 1px 0 rgba(238, 245, 255, 0.10);\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-row[data-selected=\"true\"] {\n  background: rgba(59, 130, 246, 0.085);\n  box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.18);\n}\n\n/* Signature 2px left vertical glowing accent bar on selected model */\n.op-mp-row[data-selected=\"true\"]::before {\n  content: \"\";\n  position: absolute;\n  left: 3px;\n  top: 7px;\n  bottom: 7px;\n  width: 2px;\n  border-radius: 999px;\n  background: linear-gradient(180deg, var(--op-accent, #669DF6), var(--op-prism-iris, #9B72CB));\n  box-shadow: 0 0 8px var(--op-accent-soft-2, rgba(102, 157, 246, 0.45));\n  pointer-events: none;\n}\n\n.op-mp-row:active {\n  transform: scale(0.988);\n}\n\n.op-mp-row-main {\n  flex: 1 1 auto;\n  min-width: 0;\n  display: inline-flex;\n  align-items: baseline;\n  gap: 6px;\n}\n\n.op-mp-row-name {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.op-mp-row-effort {\n  flex: 0 0 auto;\n  font-size: 11px;\n  font-weight: 500;\n  letter-spacing: 0.01em;\n  opacity: 0.94;\n}\n\n.op-mp-row-effort[data-tier=\"max\"] { color: #A855F7; }\n.op-mp-row-effort[data-tier=\"high\"] { color: #8B5CF6; }\n.op-mp-row-effort[data-tier=\"medium\"] { color: #669DF6; }\n.op-mp-row-effort[data-tier=\"low\"] { color: #60A5FA; }\n\nbody:not([data-ds-dark-theme]) .op-mp-row-effort[data-tier=\"max\"] { color: #7C3AED; }\nbody:not([data-ds-dark-theme]) .op-mp-row-effort[data-tier=\"high\"] { color: #6D28D9; }\nbody:not([data-ds-dark-theme]) .op-mp-row-effort[data-tier=\"medium\"] { color: #2563EB; }\nbody:not([data-ds-dark-theme]) .op-mp-row-effort[data-tier=\"low\"] { color: #0284C7; }\n\n.op-mp-row-check {\n  flex: 0 0 auto;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  color: var(--op-ink-1, #E8ECF6);\n  opacity: 0.92;\n}\n\n/* Brand SVG glyphs (model rows & collapsed trigger) */\n.op-mp-glyph {\n  flex: 0 0 auto;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 15px;\n  height: 15px;\n  opacity: 0.82;\n  transition: opacity 120ms ease, transform 120ms ease;\n}\n\n.op-mp-glyph[data-brand=\"deepseek\"] { color: #669DF6; }\n.op-mp-glyph[data-brand=\"gemini\"]   { color: #669DF6; }\n.op-mp-glyph[data-brand=\"claude\"]   { color: #D97757; }\n.op-mp-glyph[data-brand=\"openai\"]   { color: #CBD5E1; }\n.op-mp-glyph[data-brand=\"zcode\"]    { color: #7C8CFF; }\n.op-mp-glyph[data-brand=\"qwen\"]     { color: #A78BFA; }\n.op-mp-glyph[data-brand=\"kimi\"]     { color: #38BDF8; }\n.op-mp-glyph[data-brand=\"xiaomi\"]   { color: #FF6900; }\n.op-mp-glyph[data-brand=\"spark\"]    { color: var(--op-accent, #669DF6); }\n\nbody:not([data-ds-dark-theme]) .op-mp-glyph[data-brand=\"openai\"] { color: #334155; }\nbody:not([data-ds-dark-theme]) .op-mp-glyph[data-brand=\"deepseek\"],\nbody:not([data-ds-dark-theme]) .op-mp-glyph[data-brand=\"gemini\"] { color: #2563EB; }\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-accent=\"mono\"] .op-mp-glyph {\n  color: var(--op-ink-2, #CBD5E1) !important;\n  filter: none !important;\n}\n\n.op-mp-row:hover .op-mp-glyph,\n.op-mp-row[data-selected=\"true\"] .op-mp-glyph,\n.op-mp-trigger-glyph {\n  opacity: 1;\n}\n\n.op-mp-row[data-selected=\"true\"] .op-mp-glyph,\n.op-mp-trigger-glyph {\n  filter: drop-shadow(0 0 4px color-mix(in srgb, currentColor 45%, transparent));\n}\n\n.op-mp-trigger-glyph {\n  margin-right: 5px;\n}\n\n/* Hairline gradient separator */\n.op-mp-divider {\n  flex-shrink: 0;\n  height: 1px;\n  margin: 4px 6px;\n  border: 0;\n  background: linear-gradient(90deg, transparent, rgba(220, 232, 255, 0.14) 14%, rgba(220, 232, 255, 0.14) 86%, transparent);\n}\n\n.op-mp-trailing-divider {\n  margin: 4px 6px 2px;\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-divider {\n  background: linear-gradient(90deg, transparent, rgba(15, 23, 42, 0.10) 14%, rgba(15, 23, 42, 0.10) 86%, transparent);\n}\n\n/* ============================================================================\n * Built-in GPU-Composited Reasoning Effort Slider (120fps zero-layout drag)\n * ========================================================================== */\n.op-mp-effort {\n  position: relative;\n  flex-shrink: 0;\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n  padding: 7px 9px 9px;\n  border-radius: 10px;\n  corner-shape: round !important;\n  contain: layout style;\n}\n\n/* Pre-rasterized GPU-only Max-Tier Card Aura (toggled strictly via opacity, zero box-shadow repaint mid-drag!) */\n.op-mp-effort::before {\n  content: '';\n  position: absolute;\n  inset: 0;\n  border-radius: inherit;\n  corner-shape: round !important;\n  pointer-events: none;\n  opacity: 0;\n  will-change: opacity;\n  transition: opacity 150ms ease;\n  z-index: 0;\n  box-shadow:\n    inset 0 0 0 1px rgba(139, 92, 246, 0.44),\n    0 0 14px -4px rgba(139, 92, 246, 0.45);\n  background: rgba(139, 92, 246, 0.06);\n}\n\n.op-mp-effort[data-max=\"1\"]::before {\n  opacity: 1;\n}\n\n.op-mp-effort[data-theme=\"gemini\"]::before {\n  box-shadow:\n    inset 0 0 0 1px rgba(155, 114, 203, 0.52),\n    -4px 0 14px -4px rgba(66, 133, 244, 0.42),\n    4px 0 14px -4px rgba(251, 188, 4, 0.36);\n  background: linear-gradient(90deg, rgba(66, 133, 244, 0.07), rgba(155, 114, 203, 0.07) 40%, rgba(234, 67, 53, 0.06) 72%, rgba(52, 168, 83, 0.07));\n}\n\n.op-mp-effort[data-theme=\"deepseek\"]::before {\n  box-shadow:\n    inset 0 0 0 1px rgba(56, 189, 248, 0.48),\n    0 0 15px -4px rgba(14, 165, 233, 0.48);\n  background: rgba(14, 165, 233, 0.065);\n}\n\n.op-mp-effort[data-theme=\"xiaomi\"]::before {\n  box-shadow:\n    inset 0 0 0 1px rgba(255, 105, 0, 0.50),\n    0 0 15px -4px rgba(255, 105, 0, 0.46);\n  background: rgba(255, 105, 0, 0.065);\n}\n\n.op-mp-effort[data-theme=\"qwen\"]::before {\n  box-shadow:\n    inset 0 0 0 1px rgba(124, 58, 237, 0.46),\n    4px 0 14px -4px rgba(34, 211, 238, 0.40);\n  background: linear-gradient(90deg, rgba(124, 58, 237, 0.07), rgba(34, 211, 238, 0.06));\n}\n\n.op-mp-effort[data-theme=\"openai\"]::before {\n  box-shadow:\n    inset 0 0 0 1px rgba(16, 185, 129, 0.48),\n    0 0 14px -4px rgba(16, 185, 129, 0.42);\n  background: rgba(16, 185, 129, 0.06);\n}\n\n.op-mp-effort[data-theme=\"kimi\"]::before {\n  box-shadow:\n    inset 0 0 0 1px rgba(186, 230, 253, 0.42),\n    0 0 14px -4px rgba(148, 163, 184, 0.42);\n  background: rgba(148, 163, 184, 0.07);\n}\n\n.op-mp-effort[data-theme=\"zcode\"]::before {\n  box-shadow:\n    inset 0 0 0 1px rgba(59, 130, 246, 0.48),\n    0 0 15px -4px rgba(59, 130, 246, 0.45);\n  background: rgba(59, 130, 246, 0.065);\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-effort::before {\n  box-shadow:\n    inset 0 0 0 1px rgba(124, 58, 237, 0.36),\n    0 0 12px -4px rgba(124, 58, 237, 0.28);\n  background: rgba(124, 58, 237, 0.05);\n}\n\n/* Freeze non-essential CSS transitions during active pointer drag for 0ms main-thread overhead */\n.op-mp-effort[data-dragging=\"1\"]::before,\n.op-mp-effort[data-dragging=\"1\"] .op-mp-tick,\n.op-mp-effort[data-dragging=\"1\"] .op-mp-effort-value {\n  transition: none !important;\n}\n\n.op-mp-effort-header {\n  position: relative;\n  z-index: 1;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  font-size: 11.5px;\n  overflow-y: clip;\n  overflow-clip-margin: 8px;\n  contain: layout style;\n}\n\n.op-mp-effort-title {\n  color: var(--op-ink-2, var(--dsw-alias-label-secondary));\n  font-weight: 500;\n}\n\n.op-mp-effort-value {\n  font-weight: 600;\n  font-variant-numeric: tabular-nums;\n  letter-spacing: 0.01em;\n  color: var(--op-ink-2, var(--dsw-alias-label-secondary));\n  transition: color 150ms ease;\n}\n\n@keyframes op-mp-text-rise {\n  0% { transform: translateY(20%) scale(0.98); opacity: 0.2; }\n  60% { opacity: 1; }\n  85% { transform: translateY(-2%) scale(1.01); }\n  100% { transform: none; opacity: 1; }\n}\n\n.op-mp-effort-value.is-rising {\n  animation: op-mp-text-rise 220ms cubic-bezier(0.2, 0.85, 0.25, 1);\n}\n\n.op-mp-track {\n  position: relative;\n  z-index: 1;\n  width: 100%;\n  height: 28px;\n  border-radius: 999px;\n  corner-shape: round !important;\n  background: var(--dsw-alias-border-l1, rgba(255, 255, 255, 0.09));\n  box-shadow:\n    inset 0 1px 2px rgba(0, 0, 0, 0.52),\n    inset 0 0 0 1px rgba(212, 224, 248, 0.12);\n  cursor: pointer;\n  touch-action: none;\n  outline: none;\n  isolation: isolate;\n  contain: layout style paint;\n}\n\n.op-mp-track:focus-visible {\n  box-shadow:\n    inset 0 1px 2px rgba(0, 0, 0, 0.52),\n    0 0 0 2px var(--op-accent, #669DF6);\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-track {\n  background: linear-gradient(180deg, #E2E9F5, #D5DFEE);\n  box-shadow:\n    inset 0 1px 2px rgba(15, 23, 42, 0.16),\n    inset 0 0 0 1px rgba(30, 58, 138, 0.16);\n}\n\n/* Pre-rasterized GPU-only glow halo modulated strictly by opacity (never re-rasters shadow) */\n.op-mp-glow {\n  position: absolute;\n  inset: 0;\n  border-radius: 999px;\n  corner-shape: round !important;\n  box-shadow:\n    0 0 16px rgba(168, 85, 247, 0.50),\n    inset 0 0 0 1px rgba(196, 181, 253, 0.26);\n  opacity: 0;\n  pointer-events: none;\n  will-change: opacity;\n  z-index: 0;\n}\n\n/* Pure GPU-composited opposing-translate3d reveal clip:\n   - `.op-mp-fill-clip` holds the static pill border-radius mask\n   - `.op-mp-fill` shifts left by `-rightClipPx` (clips right edge at exact knob center)\n   - `.op-mp-fill-inner` counter-shifts right by `+rightClipPx` (keeps canvas/gradient/stars stationary)\n   Result: ZERO CSS clip-path mask reallocation, ZERO background-size repaint, and ZERO Canvas2D\n   redraw required to move the fill edge at locked 120fps! */\n.op-mp-fill-clip {\n  position: absolute;\n  inset: 0;\n  border-radius: 999px;\n  corner-shape: round !important;\n  overflow: hidden;\n  pointer-events: none;\n  z-index: 1;\n  contain: layout style paint;\n}\n\n.op-mp-fill {\n  position: absolute;\n  inset: 0;\n  overflow: hidden;\n  pointer-events: none;\n  transform: translate3d(0, 0, 0);\n  will-change: transform;\n}\n\n.op-mp-fill-inner {\n  position: absolute;\n  inset: 0;\n  pointer-events: none;\n  background-image: linear-gradient(90deg, rgb(77, 147, 248) 0%, rgb(77, 147, 248) 33%, rgb(147, 51, 234) 67%, rgb(76, 29, 149) 100%);\n  background-repeat: no-repeat;\n  background-size: 100% 100%;\n  transform: translate3d(0, 0, 0);\n  will-change: transform;\n}\n\n.op-mp-effort[data-canvas-fx=\"1\"] .op-mp-fill-inner {\n  background-image: none;\n}\n\n/* Violet nebula overlay + smooth continuous sweep */\n.op-mp-nebula {\n  position: absolute;\n  inset: 0;\n  background: linear-gradient(90deg, #3B1178 0%, #6D28D9 30%, #9333EA 62%, #C084FC 100%);\n  background-repeat: no-repeat;\n  background-size: 100% 100%;\n  opacity: 0;\n  pointer-events: none;\n  will-change: opacity;\n}\n\n.op-mp-sweep {\n  position: absolute;\n  inset: 0;\n  background: linear-gradient(102deg, transparent 16%, rgba(255, 255, 255, 0.34) 50%, transparent 84%);\n  transform: translate3d(100%, 0, 0);\n  animation: op-mp-sweep-anim 2.2s linear infinite;\n  will-change: transform;\n  pointer-events: none;\n}\n\n@keyframes op-mp-sweep-anim {\n  0% { transform: translate3d(100%, 0, 0); }\n  100% { transform: translate3d(-100%, 0, 0); }\n}\n\n/* Flowing starfield layer: 16 GPU-composited particles sweeping seamlessly across the filled track */\n.op-mp-stars {\n  position: absolute;\n  inset: 0;\n  pointer-events: none;\n  will-change: opacity;\n}\n\n.op-mp-star-lane {\n  position: absolute;\n  left: 0;\n  right: 0;\n  height: 3px;\n  margin-top: -1.5px;\n  pointer-events: none;\n  animation-name: op-mp-star-sweep;\n  animation-timing-function: linear;\n  animation-iteration-count: infinite;\n  will-change: transform, opacity;\n}\n\n.op-mp-star-dot {\n  position: absolute;\n  left: 100%;\n  top: 0;\n  width: 3px;\n  height: 3px;\n  margin-left: -1.5px;\n  border-radius: 50%;\n  corner-shape: round !important;\n  background: #F5F3FF;\n  box-shadow: 0 0 5px rgba(216, 180, 254, 0.95);\n}\n\n@keyframes op-mp-star-sweep {\n  0% { transform: translate3d(0, 0, 0); opacity: 0; }\n  7% { opacity: 1; }\n  93% { opacity: 1; }\n  100% { transform: translate3d(-100%, 0, 0); opacity: 0; }\n}\n\n/* Pause only when Off tier or user explicitly sets Prism motionLevel=\"off\" */\n.op-mp-effort[data-energy=\"0\"] .op-mp-sweep,\n.op-mp-effort[data-energy=\"0\"] .op-mp-star-lane,\nhtml[data-dsh-prism-motion=\"off\"] .op-mp-sweep,\nhtml[data-dsh-prism-motion=\"off\"] .op-mp-star-lane {\n  animation-play-state: paused;\n}\n\n.op-mp-ticks-layer {\n  position: absolute;\n  inset: 0;\n  pointer-events: none;\n  z-index: 2;\n}\n\n.op-mp-tick {\n  position: absolute;\n  top: 50%;\n  width: 3px;\n  height: 3px;\n  margin: -1.5px 0 0 -1.5px;\n  border-radius: 50%;\n  corner-shape: round !important;\n  background: rgba(216, 224, 240, 0.30);\n  pointer-events: none;\n  z-index: 2;\n  transition: opacity 120ms ease, background-color 120ms ease;\n}\n\n/* Codex / Gemini mode hides reached ticks so nebula + starfield stay clean */\n.op-mp-tick[data-on=\"1\"] {\n  opacity: 0;\n}\n\n/* Claude Pixel-Matrix & OpenAI Harmonic keep crisp luminous tick dots visible */\n.op-mp-effort[data-theme=\"claude\"] .op-mp-tick[data-on=\"1\"],\n.op-mp-effort[data-theme=\"openai\"] .op-mp-tick[data-on=\"1\"] {\n  opacity: 1;\n  background: rgba(255, 255, 255, 0.72);\n}\n\n/* Unified Procedural Brand FX Canvas (active for all 8 brand-specific slider themes) */\n.op-mp-fx-canvas {\n  position: absolute;\n  left: 0;\n  top: 0;\n  display: none;\n  pointer-events: none;\n}\n\n.op-mp-effort[data-canvas-fx=\"1\"] .op-mp-nebula,\n.op-mp-effort[data-canvas-fx=\"1\"] .op-mp-stars {\n  display: none !important;\n}\n\n.op-mp-effort[data-canvas-fx=\"1\"] .op-mp-fx-canvas {\n  display: block;\n}\n\n/* Per-Brand Track Glow Halo */\n.op-mp-effort[data-theme=\"gemini\"] .op-mp-glow {\n  box-shadow:\n    -4px 0 16px rgba(66, 133, 244, 0.46),\n    0 0 16px rgba(234, 67, 53, 0.38),\n    4px 0 16px rgba(251, 188, 4, 0.42),\n    inset 0 0 0 1px rgba(255, 255, 255, 0.24);\n}\n\n.op-mp-effort[data-theme=\"claude\"] .op-mp-glow {\n  box-shadow:\n    0 0 16px rgba(167, 139, 250, 0.48),\n    inset 0 0 0 1px rgba(196, 181, 253, 0.24);\n}\n\n.op-mp-effort[data-theme=\"deepseek\"] .op-mp-glow {\n  box-shadow:\n    0 0 16px rgba(56, 189, 248, 0.50),\n    inset 0 0 0 1px rgba(125, 211, 252, 0.28);\n}\n\n.op-mp-effort[data-theme=\"xiaomi\"] .op-mp-glow {\n  box-shadow:\n    0 0 16px rgba(255, 105, 0, 0.52),\n    inset 0 0 0 1px rgba(254, 215, 170, 0.26);\n}\n\n.op-mp-effort[data-theme=\"qwen\"] .op-mp-glow {\n  box-shadow:\n    -3px 0 15px rgba(124, 58, 237, 0.48),\n    3px 0 15px rgba(34, 211, 238, 0.44),\n    inset 0 0 0 1px rgba(165, 243, 252, 0.24);\n}\n\n.op-mp-effort[data-theme=\"openai\"] .op-mp-glow {\n  box-shadow:\n    0 0 16px rgba(16, 185, 129, 0.46),\n    inset 0 0 0 1px rgba(167, 243, 208, 0.24);\n}\n\n.op-mp-effort[data-theme=\"kimi\"] .op-mp-glow {\n  box-shadow:\n    0 0 16px rgba(186, 230, 253, 0.42),\n    inset 0 0 0 1px rgba(241, 245, 249, 0.26);\n}\n\n.op-mp-effort[data-theme=\"zcode\"] .op-mp-glow {\n  box-shadow:\n    0 0 16px rgba(59, 130, 246, 0.50),\n    inset 0 0 0 1px rgba(191, 219, 254, 0.28);\n}\n\n/* 100% GPU-composited knob rail (morphs smoothly across all 9 brand silhouettes) */\n.op-mp-knob-rail {\n  position: absolute;\n  top: 0;\n  bottom: 0;\n  left: 14px;\n  right: 14px;\n  pointer-events: none;\n  z-index: 3;\n}\n\n.op-mp-knob-slide {\n  position: absolute;\n  inset: 0;\n  transform: translate3d(0, 0, 0);\n  will-change: transform;\n}\n\n.op-mp-knob {\n  position: absolute;\n  left: 0;\n  top: 50%;\n  width: 28px;\n  height: 28px;\n  margin: -14px 0 0 -14px;\n  border-radius: 50% !important;\n  corner-shape: round !important;\n  background: #FFFFFF;\n  box-shadow:\n    0 1px 5px rgba(0, 0, 0, 0.34),\n    0 0 0 0.5px rgba(0, 0, 0, 0.06);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  pointer-events: none;\n  transition:\n    width 160ms cubic-bezier(0.22, 1, 0.36, 1),\n    height 160ms cubic-bezier(0.22, 1, 0.36, 1),\n    margin 160ms cubic-bezier(0.22, 1, 0.36, 1),\n    border-radius 160ms ease,\n    box-shadow 180ms ease;\n}\n\n.op-mp-knob-ornament {\n  display: none;\n  box-sizing: border-box;\n  pointer-events: none;\n  transition: all 150ms ease;\n}\n\n/* 1. Gemini: pure-white circular orb with subtle chromatic prism rim + jewel dot */\n.op-mp-effort[data-theme=\"gemini\"] .op-mp-knob {\n  box-shadow:\n    0 1px 6px rgba(0, 0, 0, 0.34),\n    -1.5px 0 6px rgba(66, 133, 244, 0.42),\n    1.5px 0 6px rgba(251, 188, 4, 0.38),\n    0 0 0 1px rgba(255, 255, 255, 0.72);\n}\n\n.op-mp-effort[data-theme=\"gemini\"] .op-mp-knob-ornament {\n  display: block;\n  width: 8px;\n  height: 8px;\n  border-radius: 50%;\n  corner-shape: round !important;\n  background: conic-gradient(from 45deg, #4285F4, #9B72CB, #EA4335, #FBBC04, #34A853, #4285F4);\n  opacity: 0.78;\n}\n\n/* 2. Claude: 24x30 rounded-rect grip thumb + vertical center notch `|` */\n.op-mp-effort[data-theme=\"claude\"] .op-mp-knob {\n  width: 24px;\n  height: 30px;\n  margin: -15px 0 0 -12px;\n  border-radius: 7px !important;\n  corner-shape: round !important;\n  box-shadow:\n    0 2px 6px rgba(0, 0, 0, 0.40),\n    0 0 0 0.5px rgba(0, 0, 0, 0.12);\n}\n\n.op-mp-effort[data-theme=\"claude\"] .op-mp-knob-ornament {\n  display: block;\n  width: 2px;\n  height: 10px;\n  border-radius: 999px;\n  corner-shape: round !important;\n  background: rgba(0, 0, 0, 0.28);\n}\n\n/* 3. DeepSeek: 28x28 circular orb + abyssal glowing cyan core dot */\n.op-mp-effort[data-theme=\"deepseek\"] .op-mp-knob {\n  box-shadow:\n    0 1px 6px rgba(0, 0, 0, 0.36),\n    0 0 8px rgba(56, 189, 248, 0.42);\n}\n\n.op-mp-effort[data-theme=\"deepseek\"] .op-mp-knob-ornament {\n  display: block;\n  width: 6.5px;\n  height: 6.5px;\n  border-radius: 50%;\n  corner-shape: round !important;\n  background: radial-gradient(circle at 35% 35%, #7DD3FC, #0284C7);\n  box-shadow: 0 0 5px rgba(14, 165, 233, 0.65);\n}\n\n/* 4. Xiaomi / MiMo: 24x30 rounded pill thumb + Hyper Orange indicator dot */\n.op-mp-effort[data-theme=\"xiaomi\"] .op-mp-knob {\n  width: 24px;\n  height: 30px;\n  margin: -15px 0 0 -12px;\n  border-radius: 9px !important;\n  corner-shape: round !important;\n  box-shadow:\n    0 2px 6px rgba(0, 0, 0, 0.38),\n    0 0 8px rgba(255, 105, 0, 0.36);\n}\n\n.op-mp-effort[data-theme=\"xiaomi\"] .op-mp-knob-ornament {\n  display: block;\n  width: 5.5px;\n  height: 5.5px;\n  border-radius: 50%;\n  corner-shape: round !important;\n  background: #FF6900;\n  box-shadow: 0 0 4px rgba(255, 105, 0, 0.65);\n}\n\n/* 5. Qwen: 26x28 soft rounded thumb + astral violet-cyan hollow ring */\n.op-mp-effort[data-theme=\"qwen\"] .op-mp-knob {\n  width: 26px;\n  height: 28px;\n  margin: -14px 0 0 -13px;\n  border-radius: 11px !important;\n  corner-shape: round !important;\n  box-shadow:\n    0 1px 6px rgba(0, 0, 0, 0.36),\n    0 0 8px rgba(124, 58, 237, 0.36);\n}\n\n.op-mp-effort[data-theme=\"qwen\"] .op-mp-knob-ornament {\n  display: block;\n  width: 10px;\n  height: 10px;\n  border-radius: 50%;\n  corner-shape: round !important;\n  border: 1.7px solid #7C3AED;\n  box-shadow: 0 0 4px rgba(34, 211, 238, 0.55);\n}\n\n/* 6. OpenAI / GPT: 24x30 precision vernier-caliper thumb + dual notches `||` */\n.op-mp-effort[data-theme=\"openai\"] .op-mp-knob {\n  width: 24px;\n  height: 30px;\n  margin: -15px 0 0 -12px;\n  border-radius: 7px !important;\n  corner-shape: round !important;\n  box-shadow:\n    0 2px 6px rgba(0, 0, 0, 0.40),\n    0 0 7px rgba(16, 185, 129, 0.30);\n}\n\n.op-mp-effort[data-theme=\"openai\"] .op-mp-knob-ornament {\n  display: block;\n  width: 6px;\n  height: 10px;\n  border-left: 1.6px solid rgba(6, 78, 59, 0.55);\n  border-right: 1.6px solid rgba(6, 78, 59, 0.55);\n}\n\n/* 7. Kimi / Moonshot: 28x28 full-moon orb + cool silver outer halo ring */\n.op-mp-effort[data-theme=\"kimi\"] .op-mp-knob {\n  box-shadow:\n    0 1px 6px rgba(0, 0, 0, 0.36),\n    0 0 0 2px rgba(186, 230, 253, 0.45),\n    0 0 10px rgba(226, 232, 240, 0.45);\n}\n\n.op-mp-effort[data-theme=\"kimi\"] .op-mp-knob-ornament {\n  display: block;\n  width: 8px;\n  height: 8px;\n  border-radius: 50%;\n  corner-shape: round !important;\n  box-shadow: inset 2.5px -1.5px 0 0 rgba(71, 85, 105, 0.42);\n}\n\n/* 8. GLM / Zhipu (`zcode`): 25x29 crisp beveled prism thumb + rotated diamond facet */\n.op-mp-effort[data-theme=\"zcode\"] .op-mp-knob {\n  width: 25px;\n  height: 29px;\n  margin: -14.5px 0 0 -12.5px;\n  border-radius: 6px !important;\n  corner-shape: round !important;\n  box-shadow:\n    0 2px 6px rgba(0, 0, 0, 0.38),\n    0 0 8px rgba(59, 130, 246, 0.36);\n}\n\n.op-mp-effort[data-theme=\"zcode\"] .op-mp-knob-ornament {\n  display: block;\n  width: 6px;\n  height: 6px;\n  border-radius: 1.5px;\n  background: linear-gradient(135deg, #60A5FA, #1D4ED8);\n  transform: rotate(45deg);\n}\n\n\n/* --- src/client/styles/overview-card.css --- */\n/* ============================================================================\n * Prism Optical for DSH — Top-Right On-Demand Volumetric Overview Card\n * Inspired by Antigravity Obsidian Prism's floating Overview shell & volumetric\n * top canopy light (`style.css` L308-316, L812-838).\n * Strictly scoped under `html[data-dsh-prism=\"on\"]`, zero `:has()` selectors,\n * explicit `corner-shape: round !important;` on circular/pill badges.\n * ========================================================================== */\n\n@keyframes op-ov-breathe {\n  0%, 100% {\n    opacity: 0.42;\n  }\n  50% {\n    opacity: 1;\n  }\n}\n\n@keyframes op-ov-pulse {\n  0%, 100% {\n    opacity: 0.55;\n  }\n  50% {\n    opacity: 1;\n  }\n}\n\n@keyframes op-ov-spin {\n  to {\n    transform: rotate(360deg);\n  }\n}\n\n#dsh-prism-overview-card {\n  position: fixed;\n  top: 56px;\n  right: 14px;\n  z-index: 42;\n  width: 228px;\n  max-height: calc(100vh - 156px);\n  display: flex;\n  flex-direction: column;\n  isolation: isolate;\n  contain: layout style;\n  border-radius: 13px;\n  border: 1px solid rgba(218, 228, 255, 0.13);\n  background-color: var(--op-surface-2, rgba(16, 18, 24, 0.91));\n  color: var(--dsw-alias-label-primary, #F2F2F5);\n  box-shadow:\n    inset 0 1px 0 rgba(235, 243, 255, 0.22),\n    inset 0 2px 12px -6px rgba(102, 157, 246, 0.20),\n    0 20px 48px -14px rgba(0, 0, 0, 0.72),\n    0 2px 8px -2px rgba(0, 0, 0, 0.44);\n  font-family: var(--op-font-sans, 'Inter', 'Segoe UI Variable', 'PingFang SC', 'Microsoft YaHei UI', system-ui, sans-serif);\n  font-size: 12.5px;\n  line-height: 1.38;\n  font-variant-numeric: tabular-nums;\n  user-select: none;\n  overflow: hidden;\n  transform-origin: right center;\n  will-change: transform, opacity;\n  opacity: 1;\n  visibility: visible;\n  transform: translate3d(0, 0, 0) scale(1);\n  transition:\n    opacity 260ms cubic-bezier(0.16, 1, 0.3, 1),\n    transform 340ms cubic-bezier(0.16, 1, 0.3, 1),\n    visibility 0ms linear 0ms,\n    border-color 260ms ease,\n    box-shadow 260ms ease;\n}\n\n/* Smooth right-to-left entrance & left-to-right exit (matches Antigravity / Codex drawer glide) */\n#dsh-prism-overview-card[data-visible=\"0\"],\nhtml[data-dsh-prism=\"off\"] #dsh-prism-overview-card,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-overview=\"off\"] #dsh-prism-overview-card {\n  opacity: 0;\n  transform: translate3d(calc(100% + 22px), 0, 0) scale(0.985);\n  pointer-events: none;\n  visibility: hidden;\n  transition:\n    opacity 200ms cubic-bezier(0.4, 0, 1, 1),\n    transform 250ms cubic-bezier(0.4, 0, 1, 1),\n    visibility 0ms linear 250ms;\n}\n\nhtml[data-dsh-prism-motion=\"off\"] #dsh-prism-overview-card {\n  transition: none !important;\n}\n\n/* Native DSH top-right header utility button (`conversation.session.header.utilities`) */\n.op-ov-header-toggle {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 28px;\n  height: 28px;\n  padding: 0;\n  border: none;\n  border-radius: 50%;\n  corner-shape: round !important;\n  background: transparent;\n  color: var(--dsw-alias-label-secondary, rgba(226, 232, 244, 0.72));\n  cursor: pointer;\n  flex: none;\n  transition:\n    background-color 160ms ease,\n    color 160ms ease,\n    box-shadow 160ms ease;\n}\n\n.op-ov-header-toggle:hover {\n  background: var(--dsw-alias-interactive-bg-hover, rgba(255, 255, 255, 0.08));\n  color: var(--dsw-alias-label-primary, #FFFFFF);\n}\n\n.op-ov-header-toggle[data-active=\"1\"] {\n  background: var(--dsw-alias-interactive-bg-hover, rgba(186, 210, 255, 0.12));\n  color: var(--dsw-alias-label-primary, #FFFFFF);\n  box-shadow: inset 0 1px 0 rgba(235, 243, 255, 0.14);\n}\n\n.op-ov-header-toggle[data-running=\"1\"] {\n  color: var(--dsw-alias-label-primary, #FFFFFF);\n}\n\n.op-ov-header-toggle > svg {\n  width: 15px;\n  height: 15px;\n  flex: none;\n}\n\n.op-ov-header-dot {\n  position: absolute;\n  top: 4px;\n  right: 4px;\n  width: 5px;\n  height: 5px;\n  border-radius: 50%;\n  corner-shape: round !important;\n  background: #5CC6FC;\n  box-shadow: 0 0 6px rgba(92, 198, 252, 0.9);\n  pointer-events: none;\n  animation: op-ov-pulse 2.2s ease-in-out infinite;\n}\n\nhtml[data-dsh-prism=\"on\"] body:not([data-ds-dark-theme]) .op-ov-header-toggle[data-active=\"1\"] {\n  background: rgba(15, 23, 42, 0.08);\n  color: #0F172A;\n  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.08);\n}\n\n/* Volumetric top canopy light (always present as soft optical depth, intensifies when running) */\n#dsh-prism-overview-card::before {\n  content: \"\";\n  position: absolute;\n  inset: 0;\n  border-radius: inherit;\n  pointer-events: none;\n  z-index: 0;\n  background-image:\n    radial-gradient(124% 86px at 50% -6px, rgba(102, 157, 246, 0.16) 0%, rgba(155, 114, 203, 0.09) 46%, transparent 78%),\n    linear-gradient(180deg, rgba(235, 244, 255, 0.06), transparent 36%);\n  transition: opacity 260ms ease;\n}\n\n/* Pointer-proximity subtle prismatic edge rim (0fps when pointer away) */\n#dsh-prism-overview-card > .op-ov-rim {\n  position: absolute;\n  inset: 0;\n  border-radius: inherit;\n  padding: 1px;\n  pointer-events: none;\n  z-index: 3;\n  opacity: var(--op-ov-hover, 0);\n  background: radial-gradient(\n    200px circle at var(--op-ov-px, -999px) var(--op-ov-py, -999px),\n    rgba(255, 255, 255, 0.72),\n    rgba(102, 157, 246, 0.42) 28%,\n    rgba(155, 114, 203, 0.22) 56%,\n    transparent 80%\n  );\n  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);\n  -webkit-mask-composite: xor;\n  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);\n  transition: opacity 180ms ease;\n}\n\n/* Running state volumetric halo — faithful port of upstream obsidian-prism style.css L308-309 */\n#dsh-prism-overview-card[data-running=\"1\"] {\n  border-color: rgba(126, 196, 255, 0.28);\n  box-shadow:\n    inset 0 1px 0 rgba(164, 220, 255, 0.38),\n    inset 0 2px 12px -4px rgba(72, 174, 255, 0.28),\n    0 22px 48px -14px rgba(0, 0, 0, 0.76),\n    0 0 28px -12px rgba(66, 158, 255, 0.24);\n}\n\n#dsh-prism-overview-card[data-running=\"1\"]::before {\n  background-image:\n    radial-gradient(118% 82px at 50% 0, rgba(56, 176, 255, 0.22) 0%, rgba(145, 104, 236, 0.12) 48%, transparent 80%),\n    linear-gradient(180deg, rgba(196, 226, 255, 0.06), transparent 38%);\n}\n\n#dsh-prism-overview-card[data-running=\"1\"]::after {\n  content: \"\";\n  position: absolute;\n  inset: 0;\n  border-radius: inherit;\n  pointer-events: none;\n  z-index: 1;\n  contain: paint;\n  transform: translateZ(0);\n  background: radial-gradient(96% 68px at 50% 0, rgba(92, 204, 255, 0.18), rgba(167, 139, 250, 0.10) 50%, transparent 82%);\n  animation: op-ov-breathe 4s ease-in-out infinite;\n}\n\nhtml[data-dsh-prism-motion=\"off\"] #dsh-prism-overview-card[data-running=\"1\"]::after,\nhtml[data-dsh-prism-battery-saver=\"1\"] #dsh-prism-overview-card[data-running=\"1\"]::after {\n  animation: none;\n  opacity: 0.72;\n}\n\n/* Accent-aware volumetric canopy tints */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"warm\"] #dsh-prism-overview-card::before,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-accent=\"amber\"] #dsh-prism-overview-card::before {\n  background-image:\n    radial-gradient(124% 86px at 50% -6px, rgba(242, 184, 75, 0.15) 0%, rgba(217, 119, 87, 0.09) 48%, transparent 78%),\n    linear-gradient(180deg, rgba(255, 240, 224, 0.06), transparent 36%);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-accent=\"iris\"] #dsh-prism-overview-card::before {\n  background-image:\n    radial-gradient(124% 86px at 50% -6px, rgba(155, 114, 203, 0.18) 0%, rgba(102, 157, 246, 0.09) 48%, transparent 78%),\n    linear-gradient(180deg, rgba(235, 228, 255, 0.06), transparent 36%);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-accent=\"mono\"] #dsh-prism-overview-card::before {\n  background-image:\n    radial-gradient(124% 86px at 50% -6px, rgba(216, 224, 237, 0.12) 0%, rgba(148, 163, 184, 0.05) 48%, transparent 78%),\n    linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent 36%);\n}\n\n/* Inner content sits above volumetric glow layers */\n.op-ov-inner {\n  position: relative;\n  z-index: 2;\n  display: flex;\n  flex-direction: column;\n  padding: 4px;\n  min-height: 0;\n  overflow-y: auto;\n}\n\n.op-ov-inner::-webkit-scrollbar {\n  width: 4px;\n}\n\n.op-ov-inner::-webkit-scrollbar-thumb {\n  background: rgba(214, 224, 242, 0.22);\n  border-radius: 999px;\n  corner-shape: round !important;\n}\n\n.op-ov-head {\n  appearance: none;\n  border: 0;\n  background: transparent;\n  color: inherit;\n  width: 100%;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  padding: 5px 8px;\n  border-radius: 9px;\n  cursor: pointer;\n  font: inherit;\n  text-align: left;\n  transition: background-color 130ms ease;\n}\n\n.op-ov-head:hover {\n  background: rgba(186, 210, 255, 0.08);\n}\n\n#dsh-prism-overview-card[data-collapsed=\"1\"] .op-ov-head {\n  padding: 5px 11px;\n  border-radius: 999px;\n  corner-shape: round !important;\n}\n\n.op-ov-title-wrap {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  min-width: 0;\n}\n\n.op-ov-title {\n  font-size: 12px;\n  font-weight: 560;\n  letter-spacing: -0.005em;\n  color: var(--dsw-alias-label-secondary, rgba(235, 240, 250, 0.78));\n}\n\n.op-ov-live-dot {\n  width: 6px;\n  height: 6px;\n  border-radius: 50%;\n  corner-shape: round !important;\n  background: #5CC6FC;\n  box-shadow: 0 0 8px rgba(92, 198, 252, 0.85);\n  flex: none;\n  display: none;\n}\n\n#dsh-prism-overview-card[data-running=\"1\"] .op-ov-live-dot {\n  display: inline-block;\n  animation: op-ov-pulse 2.2s ease-in-out infinite;\n}\n\n.op-ov-head-right {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  flex: none;\n  color: var(--dsw-alias-label-tertiary, rgba(206, 216, 235, 0.56));\n}\n\n.op-ov-pill-count {\n  font-size: 11px;\n  font-family: var(--op-font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);\n  padding: 0 5px;\n  border-radius: 999px;\n  corner-shape: round !important;\n  background: rgba(186, 210, 255, 0.10);\n  color: var(--dsw-alias-label-primary, #F2F2F5);\n  display: none;\n}\n\n#dsh-prism-overview-card[data-collapsed=\"1\"] .op-ov-pill-count[data-nonzero=\"1\"] {\n  display: inline-flex;\n}\n\n.op-ov-chevron {\n  width: 13px;\n  height: 13px;\n  opacity: 0.58;\n  transition: transform 160ms var(--op-ease-out, ease), opacity 130ms ease;\n}\n\n.op-ov-head:hover .op-ov-chevron {\n  opacity: 0.92;\n}\n\n#dsh-prism-overview-card[data-collapsed=\"1\"] .op-ov-chevron {\n  transform: rotate(-90deg);\n}\n\n.op-ov-body {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n}\n\n#dsh-prism-overview-card[data-collapsed=\"1\"] .op-ov-body {\n  display: none;\n}\n\n.op-ov-group {\n  display: flex;\n  flex-direction: column;\n  gap: 1px;\n  padding: 2px 0;\n}\n\n.op-ov-divider {\n  height: 1px;\n  margin: 3px 8px;\n  background: linear-gradient(90deg, transparent, rgba(214, 226, 255, 0.12) 14%, rgba(214, 226, 255, 0.12) 86%, transparent);\n  pointer-events: none;\n}\n\n.op-ov-row {\n  position: relative;\n  appearance: none;\n  border: 0;\n  background: transparent;\n  color: var(--dsw-alias-label-secondary, rgba(235, 240, 250, 0.84));\n  width: 100%;\n  min-height: 29px;\n  padding: 4px 8px;\n  border-radius: 8px;\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  cursor: pointer;\n  font: inherit;\n  text-align: left;\n  contain: layout style;\n  transition: background-color 130ms ease, color 130ms ease, box-shadow 130ms ease;\n}\n\n.op-ov-row:hover {\n  background: rgba(186, 210, 255, 0.09);\n  color: var(--dsw-alias-label-primary, #FFFFFF);\n  box-shadow: inset 0 1px 0 rgba(238, 245, 255, 0.07);\n}\n\n.op-ov-row > svg.op-ov-ico {\n  width: 14px;\n  height: 14px;\n  flex: none;\n  opacity: 0.64;\n  transition: opacity 130ms ease;\n}\n\n.op-ov-row:hover > svg.op-ov-ico {\n  opacity: 0.96;\n}\n\n.op-ov-row-label {\n  flex: 1 1 auto;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.op-ov-sec-head {\n  position: relative;\n  appearance: none;\n  border: 0;\n  background: transparent;\n  color: var(--dsw-alias-label-tertiary, rgba(206, 216, 235, 0.68));\n  width: 100%;\n  min-height: 29px;\n  padding: 4px 8px;\n  border-radius: 8px;\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  cursor: pointer;\n  font: inherit;\n  font-size: 12px;\n  text-align: left;\n  transition: background-color 130ms ease, color 130ms ease, box-shadow 130ms ease;\n}\n\n.op-ov-sec-head:hover {\n  background: rgba(186, 210, 255, 0.08);\n  color: var(--dsw-alias-label-primary, #F2F2F5);\n  box-shadow: inset 0 1px 0 rgba(238, 245, 255, 0.06);\n}\n\n.op-ov-sec-head[data-sec-running=\"1\"] {\n  background-image: radial-gradient(84px 140% at 14px 50%, rgba(76, 152, 255, 0.10), transparent);\n  color: var(--dsw-alias-label-primary, #F2F2F5);\n}\n\n.op-ov-sec-count {\n  margin-left: auto;\n  font-family: var(--op-font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);\n  font-size: 11.5px;\n  font-weight: 500;\n  opacity: 0.78;\n}\n\n.op-ov-sec-head:hover .op-ov-sec-count {\n  opacity: 1;\n}\n\n.op-ov-sec-head[data-sec-running=\"1\"] .op-ov-sec-count {\n  opacity: 0.94;\n  text-shadow: 0 0 6px rgba(138, 198, 255, 0.38);\n}\n\n.op-ov-sec-chev {\n  width: 12px;\n  height: 12px;\n  opacity: 0.46;\n  flex: none;\n  transition: transform 150ms var(--op-ease-out, ease), opacity 130ms ease;\n}\n\n.op-ov-sec-head[aria-expanded=\"true\"] .op-ov-sec-chev {\n  transform: rotate(90deg);\n}\n\n.op-ov-sec-head:hover .op-ov-sec-chev {\n  opacity: 0.85;\n}\n\n.op-ov-sec-list {\n  display: flex;\n  flex-direction: column;\n  gap: 1px;\n  padding: 1px 0 2px;\n  max-height: 168px;\n  overflow-y: auto;\n}\n\n.op-ov-sec-list[hidden] {\n  display: none;\n}\n\n.op-ov-item {\n  position: relative;\n  appearance: none;\n  border: 0;\n  background: transparent;\n  color: var(--dsw-alias-label-secondary, rgba(226, 232, 244, 0.82));\n  width: 100%;\n  min-height: 27px;\n  padding: 4px 8px 4px 10px;\n  border-radius: 7px;\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  cursor: pointer;\n  font: inherit;\n  font-size: 12px;\n  text-align: left;\n  contain: layout style;\n  transition: background-color 130ms ease, color 130ms ease, box-shadow 130ms ease;\n}\n\n.op-ov-item:hover {\n  background: rgba(186, 210, 255, 0.09);\n  color: var(--dsw-alias-label-primary, #FFFFFF);\n  box-shadow: inset 0 1px 0 rgba(238, 245, 255, 0.06);\n}\n\n/* Running subagent / task volumetric left pulse bar — from upstream style.css L316 */\n.op-ov-item[data-row-running=\"1\"] {\n  color: var(--dsw-alias-label-primary, #FFFFFF);\n  background-image:\n    radial-gradient(92px 150% at 18px 50%, rgba(72, 152, 255, 0.14), rgba(155, 114, 203, 0.07) 48%, transparent),\n    linear-gradient(90deg, rgba(66, 133, 244, 0.08), rgba(155, 114, 203, 0.04) 56%, transparent);\n  box-shadow: inset 0 1px 0 rgba(196, 224, 255, 0.07);\n}\n\n.op-ov-item[data-row-running=\"1\"]::before {\n  content: \"\";\n  position: absolute;\n  left: 2px;\n  top: 5px;\n  bottom: 5px;\n  width: 1.5px;\n  border-radius: 999px;\n  corner-shape: round !important;\n  background: linear-gradient(transparent, rgba(92, 198, 252, 0.72) 30%, rgba(167, 139, 250, 0.64) 70%, transparent);\n  animation: op-ov-pulse 2.8s ease-in-out infinite;\n  pointer-events: none;\n}\n\n.op-ov-item-dot {\n  width: 6px;\n  height: 6px;\n  border-radius: 50%;\n  corner-shape: round !important;\n  background: rgba(168, 180, 204, 0.42);\n  flex: none;\n}\n\n.op-ov-item[data-row-running=\"1\"] .op-ov-item-dot {\n  background: #5CC6FC;\n  box-shadow: 0 0 6px rgba(66, 142, 255, 0.65), 0 0 12px -2px rgba(155, 114, 203, 0.45);\n}\n\n.op-ov-item[data-row-status=\"failed\"] .op-ov-item-dot {\n  background: #F87171;\n}\n\n.op-ov-item[data-row-status=\"completed\"] .op-ov-item-dot {\n  background: #34D399;\n}\n\n.op-ov-item-text {\n  flex: 1 1 auto;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.op-ov-empty {\n  padding: 4px 10px 6px;\n  font-size: 11.5px;\n  opacity: 0.48;\n}\n\n/* Light theme (Daylight Crystal / Alabaster Warm) */\nhtml[data-dsh-prism=\"on\"] body:not([data-ds-dark-theme]) #dsh-prism-overview-card {\n  background-color: rgba(252, 253, 255, 0.94);\n  color: #0F172A;\n  border-color: rgba(15, 23, 42, 0.12);\n  box-shadow:\n    inset 0 1px 0 rgba(255, 255, 255, 0.96),\n    0 1px 3px rgba(15, 23, 42, 0.08),\n    0 18px 40px -14px rgba(15, 23, 42, 0.22);\n}\n\nhtml[data-dsh-prism=\"on\"] body:not([data-ds-dark-theme]) #dsh-prism-overview-card::before {\n  background-image:\n    radial-gradient(124% 86px at 50% -6px, rgba(37, 99, 235, 0.09) 0%, rgba(124, 58, 237, 0.05) 48%, transparent 78%),\n    linear-gradient(180deg, rgba(255, 255, 255, 0.72), transparent 36%);\n}\n\nhtml[data-dsh-prism=\"on\"] body:not([data-ds-dark-theme]) #dsh-prism-overview-card[data-running=\"1\"] {\n  border-color: rgba(37, 99, 235, 0.24);\n  box-shadow:\n    inset 0 1px 0 rgba(147, 197, 253, 0.65),\n    0 18px 40px -14px rgba(15, 23, 42, 0.24);\n}\n\nhtml[data-dsh-prism=\"on\"] body:not([data-ds-dark-theme]) #dsh-prism-overview-card[data-running=\"1\"]::before {\n  background-image:\n    radial-gradient(114% 76px at 50% 0, rgba(37, 99, 235, 0.10), rgba(124, 58, 237, 0.06) 48%, transparent 80%),\n    linear-gradient(180deg, rgba(255, 255, 255, 0.72), transparent 38%);\n}\n\nhtml[data-dsh-prism=\"on\"] body:not([data-ds-dark-theme]) #dsh-prism-overview-card[data-running=\"1\"]::after {\n  background: radial-gradient(96% 64px at 50% 0, rgba(37, 99, 235, 0.08), rgba(124, 58, 237, 0.04) 50%, transparent 82%);\n}\n\nhtml[data-dsh-prism=\"on\"] body:not([data-ds-dark-theme]) #dsh-prism-overview-card .op-ov-title,\nhtml[data-dsh-prism=\"on\"] body:not([data-ds-dark-theme]) #dsh-prism-overview-card .op-ov-row,\nhtml[data-dsh-prism=\"on\"] body:not([data-ds-dark-theme]) #dsh-prism-overview-card .op-ov-item {\n  color: rgba(15, 23, 42, 0.84);\n}\n\nhtml[data-dsh-prism=\"on\"] body:not([data-ds-dark-theme]) #dsh-prism-overview-card .op-ov-sec-head {\n  color: rgba(15, 23, 42, 0.62);\n}\n\nhtml[data-dsh-prism=\"on\"] body:not([data-ds-dark-theme]) #dsh-prism-overview-card .op-ov-row:hover,\nhtml[data-dsh-prism=\"on\"] body:not([data-ds-dark-theme]) #dsh-prism-overview-card .op-ov-sec-head:hover,\nhtml[data-dsh-prism=\"on\"] body:not([data-ds-dark-theme]) #dsh-prism-overview-card .op-ov-item:hover,\nhtml[data-dsh-prism=\"on\"] body:not([data-ds-dark-theme]) #dsh-prism-overview-card .op-ov-head:hover {\n  background: rgba(15, 23, 42, 0.06);\n  color: #0F172A;\n  box-shadow: none;\n}\n\nhtml[data-dsh-prism=\"on\"] body:not([data-ds-dark-theme]) #dsh-prism-overview-card .op-ov-divider {\n  background: linear-gradient(90deg, transparent, rgba(15, 23, 42, 0.10) 14%, rgba(15, 23, 42, 0.10) 86%, transparent);\n}\n\n/* --------------------------------------------------------------------------\n * Live Cyrene Coexistence (`html[data-cyrene=\"on\"]`)\n * Overview card surface, volumetric canopy glow, running halo, pointer rim,\n * pulse bar & top-bar dot dynamically adopt Cyrene's live `--cy-*` palette!\n * -------------------------------------------------------------------------- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"] #dsh-prism-overview-card {\n  background-color: var(--cy-menu, var(--cy-surface-1, rgba(22, 18, 30, 0.92)));\n  color: var(--cy-ink, var(--dsw-alias-label-primary));\n  border-color: var(--cy-line-2, rgba(220, 200, 235, 0.16));\n  box-shadow:\n    inset 0 1px 0 color-mix(in srgb, var(--cy-accent, #FFFFFF) 28%, rgba(255, 255, 255, 0.22)),\n    inset 0 2px 12px -6px color-mix(in srgb, var(--cy-accent, #E091C0) 24%, transparent),\n    0 20px 44px -14px rgba(0, 0, 0, 0.42);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"] #dsh-prism-overview-card::before {\n  background-image:\n    radial-gradient(124% 86px at 50% -6px, var(--cy-glow-a, color-mix(in srgb, var(--cy-accent, #E091C0) 20%, transparent)) 0%, var(--cy-glow-b, color-mix(in srgb, var(--cy-brand, #9B72CB) 11%, transparent)) 48%, transparent 78%),\n    linear-gradient(180deg, color-mix(in srgb, var(--cy-accent, #FFFFFF) 8%, transparent), transparent 36%);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"] #dsh-prism-overview-card[data-running=\"1\"] {\n  border-color: color-mix(in srgb, var(--cy-accent, #E091C0) 42%, var(--cy-line-2, transparent));\n  box-shadow:\n    inset 0 1px 0 color-mix(in srgb, var(--cy-accent, #FFFFFF) 48%, #FFFFFF),\n    inset 0 2px 12px -4px color-mix(in srgb, var(--cy-accent, #E091C0) 30%, transparent),\n    0 22px 46px -14px rgba(0, 0, 0, 0.46),\n    0 0 28px -12px color-mix(in srgb, var(--cy-accent, #E091C0) 32%, transparent);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"] #dsh-prism-overview-card[data-running=\"1\"]::before {\n  background-image:\n    radial-gradient(118% 82px at 50% 0, color-mix(in srgb, var(--cy-accent, #E091C0) 24%, transparent) 0%, color-mix(in srgb, var(--cy-brand, #9B72CB) 14%, transparent) 48%, transparent 80%),\n    linear-gradient(180deg, color-mix(in srgb, var(--cy-accent, #FFFFFF) 9%, transparent), transparent 38%);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"] #dsh-prism-overview-card[data-running=\"1\"]::after {\n  background: radial-gradient(96% 68px at 50% 0, color-mix(in srgb, var(--cy-accent, #E091C0) 20%, transparent), color-mix(in srgb, var(--cy-brand, #9B72CB) 12%, transparent) 50%, transparent 82%);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"] #dsh-prism-overview-card > .op-ov-rim {\n  background: radial-gradient(\n    200px circle at var(--op-ov-px, -999px) var(--op-ov-py, -999px),\n    color-mix(in srgb, var(--cy-accent, #E091C0) 78%, #FFFFFF),\n    color-mix(in srgb, var(--cy-brand, #9B72CB) 48%, transparent) 34%,\n    transparent 78%\n  );\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"] #dsh-prism-overview-card .op-ov-title,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"] #dsh-prism-overview-card .op-ov-row,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"] #dsh-prism-overview-card .op-ov-item {\n  color: var(--cy-ink-2, var(--cy-ink));\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"] #dsh-prism-overview-card .op-ov-sec-head {\n  color: var(--cy-ink-3, var(--cy-ink-2));\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"] #dsh-prism-overview-card .op-ov-row:hover,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"] #dsh-prism-overview-card .op-ov-sec-head:hover,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"] #dsh-prism-overview-card .op-ov-item:hover,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"] #dsh-prism-overview-card .op-ov-head:hover {\n  background: var(--cy-hover, rgba(255, 255, 255, 0.08));\n  color: var(--cy-ink, inherit);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"] #dsh-prism-overview-card .op-ov-divider {\n  background: linear-gradient(90deg, transparent, var(--cy-line-2, rgba(255, 255, 255, 0.12)) 14%, var(--cy-line-2, rgba(255, 255, 255, 0.12)) 86%, transparent);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"] #dsh-prism-overview-card .op-ov-live-dot,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"] .op-ov-header-dot,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"] #dsh-prism-overview-card .op-ov-item[data-row-running=\"1\"] .op-ov-item-dot {\n  background: var(--cy-accent, #E091C0);\n  box-shadow: 0 0 8px color-mix(in srgb, var(--cy-accent, #E091C0) 78%, transparent);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"] #dsh-prism-overview-card .op-ov-item[data-row-running=\"1\"] {\n  background-image:\n    radial-gradient(92px 150% at 18px 50%, color-mix(in srgb, var(--cy-accent, #E091C0) 16%, transparent), color-mix(in srgb, var(--cy-brand, #9B72CB) 8%, transparent) 48%, transparent),\n    linear-gradient(90deg, color-mix(in srgb, var(--cy-accent, #E091C0) 10%, transparent), transparent 56%);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"] #dsh-prism-overview-card .op-ov-item[data-row-running=\"1\"]::before {\n  background: linear-gradient(transparent, var(--cy-accent, #E091C0) 30%, var(--cy-brand, #9B72CB) 70%, transparent);\n}\n\n\n/* --- src/client/styles/telemetry.css --- */\n/* ============================================================================\n * Prism Optical for DSH — Context Vial & Session Telemetry HUD Styles\n * Visual parity with Obsidian Prism's `pulse-vial-bridge.js` & Home Studio\n * panel: compact composer chip + smoked-glass telemetry popover with 24-node\n * shallow-water glass vial, 3-segment context bar, and all-sessions rollup.\n * Strictly scoped under `html[data-dsh-prism=\"on\"]`, zero `:has()`,\n * explicit `corner-shape: round !important` for DSH superellipse safety.\n * ========================================================================== */\n\n/* Native DSH Bottom 3-Item Telemetry Strip (`2 轮 7 步 · 307 tok/s | 1.3M tok · 缓存命中 72% | 17%`) */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-vial=\"1\"] [data-op-pulse-footer=\"1\"] {\n  cursor: pointer !important;\n  border-radius: 999px !important;\n  corner-shape: round !important;\n  padding-inline: 10px;\n  transition: background-color 140ms ease, box-shadow 140ms ease, color 140ms ease;\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-vial=\"1\"] [data-op-pulse-footer=\"1\"] * {\n  cursor: pointer !important;\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-vial=\"1\"] [data-op-pulse-footer=\"1\"]:hover,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-vial=\"1\"] [data-op-pulse-footer=\"1\"][data-op-pulse-open=\"1\"] {\n  background-color: rgba(156, 192, 255, 0.08) !important;\n  box-shadow: inset 0 0 0 1px rgba(196, 218, 255, 0.14);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-vial=\"1\"] body:not([data-ds-dark-theme]) [data-op-pulse-footer=\"1\"]:hover,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-vial=\"1\"] body:not([data-ds-dark-theme]) [data-op-pulse-footer=\"1\"][data-op-pulse-open=\"1\"] {\n  background-color: rgba(37, 99, 235, 0.07) !important;\n  box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.18);\n}\n\n/* Smoked-Glass Telemetry Popover */\n#dsh-prism-pulse-popover {\n  position: fixed;\n  z-index: 1150;\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n  padding: 12px;\n  border-radius: var(--op-radius-lg, 14px);\n  corner-shape: round !important;\n  background-color: var(--op-popover, rgba(14, 15, 20, 0.98));\n  background-image:\n    radial-gradient(110% 52px at 50% 0, rgba(168, 200, 255, 0.065), transparent 72%),\n    var(--op-menu-sheen, linear-gradient(180deg, rgba(182, 206, 255, 0.045), rgba(255, 255, 255, 0.012) 22%, transparent 54%));\n  border: 1px solid var(--op-line-2, rgba(220, 230, 255, 0.14));\n  box-shadow:\n    inset 0 1px 0 var(--op-specular, rgba(235, 243, 255, 0.15)),\n    inset 0 0 0 1px rgba(255, 255, 255, 0.03),\n    0 22px 50px -14px rgba(0, 0, 0, 0.78),\n    0 2px 10px -2px rgba(0, 0, 0, 0.45);\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n  font-family: var(--op-font-sans, inherit);\n  font-variant-numeric: tabular-nums;\n  user-select: none;\n  box-sizing: border-box;\n  animation: op-pulse-pop-in 150ms cubic-bezier(0.22, 1, 0.36, 1);\n}\n\n@keyframes op-pulse-pop-in {\n  0% { opacity: 0; transform: translate3d(0, 6px, 0) scale(0.985); }\n  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }\n}\n\nbody:not([data-ds-dark-theme]) #dsh-prism-pulse-popover {\n  background-color: var(--op-popover, rgba(252, 253, 255, 0.985));\n  border-color: rgba(15, 23, 42, 0.12);\n  box-shadow:\n    inset 0 1px 0 rgba(255, 255, 255, 0.92),\n    0 20px 44px -14px rgba(15, 23, 42, 0.20),\n    0 2px 8px rgba(15, 23, 42, 0.08);\n}\n\n/* Cyrene live-adapted Context Vial & Telemetry Popover */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"] #dsh-prism-pulse-popover {\n  background-color: var(--cy-menu, var(--cy-surface-1));\n  background-image:\n    radial-gradient(110% 52px at 50% 0, color-mix(in srgb, var(--cy-accent, #E091C0) 12%, transparent), transparent 72%),\n    linear-gradient(180deg, color-mix(in srgb, var(--cy-accent, #FFFFFF) 6%, transparent), transparent 48%);\n  border-color: var(--cy-line-2, var(--dsw-alias-border-l2));\n  color: var(--cy-ink, var(--dsw-alias-label-primary));\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"] .op-pulse-tab[data-active=\"1\"] {\n  background: color-mix(in srgb, var(--cy-accent, #E091C0) 18%, transparent);\n  color: var(--cy-ink, var(--dsw-alias-label-primary));\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"] .op-pulse-compact {\n  color: var(--cy-accent-deep, var(--cy-accent));\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"] [data-op-pulse-footer=\"1\"]:hover,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"] [data-op-pulse-footer=\"1\"][data-op-pulse-open=\"1\"] {\n  background-color: var(--cy-hover, rgba(255, 255, 255, 0.08)) !important;\n  box-shadow: inset 0 0 0 1px var(--cy-line-2, rgba(255, 255, 255, 0.14));\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"] #dsh-prism-context-guard {\n  background: var(--cy-menu, var(--cy-surface-1));\n  border-color: color-mix(in srgb, var(--cy-accent, #E091C0) 44%, var(--cy-line-2, transparent));\n  color: var(--cy-ink, var(--dsw-alias-label-primary));\n}\n\n/* Header: Tabs + Compact / Mode actions */\n.op-pulse-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  cursor: grab;\n}\n\n.op-pulse-head[data-dragging=\"1\"] {\n  cursor: grabbing;\n}\n\n.op-pulse-tabs {\n  display: inline-flex;\n  align-items: center;\n  gap: 2px;\n  padding: 2px;\n  border-radius: 9px;\n  corner-shape: round !important;\n  background: rgba(255, 255, 255, 0.04);\n  border: 1px solid var(--op-line-1, rgba(220, 230, 255, 0.09));\n}\n\nbody:not([data-ds-dark-theme]) .op-pulse-tabs {\n  background: rgba(15, 23, 42, 0.04);\n  border-color: rgba(15, 23, 42, 0.08);\n}\n\n.op-pulse-tab {\n  appearance: none;\n  padding: 4px 9px;\n  border: 0;\n  border-radius: 7px;\n  corner-shape: round !important;\n  background: transparent;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n  font: inherit;\n  font-size: 11.5px;\n  font-weight: 500;\n  cursor: pointer;\n  transition: background-color 120ms ease, color 120ms ease;\n}\n\n.op-pulse-tab:hover {\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n}\n\n.op-pulse-tab[data-active=\"1\"] {\n  background: rgba(156, 192, 255, 0.16);\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10);\n}\n\nbody:not([data-ds-dark-theme]) .op-pulse-tab[data-active=\"1\"] {\n  background: #FFFFFF;\n  color: #1D4ED8;\n  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.10);\n}\n\n.op-pulse-acts {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n}\n\n.op-pulse-act {\n  appearance: none;\n  height: 24px;\n  padding: 0 8px;\n  border-radius: 7px;\n  corner-shape: round !important;\n  border: 1px solid var(--op-line-1, rgba(220, 230, 255, 0.12));\n  background: rgba(255, 255, 255, 0.04);\n  color: var(--op-ink-2, var(--dsw-alias-label-secondary));\n  font: inherit;\n  font-size: 11px;\n  font-weight: 500;\n  cursor: pointer;\n  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;\n}\n\n.op-pulse-act:hover {\n  background: rgba(156, 192, 255, 0.14);\n  border-color: rgba(156, 192, 255, 0.30);\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n}\n\n.op-pulse-compact {\n  font-family: var(--op-font-mono, ui-monospace, monospace);\n  color: #60A5FA;\n}\n\nbody:not([data-ds-dark-theme]) .op-pulse-act {\n  background: rgba(15, 23, 42, 0.04);\n  border-color: rgba(15, 23, 42, 0.10);\n}\n\nbody:not([data-ds-dark-theme]) .op-pulse-compact {\n  color: #2563EB;\n}\n\n/* Clickable Cache Hit Rate KPI toggle (Latest / Avg) & Context Guard Toast */\n.op-pulse-kpi-btn {\n  appearance: none;\n  text-align: left;\n  font: inherit;\n  color: inherit;\n  cursor: pointer;\n  transition: background-color 140ms ease, border-color 140ms ease;\n}\n\n.op-pulse-kpi-btn:hover {\n  background: rgba(156, 192, 255, 0.08);\n  border-color: rgba(156, 192, 255, 0.24);\n}\n\nbody:not([data-ds-dark-theme]) .op-pulse-kpi-btn:hover {\n  background: rgba(37, 99, 235, 0.06);\n  border-color: rgba(37, 99, 235, 0.22);\n}\n\n#dsh-prism-context-guard {\n  position: fixed;\n  left: 50%;\n  bottom: 112px;\n  transform: translateX(-50%);\n  z-index: 64;\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n  padding: 6px 10px 6px 12px;\n  border-radius: 999px;\n  corner-shape: round !important;\n  background: var(--op-popover, rgba(18, 20, 28, 0.94));\n  border: 1px solid rgba(251, 188, 4, 0.34);\n  box-shadow: inset 0 1px 0 rgba(255, 240, 200, 0.16), 0 14px 36px -10px rgba(0, 0, 0, 0.68);\n  color: var(--op-ink-1, #F2F2F5);\n  font-family: var(--op-font-sans, inherit);\n  font-size: 12px;\n  font-variant-numeric: tabular-nums;\n  animation: op-pulse-pop-in 180ms cubic-bezier(0.16, 1, 0.3, 1);\n}\n\nbody:not([data-ds-dark-theme]) #dsh-prism-context-guard {\n  background: rgba(255, 253, 248, 0.96);\n  border-color: rgba(217, 119, 6, 0.32);\n  color: #1C1814;\n  box-shadow: inset 0 1px 0 #FFFFFF, 0 14px 32px -10px rgba(15, 23, 42, 0.18);\n}\n\n.op-cg-dot {\n  width: 7px;\n  height: 7px;\n  border-radius: 50%;\n  corner-shape: round !important;\n  background: #F59E0B;\n  box-shadow: 0 0 8px rgba(245, 158, 11, 0.72);\n  flex: none;\n}\n\n.op-cg-btn {\n  appearance: none;\n  border: 1px solid rgba(245, 158, 11, 0.36);\n  background: rgba(245, 158, 11, 0.14);\n  color: #FCD34D;\n  border-radius: 999px;\n  corner-shape: round !important;\n  padding: 2px 9px;\n  font: inherit;\n  font-size: 11px;\n  font-weight: 560;\n  cursor: pointer;\n  transition: background-color 130ms ease, border-color 130ms ease;\n}\n\n.op-cg-btn:hover {\n  background: rgba(245, 158, 11, 0.24);\n  border-color: rgba(251, 191, 36, 0.56);\n}\n\nbody:not([data-ds-dark-theme]) .op-cg-btn {\n  color: #B45309;\n  background: rgba(217, 119, 6, 0.10);\n}\n\n.op-cg-close {\n  appearance: none;\n  border: 0;\n  background: transparent;\n  color: inherit;\n  opacity: 0.62;\n  font-size: 14px;\n  line-height: 1;\n  padding: 0 3px;\n  cursor: pointer;\n}\n\n.op-cg-close:hover {\n  opacity: 1;\n}\n.op-pulse-grid {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr);\n  gap: 12px;\n  align-items: stretch;\n}\n\n.op-pulse-grid.has-vial {\n  grid-template-columns: 112px minmax(0, 1fr);\n}\n\n.op-pulse-rail {\n  display: flex;\n  flex-direction: column;\n  width: 112px;\n}\n\n.op-pulse-well {\n  flex: 1 1 auto;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: space-between;\n  gap: 2px;\n  padding: 7px 6px 6px;\n  border-radius: 12px;\n  corner-shape: round !important;\n  background: rgba(255, 255, 255, 0.025);\n  border: 1px solid var(--op-line-1, rgba(220, 230, 255, 0.09));\n  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);\n}\n\n/* Light-theme borderless floating porcelain vial well (upstream v1.0.9 #356) */\nbody:not([data-ds-dark-theme]) .op-pulse-well {\n  background: transparent;\n  border-color: transparent;\n  box-shadow: none;\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-light=\"alabaster\"] body:not([data-ds-dark-theme]) .op-pulse-well {\n  background: transparent;\n  border-color: transparent;\n  box-shadow: none;\n}\n\n.op-pulse-well-hd {\n  width: 100%;\n  display: flex;\n  align-items: baseline;\n  justify-content: space-between;\n  padding: 0 3px;\n  font-size: 9.5px;\n  letter-spacing: 0.05em;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n}\n\n.op-pulse-well-hd strong {\n  font-size: 11px;\n  font-weight: 700;\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n}\n\n.op-pulse-well-hd strong[data-warn=\"warn\"] { color: #F59E0B; }\n.op-pulse-well-hd strong[data-warn=\"crit\"] { color: #F87171; }\n\n.op-pulse-vial-slot {\n  width: 96px;\n  height: 220px;\n  flex: 0 0 auto;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n}\n\n.op-pulse-vial-cv {\n  display: block;\n  width: 96px;\n  height: 220px;\n  cursor: pointer;\n}\n\n.op-pulse-well-ft {\n  font-size: 10px;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n  text-align: center;\n  white-space: nowrap;\n}\n\n/* Right Main Column */\n.op-pulse-main {\n  display: flex;\n  flex-direction: column;\n  gap: 9px;\n  min-width: 0;\n}\n\n.op-pulse-hero {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n}\n\n.op-pulse-hero-pct {\n  font-size: 24px;\n  font-weight: 700;\n  letter-spacing: -0.03em;\n  line-height: 1;\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n}\n\n.op-pulse-hero-pct[data-warn=\"warn\"] { color: #F59E0B; }\n.op-pulse-hero-pct[data-warn=\"crit\"] { color: #F87171; }\n\n.op-pulse-hero-meta {\n  display: flex;\n  flex-direction: column;\n  align-items: flex-end;\n  gap: 3px;\n}\n\n.op-pulse-cap {\n  font-family: var(--op-font-mono, ui-monospace, monospace);\n  font-size: 11px;\n  color: var(--op-ink-2, var(--dsw-alias-label-secondary));\n}\n\n.op-pulse-pace {\n  padding: 2px 7px;\n  border-radius: 999px;\n  corner-shape: round !important;\n  font-size: 10px;\n  font-weight: 600;\n  background: rgba(52, 211, 153, 0.14);\n  color: #34D399;\n  border: 1px solid rgba(52, 211, 153, 0.28);\n}\n\n.op-pulse-pace[data-warn=\"warn\"] {\n  background: rgba(245, 158, 11, 0.14);\n  color: #F59E0B;\n  border-color: rgba(245, 158, 11, 0.34);\n}\n\n.op-pulse-pace[data-warn=\"crit\"] {\n  background: rgba(239, 68, 68, 0.16);\n  color: #F87171;\n  border-color: rgba(239, 68, 68, 0.36);\n}\n\n/* 3-Segment Stacked Context Breakdown Bar */\n.op-pulse-bar-wrap {\n  display: flex;\n  flex-direction: column;\n  gap: 5px;\n}\n\n.op-pulse-bar-trk {\n  position: relative;\n  display: flex;\n  width: 100%;\n  height: 8px;\n  border-radius: 999px;\n  corner-shape: round !important;\n  background: rgba(255, 255, 255, 0.08);\n  overflow: hidden;\n  gap: 1px;\n}\n\nbody:not([data-ds-dark-theme]) .op-pulse-bar-trk {\n  background: rgba(15, 23, 42, 0.09);\n}\n\n.op-pulse-seg {\n  display: block;\n  height: 100%;\n  min-width: 0;\n  cursor: pointer;\n  transition: width 220ms ease, filter 120ms ease;\n}\n\n.op-pulse-seg:hover {\n  filter: brightness(1.22);\n}\n\n.op-pulse-seg.is-s0,\n.op-pulse-dot.is-s0 { background: #3186FF; }\n.op-pulse-seg.is-s1,\n.op-pulse-dot.is-s1 { background: #5CC6FC; }\n.op-pulse-seg.is-s2,\n.op-pulse-dot.is-s2 { background: #9B72CB; }\n\n.op-pulse-thresh {\n  position: absolute;\n  left: 85%;\n  top: 0;\n  bottom: 0;\n  width: 1.5px;\n  background: rgba(245, 158, 11, 0.72);\n  pointer-events: none;\n}\n\n.op-pulse-legend {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 8px;\n  font-size: 10.5px;\n  color: var(--op-ink-2, var(--dsw-alias-label-secondary));\n}\n\n.op-pulse-legend-item {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  cursor: default;\n}\n\n.op-pulse-dot {\n  display: inline-block;\n  width: 6px;\n  height: 6px;\n  border-radius: 50%;\n  corner-shape: round !important;\n}\n\n.op-pulse-bar-cap {\n  font-size: 10.5px;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n}\n\n/* 4-Tile Session KPI Grid */\n.op-pulse-kpis {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 6px;\n}\n\n.op-pulse-kpi {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  padding: 7px 9px;\n  border-radius: 9px;\n  corner-shape: round !important;\n  background: rgba(255, 255, 255, 0.035);\n  border: 1px solid var(--op-line-1, rgba(220, 230, 255, 0.08));\n}\n\nbody:not([data-ds-dark-theme]) .op-pulse-kpi {\n  background: rgba(15, 23, 42, 0.03);\n  border-color: rgba(15, 23, 42, 0.08);\n}\n\n.op-pulse-kpi-lbl {\n  font-size: 10px;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n}\n\n.op-pulse-kpi-val {\n  font-size: 13.5px;\n  font-weight: 600;\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n}\n\n.op-pulse-kpi-sub {\n  font-size: 10px;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n\n/* Literary Book Equivalent Footer */\n.op-pulse-book {\n  padding: 6px 9px;\n  border-radius: 8px;\n  corner-shape: round !important;\n  background: linear-gradient(90deg, rgba(102, 157, 246, 0.09), rgba(155, 114, 203, 0.08));\n  border: 1px solid rgba(156, 192, 255, 0.14);\n  font-size: 11px;\n  color: var(--op-ink-2, var(--dsw-alias-label-secondary));\n}\n\n/* Tab 2: All-Sessions Range Pills & Clickable Session List */\n.op-pulse-ranges {\n  display: flex;\n  align-items: center;\n  gap: 5px;\n}\n\n.op-pulse-range-pill {\n  appearance: none;\n  padding: 3px 9px;\n  border-radius: 999px;\n  corner-shape: round !important;\n  border: 1px solid var(--op-line-1, rgba(220, 230, 255, 0.10));\n  background: rgba(255, 255, 255, 0.03);\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n  font: inherit;\n  font-size: 11px;\n  font-weight: 500;\n  cursor: pointer;\n}\n\n.op-pulse-range-pill[data-active=\"1\"] {\n  background: rgba(156, 192, 255, 0.16);\n  border-color: rgba(156, 192, 255, 0.34);\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n}\n\n.op-pulse-sessions {\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n  max-height: 200px;\n  overflow-y: auto;\n  padding-right: 2px;\n}\n\n.op-pulse-sess-row {\n  appearance: none;\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n  width: 100%;\n  padding: 6px 8px;\n  border-radius: 8px;\n  corner-shape: round !important;\n  border: 1px solid transparent;\n  background: rgba(255, 255, 255, 0.025);\n  color: var(--op-ink-2, var(--dsw-alias-label-secondary));\n  font: inherit;\n  text-align: left;\n  cursor: pointer;\n  transition: background-color 120ms ease, border-color 120ms ease;\n}\n\n.op-pulse-sess-row:hover {\n  background: rgba(218, 228, 255, 0.07);\n  border-color: rgba(220, 230, 255, 0.12);\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n}\n\n.op-pulse-sess-row[data-current=\"1\"] {\n  background: rgba(156, 192, 255, 0.10);\n  border-color: rgba(156, 192, 255, 0.22);\n}\n\n.op-pulse-sess-top {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  font-size: 11.5px;\n}\n\n.op-pulse-sess-title {\n  flex: 1 1 auto;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  font-weight: 500;\n}\n\n.op-pulse-sess-val {\n  flex: 0 0 auto;\n  font-family: var(--op-font-mono, ui-monospace, monospace);\n  font-size: 10.5px;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n}\n\n.op-pulse-sess-bar {\n  width: 100%;\n  height: 3.5px;\n  border-radius: 999px;\n  corner-shape: round !important;\n  background: rgba(255, 255, 255, 0.07);\n  overflow: hidden;\n}\n\n.op-pulse-sess-bar > i {\n  display: block;\n  height: 100%;\n  border-radius: 999px;\n  corner-shape: round !important;\n  background: linear-gradient(90deg, #3186FF, #9B72CB);\n}\n\n.op-pulse-empty {\n  padding: 18px 8px;\n  text-align: center;\n  font-size: 11.5px;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n}\n\n\n/* --- src/client/styles/settings-ui.css --- */\n/* ============================================================================\n * Prism Optical for DSH — Native `settings.general.item` Row Styles\n * Always uses `--dsw-*` fallbacks so rows look native even when theme is OFF.\n * ========================================================================== */\n\n.op-settings-row {\n  display: flex;\n  align-items: center;\n  gap: 16px;\n  padding: 16px 0;\n  color: var(--dsw-alias-label-primary);\n}\n\n.op-settings-text {\n  flex: 1;\n  min-width: 0;\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n}\n\n.op-settings-title {\n  font-size: 14px;\n  line-height: 22px;\n  font-weight: 500;\n}\n\n.op-settings-desc {\n  font-size: 12px;\n  line-height: 18px;\n  color: var(--dsw-alias-label-caption);\n}\n\n.op-segmented {\n  display: inline-flex;\n  flex: none;\n  gap: 2px;\n  padding: 2px;\n  border-radius: var(--dsw-radius-sm, 8px);\n  background: var(--dsw-alias-interactive-bg-hover);\n  border: 1px solid var(--dsw-alias-border-l1);\n}\n\n.op-seg-btn {\n  font: inherit;\n  font-size: 13px;\n  line-height: 18px;\n  padding: 4px 11px;\n  border: 0;\n  border-radius: calc(var(--dsw-radius-sm, 8px) - 2px);\n  background: transparent;\n  color: var(--dsw-alias-label-secondary);\n  cursor: pointer;\n  transition: background-color 140ms ease, color 140ms ease;\n}\n\n.op-seg-btn:hover {\n  color: var(--dsw-alias-label-primary);\n}\n\n.op-seg-btn[aria-pressed=\"true\"] {\n  background: var(--dsw-alias-bg-layer-1);\n  color: var(--dsw-alias-label-primary);\n  box-shadow: var(--dsw-shadow-lv1);\n}\n\n.op-action-btn {\n  font: inherit;\n  font-size: 13px;\n  line-height: 18px;\n  padding: 6px 13px;\n  border-radius: var(--dsw-radius-sm, 8px);\n  border: 1px solid var(--dsw-alias-border-l2);\n  background: var(--dsw-alias-bg-layer-1);\n  color: var(--dsw-alias-label-primary);\n  cursor: pointer;\n  transition: border-color 140ms ease, background-color 140ms ease;\n}\n\n.op-action-btn:hover {\n  border-color: var(--dsw-alias-brand-primary);\n  background: var(--dsw-alias-interactive-bg-hover);\n}\n"
+    const BUNDLED_CSS = "/* --- src/client/styles/tokens.css --- */\n/* ============================================================================\n * Prism Optical for DSH (`dsh-obsidian-prism`) — Design Tokens & DSH Mapping\n * Phase 1: Four optical themes + 5 industrial accents + 3 corner scales + fonts\n *\n * Strictly scoped under `html[data-dsh-prism=\"on\"]` so disabling the theme\n * restores stock DeepSeek Harness visuals instantaneously and losslessly.\n * Zero `:has()` selectors to protect Blink style recalculation budgets.\n *\n * Ported for DeepSeek Harness on 2026-12-04 (GPL-3.0-only).\n * Upstream design tokens: Obsidian Prism (https://github.com/RMvdesi/obsidian-prism).\n * ========================================================================== */\n\nhtml[data-dsh-prism=\"on\"] {\n  --op-ease-out: cubic-bezier(0.16, 1, 0.3, 1);\n  --op-ease-standard: cubic-bezier(0.2, 0, 0, 1);\n  --op-ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);\n\n  --op-prism-cobalt: #4285F4;\n  --op-prism-iris: #9B72CB;\n  --op-prism-coral: #EA4335;\n  --op-prism-amber: #FBBC04;\n  --op-ambient-mul: 1;\n  --op-accent-mul: 1;\n  --op-aura-opacity: 0.72;\n\n  /* Default balanced radii */\n  --op-r-xs: 4px;\n  --op-r-sm: 8px;\n  --op-r-md: 12px;\n  --op-r-lg: 16px;\n  --op-r-xl: 20px;\n\n  /* Typography defaults (inherit host unless explicitly selected) */\n  --op-font-sans-default: 'Inter', 'Segoe UI Variable', 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei UI', system-ui, sans-serif;\n  --op-font-mono-default: 'Cascadia Code', 'JetBrains Mono', Consolas, ui-monospace, monospace;\n}\n\n/* --------------------------------------------------------------------------\n * Theme 1: Daylight Crystal (obsidian + crystal + light)\n * -------------------------------------------------------------------------- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"obsidian\"][data-dsh-prism-light=\"crystal\"] body:not([data-ds-dark-theme]) {\n  color-scheme: light;\n  --op-surface-0: #F4F7FB;\n  --op-surface-1: #FFFFFF;\n  --op-surface-2: #ECF1F9;\n  --op-surface-3: #E3ECF8;\n  --op-sidebar: #E8EEF6;\n  --op-overlay: rgba(15, 23, 42, 0.36);\n\n  --op-ink-1: #0F172A;\n  --op-ink-2: #334155;\n  --op-ink-3: #4B5B73;\n  --op-ink-4: #596880;\n  --op-ink-dim: #94A3B8;\n\n  --op-line-1: rgba(15, 23, 42, 0.11);\n  --op-line-2: rgba(15, 23, 42, 0.15);\n  --op-line-3: rgba(15, 23, 42, 0.20);\n  --op-line-4: rgba(15, 23, 42, 0.28);\n\n  --op-accent: #2563EB;\n  --op-accent-deep: #1D4ED8;\n  --op-accent-soft: rgba(37, 99, 235, 0.10);\n  --op-accent-soft-2: rgba(37, 99, 235, 0.16);\n  --op-on-accent: #FFFFFF;\n\n  --op-hover: rgba(15, 23, 42, 0.055);\n  --op-active: rgba(37, 99, 235, 0.12);\n  --op-menu: rgba(252, 253, 255, 0.94);\n  --op-menu-head: rgba(244, 247, 251, 0.96);\n  --op-popover: rgba(255, 255, 255, 0.94);\n  --op-toast-bg: #0F172A;\n  --op-toast-ink: #F8FAFC;\n  --op-tooltip-bg: #1E293B;\n  --op-switch-thumb: #FFFFFF;\n\n  --op-code-bg: #EDF2FA;\n  --op-code-banner: #E5EDF8;\n  --op-code-inline: #E9EFF8;\n  --op-bubble: #EAF1FB;\n  --op-bubble-hl: #DCE8FA;\n  --op-selection: rgba(37, 99, 235, 0.22);\n  --op-scroll: rgba(75, 91, 115, 0.34);\n  --op-scroll-hover: rgba(37, 99, 235, 0.56);\n\n  --op-specular: rgba(255, 255, 255, 0.94);\n  --op-menu-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(241, 246, 255, 0.45) 42%, transparent);\n  --op-shadow-1: 0 1px 3px rgba(15, 23, 42, 0.07), 0 1px 2px rgba(15, 23, 42, 0.04);\n  --op-shadow-2: 0 6px 18px -4px rgba(15, 23, 42, 0.10), 0 2px 6px rgba(15, 23, 42, 0.05);\n  --op-shadow-3: 0 0 0 1px rgba(15, 23, 42, 0.08), 0 16px 38px -10px rgba(30, 58, 138, 0.18);\n  --op-aura-a: rgba(37, 99, 235, 0.12);\n  --op-aura-b: rgba(124, 58, 237, 0.09);\n  --op-aura-c: rgba(14, 165, 233, 0.10);\n}\n\n/* --------------------------------------------------------------------------\n * Theme 2: Obsidian Deep Space (obsidian + dark)\n * -------------------------------------------------------------------------- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"obsidian\"] body[data-ds-dark-theme] {\n  color-scheme: dark;\n  --op-surface-0: #0B0B0E;\n  --op-surface-1: #141418;\n  --op-surface-2: #1C1C22;\n  --op-surface-3: #22232B;\n  --op-sidebar: #09090B;\n  --op-overlay: rgba(9, 9, 11, 0.74);\n\n  --op-ink-1: #F2F2F5;\n  --op-ink-2: #C4C4CE;\n  --op-ink-3: #8A8A98;\n  --op-ink-4: #626270;\n  --op-ink-dim: #464652;\n\n  --op-line-1: rgba(218, 228, 255, 0.055);\n  --op-line-2: rgba(218, 228, 255, 0.085);\n  --op-line-3: rgba(218, 228, 255, 0.13);\n  --op-line-4: rgba(218, 228, 255, 0.20);\n\n  --op-accent: #669DF6;\n  --op-accent-deep: #8AB4F8;\n  --op-accent-soft: rgba(102, 157, 246, 0.13);\n  --op-accent-soft-2: rgba(102, 157, 246, 0.21);\n  --op-on-accent: #FFFFFF;\n\n  --op-hover: rgba(255, 255, 255, 0.055);\n  --op-active: rgba(102, 157, 246, 0.16);\n  --op-menu: rgba(13, 14, 18, 0.92);\n  --op-menu-head: rgba(19, 20, 25, 0.96);\n  --op-popover: rgba(23, 24, 30, 0.92);\n  --op-toast-bg: #1A1E29;\n  --op-toast-ink: #F2F2F5;\n  --op-tooltip-bg: #1A1E29;\n  --op-switch-thumb: #F2F2F5;\n\n  --op-code-bg: #101218;\n  --op-code-banner: #151821;\n  --op-code-inline: #1A1E29;\n  --op-bubble: rgba(255, 255, 255, 0.055);\n  --op-bubble-hl: rgba(102, 157, 246, 0.16);\n  --op-selection: rgba(102, 157, 246, 0.28);\n  --op-scroll: rgba(146, 148, 156, 0.34);\n  --op-scroll-hover: rgba(214, 218, 228, 0.54);\n\n  --op-specular: rgba(255, 255, 255, 0.11);\n  --op-menu-sheen: linear-gradient(180deg, rgba(182, 206, 255, 0.06), rgba(255, 255, 255, 0.02) 24%, transparent 56%);\n  --op-shadow-1: 0 2px 6px rgba(0, 0, 0, 0.36);\n  --op-shadow-2: 0 8px 22px -6px rgba(0, 0, 0, 0.56), 0 2px 6px rgba(0, 0, 0, 0.34);\n  --op-shadow-3: 0 0 0 1px rgba(220, 230, 255, 0.09), 0 18px 44px -12px rgba(0, 0, 0, 0.72);\n  --op-aura-a: rgba(66, 133, 244, 0.24);\n  --op-aura-b: rgba(155, 114, 203, 0.18);\n  --op-aura-c: rgba(92, 198, 252, 0.16);\n}\n\n/* --------------------------------------------------------------------------\n * Theme 3: Warm Alabaster Light (warm light OR obsidian + alabaster light)\n * -------------------------------------------------------------------------- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"warm\"] body:not([data-ds-dark-theme]),\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"obsidian\"][data-dsh-prism-light=\"alabaster\"] body:not([data-ds-dark-theme]) {\n  color-scheme: light;\n  --op-surface-0: #F6F4EE;\n  --op-surface-1: #FFFFFF;\n  --op-surface-2: #F1EEE6;\n  --op-surface-3: #EAE4D8;\n  --op-sidebar: #EBE6DC;\n  --op-overlay: rgba(32, 24, 16, 0.34);\n\n  --op-ink-1: #1C1814;\n  --op-ink-2: #3F3830;\n  --op-ink-3: #574F45;\n  --op-ink-4: #645B50;\n  --op-ink-dim: #9D9385;\n\n  --op-line-1: rgba(42, 32, 20, 0.11);\n  --op-line-2: rgba(42, 32, 20, 0.16);\n  --op-line-3: rgba(42, 32, 20, 0.22);\n  --op-line-4: rgba(42, 32, 20, 0.30);\n\n  --op-accent: #C25934;\n  --op-accent-deep: #B54D28;\n  --op-accent-soft: rgba(194, 89, 52, 0.11);\n  --op-accent-soft-2: rgba(194, 89, 52, 0.18);\n  --op-on-accent: #FFFFFF;\n\n  --op-hover: rgba(42, 32, 20, 0.055);\n  --op-active: rgba(194, 89, 52, 0.13);\n  --op-menu: rgba(253, 251, 247, 0.96);\n  --op-menu-head: rgba(246, 244, 238, 0.97);\n  --op-popover: rgba(255, 255, 255, 0.95);\n  --op-toast-bg: #2B241D;\n  --op-toast-ink: #FAF8F5;\n  --op-tooltip-bg: #2B241D;\n  --op-switch-thumb: #FFFFFF;\n\n  --op-code-bg: #EFECE3;\n  --op-code-banner: #E8E3D8;\n  --op-code-inline: #EFEBE1;\n  --op-bubble: #EFECE2;\n  --op-bubble-hl: #E7DFD1;\n  --op-selection: rgba(194, 89, 52, 0.22);\n  --op-scroll: rgba(102, 92, 78, 0.34);\n  --op-scroll-hover: rgba(194, 89, 52, 0.56);\n\n  --op-specular: rgba(255, 255, 255, 0.95);\n  --op-menu-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(250, 246, 238, 0.54) 42%, transparent);\n  --op-shadow-1: 0 1px 3px rgba(42, 32, 20, 0.07), 0 1px 2px rgba(42, 32, 20, 0.04);\n  --op-shadow-2: 0 6px 18px -4px rgba(68, 52, 32, 0.10), 0 2px 6px rgba(42, 32, 20, 0.05);\n  --op-shadow-3: 0 0 0 1px rgba(42, 32, 20, 0.08), 0 14px 32px -10px rgba(68, 52, 32, 0.16);\n  --op-aura-a: rgba(194, 89, 52, 0.10);\n  --op-aura-b: rgba(217, 119, 6, 0.08);\n  --op-aura-c: rgba(234, 88, 12, 0.08);\n}\n\n/* --------------------------------------------------------------------------\n * Theme 4: Alabaster Warm Charcoal Dark (warm + dark)\n * -------------------------------------------------------------------------- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"warm\"] body[data-ds-dark-theme] {\n  color-scheme: dark;\n  --op-surface-0: #141413;\n  --op-surface-1: #1B1A18;\n  --op-surface-2: #22201D;\n  --op-surface-3: #2B2723;\n  --op-sidebar: #10100F;\n  --op-overlay: rgba(0, 0, 0, 0.64);\n\n  --op-ink-1: #F2EFE9;\n  --op-ink-2: #CEC8BC;\n  --op-ink-3: #A39E93;\n  --op-ink-4: #6E6A61;\n  --op-ink-dim: #524E47;\n\n  --op-line-1: rgba(245, 240, 230, 0.06);\n  --op-line-2: rgba(245, 240, 230, 0.09);\n  --op-line-3: rgba(245, 240, 230, 0.14);\n  --op-line-4: rgba(245, 240, 230, 0.22);\n\n  --op-accent: #D97757;\n  --op-accent-deep: #E59377;\n  --op-accent-soft: rgba(217, 119, 87, 0.14);\n  --op-accent-soft-2: rgba(217, 119, 87, 0.22);\n  --op-on-accent: #FFFFFF;\n\n  --op-hover: rgba(245, 240, 230, 0.055);\n  --op-active: rgba(217, 119, 87, 0.17);\n  --op-menu: rgba(24, 22, 20, 0.94);\n  --op-menu-head: rgba(27, 25, 23, 0.96);\n  --op-popover: rgba(25, 24, 22, 0.93);\n  --op-toast-bg: #23201D;\n  --op-toast-ink: #F2EFE9;\n  --op-tooltip-bg: #23201D;\n  --op-switch-thumb: #F2EFE9;\n\n  --op-code-bg: #171614;\n  --op-code-banner: #1E1C19;\n  --op-code-inline: #23201D;\n  --op-bubble: rgba(245, 240, 230, 0.06);\n  --op-bubble-hl: rgba(217, 119, 87, 0.17);\n  --op-selection: rgba(217, 119, 87, 0.28);\n  --op-scroll: rgba(180, 174, 162, 0.34);\n  --op-scroll-hover: rgba(217, 119, 87, 0.56);\n\n  --op-specular: rgba(255, 248, 236, 0.10);\n  --op-menu-sheen: linear-gradient(180deg, rgba(240, 180, 140, 0.07), rgba(255, 248, 236, 0.02) 24%, transparent 56%);\n  --op-shadow-1: 0 2px 6px rgba(0, 0, 0, 0.38);\n  --op-shadow-2: 0 10px 26px -6px rgba(0, 0, 0, 0.54), 0 2px 6px rgba(0, 0, 0, 0.34);\n  --op-shadow-3: 0 0 0 1px rgba(245, 235, 220, 0.10), 0 18px 42px -12px rgba(0, 0, 0, 0.72);\n  --op-aura-a: rgba(217, 119, 87, 0.24);\n  --op-aura-b: rgba(246, 189, 96, 0.16);\n  --op-aura-c: rgba(229, 147, 119, 0.15);\n}\n\n/* --------------------------------------------------------------------------\n * Five Industrial Accent Overrides (Dark & Light)\n * -------------------------------------------------------------------------- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-accent=\"cobalt\"] body[data-ds-dark-theme] {\n  --op-accent: #669DF6;\n  --op-accent-deep: #8AB4F8;\n  --op-accent-soft: rgba(102, 157, 246, 0.14);\n  --op-accent-soft-2: rgba(102, 157, 246, 0.22);\n  --op-on-accent: #FFFFFF;\n  --op-aura-a: rgba(59, 130, 246, 0.25);\n  --op-aura-b: rgba(56, 189, 248, 0.18);\n  --op-aura-c: rgba(96, 165, 250, 0.16);\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-accent=\"cobalt\"] body:not([data-ds-dark-theme]) {\n  --op-accent: #2563EB;\n  --op-accent-deep: #1D4ED8;\n  --op-accent-soft: rgba(37, 99, 235, 0.10);\n  --op-accent-soft-2: rgba(37, 99, 235, 0.17);\n  --op-on-accent: #FFFFFF;\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-accent=\"iris\"] body[data-ds-dark-theme] {\n  --op-accent: #A58AF8;\n  --op-accent-deep: #BBA6FF;\n  --op-accent-soft: rgba(165, 138, 248, 0.15);\n  --op-accent-soft-2: rgba(165, 138, 248, 0.23);\n  --op-on-accent: #FFFFFF;\n  --op-aura-a: rgba(139, 92, 246, 0.26);\n  --op-aura-b: rgba(192, 132, 252, 0.18);\n  --op-aura-c: rgba(167, 139, 250, 0.16);\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-accent=\"iris\"] body:not([data-ds-dark-theme]) {\n  --op-accent: #7C3AED;\n  --op-accent-deep: #6D28D9;\n  --op-accent-soft: rgba(124, 58, 237, 0.10);\n  --op-accent-soft-2: rgba(124, 58, 237, 0.17);\n  --op-on-accent: #FFFFFF;\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-accent=\"amber\"] body[data-ds-dark-theme] {\n  --op-accent: #F2B84B;\n  --op-accent-deep: #F6CB75;\n  --op-accent-soft: rgba(242, 184, 75, 0.15);\n  --op-accent-soft-2: rgba(242, 184, 75, 0.24);\n  --op-on-accent: #14120E;\n  --op-aura-a: rgba(245, 158, 11, 0.24);\n  --op-aura-b: rgba(234, 88, 12, 0.16);\n  --op-aura-c: rgba(251, 191, 36, 0.15);\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-accent=\"amber\"] body:not([data-ds-dark-theme]) {\n  --op-accent: #D97706;\n  --op-accent-deep: #B45309;\n  --op-accent-soft: rgba(217, 119, 6, 0.11);\n  --op-accent-soft-2: rgba(217, 119, 6, 0.18);\n  --op-on-accent: #FFFFFF;\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-accent=\"mono\"] body[data-ds-dark-theme] {\n  --op-accent: #D4D7E0;\n  --op-accent-deep: #E2E5EE;\n  --op-accent-soft: rgba(212, 215, 224, 0.12);\n  --op-accent-soft-2: rgba(212, 215, 224, 0.20);\n  --op-on-accent: #0E0F14;\n  --op-accent-mul: 0.36;\n  --op-aura-a: rgba(226, 232, 240, 0.14);\n  --op-aura-b: rgba(148, 163, 184, 0.10);\n  --op-aura-c: rgba(203, 213, 225, 0.10);\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-accent=\"mono\"] body:not([data-ds-dark-theme]) {\n  --op-accent: #334155;\n  --op-accent-deep: #1E293B;\n  --op-accent-soft: rgba(51, 65, 85, 0.10);\n  --op-accent-soft-2: rgba(51, 65, 85, 0.16);\n  --op-on-accent: #F8FAFC;\n  --op-accent-mul: 0.36;\n}\n\n/* --------------------------------------------------------------------------\n * Three Corner Geometry Scales\n * -------------------------------------------------------------------------- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-corners=\"sharp\"] {\n  --op-r-xs: 2px;\n  --op-r-sm: 4px;\n  --op-r-md: 8px;\n  --op-r-lg: 10px;\n  --op-r-xl: 14px;\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-corners=\"balanced\"] {\n  --op-r-xs: 4px;\n  --op-r-sm: 8px;\n  --op-r-md: 12px;\n  --op-r-lg: 16px;\n  --op-r-xl: 20px;\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-corners=\"soft\"] {\n  --op-r-xs: 6px;\n  --op-r-sm: 10px;\n  --op-r-md: 15px;\n  --op-r-lg: 20px;\n  --op-r-xl: 24px;\n}\n\n/* --------------------------------------------------------------------------\n * Semantic Mapping onto DeepSeek Harness `--dsw-*` Design Tokens\n * (Obsidian / Warm own global colors & optical contrast with higher specificity\n * than Cyrene while preserving Cyrene's splash, brand emblem, chat watermark &\n * thinking note; switch `palette=\"host\"` anytime to hand colors back to Cyrene.)\n * -------------------------------------------------------------------------- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette]:not([data-dsh-prism-palette=\"host\"]):not([data-dsh-prism-ext-theme-yield=\"1\"]) body {\n  --dsw-alias-bg-base: var(--op-surface-0);\n  --dsw-alias-bg-layer-1: var(--op-surface-1);\n  --dsw-alias-bg-layer-2: var(--op-surface-1);\n  --dsw-alias-bg-layer-3: var(--op-surface-2);\n  --dsw-alias-bg-module-platform: var(--op-surface-2);\n  --dsw-alias-bg-multi-select: var(--op-accent-soft);\n  --dsw-alias-bg-overlay: var(--op-overlay);\n  --dsw-alias-bg-skeleton: var(--op-hover);\n  --dsw-alias-bg-document-preview: var(--op-surface-2);\n  --dsw-alias-bg-document-selection: var(--op-selection);\n  --dsw-alias-label-document-preview: var(--op-ink-2);\n\n  --dsw-alias-label-primary: var(--op-ink-1);\n  --dsw-alias-label-primary-dimmed: var(--op-ink-1);\n  --dsw-alias-label-primary-bluish: var(--op-accent-deep);\n  --dsw-alias-label-primary-foreground: var(--op-on-accent);\n  --dsw-alias-label-primary-inverted: var(--op-surface-0);\n  --dsw-alias-label-secondary: var(--op-ink-2);\n  --dsw-alias-label-tertiary: var(--op-ink-3);\n  --dsw-alias-label-caption: var(--op-ink-4);\n  --dsw-alias-label-dimmed: var(--op-ink-dim);\n  --dsw-alias-label-deep-diving: var(--op-accent);\n  --dsw-alias-label-deep-diving-shimmer: var(--op-accent-deep);\n\n  --dsw-alias-border-l1: var(--op-line-1);\n  --dsw-alias-border-l2: var(--op-line-2);\n  --dsw-alias-border-l2-darkmode-thin: var(--op-line-1);\n  --dsw-alias-border-l3: var(--op-line-3);\n  --dsw-alias-border-l4: var(--op-line-4);\n  --dsw-alias-border-selected: var(--op-accent);\n  --dsw-alias-settings-card-stroke: var(--op-line-2);\n\n  --dsw-alias-brand-primary: var(--op-accent);\n  --dsw-alias-brand-text: var(--op-ink-1);\n  --dsw-alias-brand-primary-invert: var(--op-surface-0);\n  --dsw-alias-button-primary-fill: var(--op-accent);\n  --dsw-alias-button-primary-hover: var(--op-accent-deep);\n  --dsw-alias-button-primary-dimmed: var(--op-accent-soft);\n  --dsw-alias-button-info-fill: var(--op-accent);\n  --dsw-alias-button-info-hover: var(--op-accent-deep);\n  --dsw-alias-button-elevated-fill: var(--op-surface-2);\n  --dsw-alias-button-floating-fill: var(--op-surface-1);\n  --dsw-alias-button-floating-hover: var(--op-surface-2);\n  --dsw-alias-button-ghost-active-fill: var(--op-accent-soft);\n  --dsw-alias-button-ghost-active-hover: var(--op-accent-soft-2);\n  --dsw-alias-button-ghost-active-border: var(--op-line-3);\n  --dsw-alias-appearance-selected-fill: var(--op-accent-soft);\n  --dsw-alias-appearance-selected-border: var(--op-accent);\n  --dsw-alias-state-business-primary: var(--op-accent);\n  --dsw-alias-state-business-tertiary: var(--op-accent-soft);\n  --dsw-alias-link: var(--op-accent-deep);\n  --dsw-alias-menu-icon: var(--op-ink-2);\n\n  --dsw-alias-card-fill: var(--op-surface-1);\n  --dsw-alias-card-fill-hover: var(--op-surface-2);\n  --dsw-alias-card-tile-fill: var(--op-hover);\n  --dsw-alias-hovercard-bg: var(--op-popover);\n  --dsw-alias-hovercard-label-primary: var(--op-ink-1);\n  --dsw-alias-hovercard-label-secondary: var(--op-ink-2);\n  --dsw-alias-hovercard-label-tertiary: var(--op-ink-3);\n  --dsw-alias-turn-trigger-bg: var(--op-hover);\n  --dsw-alias-turn-trigger-bg-hover: var(--op-active);\n\n  --dsw-alias-interactive-bg-hover: var(--op-hover);\n  --dsw-alias-interactive-bg-hover-solid: var(--op-surface-2);\n  --dsw-alias-interactive-bg-hover-accent: var(--op-active);\n  --dsw-alias-interactive-bg-active: var(--op-active);\n\n  --dsw-menu-surface-fill: var(--op-menu);\n  --dsw-specific-menu: var(--op-menu);\n  --dsw-alias-menu-group-header-fill: var(--op-menu-head);\n  --dsw-alias-toast-bg: var(--op-toast-bg);\n  --dsw-alias-toast-label: var(--op-toast-ink);\n  --dsw-alias-tooltip-bg: var(--op-tooltip-bg);\n  --dsw-alias-switch-thumb: var(--op-switch-thumb);\n  --dsw-alias-settings-card-fill: var(--op-surface-1);\n\n  --dsw-specific-sidebar-fill: var(--op-sidebar);\n  --dsw-specific-sidebar-tint: color-mix(in srgb, var(--op-sidebar) 58%, transparent);\n  --dsw-specific-sidebar-glass-fill: var(--op-hover);\n  --dsw-specific-sidebar-glass-hover: var(--op-active);\n  --dsw-specific-sidebar-glass-collapsed-fill: var(--op-hover);\n  --dsw-specific-sidebar-glass-collapsed-hover: var(--op-active);\n  --dsw-specific-sidebar-wash-top: color-mix(in srgb, var(--op-accent) 7%, transparent);\n  --dsw-specific-sidebar-wash-bottom: color-mix(in srgb, var(--op-accent) 4%, transparent);\n  --dsw-specific-sidebar-nav-item-active: var(--op-accent-soft);\n  --dsw-specific-sidebar-nav-item-active-accent: var(--op-accent-soft-2);\n  --dsw-specific-sidebar-nav-item-hover: var(--op-hover);\n  --dsw-specific-input-major: var(--op-surface-1);\n  --dsw-specific-selector: var(--op-surface-2);\n  --dsw-specific-tip: var(--op-surface-2);\n  --dsw-specific-bubble: var(--op-bubble);\n  --dsw-specific-bubble-highlight: var(--op-bubble-hl);\n\n  --dsw-alias-markdown-code-block: var(--op-code-bg);\n  --dsw-alias-markdown-code-block-banner: var(--op-code-banner);\n  --dsw-alias-markdown-inline-code: var(--op-code-inline);\n  --dsw-alias-markdown-tag: var(--op-surface-2);\n  --dsw-alias-markdown-placeholder: var(--op-surface-2);\n  --dsw-alias-markdown-citation: var(--op-surface-2);\n\n  --dsh-scrollbar-thumb: var(--op-scroll);\n  --dsh-scrollbar-thumb-hover: var(--op-scroll-hover);\n  --dsw-alias-scrollbar-bg-l1: var(--op-scroll);\n  --dsw-alias-scrollbar-bg-l2: var(--op-scroll);\n  --dsw-alias-scrollbar-hover-l1: var(--op-scroll-hover);\n  --dsw-alias-scrollbar-hover-l2: var(--op-scroll-hover);\n  --dsw-elevation-stroke-color: var(--op-line-2);\n  --dsw-elevation-soft: var(--op-shadow-1);\n  --dsw-elevation-panel: 0 0 0 0.5px var(--dsw-elevation-stroke-color), var(--op-shadow-2);\n  --dsw-elevation-prominent: 0 0 0 0.5px var(--dsw-elevation-stroke-color), var(--op-shadow-3);\n  --dsw-shadow-lv1: var(--op-shadow-1);\n  --dsw-shadow-lv1-blur: var(--op-shadow-1);\n  --dsw-shadow-lv2: var(--op-shadow-2);\n  --dsw-shadow-lv3: var(--op-shadow-3);\n}\n\n/* Radii apply under Obsidian / Warm palettes (yields when palette=\"host\" or host-first conflict yield) */\nhtml[data-dsh-prism=\"on\"]:not([data-dsh-prism-palette=\"host\"]):not([data-dsh-prism-ext-theme-yield=\"1\"]) body {\n  --dsw-radius-xs: var(--op-r-xs);\n  --dsw-radius-sm: var(--op-r-sm);\n  --dsw-radius-md: var(--op-r-md);\n  --dsw-radius-lg: var(--op-r-lg);\n  --dsw-radius-xl: var(--op-r-xl);\n  --dsw-radius-panel: var(--op-r-lg);\n}\n\n/* Harmonize Cyrene's pink/purple ambient wash when Obsidian / Warm leads the canvas\n   so deep obsidian stays crisp while Cyrene's watermark, flower brand, splash & ♪ stay vivid */\nhtml[data-dsh-prism=\"on\"]:not([data-dsh-prism-palette=\"host\"]):not([data-dsh-prism-ext-theme-yield=\"1\"])[data-cyrene=\"on\"] #cy-theme-ambient {\n  opacity: 0.16 !important;\n}\n\n/* --------------------------------------------------------------------------\n * Live Coexistence Token Bridge for `dsh-theme-cyrene` (`palette=\"host\"` or `host-first`)\n * When yielding global colors to Cyrene, every Prism overlay dynamically adopts\n * Cyrene's live `--cy-*` palette!\n * -------------------------------------------------------------------------- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"] body,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-ext-theme-yield=\"1\"][data-cyrene=\"on\"] body {\n  --op-surface-0: var(--cy-surface-0, var(--dsw-alias-bg-base));\n  --op-surface-1: var(--cy-surface-1, var(--dsw-alias-bg-layer-1));\n  --op-surface-2: var(--cy-surface-2, var(--dsw-alias-bg-layer-2));\n  --op-surface-3: var(--cy-surface-3, var(--dsw-alias-bg-layer-3));\n  --op-sidebar: var(--cy-sidebar, var(--dsw-specific-sidebar-fill));\n  --op-overlay: var(--cy-overlay, var(--dsw-alias-bg-overlay));\n\n  --op-ink-1: var(--cy-ink, var(--dsw-alias-label-primary));\n  --op-ink-2: var(--cy-ink-2, var(--dsw-alias-label-secondary));\n  --op-ink-3: var(--cy-ink-3, var(--dsw-alias-label-tertiary));\n  --op-ink-4: var(--cy-ink-4, var(--dsw-alias-label-caption));\n  --op-ink-dim: var(--cy-ink-dim, var(--dsw-alias-label-dimmed));\n\n  --op-line-1: var(--cy-line-1, var(--dsw-alias-border-l1));\n  --op-line-2: var(--cy-line-2, var(--dsw-alias-border-l2));\n  --op-line-3: var(--cy-line-3, var(--dsw-alias-border-l3));\n  --op-line-4: var(--cy-line-4, var(--dsw-alias-border-l4));\n\n  --op-accent: var(--cy-accent, var(--dsw-alias-brand-primary));\n  --op-accent-deep: var(--cy-accent-deep, var(--cy-brand, var(--dsw-alias-brand-primary)));\n  --op-accent-soft: var(--cy-accent-soft, rgba(160, 140, 220, 0.14));\n  --op-accent-soft-2: var(--cy-accent-soft-2, rgba(160, 140, 220, 0.22));\n  --op-on-accent: var(--cy-on-brand, #FFFFFF);\n\n  --op-hover: var(--cy-hover, var(--dsw-alias-interactive-bg-hover));\n  --op-active: var(--cy-active, var(--dsw-alias-interactive-bg-active));\n  --op-menu: var(--cy-menu, var(--dsw-specific-menu));\n  --op-popover: var(--cy-menu, var(--cy-surface-1, var(--dsw-specific-menu)));\n  --op-menu-head: var(--cy-menu-head, var(--cy-surface-2));\n  --op-toast-bg: var(--cy-toast-bg, var(--cy-surface-2));\n  --op-toast-ink: var(--cy-toast-ink, var(--cy-ink));\n  --op-tooltip-bg: var(--cy-tooltip-bg, var(--cy-surface-2));\n  --op-switch-thumb: var(--cy-switch-thumb, #FFFFFF);\n\n  --op-bubble: var(--cy-bubble, var(--dsw-specific-bubble));\n  --op-bubble-hl: var(--cy-bubble-hl, var(--dsw-specific-bubble-highlight));\n  --op-selection: var(--cy-selection, var(--dsw-alias-bg-document-selection));\n  --op-scroll: var(--cy-scroll, var(--dsh-scrollbar-thumb));\n  --op-scroll-hover: var(--cy-scroll-hover, var(--dsh-scrollbar-thumb-hover));\n  --op-menu-sheen: linear-gradient(180deg, color-mix(in srgb, var(--cy-accent, #ffffff) 9%, transparent), transparent 46%);\n}\n\n/* --------------------------------------------------------------------------\n * Typography Overrides (Chat & Code Fonts + Ligatures)\n * -------------------------------------------------------------------------- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-chat-font=\"system-sans\"] body {\n  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI Variable', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei UI', system-ui, sans-serif;\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-chat-font=\"noto-sans\"] body {\n  font-family: 'Noto Sans SC', 'Noto Sans', 'PingFang SC', 'Microsoft YaHei UI', system-ui, sans-serif;\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-chat-font=\"inter\"] body {\n  font-family: 'Inter', 'Segoe UI Variable', 'PingFang SC', 'Noto Sans SC', system-ui, sans-serif;\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-chat-font=\"harmony\"] body {\n  font-family: 'HarmonyOS Sans SC', 'HarmonyOS Sans', 'PingFang SC', 'Microsoft YaHei UI', system-ui, sans-serif;\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-code-font=\"jetbrains\"] {\n  --op-code-stack: 'JetBrains Mono', 'Cascadia Code', 'Fira Code', Consolas, ui-monospace, monospace;\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-code-font=\"cascadia\"] {\n  --op-code-stack: 'Cascadia Code', 'Cascadia Mono', 'Fira Code', Consolas, ui-monospace, monospace;\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-code-font=\"sfmono\"] {\n  --op-code-stack: 'SF Mono', SFMono-Regular, Menlo, Monaco, Consolas, ui-monospace, monospace;\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-code-font=\"jetbrains\"] pre,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-code-font=\"jetbrains\"] code,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-code-font=\"cascadia\"] pre,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-code-font=\"cascadia\"] code,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-code-font=\"sfmono\"] pre,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-code-font=\"sfmono\"] code {\n  font-family: var(--op-code-stack);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-ligatures=\"1\"] pre,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-ligatures=\"1\"] code {\n  font-variant-ligatures: contextual common-ligatures;\n  font-feature-settings: \"calt\" 1, \"liga\" 1;\n}\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-ligatures=\"0\"] pre,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-ligatures=\"0\"] code {\n  font-variant-ligatures: none;\n  font-feature-settings: \"calt\" 0, \"liga\" 0;\n}\n\n\n/* --- src/client/styles/surfaces.css --- */\n/* ============================================================================\n * Prism Optical for DSH — Smoked Glass Surfaces, Scrollbars, Reading & Aura\n * Zero `filter: blur()` full-screen passes, zero continuous aura animations,\n * zero `:has()` selectors. Strictly scoped under `html[data-dsh-prism=\"on\"]`.\n * ========================================================================== */\n\nhtml[data-dsh-prism=\"on\"]:not([data-dsh-prism-palette=\"host\"]):not([data-dsh-prism-ext-theme-yield=\"1\"]) ::selection {\n  background: var(--op-selection, rgba(102, 157, 246, 0.25));\n  color: inherit;\n}\n\nhtml[data-dsh-prism=\"on\"]:not([data-dsh-prism-palette=\"host\"]):not([data-dsh-prism-ext-theme-yield=\"1\"]) ::-webkit-scrollbar {\n  width: 6px;\n  height: 6px;\n}\n\nhtml[data-dsh-prism=\"on\"]:not([data-dsh-prism-palette=\"host\"]):not([data-dsh-prism-ext-theme-yield=\"1\"]) ::-webkit-scrollbar-track {\n  background: transparent;\n}\n\nhtml[data-dsh-prism=\"on\"]:not([data-dsh-prism-palette=\"host\"]):not([data-dsh-prism-ext-theme-yield=\"1\"]) ::-webkit-scrollbar-thumb {\n  background-color: var(--op-scroll, rgba(146, 148, 156, 0.34));\n  border-radius: 999px;\n}\n\nhtml[data-dsh-prism=\"on\"]:not([data-dsh-prism-palette=\"host\"]):not([data-dsh-prism-ext-theme-yield=\"1\"]) ::-webkit-scrollbar-thumb:hover {\n  background-color: var(--op-scroll-hover, rgba(214, 218, 228, 0.54));\n}\n\n/* Windows title strip continuity */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-chrome=\"canvas\"]:not([data-dsh-prism-palette=\"host\"]):not([data-dsh-prism-ext-theme-yield=\"1\"]) body > span[style*=\"--dsw-specific-sidebar-fill\"] {\n  background-color: var(--op-surface-0) !important;\n}\n\n/* Smoked Glass popovers & dropdown menus ONLY (yields backdrop blur if an external glass engine is active) */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-glass=\"1\"]:not([data-dsh-prism-ext-glass=\"1\"]) [role=\"menu\"]:not([data-op-mp-enhanced=\"1\"]),\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-glass=\"1\"]:not([data-dsh-prism-ext-glass=\"1\"]) [role=\"listbox\"] {\n  backdrop-filter: blur(12px) saturate(125%);\n  -webkit-backdrop-filter: blur(12px) saturate(125%);\n  box-shadow: inset 0 1px 0 var(--op-specular, rgba(255, 255, 255, 0.1)), var(--dsw-shadow-lv3);\n  background-image: var(--op-menu-sheen, none);\n}\n\n/* Crisp specular hairline on dialogs without expensive full-screen backdrop blur */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-glass=\"1\"] [role=\"dialog\"] {\n  box-shadow: inset 0 1px 0 var(--op-specular, rgba(255, 255, 255, 0.1)), var(--dsw-shadow-lv3);\n}\n\n/* Subtle DSH hero & empty-state typography tint matching active palette */\nhtml[data-dsh-prism=\"on\"]:not([data-dsh-prism-palette=\"host\"]) [class*=\"_composerHero\"] [class*=\"_headline\"] {\n  letter-spacing: -0.015em;\n}\n\n/* CJK prose reading rhythm */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-cjk=\"1\"] article p,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-cjk=\"1\"] article li,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-cjk=\"1\"] .markdown-body p,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-cjk=\"1\"] .markdown-body li {\n  line-height: 1.72;\n  letter-spacing: 0.006em;\n}\n\n/* --------------------------------------------------------------------------\n * Dual Light Theme Porcelain Refinement (upstream v1.0.9 #356)\n * Eliminates double borders on light + soft rounded overlay menus & popovers.\n * -------------------------------------------------------------------------- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-glass=\"1\"] body:not([data-ds-dark-theme]) [role=\"menu\"]:not([data-op-mp-enhanced=\"1\"]),\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-glass=\"1\"] body:not([data-ds-dark-theme]) [role=\"listbox\"] {\n  border-color: rgba(15, 23, 42, 0.11);\n  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.94), 0 14px 34px -10px rgba(30, 58, 138, 0.16), 0 2px 6px rgba(15, 23, 42, 0.06);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-corners=\"soft\"] body:not([data-ds-dark-theme]) [role=\"menu\"],\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-corners=\"soft\"] body:not([data-ds-dark-theme]) [role=\"listbox\"] {\n  outline: none !important;\n}\n\n/* --------------------------------------------------------------------------\n * Ch22 Visual Accents — On-Demand User Message Bubble Material (`prism` / `aura`)\n * Zero extra styles when `bubbleStyle === 'classic'`. Zero `:has()` selectors.\n * -------------------------------------------------------------------------- */\nhtml[data-dsh-prism=\"on\"] {\n  --op-bub-prism-fill: linear-gradient(180deg, #121318 0%, #0F1015 56%, #0E0F13 100%);\n  --op-bub-prism-edge: linear-gradient(180deg, #DCE8FA24 0%, #D2E0F80D 22%, #D2E0F806 58%, #D2E0F803 100%);\n  --op-bub-prism-sh: inset 0 1px 0 #FFFFFF0D, 0 6px 18px -12px #000000B8;\n  --op-bub-prism-hrim: linear-gradient(142deg, #C4DEFF6B 0%, #8EBCF62E 14%, #DCE6F814 38%, #DCE6F808 70%, #E8B88624 90%, #F4CA9842 100%);\n  --op-bub-prism-hsheen: linear-gradient(150deg, #D6E6FF0E 0%, #9AC2F806 26%, transparent 56%, #EEBA8406 100%);\n  --op-bub-prism-hsh: inset 0 1px 0 #E0EEFF22, inset 0 -1px 0 #F0C08A0D;\n  --op-bub-aura-fill: radial-gradient(88% 140% at 10% 6%, #72A6F618 0%, transparent 64%), radial-gradient(86% 136% at 92% 96%, #E0A06C12 0%, transparent 66%), linear-gradient(180deg, #12141BE6 0%, #0E0F14C7 100%);\n  --op-bub-aura-hfill: radial-gradient(92% 144% at 12% 4%, #7CB2FF1A 0%, transparent 66%), radial-gradient(88% 140% at 90% 96%, #EAAA7214 0%, transparent 66%), linear-gradient(180deg, #FFFFFF08 0%, transparent 65%);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"warm\"] body[data-ds-dark-theme] {\n  --op-bub-prism-fill: linear-gradient(180deg, #1A1816 0%, #171614 58%, #161513 100%);\n  --op-bub-prism-edge: linear-gradient(180deg, #F8ECDA22 0%, #F2E4D00D 22%, #F2E4D006 58%, #F2E4D003 100%);\n  --op-bub-prism-hrim: linear-gradient(142deg, #F8E8D261 0%, #E4AE8430 14%, #F5E8D612 38%, #F5E8D608 70%, #E2926629 90%, #F0A87847 100%);\n  --op-bub-prism-hsheen: linear-gradient(150deg, #FFF0DC0D 0%, #E0986C06 26%, transparent 56%, #D9775708 100%);\n  --op-bub-aura-fill: radial-gradient(88% 140% at 10% 6%, #D4C6B214 0%, transparent 64%), radial-gradient(86% 136% at 92% 96%, #DB805616 0%, transparent 66%), linear-gradient(180deg, #1B1916E6 0%, #161513C7 100%);\n  --op-bub-aura-hfill: radial-gradient(92% 144% at 12% 4%, #E2D4BE16 0%, transparent 66%), radial-gradient(88% 140% at 90% 96%, #E68C5E18 0%, transparent 66%), linear-gradient(180deg, #FFF6E808 0%, transparent 65%);\n}\n\nhtml[data-dsh-prism=\"on\"] body:not([data-ds-dark-theme]) {\n  --op-bub-prism-fill: linear-gradient(180deg, #FFFFFF 0%, #FAFBFD 60%, #F7F9FD 100%);\n  --op-bub-prism-edge: linear-gradient(180deg, #1E3A8A22 0%, #0F172A10 28%, #0F172A0A 72%, #0F172A07 100%);\n  --op-bub-prism-sh: inset 0 1px 0 #FFFFFF, 0 4px 14px -10px #1E3A8A18;\n  --op-bub-prism-hrim: linear-gradient(142deg, #2563EB5C 0%, #6366F128 14%, #0F172A10 42%, #0F172A09 72%, #D9770626 90%, #E0823442 100%);\n  --op-bub-prism-hsheen: linear-gradient(150deg, #3B82F60A 0%, transparent 52%, #D9770606 100%);\n  --op-bub-prism-hsh: inset 0 1px 0 #FFFFFF, 0 8px 20px -12px #2563EB22;\n  --op-bub-aura-fill: radial-gradient(88% 140% at 10% 6%, #3B82F61A 0%, transparent 64%), radial-gradient(86% 136% at 92% 96%, #D98C4814 0%, transparent 66%), linear-gradient(180deg, #FFFFFFE6 0%, #F6FAFFBA 100%);\n  --op-bub-aura-hfill: radial-gradient(92% 144% at 12% 4%, #3B82F616 0%, transparent 66%), radial-gradient(88% 140% at 90% 96%, #D98C4812 0%, transparent 66%), linear-gradient(180deg, #FFFFFF42 0%, transparent 65%);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"warm\"] body:not([data-ds-dark-theme]),\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"obsidian\"][data-dsh-prism-light=\"alabaster\"] body:not([data-ds-dark-theme]) {\n  --op-bub-prism-fill: linear-gradient(180deg, #FFFDF9 0%, #FBF8F1 60%, #F8F5EC 100%);\n  --op-bub-prism-edge: linear-gradient(180deg, #44342024 0%, #2A201412 28%, #2A20140A 72%, #2A201407 100%);\n  --op-bub-prism-sh: inset 0 1px 0 #FFFFFF, 0 4px 14px -10px #44342018;\n  --op-bub-prism-hrim: linear-gradient(142deg, #40668A52 0%, #907A6224 14%, #2A201410 42%, #2A201409 72%, #C259342B 90%, #C259344A 100%);\n  --op-bub-aura-fill: radial-gradient(88% 140% at 10% 6%, #54769815 0%, transparent 64%), radial-gradient(86% 136% at 92% 96%, #C4623A18 0%, transparent 66%), linear-gradient(180deg, #FFFDF8E6 0%, #F9F5ECBA 100%);\n}\n\n/* DSH 0.3.0+ native floating Session Panel optical surface harmonization */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-glass=\"1\"]:not([data-dsh-prism-palette=\"host\"]):not([data-dsh-prism-ext-theme-yield=\"1\"]) [data-session-panel] {\n  background-color: var(--op-popover, var(--dsw-alias-bg-layer-1));\n  background-image:\n    radial-gradient(120% 72px at 50% -8px, var(--op-aura-a, rgba(102, 157, 246, 0.14)), transparent 76%),\n    var(--op-menu-sheen, none);\n  border: 1px solid var(--op-line-2, var(--dsw-alias-border-l2));\n  box-shadow: inset 0 1px 0 var(--op-specular, rgba(255, 255, 255, 0.12)), var(--op-shadow-3, var(--dsw-elevation-panel));\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-bubble=\"prism\"] [data-message-bubble],\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-bubble=\"prism\"] [class*=\"_bubble_\"] {\n  position: relative !important;\n  isolation: isolate !important;\n  background-color: transparent !important;\n  border: 1px solid transparent !important;\n  background-image: var(--op-bub-prism-fill), var(--op-bub-prism-edge) !important;\n  background-origin: padding-box, border-box !important;\n  background-clip: padding-box, border-box !important;\n  box-shadow: var(--op-bub-prism-sh) !important;\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-bubble=\"prism\"] [data-message-bubble]::before,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-bubble=\"prism\"] [class*=\"_bubble_\"]::before {\n  content: \"\";\n  position: absolute;\n  inset: -1px;\n  padding: 1px;\n  border-radius: inherit;\n  pointer-events: none;\n  z-index: 2;\n  background: var(--op-bub-prism-hrim);\n  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);\n  -webkit-mask-composite: xor;\n  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);\n  opacity: 0;\n  transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-bubble=\"prism\"] [data-message-bubble]::after,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-bubble=\"prism\"] [class*=\"_bubble_\"]::after {\n  content: \"\";\n  position: absolute;\n  inset: 0;\n  border-radius: inherit;\n  pointer-events: none;\n  z-index: 1;\n  background: var(--op-bub-prism-hsheen);\n  box-shadow: var(--op-bub-prism-hsh);\n  opacity: 0;\n  transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-bubble=\"prism\"] [data-message-bubble]:hover::before,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-bubble=\"prism\"] [data-message-bubble]:hover::after,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-bubble=\"prism\"] [class*=\"_bubble_\"]:hover::before,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-bubble=\"prism\"] [class*=\"_bubble_\"]:hover::after {\n  opacity: 1;\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-bubble=\"aura\"] [data-message-bubble],\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-bubble=\"aura\"] [class*=\"_bubble_\"] {\n  position: relative !important;\n  isolation: isolate !important;\n  background-color: transparent !important;\n  background-image: var(--op-bub-aura-fill) !important;\n  border: 1px solid transparent !important;\n  box-shadow: none !important;\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-bubble=\"aura\"] [data-message-bubble]::after,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-bubble=\"aura\"] [class*=\"_bubble_\"]::after {\n  content: \"\";\n  position: absolute;\n  inset: 0;\n  border-radius: inherit;\n  pointer-events: none;\n  z-index: 1;\n  background: var(--op-bub-aura-hfill);\n  opacity: 0;\n  transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-bubble=\"aura\"] [data-message-bubble]:hover::after,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-bubble=\"aura\"] [class*=\"_bubble_\"]:hover::after {\n  opacity: 1;\n}\n\n/* Cyrene live-adapted user bubble tints (active when palette=\"host\") */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"] body {\n  --op-bub-prism-fill: linear-gradient(180deg, var(--cy-bubble, var(--cy-surface-2)) 0%, var(--cy-surface-1, var(--cy-bubble)) 100%);\n  --op-bub-prism-edge: linear-gradient(180deg, color-mix(in srgb, var(--cy-accent, #E091C0) 36%, transparent) 0%, var(--cy-line-2, rgba(255, 255, 255, 0.12)) 100%);\n  --op-bub-prism-hrim: linear-gradient(142deg, color-mix(in srgb, var(--cy-accent, #E091C0) 72%, #FFFFFF) 0%, color-mix(in srgb, var(--cy-brand, #9B72CB) 48%, transparent) 48%, color-mix(in srgb, var(--cy-accent-deep, #E091C0) 64%, transparent) 100%);\n  --op-bub-prism-hsheen: linear-gradient(150deg, color-mix(in srgb, var(--cy-accent, #E091C0) 12%, transparent) 0%, transparent 62%);\n  --op-bub-aura-fill: radial-gradient(88% 140% at 10% 6%, color-mix(in srgb, var(--cy-accent, #E091C0) 18%, transparent) 0%, transparent 64%), radial-gradient(86% 136% at 92% 96%, color-mix(in srgb, var(--cy-brand, #9B72CB) 16%, transparent) 0%, transparent 66%), linear-gradient(180deg, var(--cy-bubble, var(--cy-surface-2)) 0%, var(--cy-surface-1, var(--cy-bubble)) 100%);\n  --op-bub-aura-hfill: radial-gradient(92% 144% at 12% 4%, color-mix(in srgb, var(--cy-accent, #E091C0) 22%, transparent) 0%, transparent 66%), radial-gradient(88% 140% at 90% 96%, color-mix(in srgb, var(--cy-brand, #9B72CB) 18%, transparent) 0%, transparent 66%), linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, transparent 65%);\n}\n\n/* ============================================================================\n * Ch29 Full-Site Native Optical Skin & Micro-Icon Polish (DSH 0.3.0+ semantic)\n * Optical Restraint: zero harsh frames, zero double borders, zero `:has()`.\n * ========================================================================== */\n\n/* 1. Left Sidebar Workspace Headers & Session Rows */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-native-skin=\"1\"]:not([data-dsh-prism-palette=\"host\"]):not([data-dsh-prism-ext-theme-yield=\"1\"]) [data-sidebar-workspace-header] {\n  letter-spacing: 0.01em;\n  transition: color 140ms ease, background-color 140ms ease;\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-native-skin=\"1\"]:not([data-dsh-prism-palette=\"host\"]):not([data-dsh-prism-ext-theme-yield=\"1\"]) [data-sidebar-list-area] [data-row-key] {\n  position: relative;\n  border-radius: var(--op-radius-sm, 8px);\n  transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-native-skin=\"1\"]:not([data-dsh-prism-palette=\"host\"]):not([data-dsh-prism-ext-theme-yield=\"1\"]) [data-sidebar-list-area] [data-row-key][data-active=\"true\"],\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-native-skin=\"1\"]:not([data-dsh-prism-palette=\"host\"]):not([data-dsh-prism-ext-theme-yield=\"1\"]) [data-sidebar-list-area] [data-row-key][aria-current=\"page\"] {\n  box-shadow: inset 0 1px 0 var(--op-specular, rgba(255, 255, 255, 0.08));\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-native-skin=\"1\"]:not([data-dsh-prism-palette=\"host\"]):not([data-dsh-prism-ext-theme-yield=\"1\"]) [data-sidebar-list-area] [data-row-key][data-active=\"true\"]::before,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-native-skin=\"1\"]:not([data-dsh-prism-palette=\"host\"]):not([data-dsh-prism-ext-theme-yield=\"1\"]) [data-sidebar-list-area] [data-row-key][aria-current=\"page\"]::before {\n  content: \"\";\n  position: absolute;\n  left: 2px;\n  top: 22%;\n  bottom: 22%;\n  width: 2.5px;\n  border-radius: 999px;\n  corner-shape: round !important;\n  background: var(--op-accent, var(--dsw-alias-brand-primary));\n  pointer-events: none;\n}\n\n/* 2. Thinking / Step Process Collapsible Cards (`[data-step-process]`, `[data-turn-process]`) */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-native-skin=\"1\"]:not([data-dsh-prism-palette=\"host\"]):not([data-dsh-prism-ext-theme-yield=\"1\"]) [data-step-process],\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-native-skin=\"1\"]:not([data-dsh-prism-palette=\"host\"]):not([data-dsh-prism-ext-theme-yield=\"1\"]) [data-turn-process] {\n  border-radius: var(--op-radius-md, 10px);\n  border: 1px solid var(--op-line-1, var(--dsw-alias-border-l1));\n  background: color-mix(in srgb, var(--op-surface-1, var(--dsw-alias-bg-layer-1)) 76%, transparent);\n  box-shadow: inset 0 1px 0 var(--op-specular, rgba(255, 255, 255, 0.05));\n  transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-native-skin=\"1\"]:not([data-dsh-prism-palette=\"host\"]):not([data-dsh-prism-ext-theme-yield=\"1\"]) [data-step-process]:hover,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-native-skin=\"1\"]:not([data-dsh-prism-palette=\"host\"]):not([data-dsh-prism-ext-theme-yield=\"1\"]) [data-turn-process]:hover {\n  border-color: var(--op-line-2, var(--dsw-alias-border-l2));\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-native-skin=\"1\"]:not([data-dsh-prism-palette=\"host\"]):not([data-dsh-prism-ext-theme-yield=\"1\"]) [data-step-process][data-streaming],\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-native-skin=\"1\"]:not([data-dsh-prism-palette=\"host\"]):not([data-dsh-prism-ext-theme-yield=\"1\"]) [data-turn-process][data-chat-running] {\n  border-color: color-mix(in srgb, var(--op-accent, #669DF6) 36%, var(--op-line-2, transparent));\n  box-shadow:\n    inset 0 1px 0 var(--op-specular, rgba(255, 255, 255, 0.08)),\n    0 0 0 1px color-mix(in srgb, var(--op-accent, #669DF6) 10%, transparent);\n}\n\n/* 3. Tool Call Cards & Program Calls (`[data-tool]`, `[data-program-call]`) */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-native-skin=\"1\"]:not([data-dsh-prism-palette=\"host\"]):not([data-dsh-prism-ext-theme-yield=\"1\"]) [data-tool],\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-native-skin=\"1\"]:not([data-dsh-prism-palette=\"host\"]):not([data-dsh-prism-ext-theme-yield=\"1\"]) [data-program-call] {\n  border-radius: var(--op-radius-md, 10px);\n  border: 1px solid var(--op-line-1, var(--dsw-alias-border-l1));\n  background-color: color-mix(in srgb, var(--op-surface-1, var(--dsw-alias-bg-layer-1)) 82%, transparent);\n  box-shadow: inset 0 1px 0 var(--op-specular, rgba(255, 255, 255, 0.05));\n  transition: border-color 160ms ease, box-shadow 160ms ease;\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-native-skin=\"1\"]:not([data-dsh-prism-palette=\"host\"]):not([data-dsh-prism-ext-theme-yield=\"1\"]) [data-tool]:hover {\n  border-color: var(--op-line-2, var(--dsw-alias-border-l2));\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-native-skin=\"1\"]:not([data-dsh-prism-palette=\"host\"]):not([data-dsh-prism-ext-theme-yield=\"1\"]) [data-tool][data-error=\"true\"] {\n  border-color: rgba(248, 113, 113, 0.34);\n}\n\n/* 4. Permission / Approval Cards (`[data-approval-key]`) */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-native-skin=\"1\"]:not([data-dsh-prism-palette=\"host\"]):not([data-dsh-prism-ext-theme-yield=\"1\"]) [data-approval-key] {\n  border-radius: var(--op-radius-lg, 14px);\n  border: 1px solid color-mix(in srgb, var(--op-accent, #669DF6) 24%, var(--op-line-2, rgba(255, 255, 255, 0.14)));\n  background-color: var(--op-surface-1, var(--dsw-alias-bg-layer-1));\n  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent 36%);\n  box-shadow:\n    inset 0 1px 0 var(--op-specular, rgba(255, 255, 255, 0.12)),\n    var(--op-shadow-2, var(--dsw-elevation-panel));\n}\n\n/* 5. Studio Code Blocks, Blockquotes & Markdown Tables */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-native-skin=\"1\"]:not([data-dsh-prism-palette=\"host\"]):not([data-dsh-prism-ext-theme-yield=\"1\"]) [data-chat-turn] pre,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-native-skin=\"1\"]:not([data-dsh-prism-palette=\"host\"]):not([data-dsh-prism-ext-theme-yield=\"1\"]) .markdown-body pre {\n  border: 1px solid var(--op-line-1, var(--dsw-alias-border-l1));\n  border-radius: var(--op-radius-md, 10px);\n  box-shadow: inset 0 1px 0 var(--op-specular, rgba(255, 255, 255, 0.05));\n  transition: border-color 160ms ease;\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-native-skin=\"1\"]:not([data-dsh-prism-palette=\"host\"]):not([data-dsh-prism-ext-theme-yield=\"1\"]) [data-chat-turn] pre:hover,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-native-skin=\"1\"]:not([data-dsh-prism-palette=\"host\"]):not([data-dsh-prism-ext-theme-yield=\"1\"]) .markdown-body pre:hover {\n  border-color: var(--op-line-2, var(--dsw-alias-border-l2));\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-native-skin=\"1\"]:not([data-dsh-prism-palette=\"host\"]):not([data-dsh-prism-ext-theme-yield=\"1\"]) [data-chat-turn] blockquote,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-native-skin=\"1\"]:not([data-dsh-prism-palette=\"host\"]):not([data-dsh-prism-ext-theme-yield=\"1\"]) .markdown-body blockquote {\n  border-left: 2.5px solid color-mix(in srgb, var(--op-accent, #669DF6) 55%, var(--op-line-2, transparent));\n  background: color-mix(in srgb, var(--op-surface-1, transparent) 55%, transparent);\n  border-radius: 0 var(--op-radius-sm, 8px) var(--op-radius-sm, 8px) 0;\n  padding: 6px 12px;\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-native-skin=\"1\"]:not([data-dsh-prism-palette=\"host\"]):not([data-dsh-prism-ext-theme-yield=\"1\"]) [data-chat-turn] table,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-native-skin=\"1\"]:not([data-dsh-prism-palette=\"host\"]):not([data-dsh-prism-ext-theme-yield=\"1\"]) .markdown-body table {\n  border-collapse: separate;\n  border-spacing: 0;\n  border: 1px solid var(--op-line-1, var(--dsw-alias-border-l1));\n  border-radius: var(--op-radius-sm, 8px);\n  overflow: hidden;\n}\n\n/* 6. Subtle Animated Micro-Icons & Panel Reveal Transitions */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-native-skin=\"1\"]:not([data-dsh-prism-motion=\"off\"]) [data-step-process-chevron],\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-native-skin=\"1\"]:not([data-dsh-prism-motion=\"off\"]) [data-section-fold-icon] {\n  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 140ms ease;\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-native-skin=\"1\"]:not([data-dsh-prism-motion=\"off\"]) [data-sidebar-toggle] svg,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-native-skin=\"1\"]:not([data-dsh-prism-motion=\"off\"]) [data-sidebar-right-expand] svg {\n  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), color 140ms ease;\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-native-skin=\"1\"]:not([data-dsh-prism-motion=\"off\"]) [data-sidebar-toggle]:hover svg,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-native-skin=\"1\"]:not([data-dsh-prism-motion=\"off\"]) [data-sidebar-right-expand]:hover svg {\n  transform: scale(1.08);\n}\n\n/* 7. Wallpaper 5-Zone Mica Auto-Tint Harmonization (when wallpaper + Mica active) */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-wallpaper=\"on\"][data-dsh-prism-wallpaper-mica=\"1\"]:not([data-dsh-prism-palette=\"host\"]) {\n  --dsw-specific-sidebar-fill: var(--op-mica-side, var(--op-sidebar));\n  --dsw-specific-input-major: var(--op-mica-input, var(--op-surface-1));\n}\n\n/* 8. Wallpaper Admire Mode (Alt+Shift+W or Dock button) */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-admire=\"1\"] body > :not(#dsh-prism-wallpaper-layer):not(#dsh-prism-admire-pill):not(#dsh-prism-studio-host) {\n  opacity: 0.035 !important;\n  pointer-events: none !important;\n  transition: opacity 280ms cubic-bezier(0.16, 1, 0.3, 1) !important;\n}\n\n#dsh-prism-admire-pill {\n  position: fixed;\n  bottom: 24px;\n  left: 50%;\n  transform: translateX(-50%);\n  z-index: 2147483200;\n  display: inline-flex;\n  align-items: center;\n  gap: 10px;\n  padding: 7px 14px;\n  border-radius: 999px;\n  corner-shape: round !important;\n  border: 1px solid rgba(255, 255, 255, 0.18);\n  background: rgba(14, 15, 20, 0.78);\n  backdrop-filter: blur(12px);\n  -webkit-backdrop-filter: blur(12px);\n  color: #F4F5F7;\n  font-size: 12px;\n  font-weight: 500;\n  cursor: pointer;\n  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);\n}\n\n#dsh-prism-admire-pill:hover {\n  border-color: rgba(255, 255, 255, 0.34);\n  background: rgba(20, 22, 28, 0.9);\n}\n\n\n/* --- src/client/styles/motion.css --- */\n/* ============================================================================\n * Prism Optical for DSH — Phase 2 Motion, Ripple, Rim & Smooth Caret Styles\n * Strictly scoped to plugin-owned nodes so we never fight DSH or `dsh-motion`.\n * ========================================================================== */\n\n#dsh-prism-ripple {\n  position: fixed;\n  inset: 0;\n  z-index: 1;\n  pointer-events: none;\n  display: none;\n}\n\n#dsh-prism-rim-overlay {\n  position: fixed;\n  inset: 0;\n  z-index: 60;\n  pointer-events: none;\n  display: none;\n}\n\n#dsh-prism-caret {\n  position: fixed;\n  top: 0;\n  left: 0;\n  width: 2px;\n  height: 18px;\n  border-radius: 999px;\n  corner-shape: round !important;\n  pointer-events: none;\n  z-index: 99999;\n  opacity: 0;\n  background: var(--op-accent, var(--dsw-alias-brand-primary, #669DF6));\n  box-shadow: 0 0 6px var(--op-accent, rgba(102, 157, 246, 0.55));\n  will-change: transform, opacity;\n  transition:\n    transform 70ms cubic-bezier(0.16, 1, 0.3, 1),\n    height 80ms ease,\n    opacity 110ms ease;\n}\n\n#dsh-prism-caret[data-visible=\"1\"] {\n  opacity: 1;\n  animation: dsh-prism-caret-blink 1.06s cubic-bezier(0.4, 0, 0.2, 1) infinite;\n}\n\n#dsh-prism-caret[data-visible=\"1\"][data-typing=\"1\"] {\n  animation: none;\n  opacity: 1;\n}\n\n[data-dsh-prism-caret-active=\"1\"] {\n  caret-color: transparent !important;\n}\n\n@keyframes dsh-prism-caret-blink {\n  0%, 42% { opacity: 1; }\n  58%, 92% { opacity: 0.12; }\n  100% { opacity: 1; }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  #dsh-prism-ripple,\n  #dsh-prism-rim-overlay,\n  #dsh-prism-caret {\n    display: none !important;\n  }\n  [data-dsh-prism-caret-active=\"1\"] {\n    caret-color: auto !important;\n  }\n}\n\n\n/* --- src/client/styles/workbench.css --- */\n/* ============================================================================\n * Prism Optical for DSH — Phases 3, 4 & 5 Feature Styles\n * Refined visual hierarchy, theme-adaptive ink highlights (Dark & Light safe),\n * unobtrusive compact vial capsule, and clean composer framing. Zero `:has()`.\n * ========================================================================== */\n\n/* --- Phase 3: Custom Static / Video Wallpaper --- */\n#dsh-prism-wallpaper-layer {\n  position: fixed;\n  inset: 0;\n  z-index: 0;\n  pointer-events: none;\n  overflow: hidden;\n  display: none;\n}\n\n#dsh-prism-wallpaper-layer .op-wp-media {\n  position: absolute;\n  inset: -12px;\n  width: calc(100% + 24px);\n  height: calc(100% + 24px);\n  object-fit: cover;\n  opacity: var(--op-wp-opacity, 0.45);\n  filter: blur(var(--op-wp-blur, 4px));\n  transform: translateZ(0);\n}\n\n#dsh-prism-wallpaper-layer .op-wp-scrim {\n  position: absolute;\n  inset: 0;\n  background: var(--op-surface-0, #0B0B0E);\n  opacity: var(--op-wp-scrim, 0.35);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-wallpaper=\"on\"] body {\n  --dsw-alias-bg-base: color-mix(in srgb, var(--op-surface-0, #0B0B0E) calc(var(--op-wp-conv-overlay, 0.4) * 100%), transparent);\n}\n\n/* --- Phase 4: Free-Floating Pixel Mascot Stage (Zero Constraint Box) --- */\n#dsh-prism-mascot-stage {\n  position: fixed;\n  z-index: 42;\n  cursor: grab;\n  user-select: none;\n  touch-action: none;\n  line-height: 0;\n  border: 0;\n  background: transparent;\n  box-shadow: none;\n  display: none;\n}\n\n#dsh-prism-mascot-stage:active {\n  cursor: grabbing;\n}\n\n#dsh-prism-mascot-stage canvas {\n  display: block;\n  image-rendering: pixelated;\n  image-rendering: crisp-edges;\n}\n\n/* --- Phase 4: Compact Shallow-Water Context Vial HUD --- */\n#dsh-prism-vial-hud {\n  position: fixed;\n  right: 14px;\n  bottom: 76px;\n  z-index: 42;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  gap: 3px;\n  padding: 5px 5px 4px;\n  border-radius: 12px;\n  background: var(--op-popover, rgba(23, 24, 30, 0.86));\n  border: 1px solid var(--op-line-2, rgba(218, 228, 255, 0.14));\n  box-shadow: inset 0 1px 0 var(--op-specular, rgba(255, 255, 255, 0.10)), var(--op-shadow-1, 0 2px 8px rgba(0, 0, 0, 0.28));\n  opacity: 0.76;\n  cursor: pointer;\n  user-select: none;\n  transition: transform 150ms var(--op-ease-spring, ease), opacity 160ms ease;\n}\n\n#dsh-prism-vial-hud:hover {\n  opacity: 1;\n  transform: translateY(-2px);\n}\n\n#dsh-prism-vial-hud .op-vial-label {\n  font-size: 9.5px;\n  font-weight: 600;\n  font-variant-numeric: tabular-nums;\n  letter-spacing: 0.01em;\n  color: var(--op-ink-2, var(--dsw-alias-label-secondary));\n  line-height: 1;\n}\n\n/* --- Phase 5: Theme-Adaptive 5-Level Ink Stream Fade-In (Dark & Light safe) --- */\n::highlight(op-stream-f0) { color: color-mix(in srgb, var(--op-ink-1, currentColor) 22%, transparent); }\n::highlight(op-stream-f1) { color: color-mix(in srgb, var(--op-ink-1, currentColor) 44%, transparent); }\n::highlight(op-stream-f2) { color: color-mix(in srgb, var(--op-ink-1, currentColor) 68%, transparent); }\n::highlight(op-stream-f3) { color: color-mix(in srgb, var(--op-ink-1, currentColor) 86%, transparent); }\n::highlight(op-stream-f4) { color: color-mix(in srgb, var(--op-ink-1, currentColor) 95%, transparent); }\n\n/* --- Phase 5: Collapsible Long Code Blocks --- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-code-fold=\"1\"] pre[data-dsh-prism-long-code=\"1\"] {\n  position: relative;\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-code-fold=\"1\"] pre[data-dsh-prism-long-code=\"1\"][data-dsh-prism-collapsed=\"1\"] {\n  max-height: 260px;\n  overflow: hidden;\n  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 74%, transparent 100%);\n  mask-image: linear-gradient(180deg, #000 0%, #000 74%, transparent 100%);\n}\n\n.op-code-fold-btn {\n  position: sticky;\n  bottom: 8px;\n  float: right;\n  margin: 6px 8px 6px 0;\n  padding: 3px 9px;\n  font-size: 11px;\n  font-weight: 500;\n  border-radius: 999px;\n  corner-shape: round !important;\n  border: 1px solid var(--op-line-3, var(--dsw-alias-border-l2));\n  background: var(--op-popover, var(--dsw-alias-bg-layer-1));\n  color: var(--op-ink-2, var(--dsw-alias-label-secondary));\n  cursor: pointer;\n  z-index: 3;\n  box-shadow: var(--op-shadow-1, none);\n}\n\n.op-code-fold-btn:hover {\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n  border-color: var(--op-accent, var(--dsw-alias-brand-primary));\n}\n\n/* --- Phase 5: Targeted DSH Studio Composer Polish (`[data-composer-card]` on 0.3.0+, `_seat` legacy) --- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-studio-composer=\"1\"] [data-composer-card],\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-studio-composer=\"1\"] [class*=\"_seat\"] {\n  box-shadow: inset 0 1px 0 var(--op-specular, rgba(255, 255, 255, 0.08)), var(--op-shadow-1, none);\n  transition: box-shadow 180ms var(--op-ease-out, ease), border-color 180ms var(--op-ease-out, ease);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-studio-composer=\"1\"] [data-composer-card]:focus-within,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-studio-composer=\"1\"] [class*=\"_seat\"]:focus-within {\n  box-shadow:\n    inset 0 1px 0 var(--op-specular, rgba(255, 255, 255, 0.12)),\n    0 0 0 1px var(--op-accent-soft-2, rgba(102, 157, 246, 0.28)),\n    var(--op-shadow-2, none);\n}\n\n/* Smooth GPU reveal for thinking/step process bodies and floating session panel */\n@keyframes op-panel-unfold {\n  from {\n    opacity: 0;\n    transform: translateY(-4px);\n  }\n  to {\n    opacity: 1;\n    transform: translateY(0);\n  }\n}\n\nhtml[data-dsh-prism=\"on\"]:not([data-dsh-prism-motion=\"off\"]) [data-step-process-body] {\n  animation: op-panel-unfold 180ms cubic-bezier(0.22, 1, 0.36, 1) both;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  html[data-dsh-prism=\"on\"] [data-step-process-body] {\n    animation: none !important;\n  }\n}\n\n\n/* --- src/client/styles/model-picker.css --- */\n/* ============================================================================\n * Prism Optical for DSH — Unified Obsidian Prism Model Selector & Effort Slider\n * Zero-blur high-contrast smoked obsidian glass surface (avoids Chromium\n * backdrop-filter stall during 120fps slider drag & starfield flow).\n * Strictly scoped under `html[data-dsh-prism=\"on\"]`, zero `:has()`.\n * ========================================================================== */\n\n/* Enhanced DSH model popover container — covers `role=\"menu\"` (model selected),\n   `role=\"group\"` (no model selected yet, DSH opens `pane=\"model\"` directly),\n   and DSH 0.3.0+ `[data-model-menu]` */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-model-picker=\"1\"] [data-model-menu][data-op-mp-enhanced=\"1\"],\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-model-picker=\"1\"] [role=\"menu\"][data-op-mp-enhanced=\"1\"],\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-model-picker=\"1\"] [role=\"group\"][data-op-mp-enhanced=\"1\"] {\n  --dsw-menu-backdrop-filter: none !important;\n  display: flex !important;\n  flex-direction: column !important;\n  gap: 2px !important;\n  min-width: 288px !important;\n  max-width: 344px !important;\n  padding: 8px !important;\n  border-radius: var(--op-radius-lg, 13px) !important;\n  background-color: var(--op-popover, rgba(14, 15, 20, 0.98)) !important;\n  background-image:\n    radial-gradient(110% 48px at 50% 0, rgba(168, 200, 255, 0.065), transparent 72%),\n    var(--op-menu-sheen, linear-gradient(180deg, rgba(182, 206, 255, 0.045), rgba(255, 255, 255, 0.012) 22%, transparent 54%)) !important;\n  border: 1px solid var(--op-line-2, rgba(220, 230, 255, 0.14)) !important;\n  box-shadow:\n    inset 0 1px 0 var(--op-specular, rgba(235, 243, 255, 0.15)),\n    inset 0 0 0 1px rgba(255, 255, 255, 0.03),\n    0 20px 46px -14px rgba(0, 0, 0, 0.76),\n    0 2px 10px -2px rgba(0, 0, 0, 0.45) !important;\n  backdrop-filter: none !important;\n  -webkit-backdrop-filter: none !important;\n  overflow: hidden !important;\n  box-sizing: border-box !important;\n}\n\n/* CRITICAL (DSH MenuSurface): hide DSH's inner `_material` div (`blur(40px) saturate(150%)`)\n   so Chromium never runs a full-menu 40px Gaussian backdrop readback during 120fps slider drag! */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-model-picker=\"1\"] [data-model-menu][data-op-mp-enhanced=\"1\"] > div[aria-hidden=\"true\"],\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-model-picker=\"1\"] [role=\"menu\"][data-op-mp-enhanced=\"1\"] > div[aria-hidden=\"true\"],\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-model-picker=\"1\"] [role=\"group\"][data-op-mp-enhanced=\"1\"] > div[aria-hidden=\"true\"] {\n  display: none !important;\n  backdrop-filter: none !important;\n  -webkit-backdrop-filter: none !important;\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-model-picker=\"1\"] body:not([data-ds-dark-theme]) [role=\"menu\"][data-op-mp-enhanced=\"1\"],\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-model-picker=\"1\"] body:not([data-ds-dark-theme]) [role=\"group\"][data-op-mp-enhanced=\"1\"] {\n  background-color: var(--op-popover, rgba(252, 253, 255, 0.985)) !important;\n  border-color: var(--op-line-2, rgba(15, 23, 42, 0.12)) !important;\n  box-shadow:\n    inset 0 1px 0 rgba(255, 255, 255, 0.9),\n    0 18px 40px -14px rgba(15, 23, 42, 0.18),\n    0 2px 8px rgba(15, 23, 42, 0.08) !important;\n}\n\n/* Cyrene live-adapted model popover surface & canopy glow */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"][data-dsh-prism-model-picker=\"1\"] [role=\"menu\"][data-op-mp-enhanced=\"1\"],\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"][data-dsh-prism-model-picker=\"1\"] [role=\"group\"][data-op-mp-enhanced=\"1\"] {\n  background-color: var(--cy-menu, var(--cy-surface-1)) !important;\n  background-image:\n    radial-gradient(110% 48px at 50% 0, color-mix(in srgb, var(--cy-accent, #E091C0) 12%, transparent), transparent 72%),\n    linear-gradient(180deg, color-mix(in srgb, var(--cy-accent, #FFFFFF) 6%, transparent), transparent 46%) !important;\n  border-color: var(--cy-line-2, var(--dsw-alias-border-l2)) !important;\n}\n\n/* Keep remaining official sibling rows (e.g. dsh-codex-effort-slider or team toggle) neatly aligned */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-model-picker=\"1\"] [role=\"menu\"][data-op-mp-enhanced=\"1\"] > button[role=\"menuitem\"]:not([data-op-mp-hidden=\"1\"]),\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-model-picker=\"1\"] [role=\"group\"][data-op-mp-enhanced=\"1\"] > button[role=\"menuitem\"]:not([data-op-mp-hidden=\"1\"]) {\n  flex-shrink: 0;\n  border-radius: 9px !important;\n  margin-top: 2px;\n}\n\n.op-mp-root {\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n  flex: 1 1 auto;\n  min-height: 0;\n  overflow: hidden;\n  font-family: var(--op-font-sans, inherit);\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n  user-select: none;\n}\n\n.op-mp-section-title {\n  flex-shrink: 0;\n  padding: 2px 8px 0;\n  font-size: 11px;\n  font-weight: 500;\n  letter-spacing: 0.02em;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n}\n\n/* Obsidian Prism recessed search bar (matches .agy-fastpick / slash-command-menu) */\n.op-mp-search {\n  flex-shrink: 0;\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  height: 30px;\n  margin: 0 2px;\n  padding: 0 8px 0 9px;\n  border-radius: 8px;\n  corner-shape: round !important;\n  background: var(--op-surface-0, rgba(9, 10, 14, 0.78));\n  border: 1px solid var(--op-line-1, rgba(220, 230, 255, 0.11));\n  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.36);\n  transition: border-color 140ms ease, box-shadow 140ms ease;\n}\n\n.op-mp-search:focus-within {\n  border-color: color-mix(in srgb, var(--op-accent, #669DF6) 54%, transparent);\n  box-shadow:\n    inset 0 1px 2px rgba(0, 0, 0, 0.36),\n    0 0 0 2px color-mix(in srgb, var(--op-accent, #669DF6) 18%, transparent);\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-search {\n  background: rgba(15, 23, 42, 0.035);\n  border-color: rgba(15, 23, 42, 0.11);\n  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.06);\n}\n\n.op-mp-search-icon {\n  flex: 0 0 auto;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n  opacity: 0.8;\n  pointer-events: none;\n}\n\n.op-mp-search:focus-within .op-mp-search-icon {\n  color: var(--op-accent, #669DF6);\n  opacity: 1;\n}\n\n.op-mp-search-input {\n  flex: 1 1 auto;\n  min-width: 0;\n  height: 100%;\n  padding: 0;\n  border: 0 !important;\n  outline: none !important;\n  background: transparent !important;\n  box-shadow: none !important;\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n  font: inherit;\n  font-size: 12px;\n  line-height: 1;\n}\n\n.op-mp-search-input::placeholder {\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n  opacity: 0.72;\n}\n\n.op-mp-search-clear {\n  appearance: none;\n  flex: 0 0 auto;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 18px;\n  height: 18px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  corner-shape: round !important;\n  background: rgba(255, 255, 255, 0.07);\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n  cursor: pointer;\n  transition: background-color 110ms ease, color 110ms ease;\n}\n\n.op-mp-search-clear:hover {\n  background: rgba(255, 255, 255, 0.14);\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-search-clear {\n  background: rgba(15, 23, 42, 0.07);\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-search-clear:hover {\n  background: rgba(15, 23, 42, 0.13);\n}\n\n.op-mp-empty {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  gap: 8px;\n  padding: 22px 12px;\n  text-align: center;\n}\n\n.op-mp-empty-text {\n  font-size: 12px;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n}\n\n.op-mp-empty-action {\n  appearance: none;\n  padding: 4px 10px;\n  border-radius: 999px;\n  corner-shape: round !important;\n  border: 1px solid var(--op-line-2, rgba(220, 230, 255, 0.16));\n  background: rgba(156, 192, 255, 0.10);\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n  font: inherit;\n  font-size: 11px;\n  cursor: pointer;\n  transition: background-color 120ms ease, border-color 120ms ease;\n}\n\n.op-mp-empty-action:hover {\n  background: rgba(156, 192, 255, 0.18);\n  border-color: rgba(156, 192, 255, 0.34);\n}\n\n/* Compact horizontal provider filter pills with sleek 4px webkit progress bar (no Windows arrow buttons) */\n.op-mp-providers {\n  flex-shrink: 0;\n  display: flex;\n  align-items: center;\n  gap: 4px;\n  padding: 2px 4px 7px;\n  overflow-x: auto;\n  overflow-y: hidden;\n  overscroll-behavior-x: contain;\n}\n\n.op-mp-providers::-webkit-scrollbar {\n  height: 4px;\n}\n\n.op-mp-providers::-webkit-scrollbar-button {\n  display: none;\n  width: 0;\n  height: 0;\n}\n\n.op-mp-providers::-webkit-scrollbar-track {\n  background: rgba(255, 255, 255, 0.06);\n  border-radius: 999px;\n}\n\n.op-mp-providers::-webkit-scrollbar-thumb {\n  background-color: rgba(176, 200, 255, 0.34);\n  border-radius: 999px;\n  transition: background-color 140ms ease;\n}\n\n.op-mp-providers:hover::-webkit-scrollbar-thumb {\n  background-color: rgba(176, 206, 255, 0.56);\n}\n\n.op-mp-providers::-webkit-scrollbar-thumb:hover,\n.op-mp-providers::-webkit-scrollbar-thumb:active {\n  background-color: rgba(156, 192, 255, 0.80);\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-providers::-webkit-scrollbar-track {\n  background: rgba(15, 23, 42, 0.06);\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-providers::-webkit-scrollbar-thumb {\n  background-color: rgba(15, 23, 42, 0.22);\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-providers:hover::-webkit-scrollbar-thumb {\n  background-color: rgba(37, 99, 235, 0.42);\n}\n\n.op-mp-providers[data-scroll-r=\"1\"]:not([data-scroll-l=\"1\"]) {\n  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent 100%);\n  mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent 100%);\n}\n\n.op-mp-providers[data-scroll-l=\"1\"]:not([data-scroll-r=\"1\"]) {\n  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 18px);\n  mask-image: linear-gradient(90deg, transparent 0, #000 18px);\n}\n\n.op-mp-providers[data-scroll-l=\"1\"][data-scroll-r=\"1\"] {\n  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);\n  mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);\n}\n\n.op-mp-provider-pill {\n  appearance: none;\n  flex: 0 0 auto;\n  padding: 3px 9px;\n  border-radius: 999px;\n  corner-shape: round !important;\n  border: 1px solid var(--op-line-1, rgba(220, 230, 255, 0.10));\n  background: rgba(255, 255, 255, 0.03);\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n  font: inherit;\n  font-size: 11px;\n  font-weight: 500;\n  cursor: pointer;\n  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;\n}\n\n.op-mp-provider-pill:hover {\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n  background: rgba(218, 228, 255, 0.08);\n}\n\n.op-mp-provider-pill[data-active=\"1\"] {\n  background: rgba(156, 192, 255, 0.16);\n  border-color: rgba(156, 192, 255, 0.34);\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-provider-pill {\n  background: rgba(15, 23, 42, 0.035);\n  border-color: rgba(15, 23, 42, 0.10);\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-provider-pill[data-active=\"1\"] {\n  background: rgba(37, 99, 235, 0.11);\n  border-color: rgba(37, 99, 235, 0.28);\n  color: #1D4ED8;\n}\n\n.op-mp-list {\n  display: flex;\n  flex-direction: column;\n  gap: 3px;\n  flex: 1 1 auto;\n  min-height: 96px;\n  max-height: min(300px, 44vh);\n  overflow-y: auto;\n  overscroll-behavior-y: contain;\n  padding: 2px 2px 4px;\n}\n\n.op-mp-list::-webkit-scrollbar {\n  width: 5px;\n}\n\n.op-mp-list::-webkit-scrollbar-button {\n  display: none;\n  width: 0;\n  height: 0;\n}\n\n.op-mp-list::-webkit-scrollbar-track {\n  background: transparent;\n}\n\n.op-mp-list::-webkit-scrollbar-thumb {\n  background-color: rgba(176, 200, 255, 0.26);\n  border-radius: 999px;\n}\n\n.op-mp-list:hover::-webkit-scrollbar-thumb {\n  background-color: rgba(176, 206, 255, 0.46);\n}\n\n.op-mp-provider-tag {\n  padding: 9px 10px 3px;\n  margin-top: 4px;\n  border-top: 1px solid rgba(220, 232, 255, 0.07);\n  font-size: 10px;\n  font-weight: 600;\n  letter-spacing: 0.05em;\n  text-transform: uppercase;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n  opacity: 0.72;\n}\n\n.op-mp-provider-tag.is-first {\n  padding-top: 2px;\n  margin-top: 0;\n  border-top: 0;\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-provider-tag {\n  border-top-color: rgba(15, 23, 42, 0.07);\n}\n\n.op-mp-row {\n  appearance: none;\n  position: relative;\n  display: flex;\n  align-items: center;\n  gap: 9px;\n  width: 100%;\n  min-height: 34px;\n  padding: 6px 10px;\n  border: 0;\n  border-radius: 8px;\n  background: transparent;\n  color: var(--op-ink-2, var(--dsw-alias-label-secondary));\n  font: inherit;\n  font-size: 12.5px;\n  line-height: 1.35;\n  text-align: left;\n  cursor: pointer;\n  transition: background-color 120ms ease, color 120ms ease, box-shadow 120ms ease, transform 90ms ease;\n}\n\n.op-mp-row:hover {\n  background: rgba(218, 228, 255, 0.065);\n  box-shadow: inset 0 0 0 1px rgba(226, 236, 255, 0.075), inset 0 1px 0 rgba(255, 255, 255, 0.06);\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-row:hover {\n  background: rgba(15, 23, 42, 0.045);\n  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.06);\n}\n\n.op-mp-row[data-selected=\"true\"] {\n  background: rgba(156, 192, 255, 0.11);\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n  font-weight: 500;\n  box-shadow: inset 0 0 0 1px rgba(196, 218, 255, 0.12), inset 0 1px 0 rgba(238, 245, 255, 0.10);\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-row[data-selected=\"true\"] {\n  background: rgba(59, 130, 246, 0.085);\n  box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.18);\n}\n\n/* Signature 2px left vertical glowing accent bar on selected model */\n.op-mp-row[data-selected=\"true\"]::before {\n  content: \"\";\n  position: absolute;\n  left: 3px;\n  top: 7px;\n  bottom: 7px;\n  width: 2px;\n  border-radius: 999px;\n  background: linear-gradient(180deg, var(--op-accent, #669DF6), var(--op-prism-iris, #9B72CB));\n  box-shadow: 0 0 8px var(--op-accent-soft-2, rgba(102, 157, 246, 0.45));\n  pointer-events: none;\n}\n\n.op-mp-row:active {\n  transform: scale(0.988);\n}\n\n.op-mp-row-main {\n  flex: 1 1 auto;\n  min-width: 0;\n  display: inline-flex;\n  align-items: baseline;\n  gap: 6px;\n}\n\n.op-mp-row-name {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.op-mp-row-effort {\n  flex: 0 0 auto;\n  font-size: 11px;\n  font-weight: 500;\n  letter-spacing: 0.01em;\n  opacity: 0.94;\n}\n\n.op-mp-row-effort[data-tier=\"max\"] { color: #A855F7; }\n.op-mp-row-effort[data-tier=\"high\"] { color: #8B5CF6; }\n.op-mp-row-effort[data-tier=\"medium\"] { color: #669DF6; }\n.op-mp-row-effort[data-tier=\"low\"] { color: #60A5FA; }\n\nbody:not([data-ds-dark-theme]) .op-mp-row-effort[data-tier=\"max\"] { color: #7C3AED; }\nbody:not([data-ds-dark-theme]) .op-mp-row-effort[data-tier=\"high\"] { color: #6D28D9; }\nbody:not([data-ds-dark-theme]) .op-mp-row-effort[data-tier=\"medium\"] { color: #2563EB; }\nbody:not([data-ds-dark-theme]) .op-mp-row-effort[data-tier=\"low\"] { color: #0284C7; }\n\n.op-mp-row-check {\n  flex: 0 0 auto;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  color: var(--op-ink-1, #E8ECF6);\n  opacity: 0.92;\n}\n\n/* Brand SVG glyphs (model rows & collapsed trigger) */\n.op-mp-glyph {\n  flex: 0 0 auto;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 15px;\n  height: 15px;\n  opacity: 0.82;\n  transition: opacity 120ms ease, transform 120ms ease;\n}\n\n.op-mp-glyph[data-brand=\"deepseek\"] { color: #669DF6; }\n.op-mp-glyph[data-brand=\"gemini\"]   { color: #669DF6; }\n.op-mp-glyph[data-brand=\"claude\"]   { color: #D97757; }\n.op-mp-glyph[data-brand=\"openai\"]   { color: #CBD5E1; }\n.op-mp-glyph[data-brand=\"zcode\"]    { color: #7C8CFF; }\n.op-mp-glyph[data-brand=\"qwen\"]     { color: #A78BFA; }\n.op-mp-glyph[data-brand=\"kimi\"]     { color: #38BDF8; }\n.op-mp-glyph[data-brand=\"xiaomi\"]   { color: #FF6900; }\n.op-mp-glyph[data-brand=\"spark\"]    { color: var(--op-accent, #669DF6); }\n\nbody:not([data-ds-dark-theme]) .op-mp-glyph[data-brand=\"openai\"] { color: #334155; }\nbody:not([data-ds-dark-theme]) .op-mp-glyph[data-brand=\"deepseek\"],\nbody:not([data-ds-dark-theme]) .op-mp-glyph[data-brand=\"gemini\"] { color: #2563EB; }\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-accent=\"mono\"] .op-mp-glyph {\n  color: var(--op-ink-2, #CBD5E1) !important;\n  filter: none !important;\n}\n\n.op-mp-row:hover .op-mp-glyph,\n.op-mp-row[data-selected=\"true\"] .op-mp-glyph,\n.op-mp-trigger-glyph {\n  opacity: 1;\n}\n\n.op-mp-row[data-selected=\"true\"] .op-mp-glyph,\n.op-mp-trigger-glyph {\n  filter: drop-shadow(0 0 4px color-mix(in srgb, currentColor 45%, transparent));\n}\n\n.op-mp-trigger-glyph {\n  margin-right: 5px;\n}\n\n/* Hairline gradient separator */\n.op-mp-divider {\n  flex-shrink: 0;\n  height: 1px;\n  margin: 4px 6px;\n  border: 0;\n  background: linear-gradient(90deg, transparent, rgba(220, 232, 255, 0.14) 14%, rgba(220, 232, 255, 0.14) 86%, transparent);\n}\n\n.op-mp-trailing-divider {\n  margin: 4px 6px 2px;\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-divider {\n  background: linear-gradient(90deg, transparent, rgba(15, 23, 42, 0.10) 14%, rgba(15, 23, 42, 0.10) 86%, transparent);\n}\n\n/* ============================================================================\n * Built-in GPU-Composited Reasoning Effort Slider (120fps zero-layout drag)\n * ========================================================================== */\n.op-mp-effort {\n  position: relative;\n  flex-shrink: 0;\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n  padding: 7px 9px 9px;\n  border-radius: 10px;\n  corner-shape: round !important;\n  contain: layout style;\n}\n\n/* Pre-rasterized GPU-only Max-Tier Card Aura (toggled strictly via opacity, zero box-shadow repaint mid-drag!) */\n.op-mp-effort::before {\n  content: '';\n  position: absolute;\n  inset: 0;\n  border-radius: inherit;\n  corner-shape: round !important;\n  pointer-events: none;\n  opacity: 0;\n  will-change: opacity;\n  transition: opacity 150ms ease;\n  z-index: 0;\n  box-shadow:\n    inset 0 0 0 1px rgba(139, 92, 246, 0.44),\n    0 0 14px -4px rgba(139, 92, 246, 0.45);\n  background: rgba(139, 92, 246, 0.06);\n}\n\n.op-mp-effort[data-max=\"1\"]::before {\n  opacity: 1;\n}\n\n.op-mp-effort[data-theme=\"gemini\"]::before {\n  box-shadow:\n    inset 0 0 0 1px rgba(155, 114, 203, 0.52),\n    -4px 0 14px -4px rgba(66, 133, 244, 0.42),\n    4px 0 14px -4px rgba(251, 188, 4, 0.36);\n  background: linear-gradient(90deg, rgba(66, 133, 244, 0.07), rgba(155, 114, 203, 0.07) 40%, rgba(234, 67, 53, 0.06) 72%, rgba(52, 168, 83, 0.07));\n}\n\n.op-mp-effort[data-theme=\"deepseek\"]::before {\n  box-shadow:\n    inset 0 0 0 1px rgba(56, 189, 248, 0.48),\n    0 0 15px -4px rgba(14, 165, 233, 0.48);\n  background: rgba(14, 165, 233, 0.065);\n}\n\n.op-mp-effort[data-theme=\"xiaomi\"]::before {\n  box-shadow:\n    inset 0 0 0 1px rgba(255, 105, 0, 0.50),\n    0 0 15px -4px rgba(255, 105, 0, 0.46);\n  background: rgba(255, 105, 0, 0.065);\n}\n\n.op-mp-effort[data-theme=\"qwen\"]::before {\n  box-shadow:\n    inset 0 0 0 1px rgba(124, 58, 237, 0.46),\n    4px 0 14px -4px rgba(34, 211, 238, 0.40);\n  background: linear-gradient(90deg, rgba(124, 58, 237, 0.07), rgba(34, 211, 238, 0.06));\n}\n\n.op-mp-effort[data-theme=\"openai\"]::before {\n  box-shadow:\n    inset 0 0 0 1px rgba(16, 185, 129, 0.48),\n    0 0 14px -4px rgba(16, 185, 129, 0.42);\n  background: rgba(16, 185, 129, 0.06);\n}\n\n.op-mp-effort[data-theme=\"kimi\"]::before {\n  box-shadow:\n    inset 0 0 0 1px rgba(186, 230, 253, 0.42),\n    0 0 14px -4px rgba(148, 163, 184, 0.42);\n  background: rgba(148, 163, 184, 0.07);\n}\n\n.op-mp-effort[data-theme=\"zcode\"]::before {\n  box-shadow:\n    inset 0 0 0 1px rgba(59, 130, 246, 0.48),\n    0 0 15px -4px rgba(59, 130, 246, 0.45);\n  background: rgba(59, 130, 246, 0.065);\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-effort::before {\n  box-shadow:\n    inset 0 0 0 1px rgba(124, 58, 237, 0.36),\n    0 0 12px -4px rgba(124, 58, 237, 0.28);\n  background: rgba(124, 58, 237, 0.05);\n}\n\n/* Freeze non-essential CSS transitions during active pointer drag for 0ms main-thread overhead */\n.op-mp-effort[data-dragging=\"1\"]::before,\n.op-mp-effort[data-dragging=\"1\"] .op-mp-tick,\n.op-mp-effort[data-dragging=\"1\"] .op-mp-effort-value {\n  transition: none !important;\n}\n\n.op-mp-effort-header {\n  position: relative;\n  z-index: 1;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  font-size: 11.5px;\n  overflow-y: clip;\n  overflow-clip-margin: 8px;\n  contain: layout style;\n}\n\n.op-mp-effort-title {\n  color: var(--op-ink-2, var(--dsw-alias-label-secondary));\n  font-weight: 500;\n}\n\n.op-mp-effort-value {\n  font-weight: 600;\n  font-variant-numeric: tabular-nums;\n  letter-spacing: 0.01em;\n  color: var(--op-ink-2, var(--dsw-alias-label-secondary));\n  transition: color 150ms ease;\n}\n\n@keyframes op-mp-text-rise {\n  0% { transform: translateY(20%) scale(0.98); opacity: 0.2; }\n  60% { opacity: 1; }\n  85% { transform: translateY(-2%) scale(1.01); }\n  100% { transform: none; opacity: 1; }\n}\n\n.op-mp-effort-value.is-rising {\n  animation: op-mp-text-rise 220ms cubic-bezier(0.2, 0.85, 0.25, 1);\n}\n\n.op-mp-track {\n  position: relative;\n  z-index: 1;\n  width: 100%;\n  height: 28px;\n  border-radius: 999px;\n  corner-shape: round !important;\n  background: var(--dsw-alias-border-l1, rgba(255, 255, 255, 0.09));\n  box-shadow:\n    inset 0 1px 2px rgba(0, 0, 0, 0.52),\n    inset 0 0 0 1px rgba(212, 224, 248, 0.12);\n  cursor: pointer;\n  touch-action: none;\n  outline: none;\n  isolation: isolate;\n  contain: layout style paint;\n}\n\n.op-mp-track:focus-visible {\n  box-shadow:\n    inset 0 1px 2px rgba(0, 0, 0, 0.52),\n    0 0 0 2px var(--op-accent, #669DF6);\n}\n\nbody:not([data-ds-dark-theme]) .op-mp-track {\n  background: linear-gradient(180deg, #E2E9F5, #D5DFEE);\n  box-shadow:\n    inset 0 1px 2px rgba(15, 23, 42, 0.16),\n    inset 0 0 0 1px rgba(30, 58, 138, 0.16);\n}\n\n/* Pre-rasterized GPU-only glow halo modulated strictly by opacity (never re-rasters shadow) */\n.op-mp-glow {\n  position: absolute;\n  inset: 0;\n  border-radius: 999px;\n  corner-shape: round !important;\n  box-shadow:\n    0 0 16px rgba(168, 85, 247, 0.50),\n    inset 0 0 0 1px rgba(196, 181, 253, 0.26);\n  opacity: 0;\n  pointer-events: none;\n  will-change: opacity;\n  z-index: 0;\n}\n\n/* Pure GPU-composited opposing-translate3d reveal clip:\n   - `.op-mp-fill-clip` holds the static pill border-radius mask\n   - `.op-mp-fill` shifts left by `-rightClipPx` (clips right edge at exact knob center)\n   - `.op-mp-fill-inner` counter-shifts right by `+rightClipPx` (keeps canvas/gradient/stars stationary)\n   Result: ZERO CSS clip-path mask reallocation, ZERO background-size repaint, and ZERO Canvas2D\n   redraw required to move the fill edge at locked 120fps! */\n.op-mp-fill-clip {\n  position: absolute;\n  inset: 0;\n  border-radius: 999px;\n  corner-shape: round !important;\n  overflow: hidden;\n  pointer-events: none;\n  z-index: 1;\n  contain: layout style paint;\n}\n\n.op-mp-fill {\n  position: absolute;\n  inset: 0;\n  overflow: hidden;\n  pointer-events: none;\n  transform: translate3d(0, 0, 0);\n  will-change: transform;\n}\n\n.op-mp-fill-inner {\n  position: absolute;\n  inset: 0;\n  pointer-events: none;\n  background-image: linear-gradient(90deg, rgb(77, 147, 248) 0%, rgb(77, 147, 248) 33%, rgb(147, 51, 234) 67%, rgb(76, 29, 149) 100%);\n  background-repeat: no-repeat;\n  background-size: 100% 100%;\n  transform: translate3d(0, 0, 0);\n  will-change: transform;\n}\n\n.op-mp-effort[data-canvas-fx=\"1\"] .op-mp-fill-inner {\n  background-image: none;\n}\n\n/* Violet nebula overlay + smooth continuous sweep */\n.op-mp-nebula {\n  position: absolute;\n  inset: 0;\n  background: linear-gradient(90deg, #3B1178 0%, #6D28D9 30%, #9333EA 62%, #C084FC 100%);\n  background-repeat: no-repeat;\n  background-size: 100% 100%;\n  opacity: 0;\n  pointer-events: none;\n  will-change: opacity;\n}\n\n.op-mp-sweep {\n  position: absolute;\n  inset: 0;\n  background: linear-gradient(102deg, transparent 16%, rgba(255, 255, 255, 0.34) 50%, transparent 84%);\n  transform: translate3d(100%, 0, 0);\n  animation: op-mp-sweep-anim 2.2s linear infinite;\n  will-change: transform;\n  pointer-events: none;\n}\n\n@keyframes op-mp-sweep-anim {\n  0% { transform: translate3d(100%, 0, 0); }\n  100% { transform: translate3d(-100%, 0, 0); }\n}\n\n/* Flowing starfield layer: 16 GPU-composited particles sweeping seamlessly across the filled track */\n.op-mp-stars {\n  position: absolute;\n  inset: 0;\n  pointer-events: none;\n  will-change: opacity;\n}\n\n.op-mp-star-lane {\n  position: absolute;\n  left: 0;\n  right: 0;\n  height: 3px;\n  margin-top: -1.5px;\n  pointer-events: none;\n  animation-name: op-mp-star-sweep;\n  animation-timing-function: linear;\n  animation-iteration-count: infinite;\n  will-change: transform, opacity;\n}\n\n.op-mp-star-dot {\n  position: absolute;\n  left: 100%;\n  top: 0;\n  width: 3px;\n  height: 3px;\n  margin-left: -1.5px;\n  border-radius: 50%;\n  corner-shape: round !important;\n  background: #F5F3FF;\n  box-shadow: 0 0 5px rgba(216, 180, 254, 0.95);\n}\n\n@keyframes op-mp-star-sweep {\n  0% { transform: translate3d(0, 0, 0); opacity: 0; }\n  7% { opacity: 1; }\n  93% { opacity: 1; }\n  100% { transform: translate3d(-100%, 0, 0); opacity: 0; }\n}\n\n/* Pause only when Off tier or user explicitly sets Prism motionLevel=\"off\" */\n.op-mp-effort[data-energy=\"0\"] .op-mp-sweep,\n.op-mp-effort[data-energy=\"0\"] .op-mp-star-lane,\nhtml[data-dsh-prism-motion=\"off\"] .op-mp-sweep,\nhtml[data-dsh-prism-motion=\"off\"] .op-mp-star-lane {\n  animation-play-state: paused;\n}\n\n.op-mp-ticks-layer {\n  position: absolute;\n  inset: 0;\n  pointer-events: none;\n  z-index: 2;\n}\n\n.op-mp-tick {\n  position: absolute;\n  top: 50%;\n  width: 3px;\n  height: 3px;\n  margin: -1.5px 0 0 -1.5px;\n  border-radius: 50%;\n  corner-shape: round !important;\n  background: rgba(216, 224, 240, 0.30);\n  pointer-events: none;\n  z-index: 2;\n  transition: opacity 120ms ease, background-color 120ms ease;\n}\n\n/* Codex / Gemini mode hides reached ticks so nebula + starfield stay clean */\n.op-mp-tick[data-on=\"1\"] {\n  opacity: 0;\n}\n\n/* Claude Pixel-Matrix & OpenAI Harmonic keep crisp luminous tick dots visible */\n.op-mp-effort[data-theme=\"claude\"] .op-mp-tick[data-on=\"1\"],\n.op-mp-effort[data-theme=\"openai\"] .op-mp-tick[data-on=\"1\"] {\n  opacity: 1;\n  background: rgba(255, 255, 255, 0.72);\n}\n\n/* Unified Procedural Brand FX Canvas (active for all 8 brand-specific slider themes) */\n.op-mp-fx-canvas {\n  position: absolute;\n  left: 0;\n  top: 0;\n  display: none;\n  pointer-events: none;\n}\n\n.op-mp-effort[data-canvas-fx=\"1\"] .op-mp-nebula,\n.op-mp-effort[data-canvas-fx=\"1\"] .op-mp-stars {\n  display: none !important;\n}\n\n.op-mp-effort[data-canvas-fx=\"1\"] .op-mp-fx-canvas {\n  display: block;\n}\n\n/* Per-Brand Track Glow Halo */\n.op-mp-effort[data-theme=\"gemini\"] .op-mp-glow {\n  box-shadow:\n    -4px 0 16px rgba(66, 133, 244, 0.46),\n    0 0 16px rgba(234, 67, 53, 0.38),\n    4px 0 16px rgba(251, 188, 4, 0.42),\n    inset 0 0 0 1px rgba(255, 255, 255, 0.24);\n}\n\n.op-mp-effort[data-theme=\"claude\"] .op-mp-glow {\n  box-shadow:\n    0 0 16px rgba(167, 139, 250, 0.48),\n    inset 0 0 0 1px rgba(196, 181, 253, 0.24);\n}\n\n.op-mp-effort[data-theme=\"deepseek\"] .op-mp-glow {\n  box-shadow:\n    0 0 16px rgba(56, 189, 248, 0.50),\n    inset 0 0 0 1px rgba(125, 211, 252, 0.28);\n}\n\n.op-mp-effort[data-theme=\"xiaomi\"] .op-mp-glow {\n  box-shadow:\n    0 0 16px rgba(255, 105, 0, 0.52),\n    inset 0 0 0 1px rgba(254, 215, 170, 0.26);\n}\n\n.op-mp-effort[data-theme=\"qwen\"] .op-mp-glow {\n  box-shadow:\n    -3px 0 15px rgba(124, 58, 237, 0.48),\n    3px 0 15px rgba(34, 211, 238, 0.44),\n    inset 0 0 0 1px rgba(165, 243, 252, 0.24);\n}\n\n.op-mp-effort[data-theme=\"openai\"] .op-mp-glow {\n  box-shadow:\n    0 0 16px rgba(16, 185, 129, 0.46),\n    inset 0 0 0 1px rgba(167, 243, 208, 0.24);\n}\n\n.op-mp-effort[data-theme=\"kimi\"] .op-mp-glow {\n  box-shadow:\n    0 0 16px rgba(186, 230, 253, 0.42),\n    inset 0 0 0 1px rgba(241, 245, 249, 0.26);\n}\n\n.op-mp-effort[data-theme=\"zcode\"] .op-mp-glow {\n  box-shadow:\n    0 0 16px rgba(59, 130, 246, 0.50),\n    inset 0 0 0 1px rgba(191, 219, 254, 0.28);\n}\n\n/* 100% GPU-composited knob rail (morphs smoothly across all 9 brand silhouettes) */\n.op-mp-knob-rail {\n  position: absolute;\n  top: 0;\n  bottom: 0;\n  left: 14px;\n  right: 14px;\n  pointer-events: none;\n  z-index: 3;\n}\n\n.op-mp-knob-slide {\n  position: absolute;\n  inset: 0;\n  transform: translate3d(0, 0, 0);\n  will-change: transform;\n}\n\n.op-mp-knob {\n  position: absolute;\n  left: 0;\n  top: 50%;\n  width: 28px;\n  height: 28px;\n  margin: -14px 0 0 -14px;\n  border-radius: 50% !important;\n  corner-shape: round !important;\n  background: #FFFFFF;\n  box-shadow:\n    0 1px 5px rgba(0, 0, 0, 0.34),\n    0 0 0 0.5px rgba(0, 0, 0, 0.06);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  pointer-events: none;\n  transition:\n    width 160ms cubic-bezier(0.22, 1, 0.36, 1),\n    height 160ms cubic-bezier(0.22, 1, 0.36, 1),\n    margin 160ms cubic-bezier(0.22, 1, 0.36, 1),\n    border-radius 160ms ease,\n    box-shadow 180ms ease;\n}\n\n.op-mp-knob-ornament {\n  display: none;\n  box-sizing: border-box;\n  pointer-events: none;\n  transition: all 150ms ease;\n}\n\n/* 1. Gemini: pure-white circular orb with subtle chromatic prism rim + jewel dot */\n.op-mp-effort[data-theme=\"gemini\"] .op-mp-knob {\n  box-shadow:\n    0 1px 6px rgba(0, 0, 0, 0.34),\n    -1.5px 0 6px rgba(66, 133, 244, 0.42),\n    1.5px 0 6px rgba(251, 188, 4, 0.38),\n    0 0 0 1px rgba(255, 255, 255, 0.72);\n}\n\n.op-mp-effort[data-theme=\"gemini\"] .op-mp-knob-ornament {\n  display: block;\n  width: 8px;\n  height: 8px;\n  border-radius: 50%;\n  corner-shape: round !important;\n  background: conic-gradient(from 45deg, #4285F4, #9B72CB, #EA4335, #FBBC04, #34A853, #4285F4);\n  opacity: 0.78;\n}\n\n/* 2. Claude: 24x30 rounded-rect grip thumb + vertical center notch `|` */\n.op-mp-effort[data-theme=\"claude\"] .op-mp-knob {\n  width: 24px;\n  height: 30px;\n  margin: -15px 0 0 -12px;\n  border-radius: 7px !important;\n  corner-shape: round !important;\n  box-shadow:\n    0 2px 6px rgba(0, 0, 0, 0.40),\n    0 0 0 0.5px rgba(0, 0, 0, 0.12);\n}\n\n.op-mp-effort[data-theme=\"claude\"] .op-mp-knob-ornament {\n  display: block;\n  width: 2px;\n  height: 10px;\n  border-radius: 999px;\n  corner-shape: round !important;\n  background: rgba(0, 0, 0, 0.28);\n}\n\n/* 3. DeepSeek: 28x28 circular orb + abyssal glowing cyan core dot */\n.op-mp-effort[data-theme=\"deepseek\"] .op-mp-knob {\n  box-shadow:\n    0 1px 6px rgba(0, 0, 0, 0.36),\n    0 0 8px rgba(56, 189, 248, 0.42);\n}\n\n.op-mp-effort[data-theme=\"deepseek\"] .op-mp-knob-ornament {\n  display: block;\n  width: 6.5px;\n  height: 6.5px;\n  border-radius: 50%;\n  corner-shape: round !important;\n  background: radial-gradient(circle at 35% 35%, #7DD3FC, #0284C7);\n  box-shadow: 0 0 5px rgba(14, 165, 233, 0.65);\n}\n\n/* 4. Xiaomi / MiMo: 24x30 rounded pill thumb + Hyper Orange indicator dot */\n.op-mp-effort[data-theme=\"xiaomi\"] .op-mp-knob {\n  width: 24px;\n  height: 30px;\n  margin: -15px 0 0 -12px;\n  border-radius: 9px !important;\n  corner-shape: round !important;\n  box-shadow:\n    0 2px 6px rgba(0, 0, 0, 0.38),\n    0 0 8px rgba(255, 105, 0, 0.36);\n}\n\n.op-mp-effort[data-theme=\"xiaomi\"] .op-mp-knob-ornament {\n  display: block;\n  width: 5.5px;\n  height: 5.5px;\n  border-radius: 50%;\n  corner-shape: round !important;\n  background: #FF6900;\n  box-shadow: 0 0 4px rgba(255, 105, 0, 0.65);\n}\n\n/* 5. Qwen: 26x28 soft rounded thumb + astral violet-cyan hollow ring */\n.op-mp-effort[data-theme=\"qwen\"] .op-mp-knob {\n  width: 26px;\n  height: 28px;\n  margin: -14px 0 0 -13px;\n  border-radius: 11px !important;\n  corner-shape: round !important;\n  box-shadow:\n    0 1px 6px rgba(0, 0, 0, 0.36),\n    0 0 8px rgba(124, 58, 237, 0.36);\n}\n\n.op-mp-effort[data-theme=\"qwen\"] .op-mp-knob-ornament {\n  display: block;\n  width: 10px;\n  height: 10px;\n  border-radius: 50%;\n  corner-shape: round !important;\n  border: 1.7px solid #7C3AED;\n  box-shadow: 0 0 4px rgba(34, 211, 238, 0.55);\n}\n\n/* 6. OpenAI / GPT: 24x30 precision vernier-caliper thumb + dual notches `||` */\n.op-mp-effort[data-theme=\"openai\"] .op-mp-knob {\n  width: 24px;\n  height: 30px;\n  margin: -15px 0 0 -12px;\n  border-radius: 7px !important;\n  corner-shape: round !important;\n  box-shadow:\n    0 2px 6px rgba(0, 0, 0, 0.40),\n    0 0 7px rgba(16, 185, 129, 0.30);\n}\n\n.op-mp-effort[data-theme=\"openai\"] .op-mp-knob-ornament {\n  display: block;\n  width: 6px;\n  height: 10px;\n  border-left: 1.6px solid rgba(6, 78, 59, 0.55);\n  border-right: 1.6px solid rgba(6, 78, 59, 0.55);\n}\n\n/* 7. Kimi / Moonshot: 28x28 full-moon orb + cool silver outer halo ring */\n.op-mp-effort[data-theme=\"kimi\"] .op-mp-knob {\n  box-shadow:\n    0 1px 6px rgba(0, 0, 0, 0.36),\n    0 0 0 2px rgba(186, 230, 253, 0.45),\n    0 0 10px rgba(226, 232, 240, 0.45);\n}\n\n.op-mp-effort[data-theme=\"kimi\"] .op-mp-knob-ornament {\n  display: block;\n  width: 8px;\n  height: 8px;\n  border-radius: 50%;\n  corner-shape: round !important;\n  box-shadow: inset 2.5px -1.5px 0 0 rgba(71, 85, 105, 0.42);\n}\n\n/* 8. GLM / Zhipu (`zcode`): 25x29 crisp beveled prism thumb + rotated diamond facet */\n.op-mp-effort[data-theme=\"zcode\"] .op-mp-knob {\n  width: 25px;\n  height: 29px;\n  margin: -14.5px 0 0 -12.5px;\n  border-radius: 6px !important;\n  corner-shape: round !important;\n  box-shadow:\n    0 2px 6px rgba(0, 0, 0, 0.38),\n    0 0 8px rgba(59, 130, 246, 0.36);\n}\n\n.op-mp-effort[data-theme=\"zcode\"] .op-mp-knob-ornament {\n  display: block;\n  width: 6px;\n  height: 6px;\n  border-radius: 1.5px;\n  background: linear-gradient(135deg, #60A5FA, #1D4ED8);\n  transform: rotate(45deg);\n}\n\n\n/* --- src/client/styles/overview-card.css --- */\n/* ============================================================================\n * Prism Optical for DSH — Top-Right On-Demand Volumetric Overview Card\n * Inspired by Antigravity Obsidian Prism's floating Overview shell & volumetric\n * top canopy light (`style.css` L308-316, L812-838).\n * Strictly scoped under `html[data-dsh-prism=\"on\"]`, zero `:has()` selectors,\n * explicit `corner-shape: round !important;` on circular/pill badges.\n * ========================================================================== */\n\n@keyframes op-ov-breathe {\n  0%, 100% {\n    opacity: 0.42;\n  }\n  50% {\n    opacity: 1;\n  }\n}\n\n@keyframes op-ov-pulse {\n  0%, 100% {\n    opacity: 0.55;\n  }\n  50% {\n    opacity: 1;\n  }\n}\n\n@keyframes op-ov-spin {\n  to {\n    transform: rotate(360deg);\n  }\n}\n\n#dsh-prism-overview-card {\n  position: fixed;\n  top: 56px;\n  right: 14px;\n  z-index: 42;\n  width: 228px;\n  max-height: calc(100vh - 156px);\n  display: flex;\n  flex-direction: column;\n  isolation: isolate;\n  contain: layout style;\n  border-radius: 13px;\n  border: 1px solid rgba(218, 228, 255, 0.13);\n  background-color: var(--op-surface-2, rgba(16, 18, 24, 0.91));\n  color: var(--dsw-alias-label-primary, #F2F2F5);\n  box-shadow:\n    inset 0 1px 0 rgba(235, 243, 255, 0.22),\n    inset 0 2px 12px -6px rgba(102, 157, 246, 0.20),\n    0 20px 48px -14px rgba(0, 0, 0, 0.72),\n    0 2px 8px -2px rgba(0, 0, 0, 0.44);\n  font-family: var(--op-font-sans, 'Inter', 'Segoe UI Variable', 'PingFang SC', 'Microsoft YaHei UI', system-ui, sans-serif);\n  font-size: 12.5px;\n  line-height: 1.38;\n  font-variant-numeric: tabular-nums;\n  user-select: none;\n  overflow: hidden;\n  transform-origin: right center;\n  will-change: transform, opacity;\n  opacity: 1;\n  visibility: visible;\n  transform: translate3d(0, 0, 0) scale(1);\n  transition:\n    opacity 260ms cubic-bezier(0.16, 1, 0.3, 1),\n    transform 340ms cubic-bezier(0.16, 1, 0.3, 1),\n    visibility 0ms linear 0ms,\n    border-color 260ms ease,\n    box-shadow 260ms ease;\n}\n\n/* Smooth right-to-left entrance & left-to-right exit (matches Antigravity / Codex drawer glide) */\n#dsh-prism-overview-card[data-visible=\"0\"],\nhtml[data-dsh-prism=\"off\"] #dsh-prism-overview-card,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-overview=\"off\"] #dsh-prism-overview-card {\n  opacity: 0;\n  transform: translate3d(calc(100% + 22px), 0, 0) scale(0.985);\n  pointer-events: none;\n  visibility: hidden;\n  transition:\n    opacity 200ms cubic-bezier(0.4, 0, 1, 1),\n    transform 250ms cubic-bezier(0.4, 0, 1, 1),\n    visibility 0ms linear 250ms;\n}\n\nhtml[data-dsh-prism-motion=\"off\"] #dsh-prism-overview-card {\n  transition: none !important;\n}\n\n/* Native DSH top-right header utility button (`conversation.session.header.utilities`) */\n.op-ov-header-toggle {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 28px;\n  height: 28px;\n  padding: 0;\n  border: none;\n  border-radius: 50%;\n  corner-shape: round !important;\n  background: transparent;\n  color: var(--dsw-alias-label-secondary, rgba(226, 232, 244, 0.72));\n  cursor: pointer;\n  flex: none;\n  transition:\n    background-color 160ms ease,\n    color 160ms ease,\n    box-shadow 160ms ease;\n}\n\n.op-ov-header-toggle:hover {\n  background: var(--dsw-alias-interactive-bg-hover, rgba(255, 255, 255, 0.08));\n  color: var(--dsw-alias-label-primary, #FFFFFF);\n}\n\n.op-ov-header-toggle[data-active=\"1\"] {\n  background: var(--dsw-alias-interactive-bg-hover, rgba(186, 210, 255, 0.12));\n  color: var(--dsw-alias-label-primary, #FFFFFF);\n  box-shadow: inset 0 1px 0 rgba(235, 243, 255, 0.14);\n}\n\n.op-ov-header-toggle[data-running=\"1\"] {\n  color: var(--dsw-alias-label-primary, #FFFFFF);\n}\n\n.op-ov-header-toggle > svg {\n  width: 15px;\n  height: 15px;\n  flex: none;\n}\n\n.op-ov-header-dot {\n  position: absolute;\n  top: 4px;\n  right: 4px;\n  width: 5px;\n  height: 5px;\n  border-radius: 50%;\n  corner-shape: round !important;\n  background: #5CC6FC;\n  box-shadow: 0 0 6px rgba(92, 198, 252, 0.9);\n  pointer-events: none;\n  animation: op-ov-pulse 2.2s ease-in-out infinite;\n}\n\nhtml[data-dsh-prism=\"on\"] body:not([data-ds-dark-theme]) .op-ov-header-toggle[data-active=\"1\"] {\n  background: rgba(15, 23, 42, 0.08);\n  color: #0F172A;\n  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.08);\n}\n\n/* Volumetric top canopy light (always present as soft optical depth, intensifies when running) */\n#dsh-prism-overview-card::before {\n  content: \"\";\n  position: absolute;\n  inset: 0;\n  border-radius: inherit;\n  pointer-events: none;\n  z-index: 0;\n  background-image:\n    radial-gradient(124% 86px at 50% -6px, rgba(102, 157, 246, 0.16) 0%, rgba(155, 114, 203, 0.09) 46%, transparent 78%),\n    linear-gradient(180deg, rgba(235, 244, 255, 0.06), transparent 36%);\n  transition: opacity 260ms ease;\n}\n\n/* Pointer-proximity subtle prismatic edge rim (0fps when pointer away) */\n#dsh-prism-overview-card > .op-ov-rim {\n  position: absolute;\n  inset: 0;\n  border-radius: inherit;\n  padding: 1px;\n  pointer-events: none;\n  z-index: 3;\n  opacity: var(--op-ov-hover, 0);\n  background: radial-gradient(\n    200px circle at var(--op-ov-px, -999px) var(--op-ov-py, -999px),\n    rgba(255, 255, 255, 0.72),\n    rgba(102, 157, 246, 0.42) 28%,\n    rgba(155, 114, 203, 0.22) 56%,\n    transparent 80%\n  );\n  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);\n  -webkit-mask-composite: xor;\n  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);\n  transition: opacity 180ms ease;\n}\n\n/* Running state volumetric halo — faithful port of upstream obsidian-prism style.css L308-309 */\n#dsh-prism-overview-card[data-running=\"1\"] {\n  border-color: rgba(126, 196, 255, 0.28);\n  box-shadow:\n    inset 0 1px 0 rgba(164, 220, 255, 0.38),\n    inset 0 2px 12px -4px rgba(72, 174, 255, 0.28),\n    0 22px 48px -14px rgba(0, 0, 0, 0.76),\n    0 0 28px -12px rgba(66, 158, 255, 0.24);\n}\n\n#dsh-prism-overview-card[data-running=\"1\"]::before {\n  background-image:\n    radial-gradient(118% 82px at 50% 0, rgba(56, 176, 255, 0.22) 0%, rgba(145, 104, 236, 0.12) 48%, transparent 80%),\n    linear-gradient(180deg, rgba(196, 226, 255, 0.06), transparent 38%);\n}\n\n#dsh-prism-overview-card[data-running=\"1\"]::after {\n  content: \"\";\n  position: absolute;\n  inset: 0;\n  border-radius: inherit;\n  pointer-events: none;\n  z-index: 1;\n  contain: paint;\n  transform: translateZ(0);\n  background: radial-gradient(96% 68px at 50% 0, rgba(92, 204, 255, 0.18), rgba(167, 139, 250, 0.10) 50%, transparent 82%);\n  animation: op-ov-breathe 4s ease-in-out infinite;\n}\n\nhtml[data-dsh-prism-motion=\"off\"] #dsh-prism-overview-card[data-running=\"1\"]::after,\nhtml[data-dsh-prism-battery-saver=\"1\"] #dsh-prism-overview-card[data-running=\"1\"]::after {\n  animation: none;\n  opacity: 0.72;\n}\n\n/* Accent-aware volumetric canopy tints */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"warm\"] #dsh-prism-overview-card::before,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-accent=\"amber\"] #dsh-prism-overview-card::before {\n  background-image:\n    radial-gradient(124% 86px at 50% -6px, rgba(242, 184, 75, 0.15) 0%, rgba(217, 119, 87, 0.09) 48%, transparent 78%),\n    linear-gradient(180deg, rgba(255, 240, 224, 0.06), transparent 36%);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-accent=\"iris\"] #dsh-prism-overview-card::before {\n  background-image:\n    radial-gradient(124% 86px at 50% -6px, rgba(155, 114, 203, 0.18) 0%, rgba(102, 157, 246, 0.09) 48%, transparent 78%),\n    linear-gradient(180deg, rgba(235, 228, 255, 0.06), transparent 36%);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-accent=\"mono\"] #dsh-prism-overview-card::before {\n  background-image:\n    radial-gradient(124% 86px at 50% -6px, rgba(216, 224, 237, 0.12) 0%, rgba(148, 163, 184, 0.05) 48%, transparent 78%),\n    linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent 36%);\n}\n\n/* Inner content sits above volumetric glow layers */\n.op-ov-inner {\n  position: relative;\n  z-index: 2;\n  display: flex;\n  flex-direction: column;\n  padding: 4px;\n  min-height: 0;\n  overflow-y: auto;\n}\n\n.op-ov-inner::-webkit-scrollbar {\n  width: 4px;\n}\n\n.op-ov-inner::-webkit-scrollbar-thumb {\n  background: rgba(214, 224, 242, 0.22);\n  border-radius: 999px;\n  corner-shape: round !important;\n}\n\n.op-ov-head {\n  appearance: none;\n  border: 0;\n  background: transparent;\n  color: inherit;\n  width: 100%;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  padding: 5px 8px;\n  border-radius: 9px;\n  cursor: pointer;\n  font: inherit;\n  text-align: left;\n  transition: background-color 130ms ease;\n}\n\n.op-ov-head:hover {\n  background: rgba(186, 210, 255, 0.08);\n}\n\n#dsh-prism-overview-card[data-collapsed=\"1\"] .op-ov-head {\n  padding: 5px 11px;\n  border-radius: 999px;\n  corner-shape: round !important;\n}\n\n.op-ov-title-wrap {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  min-width: 0;\n}\n\n.op-ov-title {\n  font-size: 12px;\n  font-weight: 560;\n  letter-spacing: -0.005em;\n  color: var(--dsw-alias-label-secondary, rgba(235, 240, 250, 0.78));\n}\n\n.op-ov-live-dot {\n  width: 6px;\n  height: 6px;\n  border-radius: 50%;\n  corner-shape: round !important;\n  background: #5CC6FC;\n  box-shadow: 0 0 8px rgba(92, 198, 252, 0.85);\n  flex: none;\n  display: none;\n}\n\n#dsh-prism-overview-card[data-running=\"1\"] .op-ov-live-dot {\n  display: inline-block;\n  animation: op-ov-pulse 2.2s ease-in-out infinite;\n}\n\n.op-ov-head-right {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  flex: none;\n  color: var(--dsw-alias-label-tertiary, rgba(206, 216, 235, 0.56));\n}\n\n.op-ov-pill-count {\n  font-size: 11px;\n  font-family: var(--op-font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);\n  padding: 0 5px;\n  border-radius: 999px;\n  corner-shape: round !important;\n  background: rgba(186, 210, 255, 0.10);\n  color: var(--dsw-alias-label-primary, #F2F2F5);\n  display: none;\n}\n\n#dsh-prism-overview-card[data-collapsed=\"1\"] .op-ov-pill-count[data-nonzero=\"1\"] {\n  display: inline-flex;\n}\n\n.op-ov-chevron {\n  width: 13px;\n  height: 13px;\n  opacity: 0.58;\n  transition: transform 160ms var(--op-ease-out, ease), opacity 130ms ease;\n}\n\n.op-ov-head:hover .op-ov-chevron {\n  opacity: 0.92;\n}\n\n#dsh-prism-overview-card[data-collapsed=\"1\"] .op-ov-chevron {\n  transform: rotate(-90deg);\n}\n\n.op-ov-body {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n}\n\n#dsh-prism-overview-card[data-collapsed=\"1\"] .op-ov-body {\n  display: none;\n}\n\n.op-ov-group {\n  display: flex;\n  flex-direction: column;\n  gap: 1px;\n  padding: 2px 0;\n}\n\n.op-ov-divider {\n  height: 1px;\n  margin: 3px 8px;\n  background: linear-gradient(90deg, transparent, rgba(214, 226, 255, 0.12) 14%, rgba(214, 226, 255, 0.12) 86%, transparent);\n  pointer-events: none;\n}\n\n.op-ov-row {\n  position: relative;\n  appearance: none;\n  border: 0;\n  background: transparent;\n  color: var(--dsw-alias-label-secondary, rgba(235, 240, 250, 0.84));\n  width: 100%;\n  min-height: 29px;\n  padding: 4px 8px;\n  border-radius: 8px;\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  cursor: pointer;\n  font: inherit;\n  text-align: left;\n  contain: layout style;\n  transition: background-color 130ms ease, color 130ms ease, box-shadow 130ms ease;\n}\n\n.op-ov-row:hover {\n  background: rgba(186, 210, 255, 0.09);\n  color: var(--dsw-alias-label-primary, #FFFFFF);\n  box-shadow: inset 0 1px 0 rgba(238, 245, 255, 0.07);\n}\n\n.op-ov-row > svg.op-ov-ico {\n  width: 14px;\n  height: 14px;\n  flex: none;\n  opacity: 0.64;\n  transition: opacity 130ms ease;\n}\n\n.op-ov-row:hover > svg.op-ov-ico {\n  opacity: 0.96;\n}\n\n.op-ov-row-label {\n  flex: 1 1 auto;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.op-ov-sec-head {\n  position: relative;\n  appearance: none;\n  border: 0;\n  background: transparent;\n  color: var(--dsw-alias-label-tertiary, rgba(206, 216, 235, 0.68));\n  width: 100%;\n  min-height: 29px;\n  padding: 4px 8px;\n  border-radius: 8px;\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  cursor: pointer;\n  font: inherit;\n  font-size: 12px;\n  text-align: left;\n  transition: background-color 130ms ease, color 130ms ease, box-shadow 130ms ease;\n}\n\n.op-ov-sec-head:hover {\n  background: rgba(186, 210, 255, 0.08);\n  color: var(--dsw-alias-label-primary, #F2F2F5);\n  box-shadow: inset 0 1px 0 rgba(238, 245, 255, 0.06);\n}\n\n.op-ov-sec-head[data-sec-running=\"1\"] {\n  background-image: radial-gradient(84px 140% at 14px 50%, rgba(76, 152, 255, 0.10), transparent);\n  color: var(--dsw-alias-label-primary, #F2F2F5);\n}\n\n.op-ov-sec-count {\n  margin-left: auto;\n  font-family: var(--op-font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);\n  font-size: 11.5px;\n  font-weight: 500;\n  opacity: 0.78;\n}\n\n.op-ov-sec-head:hover .op-ov-sec-count {\n  opacity: 1;\n}\n\n.op-ov-sec-head[data-sec-running=\"1\"] .op-ov-sec-count {\n  opacity: 0.94;\n  text-shadow: 0 0 6px rgba(138, 198, 255, 0.38);\n}\n\n.op-ov-sec-chev {\n  width: 12px;\n  height: 12px;\n  opacity: 0.46;\n  flex: none;\n  transition: transform 150ms var(--op-ease-out, ease), opacity 130ms ease;\n}\n\n.op-ov-sec-head[aria-expanded=\"true\"] .op-ov-sec-chev {\n  transform: rotate(90deg);\n}\n\n.op-ov-sec-head:hover .op-ov-sec-chev {\n  opacity: 0.85;\n}\n\n.op-ov-sec-list {\n  display: flex;\n  flex-direction: column;\n  gap: 1px;\n  padding: 1px 0 2px;\n  max-height: 168px;\n  overflow-y: auto;\n}\n\n.op-ov-sec-list[hidden] {\n  display: none;\n}\n\n.op-ov-item {\n  position: relative;\n  appearance: none;\n  border: 0;\n  background: transparent;\n  color: var(--dsw-alias-label-secondary, rgba(226, 232, 244, 0.82));\n  width: 100%;\n  min-height: 27px;\n  padding: 4px 8px 4px 10px;\n  border-radius: 7px;\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  cursor: pointer;\n  font: inherit;\n  font-size: 12px;\n  text-align: left;\n  contain: layout style;\n  transition: background-color 130ms ease, color 130ms ease, box-shadow 130ms ease;\n}\n\n.op-ov-item:hover {\n  background: rgba(186, 210, 255, 0.09);\n  color: var(--dsw-alias-label-primary, #FFFFFF);\n  box-shadow: inset 0 1px 0 rgba(238, 245, 255, 0.06);\n}\n\n/* Running subagent / task volumetric left pulse bar — from upstream style.css L316 */\n.op-ov-item[data-row-running=\"1\"] {\n  color: var(--dsw-alias-label-primary, #FFFFFF);\n  background-image:\n    radial-gradient(92px 150% at 18px 50%, rgba(72, 152, 255, 0.14), rgba(155, 114, 203, 0.07) 48%, transparent),\n    linear-gradient(90deg, rgba(66, 133, 244, 0.08), rgba(155, 114, 203, 0.04) 56%, transparent);\n  box-shadow: inset 0 1px 0 rgba(196, 224, 255, 0.07);\n}\n\n.op-ov-item[data-row-running=\"1\"]::before {\n  content: \"\";\n  position: absolute;\n  left: 2px;\n  top: 5px;\n  bottom: 5px;\n  width: 1.5px;\n  border-radius: 999px;\n  corner-shape: round !important;\n  background: linear-gradient(transparent, rgba(92, 198, 252, 0.72) 30%, rgba(167, 139, 250, 0.64) 70%, transparent);\n  animation: op-ov-pulse 2.8s ease-in-out infinite;\n  pointer-events: none;\n}\n\n.op-ov-item-dot {\n  width: 6px;\n  height: 6px;\n  border-radius: 50%;\n  corner-shape: round !important;\n  background: rgba(168, 180, 204, 0.42);\n  flex: none;\n}\n\n.op-ov-item[data-row-running=\"1\"] .op-ov-item-dot {\n  background: #5CC6FC;\n  box-shadow: 0 0 6px rgba(66, 142, 255, 0.65), 0 0 12px -2px rgba(155, 114, 203, 0.45);\n}\n\n.op-ov-item[data-row-status=\"failed\"] .op-ov-item-dot {\n  background: #F87171;\n}\n\n.op-ov-item[data-row-status=\"completed\"] .op-ov-item-dot {\n  background: #34D399;\n}\n\n.op-ov-item-text {\n  flex: 1 1 auto;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.op-ov-empty {\n  padding: 4px 10px 6px;\n  font-size: 11.5px;\n  opacity: 0.48;\n}\n\n/* Light theme (Daylight Crystal / Alabaster Warm) */\nhtml[data-dsh-prism=\"on\"] body:not([data-ds-dark-theme]) #dsh-prism-overview-card {\n  background-color: rgba(252, 253, 255, 0.94);\n  color: #0F172A;\n  border-color: rgba(15, 23, 42, 0.12);\n  box-shadow:\n    inset 0 1px 0 rgba(255, 255, 255, 0.96),\n    0 1px 3px rgba(15, 23, 42, 0.08),\n    0 18px 40px -14px rgba(15, 23, 42, 0.22);\n}\n\nhtml[data-dsh-prism=\"on\"] body:not([data-ds-dark-theme]) #dsh-prism-overview-card::before {\n  background-image:\n    radial-gradient(124% 86px at 50% -6px, rgba(37, 99, 235, 0.09) 0%, rgba(124, 58, 237, 0.05) 48%, transparent 78%),\n    linear-gradient(180deg, rgba(255, 255, 255, 0.72), transparent 36%);\n}\n\nhtml[data-dsh-prism=\"on\"] body:not([data-ds-dark-theme]) #dsh-prism-overview-card[data-running=\"1\"] {\n  border-color: rgba(37, 99, 235, 0.24);\n  box-shadow:\n    inset 0 1px 0 rgba(147, 197, 253, 0.65),\n    0 18px 40px -14px rgba(15, 23, 42, 0.24);\n}\n\nhtml[data-dsh-prism=\"on\"] body:not([data-ds-dark-theme]) #dsh-prism-overview-card[data-running=\"1\"]::before {\n  background-image:\n    radial-gradient(114% 76px at 50% 0, rgba(37, 99, 235, 0.10), rgba(124, 58, 237, 0.06) 48%, transparent 80%),\n    linear-gradient(180deg, rgba(255, 255, 255, 0.72), transparent 38%);\n}\n\nhtml[data-dsh-prism=\"on\"] body:not([data-ds-dark-theme]) #dsh-prism-overview-card[data-running=\"1\"]::after {\n  background: radial-gradient(96% 64px at 50% 0, rgba(37, 99, 235, 0.08), rgba(124, 58, 237, 0.04) 50%, transparent 82%);\n}\n\nhtml[data-dsh-prism=\"on\"] body:not([data-ds-dark-theme]) #dsh-prism-overview-card .op-ov-title,\nhtml[data-dsh-prism=\"on\"] body:not([data-ds-dark-theme]) #dsh-prism-overview-card .op-ov-row,\nhtml[data-dsh-prism=\"on\"] body:not([data-ds-dark-theme]) #dsh-prism-overview-card .op-ov-item {\n  color: rgba(15, 23, 42, 0.84);\n}\n\nhtml[data-dsh-prism=\"on\"] body:not([data-ds-dark-theme]) #dsh-prism-overview-card .op-ov-sec-head {\n  color: rgba(15, 23, 42, 0.62);\n}\n\nhtml[data-dsh-prism=\"on\"] body:not([data-ds-dark-theme]) #dsh-prism-overview-card .op-ov-row:hover,\nhtml[data-dsh-prism=\"on\"] body:not([data-ds-dark-theme]) #dsh-prism-overview-card .op-ov-sec-head:hover,\nhtml[data-dsh-prism=\"on\"] body:not([data-ds-dark-theme]) #dsh-prism-overview-card .op-ov-item:hover,\nhtml[data-dsh-prism=\"on\"] body:not([data-ds-dark-theme]) #dsh-prism-overview-card .op-ov-head:hover {\n  background: rgba(15, 23, 42, 0.06);\n  color: #0F172A;\n  box-shadow: none;\n}\n\nhtml[data-dsh-prism=\"on\"] body:not([data-ds-dark-theme]) #dsh-prism-overview-card .op-ov-divider {\n  background: linear-gradient(90deg, transparent, rgba(15, 23, 42, 0.10) 14%, rgba(15, 23, 42, 0.10) 86%, transparent);\n}\n\n/* --------------------------------------------------------------------------\n * Live Cyrene Coexistence (`html[data-cyrene=\"on\"]`)\n * Overview card surface, volumetric canopy glow, running halo, pointer rim,\n * pulse bar & top-bar dot dynamically adopt Cyrene's live `--cy-*` palette!\n * -------------------------------------------------------------------------- */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"] #dsh-prism-overview-card {\n  background-color: var(--cy-menu, var(--cy-surface-1, rgba(22, 18, 30, 0.92)));\n  color: var(--cy-ink, var(--dsw-alias-label-primary));\n  border-color: var(--cy-line-2, rgba(220, 200, 235, 0.16));\n  box-shadow:\n    inset 0 1px 0 color-mix(in srgb, var(--cy-accent, #FFFFFF) 28%, rgba(255, 255, 255, 0.22)),\n    inset 0 2px 12px -6px color-mix(in srgb, var(--cy-accent, #E091C0) 24%, transparent),\n    0 20px 44px -14px rgba(0, 0, 0, 0.42);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"] #dsh-prism-overview-card::before {\n  background-image:\n    radial-gradient(124% 86px at 50% -6px, var(--cy-glow-a, color-mix(in srgb, var(--cy-accent, #E091C0) 20%, transparent)) 0%, var(--cy-glow-b, color-mix(in srgb, var(--cy-brand, #9B72CB) 11%, transparent)) 48%, transparent 78%),\n    linear-gradient(180deg, color-mix(in srgb, var(--cy-accent, #FFFFFF) 8%, transparent), transparent 36%);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"] #dsh-prism-overview-card[data-running=\"1\"] {\n  border-color: color-mix(in srgb, var(--cy-accent, #E091C0) 42%, var(--cy-line-2, transparent));\n  box-shadow:\n    inset 0 1px 0 color-mix(in srgb, var(--cy-accent, #FFFFFF) 48%, #FFFFFF),\n    inset 0 2px 12px -4px color-mix(in srgb, var(--cy-accent, #E091C0) 30%, transparent),\n    0 22px 46px -14px rgba(0, 0, 0, 0.46),\n    0 0 28px -12px color-mix(in srgb, var(--cy-accent, #E091C0) 32%, transparent);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"] #dsh-prism-overview-card[data-running=\"1\"]::before {\n  background-image:\n    radial-gradient(118% 82px at 50% 0, color-mix(in srgb, var(--cy-accent, #E091C0) 24%, transparent) 0%, color-mix(in srgb, var(--cy-brand, #9B72CB) 14%, transparent) 48%, transparent 80%),\n    linear-gradient(180deg, color-mix(in srgb, var(--cy-accent, #FFFFFF) 9%, transparent), transparent 38%);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"] #dsh-prism-overview-card[data-running=\"1\"]::after {\n  background: radial-gradient(96% 68px at 50% 0, color-mix(in srgb, var(--cy-accent, #E091C0) 20%, transparent), color-mix(in srgb, var(--cy-brand, #9B72CB) 12%, transparent) 50%, transparent 82%);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"] #dsh-prism-overview-card > .op-ov-rim {\n  background: radial-gradient(\n    200px circle at var(--op-ov-px, -999px) var(--op-ov-py, -999px),\n    color-mix(in srgb, var(--cy-accent, #E091C0) 78%, #FFFFFF),\n    color-mix(in srgb, var(--cy-brand, #9B72CB) 48%, transparent) 34%,\n    transparent 78%\n  );\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"] #dsh-prism-overview-card .op-ov-title,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"] #dsh-prism-overview-card .op-ov-row,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"] #dsh-prism-overview-card .op-ov-item {\n  color: var(--cy-ink-2, var(--cy-ink));\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"] #dsh-prism-overview-card .op-ov-sec-head {\n  color: var(--cy-ink-3, var(--cy-ink-2));\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"] #dsh-prism-overview-card .op-ov-row:hover,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"] #dsh-prism-overview-card .op-ov-sec-head:hover,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"] #dsh-prism-overview-card .op-ov-item:hover,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"] #dsh-prism-overview-card .op-ov-head:hover {\n  background: var(--cy-hover, rgba(255, 255, 255, 0.08));\n  color: var(--cy-ink, inherit);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"] #dsh-prism-overview-card .op-ov-divider {\n  background: linear-gradient(90deg, transparent, var(--cy-line-2, rgba(255, 255, 255, 0.12)) 14%, var(--cy-line-2, rgba(255, 255, 255, 0.12)) 86%, transparent);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"] #dsh-prism-overview-card .op-ov-live-dot,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"] .op-ov-header-dot,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"] #dsh-prism-overview-card .op-ov-item[data-row-running=\"1\"] .op-ov-item-dot {\n  background: var(--cy-accent, #E091C0);\n  box-shadow: 0 0 8px color-mix(in srgb, var(--cy-accent, #E091C0) 78%, transparent);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"] #dsh-prism-overview-card .op-ov-item[data-row-running=\"1\"] {\n  background-image:\n    radial-gradient(92px 150% at 18px 50%, color-mix(in srgb, var(--cy-accent, #E091C0) 16%, transparent), color-mix(in srgb, var(--cy-brand, #9B72CB) 8%, transparent) 48%, transparent),\n    linear-gradient(90deg, color-mix(in srgb, var(--cy-accent, #E091C0) 10%, transparent), transparent 56%);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"] #dsh-prism-overview-card .op-ov-item[data-row-running=\"1\"]::before {\n  background: linear-gradient(transparent, var(--cy-accent, #E091C0) 30%, var(--cy-brand, #9B72CB) 70%, transparent);\n}\n\n\n/* --- src/client/styles/telemetry.css --- */\n/* ============================================================================\n * Prism Optical for DSH — Context Vial & Session Telemetry HUD Styles\n * Visual parity with Obsidian Prism's `pulse-vial-bridge.js` & Home Studio\n * panel: compact composer chip + smoked-glass telemetry popover with 24-node\n * shallow-water glass vial, 3-segment context bar, and all-sessions rollup.\n * Strictly scoped under `html[data-dsh-prism=\"on\"]`, zero `:has()`,\n * explicit `corner-shape: round !important` for DSH superellipse safety.\n * ========================================================================== */\n\n/* Native DSH Bottom 3-Item Telemetry Strip (`2 轮 7 步 · 307 tok/s | 1.3M tok · 缓存命中 72% | 17%`) */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-vial=\"1\"] [data-op-pulse-footer=\"1\"] {\n  cursor: pointer !important;\n  border-radius: 999px !important;\n  corner-shape: round !important;\n  padding-inline: 10px;\n  transition: background-color 140ms ease, box-shadow 140ms ease, color 140ms ease;\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-vial=\"1\"] [data-op-pulse-footer=\"1\"] * {\n  cursor: pointer !important;\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-vial=\"1\"] [data-op-pulse-footer=\"1\"]:hover,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-vial=\"1\"] [data-op-pulse-footer=\"1\"][data-op-pulse-open=\"1\"] {\n  background-color: rgba(156, 192, 255, 0.08) !important;\n  box-shadow: inset 0 0 0 1px rgba(196, 218, 255, 0.14);\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-vial=\"1\"] body:not([data-ds-dark-theme]) [data-op-pulse-footer=\"1\"]:hover,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-vial=\"1\"] body:not([data-ds-dark-theme]) [data-op-pulse-footer=\"1\"][data-op-pulse-open=\"1\"] {\n  background-color: rgba(37, 99, 235, 0.07) !important;\n  box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.18);\n}\n\n/* Bottom Telemetry Capsule Skin (`capsule-skin`) — smoked optical capsule frame with Mica sync */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-vial=\"1\"][data-dsh-prism-capsule=\"1\"] [data-op-pulse-footer=\"1\"] {\n  background-color: color-mix(in srgb, var(--op-mica-input, var(--op-surface-1, rgba(22, 24, 30, 0.85))) 84%, transparent) !important;\n  border: 1px solid var(--op-line-1, rgba(220, 230, 255, 0.11));\n  box-shadow: inset 0 1px 0 var(--op-specular, rgba(255, 255, 255, 0.08));\n  padding-block: 2px;\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-vial=\"1\"][data-dsh-prism-capsule=\"1\"] body:not([data-ds-dark-theme]) [data-op-pulse-footer=\"1\"] {\n  background-color: color-mix(in srgb, var(--op-surface-1, rgba(255, 255, 255, 0.9)) 90%, transparent) !important;\n  border-color: rgba(15, 23, 42, 0.10);\n  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 8px -4px rgba(15, 23, 42, 0.10);\n}\n\n/* Smoked-Glass Telemetry Popover */\n#dsh-prism-pulse-popover {\n  position: fixed;\n  z-index: 1150;\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n  padding: 12px;\n  border-radius: var(--op-radius-lg, 14px);\n  corner-shape: round !important;\n  background-color: var(--op-popover, rgba(14, 15, 20, 0.98));\n  background-image:\n    radial-gradient(110% 52px at 50% 0, rgba(168, 200, 255, 0.065), transparent 72%),\n    var(--op-menu-sheen, linear-gradient(180deg, rgba(182, 206, 255, 0.045), rgba(255, 255, 255, 0.012) 22%, transparent 54%));\n  border: 1px solid var(--op-line-2, rgba(220, 230, 255, 0.14));\n  box-shadow:\n    inset 0 1px 0 var(--op-specular, rgba(235, 243, 255, 0.15)),\n    inset 0 0 0 1px rgba(255, 255, 255, 0.03),\n    0 22px 50px -14px rgba(0, 0, 0, 0.78),\n    0 2px 10px -2px rgba(0, 0, 0, 0.45);\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n  font-family: var(--op-font-sans, inherit);\n  font-variant-numeric: tabular-nums;\n  user-select: none;\n  box-sizing: border-box;\n  animation: op-pulse-pop-in 150ms cubic-bezier(0.22, 1, 0.36, 1);\n}\n\n@keyframes op-pulse-pop-in {\n  0% { opacity: 0; transform: translate3d(0, 6px, 0) scale(0.985); }\n  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }\n}\n\nbody:not([data-ds-dark-theme]) #dsh-prism-pulse-popover {\n  background-color: var(--op-popover, rgba(252, 253, 255, 0.985));\n  border-color: rgba(15, 23, 42, 0.12);\n  box-shadow:\n    inset 0 1px 0 rgba(255, 255, 255, 0.92),\n    0 20px 44px -14px rgba(15, 23, 42, 0.20),\n    0 2px 8px rgba(15, 23, 42, 0.08);\n}\n\n/* Cyrene live-adapted Context Vial & Telemetry Popover */\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"] #dsh-prism-pulse-popover {\n  background-color: var(--cy-menu, var(--cy-surface-1));\n  background-image:\n    radial-gradient(110% 52px at 50% 0, color-mix(in srgb, var(--cy-accent, #E091C0) 12%, transparent), transparent 72%),\n    linear-gradient(180deg, color-mix(in srgb, var(--cy-accent, #FFFFFF) 6%, transparent), transparent 48%);\n  border-color: var(--cy-line-2, var(--dsw-alias-border-l2));\n  color: var(--cy-ink, var(--dsw-alias-label-primary));\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"] .op-pulse-tab[data-active=\"1\"] {\n  background: color-mix(in srgb, var(--cy-accent, #E091C0) 18%, transparent);\n  color: var(--cy-ink, var(--dsw-alias-label-primary));\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"] .op-pulse-compact {\n  color: var(--cy-accent-deep, var(--cy-accent));\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"] [data-op-pulse-footer=\"1\"]:hover,\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"] [data-op-pulse-footer=\"1\"][data-op-pulse-open=\"1\"] {\n  background-color: var(--cy-hover, rgba(255, 255, 255, 0.08)) !important;\n  box-shadow: inset 0 0 0 1px var(--cy-line-2, rgba(255, 255, 255, 0.14));\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-palette=\"host\"][data-cyrene=\"on\"] #dsh-prism-context-guard {\n  background: var(--cy-menu, var(--cy-surface-1));\n  border-color: color-mix(in srgb, var(--cy-accent, #E091C0) 44%, var(--cy-line-2, transparent));\n  color: var(--cy-ink, var(--dsw-alias-label-primary));\n}\n\n/* Header: Tabs + Compact / Mode actions */\n.op-pulse-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  cursor: grab;\n}\n\n.op-pulse-head[data-dragging=\"1\"] {\n  cursor: grabbing;\n}\n\n.op-pulse-tabs {\n  display: inline-flex;\n  align-items: center;\n  gap: 2px;\n  padding: 2px;\n  border-radius: 9px;\n  corner-shape: round !important;\n  background: rgba(255, 255, 255, 0.04);\n  border: 1px solid var(--op-line-1, rgba(220, 230, 255, 0.09));\n}\n\nbody:not([data-ds-dark-theme]) .op-pulse-tabs {\n  background: rgba(15, 23, 42, 0.04);\n  border-color: rgba(15, 23, 42, 0.08);\n}\n\n.op-pulse-tab {\n  appearance: none;\n  padding: 4px 9px;\n  border: 0;\n  border-radius: 7px;\n  corner-shape: round !important;\n  background: transparent;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n  font: inherit;\n  font-size: 11.5px;\n  font-weight: 500;\n  cursor: pointer;\n  transition: background-color 120ms ease, color 120ms ease;\n}\n\n.op-pulse-tab:hover {\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n}\n\n.op-pulse-tab[data-active=\"1\"] {\n  background: rgba(156, 192, 255, 0.16);\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10);\n}\n\nbody:not([data-ds-dark-theme]) .op-pulse-tab[data-active=\"1\"] {\n  background: #FFFFFF;\n  color: #1D4ED8;\n  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.10);\n}\n\n.op-pulse-acts {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n}\n\n.op-pulse-act {\n  appearance: none;\n  height: 24px;\n  padding: 0 8px;\n  border-radius: 7px;\n  corner-shape: round !important;\n  border: 1px solid var(--op-line-1, rgba(220, 230, 255, 0.12));\n  background: rgba(255, 255, 255, 0.04);\n  color: var(--op-ink-2, var(--dsw-alias-label-secondary));\n  font: inherit;\n  font-size: 11px;\n  font-weight: 500;\n  cursor: pointer;\n  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;\n}\n\n.op-pulse-act:hover {\n  background: rgba(156, 192, 255, 0.14);\n  border-color: rgba(156, 192, 255, 0.30);\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n}\n\n.op-pulse-compact {\n  font-family: var(--op-font-mono, ui-monospace, monospace);\n  color: #60A5FA;\n}\n\nbody:not([data-ds-dark-theme]) .op-pulse-act {\n  background: rgba(15, 23, 42, 0.04);\n  border-color: rgba(15, 23, 42, 0.10);\n}\n\nbody:not([data-ds-dark-theme]) .op-pulse-compact {\n  color: #2563EB;\n}\n\n/* Clickable Cache Hit Rate KPI toggle (Latest / Avg) & Context Guard Toast */\n.op-pulse-kpi-btn {\n  appearance: none;\n  text-align: left;\n  font: inherit;\n  color: inherit;\n  cursor: pointer;\n  transition: background-color 140ms ease, border-color 140ms ease;\n}\n\n.op-pulse-kpi-btn:hover {\n  background: rgba(156, 192, 255, 0.08);\n  border-color: rgba(156, 192, 255, 0.24);\n}\n\nbody:not([data-ds-dark-theme]) .op-pulse-kpi-btn:hover {\n  background: rgba(37, 99, 235, 0.06);\n  border-color: rgba(37, 99, 235, 0.22);\n}\n\n#dsh-prism-context-guard {\n  position: fixed;\n  left: 50%;\n  bottom: 112px;\n  transform: translateX(-50%);\n  z-index: 64;\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n  padding: 6px 10px 6px 12px;\n  border-radius: 999px;\n  corner-shape: round !important;\n  background: var(--op-popover, rgba(18, 20, 28, 0.94));\n  border: 1px solid rgba(251, 188, 4, 0.34);\n  box-shadow: inset 0 1px 0 rgba(255, 240, 200, 0.16), 0 14px 36px -10px rgba(0, 0, 0, 0.68);\n  color: var(--op-ink-1, #F2F2F5);\n  font-family: var(--op-font-sans, inherit);\n  font-size: 12px;\n  font-variant-numeric: tabular-nums;\n  animation: op-pulse-pop-in 180ms cubic-bezier(0.16, 1, 0.3, 1);\n}\n\nbody:not([data-ds-dark-theme]) #dsh-prism-context-guard {\n  background: rgba(255, 253, 248, 0.96);\n  border-color: rgba(217, 119, 6, 0.32);\n  color: #1C1814;\n  box-shadow: inset 0 1px 0 #FFFFFF, 0 14px 32px -10px rgba(15, 23, 42, 0.18);\n}\n\n.op-cg-dot {\n  width: 7px;\n  height: 7px;\n  border-radius: 50%;\n  corner-shape: round !important;\n  background: #F59E0B;\n  box-shadow: 0 0 8px rgba(245, 158, 11, 0.72);\n  flex: none;\n}\n\n.op-cg-btn {\n  appearance: none;\n  border: 1px solid rgba(245, 158, 11, 0.36);\n  background: rgba(245, 158, 11, 0.14);\n  color: #FCD34D;\n  border-radius: 999px;\n  corner-shape: round !important;\n  padding: 2px 9px;\n  font: inherit;\n  font-size: 11px;\n  font-weight: 560;\n  cursor: pointer;\n  transition: background-color 130ms ease, border-color 130ms ease;\n}\n\n.op-cg-btn:hover {\n  background: rgba(245, 158, 11, 0.24);\n  border-color: rgba(251, 191, 36, 0.56);\n}\n\nbody:not([data-ds-dark-theme]) .op-cg-btn {\n  color: #B45309;\n  background: rgba(217, 119, 6, 0.10);\n}\n\n.op-cg-close {\n  appearance: none;\n  border: 0;\n  background: transparent;\n  color: inherit;\n  opacity: 0.62;\n  font-size: 14px;\n  line-height: 1;\n  padding: 0 3px;\n  cursor: pointer;\n}\n\n.op-cg-close:hover {\n  opacity: 1;\n}\n.op-pulse-grid {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr);\n  gap: 12px;\n  align-items: stretch;\n}\n\n.op-pulse-grid.has-vial {\n  grid-template-columns: 112px minmax(0, 1fr);\n}\n\n.op-pulse-rail {\n  display: flex;\n  flex-direction: column;\n  width: 112px;\n}\n\n.op-pulse-well {\n  flex: 1 1 auto;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: space-between;\n  gap: 2px;\n  padding: 7px 6px 6px;\n  border-radius: 12px;\n  corner-shape: round !important;\n  background: rgba(255, 255, 255, 0.025);\n  border: 1px solid var(--op-line-1, rgba(220, 230, 255, 0.09));\n  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);\n}\n\n/* Light-theme borderless floating porcelain vial well (upstream v1.0.9 #356) */\nbody:not([data-ds-dark-theme]) .op-pulse-well {\n  background: transparent;\n  border-color: transparent;\n  box-shadow: none;\n}\n\nhtml[data-dsh-prism=\"on\"][data-dsh-prism-light=\"alabaster\"] body:not([data-ds-dark-theme]) .op-pulse-well {\n  background: transparent;\n  border-color: transparent;\n  box-shadow: none;\n}\n\n.op-pulse-well-hd {\n  width: 100%;\n  display: flex;\n  align-items: baseline;\n  justify-content: space-between;\n  padding: 0 3px;\n  font-size: 9.5px;\n  letter-spacing: 0.05em;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n}\n\n.op-pulse-well-hd strong {\n  font-size: 11px;\n  font-weight: 700;\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n}\n\n.op-pulse-well-hd strong[data-warn=\"warn\"] { color: #F59E0B; }\n.op-pulse-well-hd strong[data-warn=\"crit\"] { color: #F87171; }\n\n.op-pulse-vial-slot {\n  width: 96px;\n  height: 220px;\n  flex: 0 0 auto;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n}\n\n.op-pulse-vial-cv {\n  display: block;\n  width: 96px;\n  height: 220px;\n  cursor: pointer;\n}\n\n.op-pulse-well-ft {\n  font-size: 10px;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n  text-align: center;\n  white-space: nowrap;\n}\n\n/* Right Main Column */\n.op-pulse-main {\n  display: flex;\n  flex-direction: column;\n  gap: 9px;\n  min-width: 0;\n}\n\n.op-pulse-hero {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n}\n\n.op-pulse-hero-pct {\n  font-size: 24px;\n  font-weight: 700;\n  letter-spacing: -0.03em;\n  line-height: 1;\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n}\n\n.op-pulse-hero-pct[data-warn=\"warn\"] { color: #F59E0B; }\n.op-pulse-hero-pct[data-warn=\"crit\"] { color: #F87171; }\n\n.op-pulse-hero-meta {\n  display: flex;\n  flex-direction: column;\n  align-items: flex-end;\n  gap: 3px;\n}\n\n.op-pulse-cap {\n  font-family: var(--op-font-mono, ui-monospace, monospace);\n  font-size: 11px;\n  color: var(--op-ink-2, var(--dsw-alias-label-secondary));\n}\n\n.op-pulse-pace {\n  padding: 2px 7px;\n  border-radius: 999px;\n  corner-shape: round !important;\n  font-size: 10px;\n  font-weight: 600;\n  background: rgba(52, 211, 153, 0.14);\n  color: #34D399;\n  border: 1px solid rgba(52, 211, 153, 0.28);\n}\n\n.op-pulse-pace[data-warn=\"warn\"] {\n  background: rgba(245, 158, 11, 0.14);\n  color: #F59E0B;\n  border-color: rgba(245, 158, 11, 0.34);\n}\n\n.op-pulse-pace[data-warn=\"crit\"] {\n  background: rgba(239, 68, 68, 0.16);\n  color: #F87171;\n  border-color: rgba(239, 68, 68, 0.36);\n}\n\n/* 3-Segment Stacked Context Breakdown Bar */\n.op-pulse-bar-wrap {\n  display: flex;\n  flex-direction: column;\n  gap: 5px;\n}\n\n.op-pulse-bar-trk {\n  position: relative;\n  display: flex;\n  width: 100%;\n  height: 8px;\n  border-radius: 999px;\n  corner-shape: round !important;\n  background: rgba(255, 255, 255, 0.08);\n  overflow: hidden;\n  gap: 1px;\n}\n\nbody:not([data-ds-dark-theme]) .op-pulse-bar-trk {\n  background: rgba(15, 23, 42, 0.09);\n}\n\n.op-pulse-seg {\n  display: block;\n  height: 100%;\n  min-width: 0;\n  cursor: pointer;\n  transition: width 220ms ease, filter 120ms ease;\n}\n\n.op-pulse-seg:hover {\n  filter: brightness(1.22);\n}\n\n.op-pulse-seg.is-s0,\n.op-pulse-dot.is-s0 { background: #3186FF; }\n.op-pulse-seg.is-s1,\n.op-pulse-dot.is-s1 { background: #5CC6FC; }\n.op-pulse-seg.is-s2,\n.op-pulse-dot.is-s2 { background: #9B72CB; }\n\n.op-pulse-thresh {\n  position: absolute;\n  left: 85%;\n  top: 0;\n  bottom: 0;\n  width: 1.5px;\n  background: rgba(245, 158, 11, 0.72);\n  pointer-events: none;\n}\n\n.op-pulse-legend {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 8px;\n  font-size: 10.5px;\n  color: var(--op-ink-2, var(--dsw-alias-label-secondary));\n}\n\n.op-pulse-legend-item {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  cursor: default;\n}\n\n.op-pulse-dot {\n  display: inline-block;\n  width: 6px;\n  height: 6px;\n  border-radius: 50%;\n  corner-shape: round !important;\n}\n\n.op-pulse-bar-cap {\n  font-size: 10.5px;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n}\n\n/* 4-Tile Session KPI Grid */\n.op-pulse-kpis {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 6px;\n}\n\n.op-pulse-kpi {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  padding: 7px 9px;\n  border-radius: 9px;\n  corner-shape: round !important;\n  background: rgba(255, 255, 255, 0.035);\n  border: 1px solid var(--op-line-1, rgba(220, 230, 255, 0.08));\n}\n\nbody:not([data-ds-dark-theme]) .op-pulse-kpi {\n  background: rgba(15, 23, 42, 0.03);\n  border-color: rgba(15, 23, 42, 0.08);\n}\n\n.op-pulse-kpi-lbl {\n  font-size: 10px;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n}\n\n.op-pulse-kpi-val {\n  font-size: 13.5px;\n  font-weight: 600;\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n}\n\n.op-pulse-kpi-sub {\n  font-size: 10px;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n\n/* Literary Book Equivalent Footer */\n.op-pulse-book {\n  padding: 6px 9px;\n  border-radius: 8px;\n  corner-shape: round !important;\n  background: linear-gradient(90deg, rgba(102, 157, 246, 0.09), rgba(155, 114, 203, 0.08));\n  border: 1px solid rgba(156, 192, 255, 0.14);\n  font-size: 11px;\n  color: var(--op-ink-2, var(--dsw-alias-label-secondary));\n}\n\n/* Tab 2: All-Sessions Range Pills & Clickable Session List */\n.op-pulse-ranges {\n  display: flex;\n  align-items: center;\n  gap: 5px;\n}\n\n.op-pulse-range-pill {\n  appearance: none;\n  padding: 3px 9px;\n  border-radius: 999px;\n  corner-shape: round !important;\n  border: 1px solid var(--op-line-1, rgba(220, 230, 255, 0.10));\n  background: rgba(255, 255, 255, 0.03);\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n  font: inherit;\n  font-size: 11px;\n  font-weight: 500;\n  cursor: pointer;\n}\n\n.op-pulse-range-pill[data-active=\"1\"] {\n  background: rgba(156, 192, 255, 0.16);\n  border-color: rgba(156, 192, 255, 0.34);\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n}\n\n.op-pulse-sessions {\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n  max-height: 200px;\n  overflow-y: auto;\n  padding-right: 2px;\n}\n\n.op-pulse-sess-row {\n  appearance: none;\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n  width: 100%;\n  padding: 6px 8px;\n  border-radius: 8px;\n  corner-shape: round !important;\n  border: 1px solid transparent;\n  background: rgba(255, 255, 255, 0.025);\n  color: var(--op-ink-2, var(--dsw-alias-label-secondary));\n  font: inherit;\n  text-align: left;\n  cursor: pointer;\n  transition: background-color 120ms ease, border-color 120ms ease;\n}\n\n.op-pulse-sess-row:hover {\n  background: rgba(218, 228, 255, 0.07);\n  border-color: rgba(220, 230, 255, 0.12);\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n}\n\n.op-pulse-sess-row[data-current=\"1\"] {\n  background: rgba(156, 192, 255, 0.10);\n  border-color: rgba(156, 192, 255, 0.22);\n}\n\n.op-pulse-sess-top {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  font-size: 11.5px;\n}\n\n.op-pulse-sess-title {\n  flex: 1 1 auto;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  font-weight: 500;\n}\n\n.op-pulse-sess-val {\n  flex: 0 0 auto;\n  font-family: var(--op-font-mono, ui-monospace, monospace);\n  font-size: 10.5px;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n}\n\n.op-pulse-sess-bar {\n  width: 100%;\n  height: 3.5px;\n  border-radius: 999px;\n  corner-shape: round !important;\n  background: rgba(255, 255, 255, 0.07);\n  overflow: hidden;\n}\n\n.op-pulse-sess-bar > i {\n  display: block;\n  height: 100%;\n  border-radius: 999px;\n  corner-shape: round !important;\n  background: linear-gradient(90deg, #3186FF, #9B72CB);\n}\n\n.op-pulse-empty {\n  padding: 18px 8px;\n  text-align: center;\n  font-size: 11.5px;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n}\n\n/* Ch13 Live Throughput & Latency Sparkline Card */\n.op-pulse-speed-card {\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n  padding: 8px 10px;\n  border-radius: 10px;\n  background: rgba(255, 255, 255, 0.028);\n  border: 1px solid var(--op-line-1, rgba(220, 230, 255, 0.09));\n}\n\nbody:not([data-ds-dark-theme]) .op-pulse-speed-card {\n  background: rgba(15, 23, 42, 0.025);\n  border-color: rgba(15, 23, 42, 0.09);\n}\n\n.op-pulse-speed-hd {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  font-size: 10.5px;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n}\n\n.op-pulse-speed-hd strong {\n  font-family: var(--op-font-mono, ui-monospace, monospace);\n  font-size: 11px;\n  color: var(--op-accent, #669DF6);\n}\n\n.op-pulse-spark {\n  width: 100%;\n  height: 28px;\n  display: block;\n}\n\n.op-pulse-spark-line {\n  fill: none;\n  stroke: var(--op-accent, #669DF6);\n  stroke-width: 1.75;\n  stroke-linecap: round;\n  stroke-linejoin: round;\n}\n\n.op-pulse-spark-area {\n  fill: color-mix(in srgb, var(--op-accent, #669DF6) 18%, transparent);\n}\n\n.op-pulse-speed-meta {\n  display: grid;\n  grid-template-columns: repeat(3, minmax(0, 1fr));\n  gap: 6px;\n}\n\n.op-pulse-speed-stat {\n  display: flex;\n  flex-direction: column;\n  gap: 1px;\n}\n\n.op-pulse-speed-stat span {\n  font-size: 10px;\n  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));\n}\n\n.op-pulse-speed-stat b {\n  font-size: 11px;\n  font-weight: 600;\n  font-family: var(--op-font-mono, ui-monospace, monospace);\n  color: var(--op-ink-1, var(--dsw-alias-label-primary));\n}\n\n\n/* --- src/client/styles/context-annotations.css --- */\n/* ============================================================================\n * Prism Optical for DSH — Annotation Basket, Context Menu & Share Card Styles\n * Zero `:has()`, explicit `corner-shape: round !important;`, dark & light safe.\n * ========================================================================== */\n\n#dsh-prism-sel-pill {\n  position: fixed;\n  z-index: 1200;\n  padding: 4px;\n  border-radius: 10px;\n  corner-shape: round !important;\n  background: var(--op-popover, rgba(16, 18, 24, 0.96));\n  border: 1px solid var(--op-line-2, rgba(220, 230, 255, 0.16));\n  box-shadow:\n    inset 0 1px 0 var(--op-specular, rgba(255, 255, 255, 0.14)),\n    0 12px 30px -8px rgba(0, 0, 0, 0.65);\n  color: var(--op-ink-1, #F1F5F9);\n}\n\nbody:not([data-ds-dark-theme]) #dsh-prism-sel-pill {\n  background: rgba(255, 255, 255, 0.98);\n  border-color: rgba(15, 23, 42, 0.14);\n  box-shadow: 0 10px 26px -8px rgba(15, 23, 42, 0.22);\n  color: #0F172A;\n}\n\n.op-sel-row {\n  display: inline-flex;\n  align-items: center;\n  gap: 2px;\n}\n\n.op-sel-btn {\n  appearance: none;\n  border: 0;\n  background: transparent;\n  color: inherit;\n  font: inherit;\n  font-size: 11.5px;\n  font-weight: 500;\n  padding: 4px 8px;\n  border-radius: 7px;\n  corner-shape: round !important;\n  cursor: pointer;\n  white-space: nowrap;\n  transition: background-color 120ms ease;\n}\n\n.op-sel-btn:hover {\n  background: rgba(255, 255, 255, 0.09);\n}\n\nbody:not([data-ds-dark-theme]) .op-sel-btn:hover {\n  background: rgba(15, 23, 42, 0.06);\n}\n\n.op-sel-btn.is-accent {\n  background: var(--op-accent, #669DF6);\n  color: #FFFFFF;\n}\n\n.op-sel-note-form {\n  display: flex;\n  align-items: center;\n  gap: 5px;\n  padding: 2px;\n}\n\n.op-sel-note-input {\n  width: 220px;\n  border: 1px solid var(--op-line-2, rgba(220, 230, 255, 0.16));\n  background: rgba(0, 0, 0, 0.28);\n  color: inherit;\n  border-radius: 7px;\n  padding: 4px 8px;\n  font: inherit;\n  font-size: 12px;\n  outline: none;\n}\n\nbody:not([data-ds-dark-theme]) .op-sel-note-input {\n  background: #F4F7FB;\n  border-color: rgba(15, 23, 42, 0.16);\n}\n\n/* Floating Annotation Basket Dock */\n#dsh-prism-ann-basket {\n  position: fixed;\n  right: 18px;\n  bottom: 108px;\n  z-index: 1120;\n  width: min(340px, calc(100vw - 32px));\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n  padding: 8px 10px;\n  border-radius: 13px;\n  corner-shape: round !important;\n  background: var(--op-popover, rgba(16, 18, 24, 0.96));\n  border: 1px solid var(--op-line-2, rgba(220, 230, 255, 0.16));\n  box-shadow:\n    inset 0 1px 0 var(--op-specular, rgba(255, 255, 255, 0.14)),\n    0 18px 42px -12px rgba(0, 0, 0, 0.72);\n  color: var(--op-ink-1, #F1F5F9);\n}\n\nbody:not([data-ds-dark-theme]) #dsh-prism-ann-basket {\n  background: rgba(255, 255, 255, 0.98);\n  border-color: rgba(15, 23, 42, 0.14);\n  box-shadow: 0 14px 36px -10px rgba(15, 23, 42, 0.20);\n  color: #0F172A;\n}\n\n.op-ann-list {\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n  max-height: 220px;\n  overflow-y: auto;\n}\n\n.op-ann-row {\n  display: flex;\n  align-items: flex-start;\n  gap: 7px;\n  padding: 6px 8px;\n  border-radius: 8px;\n  background: rgba(255, 255, 255, 0.035);\n  border: 1px solid var(--op-line-1, rgba(220, 230, 255, 0.08));\n}\n\nbody:not([data-ds-dark-theme]) .op-ann-row {\n  background: #F6F8FC;\n  border-color: rgba(15, 23, 42, 0.08);\n}\n\n.op-ann-num {\n  flex: none;\n  font-size: 12px;\n  color: var(--op-accent, #669DF6);\n  font-weight: 600;\n}\n\n.op-ann-body {\n  flex: 1 1 auto;\n  min-width: 0;\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n}\n\n.op-ann-quote {\n  font-size: 11px;\n  opacity: 0.7;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.op-ann-note {\n  font-size: 12px;\n  line-height: 1.4;\n}\n\n.op-ann-del {\n  appearance: none;\n  border: 0;\n  background: transparent;\n  color: inherit;\n  opacity: 0.55;\n  cursor: pointer;\n  font-size: 14px;\n  line-height: 1;\n}\n\n.op-ann-del:hover { opacity: 1; }\n\n.op-ann-bar {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n}\n\n.op-ann-toggle {\n  flex: 1 1 auto;\n  appearance: none;\n  border: 0;\n  background: transparent;\n  color: inherit;\n  font: inherit;\n  font-size: 12px;\n  font-weight: 600;\n  text-align: left;\n  cursor: pointer;\n}\n\n.op-ann-fill,\n.op-ann-clear {\n  appearance: none;\n  border: 1px solid var(--op-line-2, rgba(220, 230, 255, 0.16));\n  background: rgba(255, 255, 255, 0.06);\n  color: inherit;\n  border-radius: 7px;\n  corner-shape: round !important;\n  padding: 4px 8px;\n  font: inherit;\n  font-size: 11.5px;\n  cursor: pointer;\n}\n\n.op-ann-fill {\n  background: var(--op-accent, #669DF6);\n  border-color: transparent;\n  color: #FFFFFF;\n  font-weight: 500;\n}\n\n/* Enhanced Smoked-Glass Context Menu */\n#dsh-prism-ctx-menu {\n  position: fixed;\n  z-index: 1250;\n  min-width: 176px;\n  padding: 5px;\n  border-radius: 11px;\n  corner-shape: round !important;\n  background: var(--op-popover, rgba(16, 18, 24, 0.97));\n  border: 1px solid var(--op-line-2, rgba(220, 230, 255, 0.15));\n  box-shadow:\n    inset 0 1px 0 var(--op-specular, rgba(255, 255, 255, 0.14)),\n    0 18px 42px -12px rgba(0, 0, 0, 0.78);\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  color: var(--op-ink-1, #F1F5F9);\n}\n\nbody:not([data-ds-dark-theme]) #dsh-prism-ctx-menu {\n  background: rgba(255, 255, 255, 0.985);\n  border-color: rgba(15, 23, 42, 0.12);\n  box-shadow: 0 14px 34px -10px rgba(15, 23, 42, 0.22);\n  color: #0F172A;\n}\n\n.op-ctx-item {\n  appearance: none;\n  border: 0;\n  background: transparent;\n  color: inherit;\n  font: inherit;\n  font-size: 12.5px;\n  text-align: left;\n  padding: 6px 10px;\n  border-radius: 7px;\n  cursor: pointer;\n}\n\n.op-ctx-item:hover {\n  background: rgba(255, 255, 255, 0.08);\n}\n\nbody:not([data-ds-dark-theme]) .op-ctx-item:hover {\n  background: rgba(15, 23, 42, 0.06);\n}\n\n/* HiDPI Share Card Modal */\n#dsh-prism-share-modal {\n  position: fixed;\n  inset: 0;\n  z-index: 2147483100;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 20px;\n  background: rgba(6, 7, 10, 0.60);\n  backdrop-filter: blur(8px);\n}\n\n.op-share-dialog {\n  width: min(820px, 94vw);\n  max-height: 88vh;\n  display: flex;\n  flex-direction: column;\n  border-radius: 16px;\n  background: var(--op-popover, #14161D);\n  border: 1px solid var(--op-line-2, rgba(220, 230, 255, 0.14));\n  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.10);\n  color: var(--op-ink-1, #F1F5F9);\n  overflow: hidden;\n}\n\nbody:not([data-ds-dark-theme]) .op-share-dialog {\n  background: #FFFFFF;\n  border-color: rgba(15, 23, 42, 0.12);\n  color: #0F172A;\n}\n\n.op-share-head,\n.op-share-foot {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n  padding: 12px 16px;\n  border-bottom: 1px solid var(--op-line-1, rgba(220, 230, 255, 0.08));\n}\n\n.op-share-foot {\n  border-bottom: 0;\n  border-top: 1px solid var(--op-line-1, rgba(220, 230, 255, 0.08));\n}\n\n.op-share-title { font-size: 14px; font-weight: 600; }\n.op-share-themes { display: flex; gap: 4px; }\n.op-share-theme-btn,\n.op-share-btn {\n  appearance: none;\n  border: 1px solid var(--op-line-2, rgba(220, 230, 255, 0.15));\n  background: rgba(255, 255, 255, 0.05);\n  color: inherit;\n  border-radius: 8px;\n  padding: 5px 10px;\n  font: inherit;\n  font-size: 12px;\n  cursor: pointer;\n}\n\n.op-share-theme-btn[data-active=\"1\"],\n.op-share-btn.is-primary {\n  background: var(--op-accent, #669DF6);\n  border-color: transparent;\n  color: #FFFFFF;\n  font-weight: 500;\n}\n\n.op-share-preview {\n  flex: 1 1 auto;\n  overflow: auto;\n  padding: 16px;\n  display: flex;\n  justify-content: center;\n  background: rgba(0, 0, 0, 0.24);\n}\n\n.op-share-canvas {\n  max-width: 100%;\n  height: auto !important;\n  border-radius: 12px;\n  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);\n}\n\n.op-share-msg {\n  flex: 1 1 auto;\n  font-size: 12px;\n  color: var(--op-accent, #8AB4F8);\n}\n\n\n/* --- src/client/styles/settings-ui.css --- */\n/* ============================================================================\n * Prism Optical for DSH — Native `settings.general.item` Row Styles\n * Always uses `--dsw-*` fallbacks so rows look native even when theme is OFF.\n * ========================================================================== */\n\n.op-settings-row {\n  display: flex;\n  align-items: center;\n  gap: 16px;\n  padding: 16px 0;\n  color: var(--dsw-alias-label-primary);\n}\n\n.op-settings-text {\n  flex: 1;\n  min-width: 0;\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n}\n\n.op-settings-title {\n  font-size: 14px;\n  line-height: 22px;\n  font-weight: 500;\n}\n\n.op-settings-desc {\n  font-size: 12px;\n  line-height: 18px;\n  color: var(--dsw-alias-label-caption);\n}\n\n.op-segmented {\n  display: inline-flex;\n  flex: none;\n  gap: 2px;\n  padding: 2px;\n  border-radius: var(--dsw-radius-sm, 8px);\n  background: var(--dsw-alias-interactive-bg-hover);\n  border: 1px solid var(--dsw-alias-border-l1);\n}\n\n.op-seg-btn {\n  font: inherit;\n  font-size: 13px;\n  line-height: 18px;\n  padding: 4px 11px;\n  border: 0;\n  border-radius: calc(var(--dsw-radius-sm, 8px) - 2px);\n  background: transparent;\n  color: var(--dsw-alias-label-secondary);\n  cursor: pointer;\n  transition: background-color 140ms ease, color 140ms ease;\n}\n\n.op-seg-btn:hover {\n  color: var(--dsw-alias-label-primary);\n}\n\n.op-seg-btn[aria-pressed=\"true\"] {\n  background: var(--dsw-alias-bg-layer-1);\n  color: var(--dsw-alias-label-primary);\n  box-shadow: var(--dsw-shadow-lv1);\n}\n\n.op-action-btn {\n  font: inherit;\n  font-size: 13px;\n  line-height: 18px;\n  padding: 6px 13px;\n  border-radius: var(--dsw-radius-sm, 8px);\n  border: 1px solid var(--dsw-alias-border-l2);\n  background: var(--dsw-alias-bg-layer-1);\n  color: var(--dsw-alias-label-primary);\n  cursor: pointer;\n  transition: border-color 140ms ease, background-color 140ms ease;\n}\n\n.op-action-btn:hover {\n  border-color: var(--dsw-alias-brand-primary);\n  background: var(--dsw-alias-interactive-bg-hover);\n}\n"
 
     // === src/shared/config-schema.js ===
 /**
@@ -44,6 +44,7 @@ const CONFIG_SCHEMA = Object.freeze({
   codeFont: Object.freeze({ type: 'enum', values: Object.freeze(['default', 'jetbrains', 'cascadia', 'sfmono']), default: 'default' }),
   codeLigatures: Object.freeze({ type: 'boolean', default: false }),
   glassSurfaces: Object.freeze({ type: 'boolean', default: true }),
+  nativeSkin: Object.freeze({ type: 'boolean', default: true }),
   bubbleStyle: Object.freeze({ type: 'enum', values: Object.freeze(['classic', 'prism', 'aura']), default: 'classic' }),
   cjkReading: Object.freeze({ type: 'boolean', default: true }),
   motionLevel: Object.freeze({ type: 'enum', values: Object.freeze(['off', 'subtle', 'standard', 'ultra']), default: 'standard' }),
@@ -52,16 +53,19 @@ const CONFIG_SCHEMA = Object.freeze({
   smoothCaret: Object.freeze({ type: 'boolean', default: true }),
   springMotion: Object.freeze({ type: 'boolean', default: true }),
   wallpaperEnabled: Object.freeze({ type: 'boolean', default: false }),
+  wallpaperMica: Object.freeze({ type: 'boolean', default: true }),
   wallpaperOpacity: Object.freeze({ type: 'integer', min: 10, max: 100, default: 45 }),
   wallpaperBlur: Object.freeze({ type: 'integer', min: 0, max: 24, default: 4 }),
   wallpaperScrim: Object.freeze({ type: 'integer', min: 0, max: 85, default: 35 }),
   wallpaperConvOverlay: Object.freeze({ type: 'integer', min: 0, max: 100, default: 40 }),
   mascot: Object.freeze({ type: 'enum', values: Object.freeze(['off', 'deepy', 'crab', 'quad']), default: 'off' }),
   vialEnabled: Object.freeze({ type: 'boolean', default: true }),
+  capsuleSkin: Object.freeze({ type: 'boolean', default: true }),
   vialCeilingK: Object.freeze({ type: 'enum', values: Object.freeze(['128', '200', '512']), default: '200' }),
   streamFade: Object.freeze({ type: 'boolean', default: true }),
   codeFold: Object.freeze({ type: 'boolean', default: true }),
   studioComposer: Object.freeze({ type: 'boolean', default: true }),
+  contextTools: Object.freeze({ type: 'boolean', default: true }),
   unifiedModelPicker: Object.freeze({ type: 'boolean', default: true }),
   overviewCardMode: Object.freeze({ type: 'enum', values: Object.freeze(['auto', 'always', 'off']), default: 'auto' }),
   composerDrafts: Object.freeze({ type: 'boolean', default: true }),
@@ -378,8 +382,57 @@ const MESSAGES = Object.freeze({
     lblLanguage: '面板语言',
     descLanguage: '切换 Prism Optical 控制面板显示语言',
     optLangAuto: '跟随系统',
-    shortcutHint: '快捷键：Ctrl+Alt+O 打开/收起控制面板 · Ctrl+Alt+Shift+X 一键开关主题（不与昔涟 Ctrl+Alt+X 冲突）',
-    phaseNotice: '当前为 v1.0.0 预览调试版：四套光学主题、统一模型选择与 9 套品牌推理滑块、WebGL2 物理药水瓶与会话总览、字符波纹、近场边框流光、平滑光标、自定义动静态壁纸、桌面像素宠物与工作台阅读增强（调试完成后将发布 1.0.0 正式版）。',
+    shortcutHint: '快捷键：Ctrl+Alt+O 打开/收起控制中心 · Ctrl+Alt+Shift+X 一键开关主题 · Alt+Shift+W 壁纸纯享模式',
+    dockTabAppearance: '外观光学',
+    dockTabWallpaper: '壁纸工坊',
+    dockTabMotion: '动效与流光',
+    dockTabWorkbench: '工作台交互',
+    dockTabCompanions: '桌宠与遥测',
+    dockTabSystem: '系统与兼容',
+    dockSpecimenTitle: '实时光学标本预览',
+    dockSpecimenUser: '请帮我把这段代码重构得更优雅。',
+    dockSpecimenReply: '已采用零冗余结构与光学克制层次完成重构。',
+    lblNativeSkin: '全站光学皮肤精修（Ch29）',
+    descNativeSkin: '为侧栏分组、思考过程块、工具调用卡、权限审批卡与代码块施加克制的黑曜光学层次与微动效',
+    lblWallpaperMica: '壁纸 5 区 Mica 自适应取色',
+    descWallpaperMica: '自动从当前壁纸提炼主色调融入侧栏、输入框与底栏胶囊，呈现通透和谐的云母质感',
+    btnWallpaperAdmire: '纯享欣赏模式',
+    btnWallpaperExitAdmire: '退出欣赏模式',
+    wpGalleryTitle: '本地壁纸库（点击即切）',
+    wpGalleryEmpty: '尚未保存壁纸，点击上方按钮选择本地图片或视频即可入库',
+    wpAdmireHint: '按 ESC 或点击画面任意处退出纯享欣赏',
+    lblCapsuleSkin: '底栏遥测胶囊皮肤与速度曲线',
+    descCapsuleSkin: '为输入框底部状态条应用磨砂光学胶囊框，并在试管弹窗内显示实时生成速度曲线与 TTFT 耗时明细',
+    pulseSpeedTitle: '吞吐与延迟曲线',
+    pulseSpeedLatest: '最近速率',
+    pulseSpeedAvg5: '5 步均值',
+    pulseSpeedTtft: '首字延迟',
+    pulseSpeedLlm: '模型 / 工具耗时',
+    lblContextTools: '划词批注篮、增强右键与分享卡片',
+    descContextTools: '选中 AI 回复可加入批注篮批量提修改意见或快速引用；右键支持复制、批注与导出高清 PNG 分享卡片（按住 Shift 右键可唤出原生菜单）',
+    annAddNote: '加入批注篮',
+    annQuickQuote: '快速追问',
+    annShareCard: '生成分享卡',
+    annCopyText: '复制文本',
+    annCopyCode: '复制代码块',
+    annCopyTurn: '复制整段回复',
+    annNotePlaceholder: '输入你的修改意见（回车确认，Esc 取消）…',
+    annConfirm: '添加',
+    annBasketTitle: '条修改批注',
+    annFillComposer: '填入输入框',
+    annClearAll: '清空',
+    annPromptHeader: '请按以下 {n} 处批注修改：',
+    annFilledToast: '已将批注填入输入框',
+    shareTitle: '对话分享卡片导出',
+    shareThemeObsidian: '深空黑曜',
+    shareThemeWarm: '暖岩雪花',
+    shareThemePorcelain: '白昼瓷白',
+    shareCopyPng: '复制 PNG 图片',
+    shareDownloadPng: '下载 PNG',
+    shareCopied: '已复制高清 PNG 到剪贴板',
+    shareDownloaded: '已开始下载分享卡片',
+    shareCopyErr: '剪贴板写入受限，请直接点击下载 PNG',
+    phaseNotice: '当前为 v1.0.0 预览调试版（Prism Dock v3 瑞士光学控制中心 + 全站 Ch29 精修 + 壁纸 Mica/库 + 批注篮/分享卡 + 速度曲线与 WebGL2 试管）。',
     aboutText: '本项目为独立社区开源移植版（GPL-3.0-only），致敬并衍生自 RMvdesi/obsidian-prism 及上游开源贡献者，与 RMvdesi、DeepSeek 或 Google LLC 无隶属或背书关系。',
   }),
   en: Object.freeze({
@@ -623,8 +676,57 @@ const MESSAGES = Object.freeze({
     lblLanguage: 'Panel Language',
     descLanguage: 'Display language for the Prism Optical control studio',
     optLangAuto: 'Auto',
-    shortcutHint: 'Shortcuts: Ctrl+Alt+O toggle Studio · Ctrl+Alt+Shift+X toggle Theme (Cyrene-safe)',
-    phaseNotice: 'Preview build (v1.0.0-preview): 4 optical themes, unified model selector & 9-brand effort sliders, WebGL2 physical context vial & session overview, ripple matrix, prism rim, smooth caret, custom static/video wallpaper, pixel mascots & workbench polish (formal 1.0.0 release pending polish).',
+    shortcutHint: 'Shortcuts: Ctrl+Alt+O Studio Dock · Ctrl+Alt+Shift+X Toggle Theme · Alt+Shift+W Wallpaper Admire',
+    dockTabAppearance: 'Appearance',
+    dockTabWallpaper: 'Wallpaper',
+    dockTabMotion: 'Motion & FX',
+    dockTabWorkbench: 'Workbench',
+    dockTabCompanions: 'Telemetry',
+    dockTabSystem: 'System',
+    dockSpecimenTitle: 'Live Optical Specimen',
+    dockSpecimenUser: 'Refactor this module with clean optical restraint.',
+    dockSpecimenReply: 'Done — streamlined with crisp hierarchy and zero clutter.',
+    lblNativeSkin: 'Full-Site Native Optical Skin (Ch29)',
+    descNativeSkin: 'Applies restrained obsidian optics and subtle micro-motion to sidebar rows, thinking blocks, tool cards, approval cards, and code blocks',
+    lblWallpaperMica: '5-Zone Wallpaper Mica Auto-Tint',
+    descWallpaperMica: 'Samples the active wallpaper to harmonize sidebar, composer, and bottom capsule tones automatically',
+    btnWallpaperAdmire: 'Admire Mode',
+    btnWallpaperExitAdmire: 'Exit Admire',
+    wpGalleryTitle: 'Saved Wallpaper Library',
+    wpGalleryEmpty: 'No saved wallpapers yet — choose an image or video above to add to your library',
+    wpAdmireHint: 'Press ESC or click anywhere to exit Wallpaper Admire Mode',
+    lblCapsuleSkin: 'Bottom Telemetry Capsule & Speed Curve',
+    descCapsuleSkin: 'Styles the bottom composer dock as a smoked-glass optical capsule and adds a live TPS sparkline + TTFT breakdown inside the Vial popover',
+    pulseSpeedTitle: 'Throughput & Latency',
+    pulseSpeedLatest: 'Latest',
+    pulseSpeedAvg5: '5-Step Avg',
+    pulseSpeedTtft: 'TTFT',
+    pulseSpeedLlm: 'LLM / Tool',
+    lblContextTools: 'Annotation Basket, Context Menu & Share Card',
+    descContextTools: 'Highlight assistant text to collect numbered revision notes or quick-quote; right-click messages to copy, annotate, or export a HiDPI PNG Share Card (Shift+Right-Click for stock menu)',
+    annAddNote: 'Annotate',
+    annQuickQuote: 'Quick Quote',
+    annShareCard: 'Share Card',
+    annCopyText: 'Copy Selection',
+    annCopyCode: 'Copy Code Block',
+    annCopyTurn: 'Copy Full Message',
+    annNotePlaceholder: 'Add revision note (Enter to add, Esc to cancel)…',
+    annConfirm: 'Add',
+    annBasketTitle: 'annotations',
+    annFillComposer: 'Fill Composer',
+    annClearAll: 'Clear',
+    annPromptHeader: 'Please revise according to these {n} annotations:',
+    annFilledToast: 'Annotations inserted into composer',
+    shareTitle: 'Share Card Exporter',
+    shareThemeObsidian: 'Obsidian',
+    shareThemeWarm: 'Alabaster',
+    shareThemePorcelain: 'Porcelain',
+    shareCopyPng: 'Copy PNG',
+    shareDownloadPng: 'Download PNG',
+    shareCopied: 'HiDPI PNG copied to clipboard',
+    shareDownloaded: 'Downloading share card PNG',
+    shareCopyErr: 'Clipboard unavailable — use Download PNG instead',
+    phaseNotice: 'Preview build (Prism Dock v3 + Ch29 full-site skin + Wallpaper Mica/Library + Annotation Basket/Share Card + Speed Sparkline & WebGL2 Vial).',
     aboutText: 'Independent community port (GPL-3.0-only) derived from RMvdesi/obsidian-prism and upstream contributors. Not affiliated with or endorsed by RMvdesi, DeepSeek, or Google LLC.',
   }),
 })
@@ -669,6 +771,7 @@ const HTML_ATTRS = [
   'data-dsh-prism-code-font',
   'data-dsh-prism-ligatures',
   'data-dsh-prism-glass',
+  'data-dsh-prism-native-skin',
   'data-dsh-prism-bubble',
   'data-dsh-prism-battery-saver',
   'data-dsh-prism-cjk',
@@ -678,11 +781,15 @@ const HTML_ATTRS = [
   'data-dsh-prism-caret',
   'data-dsh-prism-spring',
   'data-dsh-prism-wallpaper',
+  'data-dsh-prism-wallpaper-mica',
+  'data-dsh-prism-admire',
   'data-dsh-prism-mascot',
   'data-dsh-prism-vial',
+  'data-dsh-prism-capsule',
   'data-dsh-prism-stream-fade',
   'data-dsh-prism-code-fold',
   'data-dsh-prism-studio-composer',
+  'data-dsh-prism-context-tools',
   'data-dsh-prism-model-picker',
   'data-dsh-prism-overview',
   'data-dsh-prism-conflict-mode',
@@ -736,6 +843,7 @@ function syncHtmlAttributes(cfg) {
   root.setAttribute('data-dsh-prism-code-font', cfg.codeFont)
   root.setAttribute('data-dsh-prism-ligatures', cfg.codeLigatures ? '1' : '0')
   root.setAttribute('data-dsh-prism-glass', cfg.glassSurfaces ? '1' : '0')
+  root.setAttribute('data-dsh-prism-native-skin', cfg.nativeSkin !== false ? '1' : '0')
   root.setAttribute('data-dsh-prism-bubble', cfg.bubbleStyle || 'classic')
   root.setAttribute('data-dsh-prism-cjk', cfg.cjkReading ? '1' : '0')
   root.setAttribute('data-dsh-prism-motion', cfg.motionLevel)
@@ -745,9 +853,11 @@ function syncHtmlAttributes(cfg) {
   root.setAttribute('data-dsh-prism-spring', cfg.springMotion ? '1' : '0')
   root.setAttribute('data-dsh-prism-mascot', cfg.mascot)
   root.setAttribute('data-dsh-prism-vial', cfg.vialEnabled ? '1' : '0')
+  root.setAttribute('data-dsh-prism-capsule', cfg.capsuleSkin !== false ? '1' : '0')
   root.setAttribute('data-dsh-prism-stream-fade', cfg.streamFade ? '1' : '0')
   root.setAttribute('data-dsh-prism-code-fold', cfg.codeFold ? '1' : '0')
   root.setAttribute('data-dsh-prism-studio-composer', cfg.studioComposer ? '1' : '0')
+  root.setAttribute('data-dsh-prism-context-tools', cfg.contextTools !== false ? '1' : '0')
   root.setAttribute('data-dsh-prism-model-picker', cfg.unifiedModelPicker ? '1' : '0')
   root.setAttribute('data-dsh-prism-overview', cfg.overviewCardMode || 'auto')
   root.setAttribute('data-dsh-prism-conflict-mode', cfg.conflictMode || 'smart')
@@ -2162,23 +2272,87 @@ function createSmoothCaretController(store) {
 
     // === src/client/features/wallpaper.js ===
 /**
- * Phase 3 — Custom Static & Video Wallpaper Controller (`#dsh-prism-wallpaper-layer`)
+ * Phase 3+ — Wallpaper Studio Engine (`#dsh-prism-wallpaper-layer`)
  *
- * Supports local JPG/PNG/WebP/GIF/AVIF images and MP4/WebM videos stored in
- * browser IndexedDB (`dsh_obsidian_prism_media`) with automatic fallback to
- * host-served `/api/dsh-obsidian-prism/wallpapers`. Pauses video at 0fps on
- * tab hide / window blur / prefers-reduced-motion and auto-yields ripple canvas.
+ * Upgraded to align with upstream Obsidian Prism's Wallpaper Studio (`Ch7`):
+ *   - Multi-wallpaper local IndexedDB library (up to 12 images/videos with auto thumbnails,
+ *     seamless migration from legacy single-item v1 storage)
+ *   - L1 5-Zone Mica downsampling sampler (`30×17` offscreen canvas) publishing readable
+ *     `--op-mica-side`, `--op-mica-input`, and `--op-mica-accent` CSS variables
+ *   - One-click Wallpaper Admire Mode (`Alt+Shift+W` or Prism Dock button; Escape/click exits)
+ *   - 0fps automatic video pause on tab hide / window blur / prefers-reduced-motion
  *
- * Authored for DeepSeek Harness on 2026-12-04 (GPL-3.0-only).
- * Upstream inspiration: Obsidian Prism Wallpaper Beta (`Ch7`).
+ * Authored for DeepSeek Harness (GPL-3.0-only).
+ * Upstream inspiration: Obsidian Prism Wallpaper Studio (`vendor/wallpaper/mica-sampler.js`).
  */
 
 const WP_LAYER_ID = 'dsh-prism-wallpaper-layer'
+const WP_ADMIRE_PILL_ID = 'dsh-prism-admire-pill'
 const WP_DB_NAME = 'dsh_obsidian_prism_media'
 const WP_STORE_NAME = 'wallpapers'
 const WP_RECORD_KEY = 'active'
+const WP_LIBRARY_KEY = 'library_v2'
+const WP_MAX_LIBRARY = 12
 const WP_ALLOWED_EXT_RE = /\.(?:jpe?g|png|webp|gif|avif|mp4|webm)$/i
 const WP_VIDEO_EXT_RE = /\.(?:mp4|webm)$/i
+
+function wpClampByte(v) {
+  return Math.max(0, Math.min(255, Math.round(v)))
+}
+
+/**
+ * Pure, headless-testable 5-zone Mica palette derivation from an RGBA downsampled buffer.
+ * Keeps surface lightness anchored to dark obsidian or light porcelain so UI text stays crisp.
+ */
+function computeMicaVarsFromRgba(rgba, width, height, isDark = true) {
+  if (!rgba || !rgba.length || width <= 0 || height <= 0) return null
+  const avgRect = (x0f, y0f, x1f, y1f) => {
+    const x0 = Math.max(0, Math.floor(width * x0f))
+    const x1 = Math.min(width, Math.max(x0 + 1, Math.ceil(width * x1f)))
+    const y0 = Math.max(0, Math.floor(height * y0f))
+    const y1 = Math.min(height, Math.max(y0 + 1, Math.ceil(height * y1f)))
+    let r = 0
+    let g = 0
+    let b = 0
+    let count = 0
+    for (let y = y0; y < y1; y += 1) {
+      for (let x = x0; x < x1; x += 1) {
+        const idx = (y * width + x) * 4
+        r += rgba[idx] || 0
+        g += rgba[idx + 1] || 0
+        b += rgba[idx + 2] || 0
+        count += 1
+      }
+    }
+    if (!count) return [20, 22, 28]
+    return [r / count, g / count, b / count]
+  }
+
+  const sideRaw = avgRect(0, 0, 0.24, 1)
+  const inputRaw = avgRect(0.18, 0.76, 0.82, 1)
+  const centerRaw = avgRect(0.2, 0.2, 0.8, 0.8)
+
+  const anchor = isDark ? [14, 15, 20] : [248, 250, 253]
+  const mix = (raw, weight) => [
+    wpClampByte(anchor[0] * (1 - weight) + raw[0] * weight),
+    wpClampByte(anchor[1] * (1 - weight) + raw[1] * weight),
+    wpClampByte(anchor[2] * (1 - weight) + raw[2] * weight),
+  ]
+
+  const sideRgb = mix(sideRaw, isDark ? 0.16 : 0.10)
+  const inputRgb = mix(inputRaw, isDark ? 0.14 : 0.08)
+  const accRgb = [
+    wpClampByte(centerRaw[0] * 0.65 + (isDark ? 70 : 25)),
+    wpClampByte(centerRaw[1] * 0.65 + (isDark ? 70 : 25)),
+    wpClampByte(centerRaw[2] * 0.65 + (isDark ? 70 : 25)),
+  ]
+
+  return {
+    side: `rgba(${sideRgb[0]}, ${sideRgb[1]}, ${sideRgb[2]}, ${isDark ? 0.84 : 0.88})`,
+    input: `rgba(${inputRgb[0]}, ${inputRgb[1]}, ${inputRgb[2]}, ${isDark ? 0.88 : 0.92})`,
+    accent: `rgb(${accRgb[0]}, ${accRgb[1]}, ${accRgb[2]})`,
+  }
+}
 
 function openWallpaperDb() {
   return new Promise((resolve, reject) => {
@@ -2198,34 +2372,48 @@ function openWallpaperDb() {
   })
 }
 
-async function idbGetActive() {
+async function idbGetKey(key) {
   const db = await openWallpaperDb()
   return new Promise((resolve, reject) => {
     const tx = db.transaction(WP_STORE_NAME, 'readonly')
-    const req = tx.objectStore(WP_STORE_NAME).get(WP_RECORD_KEY)
+    const req = tx.objectStore(WP_STORE_NAME).get(key)
     req.onsuccess = () => resolve(req.result || null)
     req.onerror = () => reject(req.error)
   })
 }
 
-async function idbPutActive(record) {
+async function idbPutKey(key, val) {
   const db = await openWallpaperDb()
   return new Promise((resolve, reject) => {
     const tx = db.transaction(WP_STORE_NAME, 'readwrite')
-    tx.objectStore(WP_STORE_NAME).put(record, WP_RECORD_KEY)
+    tx.objectStore(WP_STORE_NAME).put(val, key)
     tx.oncomplete = () => resolve()
     tx.onerror = () => reject(tx.error)
   })
 }
 
-async function idbDeleteActive() {
+async function idbDeleteKey(key) {
   const db = await openWallpaperDb()
   return new Promise((resolve, reject) => {
     const tx = db.transaction(WP_STORE_NAME, 'readwrite')
-    tx.objectStore(WP_STORE_NAME).delete(WP_RECORD_KEY)
+    tx.objectStore(WP_STORE_NAME).delete(key)
     tx.oncomplete = () => resolve()
     tx.onerror = () => reject(tx.error)
   })
+}
+
+function wpCaptureThumbnail(mediaEl) {
+  try {
+    const cv = document.createElement('canvas')
+    cv.width = 160
+    cv.height = 96
+    const ctx = cv.getContext('2d')
+    if (!ctx) return ''
+    ctx.drawImage(mediaEl, 0, 0, 160, 96)
+    return cv.toDataURL('image/jpeg', 0.72)
+  } catch {
+    return ''
+  }
 }
 
 function createWallpaperController(store) {
@@ -2233,7 +2421,12 @@ function createWallpaperController(store) {
     return {
       async setFile() { return false },
       async clearMedia() {},
+      async selectFromLibrary() { return false },
+      async removeFromLibrary() {},
       getMeta() { return null },
+      getLibrary() { return [] },
+      toggleAdmire() {},
+      isAdmiring() { return false },
       dispose() {},
     }
   }
@@ -2241,10 +2434,14 @@ function createWallpaperController(store) {
   let layer = null
   let mediaEl = null
   let scrimEl = null
+  let admirePill = null
   let currentObjectUrl = null
   let currentMeta = null
+  let libraryItems = [] // [{ id, name, kind, thumb, savedAt }]
   let destroyed = false
   let blurred = false
+  let admiring = false
+  let micaSampleCanvas = null
 
   const reducedMotion = () => {
     try {
@@ -2259,6 +2456,76 @@ function createWallpaperController(store) {
       try { URL.revokeObjectURL(currentObjectUrl) } catch { /* ignore */ }
     }
     currentObjectUrl = null
+  }
+
+  const clearMicaVars = () => {
+    const root = document.documentElement
+    if (!root) return
+    root.removeAttribute('data-dsh-prism-wallpaper-mica')
+    root.style.removeProperty('--op-mica-side')
+    root.style.removeProperty('--op-mica-input')
+    root.style.removeProperty('--op-mica-accent')
+  }
+
+  const sampleMicaFromMedia = () => {
+    const cfg = store.get()
+    const root = document.documentElement
+    if (!root) return
+    if (!cfg.enabled || !cfg.wallpaperEnabled || cfg.wallpaperMica === false || !mediaEl) {
+      clearMicaVars()
+      return
+    }
+    try {
+      if (!micaSampleCanvas) {
+        micaSampleCanvas = document.createElement('canvas')
+        micaSampleCanvas.width = 30
+        micaSampleCanvas.height = 17
+      }
+      const ctx = micaSampleCanvas.getContext('2d', { willReadFrequently: true })
+      if (!ctx) return
+      ctx.drawImage(mediaEl, 0, 0, 30, 17)
+      const imgData = ctx.getImageData(0, 0, 30, 17)
+      const isDark = Boolean(document.body && document.body.hasAttribute('data-ds-dark-theme'))
+      const mica = computeMicaVarsFromRgba(imgData.data, 30, 17, isDark)
+      if (!mica) return
+      root.setAttribute('data-dsh-prism-wallpaper-mica', '1')
+      root.style.setProperty('--op-mica-side', mica.side)
+      root.style.setProperty('--op-mica-input', mica.input)
+      root.style.setProperty('--op-mica-accent', mica.accent)
+    } catch {
+      clearMicaVars()
+    }
+  }
+
+  const exitAdmire = () => {
+    if (!admiring) return
+    admiring = false
+    if (document.documentElement) document.documentElement.removeAttribute('data-dsh-prism-admire')
+    if (admirePill && admirePill.parentNode) admirePill.parentNode.removeChild(admirePill)
+    admirePill = null
+  }
+
+  const enterAdmire = () => {
+    const cfg = store.get()
+    if (!cfg.enabled || !cfg.wallpaperEnabled || !currentMeta) return
+    if (admiring) return
+    admiring = true
+    if (document.documentElement) document.documentElement.setAttribute('data-dsh-prism-admire', '1')
+    const { t } = createTranslator(cfg.language)
+    admirePill = document.createElement('button')
+    admirePill.id = WP_ADMIRE_PILL_ID
+    admirePill.type = 'button'
+    admirePill.textContent = t('wpAdmireHint')
+    admirePill.addEventListener('click', (ev) => {
+      ev.stopPropagation()
+      exitAdmire()
+    })
+    document.body.appendChild(admirePill)
+  }
+
+  const toggleAdmire = () => {
+    if (admiring) exitAdmire()
+    else enterAdmire()
   }
 
   const syncPlayback = () => {
@@ -2281,6 +2548,7 @@ function createWallpaperController(store) {
     const cfg = store.get()
     const root = document.documentElement
     const active = Boolean(cfg.enabled && cfg.wallpaperEnabled && currentMeta)
+    if (!active && admiring) exitAdmire()
     if (root) {
       if (active) root.setAttribute('data-dsh-prism-wallpaper', 'on')
       else root.removeAttribute('data-dsh-prism-wallpaper')
@@ -2292,6 +2560,8 @@ function createWallpaperController(store) {
     if (layer) {
       layer.style.display = active ? 'block' : 'none'
     }
+    if (active && cfg.wallpaperMica !== false) sampleMicaFromMedia()
+    else clearMicaVars()
     syncPlayback()
   }
 
@@ -2308,7 +2578,16 @@ function createWallpaperController(store) {
     document.body.insertBefore(layer, document.body.firstChild)
   }
 
-  const mountMedia = (src, kind, name) => {
+  const persistLibraryIndex = async () => {
+    try {
+      await idbPutKey(WP_LIBRARY_KEY, {
+        activeId: currentMeta ? currentMeta.id : null,
+        items: libraryItems.slice(0, WP_MAX_LIBRARY),
+      })
+    } catch { /* ignore */ }
+  }
+
+  const mountMedia = (src, kind, name, id = 'active') => {
     if (destroyed) return
     ensureLayer()
     if (mediaEl && mediaEl.parentNode) {
@@ -2318,6 +2597,20 @@ function createWallpaperController(store) {
       mediaEl.parentNode.removeChild(mediaEl)
       mediaEl = null
     }
+    const onReady = () => {
+      if (destroyed) return
+      sampleMicaFromMedia()
+      if (id && libraryItems.length > 0) {
+        const entry = libraryItems.find((x) => x.id === id)
+        if (entry && !entry.thumb && mediaEl) {
+          const thumb = wpCaptureThumbnail(mediaEl)
+          if (thumb) {
+            entry.thumb = thumb
+            void persistLibraryIndex()
+          }
+        }
+      }
+    }
     if (kind === 'video') {
       const v = document.createElement('video')
       v.className = 'op-wp-media'
@@ -2326,6 +2619,7 @@ function createWallpaperController(store) {
       v.loop = true
       v.playsInline = true
       v.preload = 'auto'
+      v.addEventListener('loadeddata', onReady, { once: true })
       mediaEl = v
     } else {
       const img = document.createElement('img')
@@ -2333,21 +2627,45 @@ function createWallpaperController(store) {
       img.alt = ''
       img.decoding = 'async'
       img.src = src
+      img.addEventListener('load', onReady, { once: true })
       mediaEl = img
     }
     layer.insertBefore(mediaEl, scrimEl)
-    currentMeta = { kind, name: name || 'wallpaper' }
+    currentMeta = { id, kind, name: name || 'wallpaper' }
     applyVisualVars()
   }
 
   const hydrateFromStorage = async () => {
     try {
-      const rec = await idbGetActive()
+      const lib = await idbGetKey(WP_LIBRARY_KEY)
       if (destroyed) return
-      if (rec && rec.blob) {
+      if (lib && Array.isArray(lib.items)) {
+        libraryItems = lib.items.slice(0, WP_MAX_LIBRARY)
+        const targetId = lib.activeId || (libraryItems[0] && libraryItems[0].id)
+        if (targetId) {
+          const rec = await idbGetKey(`item:${targetId}`)
+          if (destroyed) return
+          if (rec && rec.blob) {
+            revokeUrl()
+            currentObjectUrl = URL.createObjectURL(rec.blob)
+            mountMedia(currentObjectUrl, rec.kind || 'image', rec.name, targetId)
+            return
+          }
+        }
+      }
+      // Seamless migration from legacy v1 single 'active' key
+      const legacy = await idbGetKey(WP_RECORD_KEY)
+      if (destroyed) return
+      if (legacy && legacy.blob) {
+        const migratedId = `wp-${legacy.savedAt || Date.now()}`
+        libraryItems = [{ id: migratedId, name: legacy.name || 'wallpaper', kind: legacy.kind || 'image', thumb: '', savedAt: legacy.savedAt || Date.now() }]
+        try {
+          await idbPutKey(`item:${migratedId}`, legacy)
+          await idbPutKey(WP_LIBRARY_KEY, { activeId: migratedId, items: libraryItems })
+        } catch { /* ignore */ }
         revokeUrl()
-        currentObjectUrl = URL.createObjectURL(rec.blob)
-        mountMedia(currentObjectUrl, rec.kind || 'image', rec.name)
+        currentObjectUrl = URL.createObjectURL(legacy.blob)
+        mountMedia(currentObjectUrl, legacy.kind || 'image', legacy.name, migratedId)
         return
       }
     } catch {
@@ -2361,7 +2679,7 @@ function createWallpaperController(store) {
       const data = await resp.json()
       const first = data && Array.isArray(data.items) ? data.items[0] : null
       if (first && first.url) {
-        mountMedia(first.url, first.kind || 'image', first.name)
+        mountMedia(first.url, first.kind || 'image', first.name, 'host-0')
       }
     } catch {
       // No host wallpaper folder configured; stay silent.
@@ -2374,22 +2692,60 @@ function createWallpaperController(store) {
     const isAllowed = (file.type && (file.type.startsWith('image/') || file.type.startsWith('video/'))) || WP_ALLOWED_EXT_RE.test(file.name)
     if (!isAllowed) return false
     const kind = isVideo ? 'video' : 'image'
+    const id = `wp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
+    const record = { blob: file, kind, name: file.name, savedAt: Date.now() }
     try {
-      await idbPutActive({ blob: file, kind, name: file.name, savedAt: Date.now() })
+      await idbPutKey(`item:${id}`, record)
+      await idbPutKey(WP_RECORD_KEY, record)
+      libraryItems = [{ id, name: file.name, kind, thumb: '', savedAt: record.savedAt }, ...libraryItems.filter((x) => x.name !== file.name)].slice(0, WP_MAX_LIBRARY)
+      await idbPutKey(WP_LIBRARY_KEY, { activeId: id, items: libraryItems })
     } catch {
       // Still allow session-only preview even if IndexedDB is blocked
     }
     revokeUrl()
     currentObjectUrl = URL.createObjectURL(file)
-    mountMedia(currentObjectUrl, kind, file.name)
+    mountMedia(currentObjectUrl, kind, file.name, id)
     store.update({ wallpaperEnabled: true })
     return true
   }
 
+  const selectFromLibrary = async (id) => {
+    if (!id) return false
+    try {
+      const rec = await idbGetKey(`item:${id}`)
+      if (!rec || !rec.blob || destroyed) return false
+      revokeUrl()
+      currentObjectUrl = URL.createObjectURL(rec.blob)
+      mountMedia(currentObjectUrl, rec.kind || 'image', rec.name, id)
+      await persistLibraryIndex()
+      store.update({ wallpaperEnabled: true })
+      return true
+    } catch {
+      return false
+    }
+  }
+
+  const removeFromLibrary = async (id) => {
+    if (!id) return
+    libraryItems = libraryItems.filter((x) => x.id !== id)
+    try { await idbDeleteKey(`item:${id}`) } catch { /* ignore */ }
+    if (currentMeta && currentMeta.id === id) {
+      if (libraryItems.length > 0) {
+        await selectFromLibrary(libraryItems[0].id)
+        return
+      }
+      await clearMedia()
+      return
+    }
+    await persistLibraryIndex()
+  }
+
   const clearMedia = async () => {
-    try { await idbDeleteActive() } catch { /* ignore */ }
+    try { await idbDeleteKey(WP_RECORD_KEY) } catch { /* ignore */ }
     revokeUrl()
     currentMeta = null
+    clearMicaVars()
+    exitAdmire()
     if (mediaEl && mediaEl.parentNode) {
       if (mediaEl.tagName === 'VIDEO') {
         try { mediaEl.pause() } catch { /* ignore */ }
@@ -2397,6 +2753,7 @@ function createWallpaperController(store) {
       mediaEl.parentNode.removeChild(mediaEl)
       mediaEl = null
     }
+    await persistLibraryIndex()
     store.update({ wallpaperEnabled: false })
     applyVisualVars()
   }
@@ -2404,8 +2761,24 @@ function createWallpaperController(store) {
   const onVis = () => syncPlayback()
   const onBlur = () => { blurred = true; syncPlayback() }
   const onFocus = () => { blurred = false; syncPlayback() }
+  const onAdmireKey = (ev) => {
+    if (admiring && ev.key === 'Escape') {
+      ev.preventDefault()
+      exitAdmire()
+      return
+    }
+    if (ev.altKey && ev.shiftKey && !ev.ctrlKey && !ev.metaKey && String(ev.key || '').toLowerCase() === 'w') {
+      ev.preventDefault()
+      toggleAdmire()
+    }
+  }
+  const onAdmireClick = () => {
+    if (admiring) exitAdmire()
+  }
 
   document.addEventListener('visibilitychange', onVis)
+  document.addEventListener('keydown', onAdmireKey)
+  document.addEventListener('click', onAdmireClick)
   window.addEventListener('blur', onBlur)
   window.addEventListener('focus', onFocus)
 
@@ -2425,11 +2798,20 @@ function createWallpaperController(store) {
   return {
     setFile,
     clearMedia,
+    selectFromLibrary,
+    removeFromLibrary,
+    toggleAdmire,
+    isAdmiring: () => admiring,
     getMeta: () => currentMeta,
+    getLibrary: () => libraryItems.slice(),
     dispose() {
       destroyed = true
       unsub()
+      exitAdmire()
+      clearMicaVars()
       document.removeEventListener('visibilitychange', onVis)
+      document.removeEventListener('keydown', onAdmireKey)
+      document.removeEventListener('click', onAdmireClick)
       window.removeEventListener('blur', onBlur)
       window.removeEventListener('focus', onFocus)
       revokeUrl()
@@ -2438,6 +2820,7 @@ function createWallpaperController(store) {
       mediaEl = null
       scrimEl = null
       currentMeta = null
+      micaSampleCanvas = null
       if (document.documentElement) {
         document.documentElement.removeAttribute('data-dsh-prism-wallpaper')
       }
@@ -5069,21 +5452,28 @@ function mountPhysicalWaterVial(canvas, options = {}) {
 
     // === src/client/features/workbench-enhancer.js ===
 /**
- * Phase 5 — Workbench & Reading Enhancements
+ * Phase 5+ — Velvet Stream Choreography & Workbench Enhancements
  *
- * 1. Five-level ink streaming fade-in via `CSS.highlights` (`op-stream-f0..f4`),
- *    observing `childList` only (never full-page `characterData` broadcasts).
- * 2. Manual Collapse / Expand toggle for long code blocks (`>= 48` lines).
+ * Upgraded to align with upstream Obsidian Prism's `stream-choreography.js`:
+ *   1. Five-level ink streaming feathering via `CSS.highlights` (`op-stream-f0..f4`)
+ *      with 52ms coalesced batching and scoped `characterData` incremental slice
+ *      tracking strictly inside active DSH `[data-streaming]` surfaces (so actual
+ *      streamed tokens feather smoothly from opacity 0.16 → 1.0 over 300ms while
+ *      keeping 0% CPU outside streaming turns).
+ *   2. Manual Collapse / Expand toggle for long code blocks (`>= 48` lines).
  *
- * Authored for DeepSeek Harness on 2026-12-04 (GPL-3.0-only).
+ * Authored for DeepSeek Harness (GPL-3.0-only).
  * Upstream inspiration: Obsidian Prism `stream-choreography.js` & `host-workbench-enhancer.js`.
  */
 
 const HIGHLIGHT_BUCKETS = ['op-stream-f0', 'op-stream-f1', 'op-stream-f2', 'op-stream-f3', 'op-stream-f4']
 const STREAM_STEP_MS = 60
+const STREAM_BATCH_MS = 52
 const MAX_ACTIVE_RANGES = 48
 const LONG_CODE_LINE_THRESHOLD = 48
 const CODE_FOLD_BTN_CLASS = 'op-code-fold-btn'
+const STREAM_SKIP_SEL = 'textarea, input, script, style, pre, code, table, #dsh-prism-studio-host, #dsh-prism-pulse-popover, #dsh-prism-overview-card'
+const STREAM_SCOPE_SEL = '[data-streaming], [data-chat-flow], [data-chat-turn], [data-text-interaction-surface], main, [role="main"], article, .markdown-body'
 
 function countCodeLines(text) {
   if (typeof text !== 'string' || text.length === 0) return 0
@@ -5101,9 +5491,12 @@ function createWorkbenchEnhancer(store) {
 
   let observer = null
   let fadeTimer = 0
+  let batchTimer = 0
   let scanTimer = 0
   let destroyed = false
   const activeRanges = []
+  const pendingTextSlices = new Map()
+  const knownTextLengths = new WeakMap()
 
   const supportsHighlights = () => {
     try {
@@ -5121,8 +5514,18 @@ function createWorkbenchEnhancer(store) {
     }
   }
 
+  const canStreamFade = () => {
+    const cfg = store.get()
+    return Boolean(cfg.enabled && cfg.streamFade && cfg.motionLevel !== 'off' && !reducedMotion() && supportsHighlights())
+  }
+
   const clearHighlights = () => {
     activeRanges.length = 0
+    pendingTextSlices.clear()
+    if (batchTimer) {
+      clearTimeout(batchTimer)
+      batchTimer = 0
+    }
     if (fadeTimer) {
       clearInterval(fadeTimer)
       fadeTimer = 0
@@ -5134,7 +5537,7 @@ function createWorkbenchEnhancer(store) {
   }
 
   const flushHighlights = () => {
-    if (!supportsHighlights()) return
+    if (!supportsHighlights() || document.hidden) return
     const now = Date.now()
     const buckets = [[], [], [], [], []]
     for (let i = activeRanges.length - 1; i >= 0; i--) {
@@ -5161,24 +5564,71 @@ function createWorkbenchEnhancer(store) {
     }
   }
 
-  const enqueueTextFade = (textNode) => {
-    const cfg = store.get()
-    if (!cfg.enabled || !cfg.streamFade || cfg.motionLevel === 'off' || reducedMotion() || !supportsHighlights()) return
-    if (!textNode || textNode.nodeType !== 3 || !textNode.data || !textNode.data.trim()) return
-    const parent = textNode.parentElement
-    if (!parent || parent.closest('textarea, input, script, style, #dsh-prism-studio-host')) return
-    if (!parent.closest('main, [role="main"], article, .markdown-body')) return
-    try {
-      const range = new Range()
-      range.selectNodeContents(textNode)
-      if (activeRanges.length >= MAX_ACTIVE_RANGES) activeRanges.shift()
-      activeRanges.push({ range, node: textNode, born: Date.now() })
+  const commitPendingSlices = () => {
+    batchTimer = 0
+    if (destroyed || !canStreamFade()) {
+      pendingTextSlices.clear()
+      return
+    }
+    const now = Date.now()
+    let addedAny = false
+    for (const [textNode, startOffset] of pendingTextSlices.entries()) {
+      if (!textNode || !textNode.isConnected || textNode.nodeType !== 3) continue
+      const len = textNode.data ? textNode.data.length : 0
+      const clampedStart = Math.max(0, Math.min(startOffset, len))
+      if (len <= clampedStart) continue
+      const sliceText = textNode.data.slice(clampedStart, len)
+      if (!sliceText.trim()) continue
+      try {
+        const range = new Range()
+        range.setStart(textNode, clampedStart)
+        range.setEnd(textNode, len)
+        if (activeRanges.length >= MAX_ACTIVE_RANGES) activeRanges.shift()
+        activeRanges.push({ range, node: textNode, born: now })
+        knownTextLengths.set(textNode, len)
+        addedAny = true
+      } catch {
+        // ignore detached text nodes
+      }
+    }
+    pendingTextSlices.clear()
+    if (addedAny) {
       flushHighlights()
       if (!fadeTimer) {
         fadeTimer = setInterval(flushHighlights, STREAM_STEP_MS)
       }
-    } catch {
-      // ignore detached text nodes
+    }
+  }
+
+  const queueTextSlice = (textNode, startOffset) => {
+    if (!canStreamFade() || document.hidden) return
+    if (!textNode || textNode.nodeType !== 3 || !textNode.data || !textNode.data.trim()) return
+    const parent = textNode.parentElement
+    if (!parent || typeof parent.closest !== 'function') return
+    if (parent.closest(STREAM_SKIP_SEL)) return
+    if (!parent.closest(STREAM_SCOPE_SEL)) return
+    const prev = pendingTextSlices.has(textNode) ? pendingTextSlices.get(textNode) : startOffset
+    pendingTextSlices.set(textNode, Math.min(prev, startOffset))
+    if (!batchTimer) {
+      batchTimer = setTimeout(commitPendingSlices, STREAM_BATCH_MS)
+    }
+  }
+
+  const enqueueElementText = (el) => {
+    if (!el || el.nodeType !== 1) return
+    if (typeof el.closest === 'function' && el.closest(STREAM_SKIP_SEL)) return
+    const kids = el.childNodes
+    if (!kids || kids.length === 0) return
+    const limit = Math.min(kids.length, 12)
+    for (let i = 0; i < limit; i++) {
+      const child = kids[i]
+      if (child.nodeType === 3) {
+        queueTextSlice(child, 0)
+      } else if (child.nodeType === 1 && child.childNodes && child.childNodes.length <= 4) {
+        for (let k = 0; k < child.childNodes.length; k++) {
+          if (child.childNodes[k].nodeType === 3) queueTextSlice(child.childNodes[k], 0)
+        }
+      }
     }
   }
 
@@ -5244,29 +5694,53 @@ function createWorkbenchEnhancer(store) {
     observer = new MutationObserver((records) => {
       if (destroyed) return
       let sawCode = false
+      const fadeActive = canStreamFade()
       for (let i = 0; i < records.length; i++) {
-        const added = records[i].addedNodes
+        const rec = records[i]
+        if (rec.type === 'characterData') {
+          if (!fadeActive) continue
+          const tNode = rec.target
+          const parent = tNode && tNode.parentElement
+          // Strictly process characterData ONLY inside active streaming containers (zero idle overhead)
+          if (parent && typeof parent.closest === 'function' && parent.closest('[data-streaming], [data-chat-running]')) {
+            const prevLen = knownTextLengths.get(tNode) ?? (typeof rec.oldValue === 'string' ? rec.oldValue.length : 0)
+            const curLen = tNode.data ? tNode.data.length : 0
+            if (curLen > prevLen) {
+              queueTextSlice(tNode, prevLen)
+            } else {
+              knownTextLengths.set(tNode, curLen)
+            }
+          }
+          continue
+        }
+        const added = rec.addedNodes
         if (!added || added.length === 0) continue
         for (let j = 0; j < added.length; j++) {
           const n = added[j]
           if (n.nodeType === 3) {
-            enqueueTextFade(n)
+            if (fadeActive) queueTextSlice(n, 0)
           } else if (n.nodeType === 1) {
             if (n.tagName === 'PRE' || (typeof n.querySelector === 'function' && n.querySelector('pre'))) {
               sawCode = true
             }
-            if (n.childNodes && n.childNodes.length <= 6) {
-              for (let k = 0; k < n.childNodes.length; k++) {
-                if (n.childNodes[k].nodeType === 3) enqueueTextFade(n.childNodes[k])
-              }
-            }
+            if (fadeActive) enqueueElementText(n)
           }
         }
       }
       if (sawCode) scheduleCodeScan()
     })
-    observer.observe(document.body, { childList: true, subtree: true })
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+      characterDataOldValue: true,
+    })
   }
+
+  const onVis = () => {
+    if (document.hidden) clearHighlights()
+  }
+  document.addEventListener('visibilitychange', onVis)
 
   const sync = () => {
     const cfg = store.get()
@@ -5288,6 +5762,7 @@ function createWorkbenchEnhancer(store) {
     dispose() {
       destroyed = true
       unsub()
+      document.removeEventListener('visibilitychange', onVis)
       if (observer) {
         observer.disconnect()
         observer = null
@@ -9804,6 +10279,14 @@ function extractSessionMetrics(row, fallbackCeilingK = 200) {
     }
   }
 
+  const ttftRawMs = toFiniteNonNeg(ss?.ttftMs)
+  const ttftSteps = toFiniteNonNeg(ss?.ttftSteps)
+  const ttftMs = (ttftRawMs !== null && ttftSteps && ttftSteps > 0)
+    ? (ttftRawMs / ttftSteps)
+    : null
+  const llmMs = toFiniteNonNeg(ss?.llmMs) || 0
+  const toolMs = toFiniteNonNeg(ss?.toolMs) || 0
+
   return {
     exact,
     title: String(row?.displayTitle || row?.title || '').trim(),
@@ -9824,6 +10307,9 @@ function extractSessionMetrics(row, fallbackCeilingK = 200) {
     turns,
     steps,
     tps,
+    ttftMs,
+    llmMs,
+    toolMs,
     model: typeof tl?.model === 'string' ? tl.model : '',
   }
 }
@@ -10012,6 +10498,32 @@ function insertCompactIntoComposer(doc, composerEl) {
  * Mounts the Obsidian Prism Context Vial & Session Telemetry HUD into DSH's
  * `conversation.input.right` slot via non-blocking Cordis sub-injection.
  */
+function formatWallMs(ms) {
+  if (!Number.isFinite(ms) || ms <= 0) return '—'
+  if (ms < 1000) return `${Math.round(ms)}ms`
+  const sec = ms / 1000
+  if (sec < 60) return `${sec.toFixed(1)}s`
+  const m = Math.floor(sec / 60)
+  const r = Math.round(sec % 60)
+  return `${m}m${r}s`
+}
+
+function renderSpeedSparklinePoints(samples, w = 220, h = 28) {
+  if (!Array.isArray(samples) || samples.length === 0) return { line: '', area: '' }
+  const vals = samples.length === 1 ? [samples[0], samples[0]] : samples
+  const maxV = Math.max(1, ...vals)
+  const minV = Math.min(...vals) * 0.65
+  const span = Math.max(1, maxV - minV)
+  const pts = vals.map((v, idx) => {
+    const x = (idx / (vals.length - 1)) * (w - 4) + 2
+    const y = h - 3 - ((v - minV) / span) * (h - 6)
+    return [Number(x.toFixed(1)), Number(y.toFixed(1))]
+  })
+  const line = pts.map(([x, y]) => `${x},${y}`).join(' ')
+  const area = `${pts[0][0]},${h} ${line} ${pts[pts.length - 1][0]},${h}`
+  return { line, area }
+}
+
 function attachSessionTelemetryController(ctx, React, store) {
   if (!React || typeof React.createElement !== 'function') return () => {}
   const h = React.createElement
@@ -10335,6 +10847,7 @@ function attachSessionTelemetryController(ctx, React, store) {
         }
 
         let currentTabRefs = null
+        const tpsHistory = []
 
         const updateCurrentTabInPlace = (m) => {
           if (!currentTabRefs) return false
@@ -10418,6 +10931,35 @@ function attachSessionTelemetryController(ctx, React, store) {
           }
           if (currentTabRefs.freeVal) currentTabRefs.freeVal.textContent = formatCompactTokens(m.freeTokens)
           if (currentTabRefs.freeSub) currentTabRefs.freeSub.textContent = `${t('pulseWindow')} ${formatCompactTokens(m.contextWindow)}`
+          if (currentTabRefs.speedCard) {
+            if (m.tps !== null && Number.isFinite(m.tps) && m.tps > 0) {
+              const lastSample = tpsHistory[tpsHistory.length - 1]
+              if (lastSample === undefined || Math.abs(lastSample - m.tps) >= 0.4 || m.running) {
+                tpsHistory.push(m.tps)
+                if (tpsHistory.length > 20) tpsHistory.shift()
+              }
+            }
+            const showSpeed = curCfg.capsuleSkin !== false && (m.tps !== null || m.ttftMs !== null || m.llmMs > 0)
+            currentTabRefs.speedCard.style.display = showSpeed ? '' : 'none'
+            if (showSpeed) {
+              const latestTps = tpsHistory.length ? tpsHistory[tpsHistory.length - 1] : m.tps
+              const recent5 = tpsHistory.slice(-5)
+              const avg5 = recent5.length ? recent5.reduce((a, b) => a + b, 0) / recent5.length : latestTps
+              if (currentTabRefs.spLatest) currentTabRefs.spLatest.textContent = latestTps !== null ? `${latestTps.toFixed(0)} tok/s` : '—'
+              if (currentTabRefs.spAvg5) currentTabRefs.spAvg5.textContent = avg5 !== null ? `${avg5.toFixed(0)} tok/s` : '—'
+              if (currentTabRefs.spTtft) currentTabRefs.spTtft.textContent = formatWallMs(m.ttftMs)
+              if (currentTabRefs.spWall) {
+                currentTabRefs.spWall.textContent = m.llmMs > 0
+                  ? `${formatWallMs(m.llmMs)}${m.toolMs > 0 ? ` / ${formatWallMs(m.toolMs)}` : ''}`
+                  : '—'
+              }
+              if (currentTabRefs.spLine && currentTabRefs.spArea) {
+                const geom = renderSpeedSparklinePoints(tpsHistory.length ? tpsHistory : (m.tps ? [m.tps] : []))
+                currentTabRefs.spLine.setAttribute('points', geom.line)
+                currentTabRefs.spArea.setAttribute('points', geom.area)
+              }
+            }
+          }
           if (currentTabRefs.bookEl) {
             const bookText = pickBookEquivalent(m.billedTotal || m.usedTokens, locale)
             currentTabRefs.bookEl.textContent = bookText
@@ -10795,6 +11337,67 @@ function attachSessionTelemetryController(ctx, React, store) {
             )
             col.appendChild(kpis)
 
+            // Throughput & Latency Sparkline Card (Ch13 Speed Card)
+            if (m.tps !== null && Number.isFinite(m.tps) && m.tps > 0 && tpsHistory.length === 0) {
+              tpsHistory.push(m.tps)
+            }
+            const showSpeedInit = curCfg.capsuleSkin !== false && (m.tps !== null || m.ttftMs !== null || m.llmMs > 0)
+            const speedCard = doc.createElement('div')
+            speedCard.className = 'op-pulse-speed-card'
+            speedCard.style.display = showSpeedInit ? '' : 'none'
+
+            const spHead = doc.createElement('div')
+            spHead.className = 'op-pulse-speed-hd'
+            const spTitle = doc.createElement('span')
+            spTitle.textContent = t('pulseSpeedTitle')
+            const spLatest = doc.createElement('strong')
+            spLatest.textContent = m.tps !== null ? `${m.tps.toFixed(0)} tok/s` : '—'
+            spHead.appendChild(spTitle)
+            spHead.appendChild(spLatest)
+            speedCard.appendChild(spHead)
+
+            const SVG_NS = 'http://www.w3.org/2000/svg'
+            const spSvg = doc.createElementNS(SVG_NS, 'svg')
+            spSvg.setAttribute('class', 'op-pulse-spark')
+            spSvg.setAttribute('viewBox', '0 0 220 28')
+            spSvg.setAttribute('preserveAspectRatio', 'none')
+            spSvg.setAttribute('aria-hidden', 'true')
+            const spGeom = renderSpeedSparklinePoints(tpsHistory.length ? tpsHistory : (m.tps ? [m.tps] : []))
+            const spArea = doc.createElementNS(SVG_NS, 'polygon')
+            spArea.setAttribute('class', 'op-pulse-spark-area')
+            spArea.setAttribute('points', spGeom.area)
+            const spLine = doc.createElementNS(SVG_NS, 'polyline')
+            spLine.setAttribute('class', 'op-pulse-spark-line')
+            spLine.setAttribute('points', spGeom.line)
+            spSvg.appendChild(spArea)
+            spSvg.appendChild(spLine)
+            speedCard.appendChild(spSvg)
+
+            const spGrid = doc.createElement('div')
+            spGrid.className = 'op-pulse-speed-meta'
+            const mkSpStat = (lbl, val) => {
+              const box = doc.createElement('div')
+              box.className = 'op-pulse-speed-stat'
+              const l = doc.createElement('span')
+              l.textContent = lbl
+              const v = doc.createElement('b')
+              v.textContent = val
+              box.appendChild(l)
+              box.appendChild(v)
+              spGrid.appendChild(box)
+              return v
+            }
+            const recent5Init = tpsHistory.slice(-5)
+            const avg5Init = recent5Init.length ? recent5Init.reduce((a, b) => a + b, 0) / recent5Init.length : m.tps
+            const spAvg5 = mkSpStat(t('pulseSpeedAvg5'), avg5Init !== null ? `${avg5Init.toFixed(0)} tok/s` : '—')
+            const spTtft = mkSpStat(t('pulseSpeedTtft'), formatWallMs(m.ttftMs))
+            const spWall = mkSpStat(
+              t('pulseSpeedLlm'),
+              m.llmMs > 0 ? `${formatWallMs(m.llmMs)}${m.toolMs > 0 ? ` / ${formatWallMs(m.toolMs)}` : ''}` : '—'
+            )
+            speedCard.appendChild(spGrid)
+            col.appendChild(speedCard)
+
             // Literary Book Equivalent
             const bookText = pickBookEquivalent(m.billedTotal || m.usedTokens, locale)
             const book = doc.createElement('div')
@@ -10821,6 +11424,13 @@ function attachSessionTelemetryController(ctx, React, store) {
               cSub,
               freeVal: freeTile.valEl,
               freeSub: freeTile.subEl,
+              speedCard,
+              spLatest,
+              spAvg5,
+              spTtft,
+              spWall,
+              spLine,
+              spArea,
               bookEl: book,
             }
 
@@ -12473,30 +13083,844 @@ function createConflictGuardController(store, ctx, version = '1.0.0') {
   }
 }
 
+    // === src/client/features/context-annotations.js ===
+/**
+ * Ch16 & M2/M3 — Annotation Basket, Enhanced Conversation Context Menu & HiDPI Share Card
+ *
+ * Adapted for DeepSeek Harness (`dsh-obsidian-prism`, GPL-3.0-only) from upstream
+ * Obsidian Prism's `src/runtime/annotation-basket.js` & `vendor/context-menu/context-menu-share-card.js`:
+ *   1. Selection Action Pill (`#dsh-prism-sel-pill`): highlight text in any DSH chat turn to
+ *      add an inline numbered revision annotation, quick-quote into the composer, or export a Share Card.
+ *   2. Floating Annotation Basket (`#dsh-prism-ann-basket`): collects numbered (`①②③…`) notes and
+ *      inserts them into DSH's Lexical composer with 1 click.
+ *   3. Enhanced Context Menu (`#dsh-prism-ctx-menu`): right-click any turn/bubble/code block
+ *      (hold Shift+Right-Click for stock menu) to copy, annotate, quote, or export a PNG Share Card.
+ *   4. HiDPI 2× Canvas Share Card Modal (`#dsh-prism-share-modal`): Obsidian / Alabaster / Porcelain
+ *      optical themes, code block highlighting, copy PNG to clipboard & download PNG.
+ *
+ * Zero raw HTML injection, zero `:has()`, zero external deps, lossless teardown on dispose.
+ */
+
+const CA_CIRCLED = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳'
+const CA_SEL_PILL_ID = 'dsh-prism-sel-pill'
+const CA_BASKET_ID = 'dsh-prism-ann-basket'
+const CA_CTX_MENU_ID = 'dsh-prism-ctx-menu'
+const CA_SHARE_MODAL_ID = 'dsh-prism-share-modal'
+const CA_TURN_SEL = '[data-chat-turn], [data-text-interaction-surface], [data-message-bubble], .markdown-body'
+
+const CA_SHARE_THEMES = Object.freeze({
+  obsidian: Object.freeze({
+    outerBg: '#0B0C10',
+    cardBg: '#13151C',
+    cardBorder: 'rgba(218, 228, 255, 0.12)',
+    headerText: '#F4F5F8',
+    bodyText: '#D6DAE5',
+    mutedText: '#8A91A2',
+    quoteBg: 'rgba(102, 157, 246, 0.08)',
+    codeBg: '#0B0C11',
+    codeBorder: 'rgba(218, 228, 255, 0.09)',
+    accent: '#669DF6',
+    divider: 'rgba(218, 228, 255, 0.09)',
+  }),
+  warm: Object.freeze({
+    outerBg: '#12110F',
+    cardBg: '#1B1916',
+    cardBorder: 'rgba(246, 232, 212, 0.13)',
+    headerText: '#F7F1E8',
+    bodyText: '#DDD4C8',
+    mutedText: '#9B9184',
+    quoteBg: 'rgba(217, 119, 87, 0.10)',
+    codeBg: '#131210',
+    codeBorder: 'rgba(246, 232, 212, 0.09)',
+    accent: '#D97757',
+    divider: 'rgba(246, 232, 212, 0.09)',
+  }),
+  porcelain: Object.freeze({
+    outerBg: '#F1F5FB',
+    cardBg: '#FFFFFF',
+    cardBorder: 'rgba(15, 23, 42, 0.10)',
+    headerText: '#0F172A',
+    bodyText: '#334155',
+    mutedText: '#64748B',
+    quoteBg: 'rgba(37, 99, 235, 0.06)',
+    codeBg: '#F4F7FB',
+    codeBorder: 'rgba(15, 23, 42, 0.09)',
+    accent: '#2563EB',
+    divider: 'rgba(15, 23, 42, 0.08)',
+  }),
+})
+
+function formatAnnotationBasketPrompt(items, headerTemplate = '请按以下 {n} 处批注修改：') {
+  if (!Array.isArray(items) || items.length === 0) return ''
+  const header = String(headerTemplate || '').replace('{n}', String(items.length))
+  const lines = [header]
+  for (let i = 0; i < items.length; i += 1) {
+    const it = items[i]
+    if (!it) continue
+    const badge = i < CA_CIRCLED.length ? CA_CIRCLED.charAt(i) : `${i + 1}.`
+    const quote = String(it.quote || '').replace(/\s+/g, ' ').trim().slice(0, 180)
+    const note = String(it.note || '').trim()
+    if (quote && note) {
+      lines.push(`${badge} 原文：「${quote}」\n   意见：${note}`)
+    } else if (quote) {
+      lines.push(`${badge} 「${quote}」`)
+    } else if (note) {
+      lines.push(`${badge} ${note}`)
+    }
+  }
+  return lines.join('\n\n')
+}
+
+function caWrapLines(ctx, text, maxWidth) {
+  const out = []
+  const paragraphs = String(text || '').replace(/\r\n/g, '\n').split('\n')
+  for (let p = 0; p < paragraphs.length; p += 1) {
+    const para = paragraphs[p]
+    if (!para) {
+      out.push('')
+      continue
+    }
+    let line = ''
+    for (let i = 0; i < para.length; i += 1) {
+      const ch = para[i]
+      const next = line + ch
+      if (ctx.measureText(next).width > maxWidth && line.length > 0) {
+        out.push(line)
+        line = ch
+      } else {
+        line = next
+      }
+    }
+    if (line) out.push(line)
+  }
+  return out
+}
+
+function caRoundRect(ctx, x, y, w, h, r) {
+  const rr = Math.min(r, w / 2, h / 2)
+  ctx.beginPath()
+  ctx.moveTo(x + rr, y)
+  ctx.lineTo(x + w - rr, y)
+  ctx.quadraticCurveTo(x + w, y, x + w, y + rr)
+  ctx.lineTo(x + w, y + h - rr)
+  ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h)
+  ctx.lineTo(x + rr, y + h)
+  ctx.quadraticCurveTo(x, y + h, x, y + h - rr)
+  ctx.lineTo(x, y + rr)
+  ctx.quadraticCurveTo(x, y, x + rr, y)
+  ctx.closePath()
+}
+
+/**
+ * Pure Canvas2D 2× HiDPI Share Card renderer (headless-safe for tests).
+ */
+function renderShareCardToCanvas(canvas, payload, themeKey = 'obsidian') {
+  if (!canvas || typeof canvas.getContext !== 'function') return { width: 0, height: 0 }
+  const theme = CA_SHARE_THEMES[themeKey] || CA_SHARE_THEMES.obsidian
+  const dpr = 2
+  const logicalW = 760
+  const padOuter = 28
+  const padCard = 28
+  const cardW = logicalW - padOuter * 2
+  const contentW = cardW - padCard * 2
+  const bodyFont = '15px "Segoe UI Variable", "PingFang SC", "Microsoft YaHei UI", sans-serif'
+  const titleFont = '600 17px "Segoe UI Variable", "PingFang SC", "Microsoft YaHei UI", sans-serif'
+  const metaFont = '12px "Segoe UI Variable", "PingFang SC", sans-serif'
+
+  const measureCtx = canvas.getContext('2d')
+  if (!measureCtx) return { width: 0, height: 0 }
+  measureCtx.font = bodyFont
+  const rawBody = String(payload?.text || '').trim().slice(0, 3200)
+  const bodyLines = caWrapLines(measureCtx, rawBody, contentW).slice(0, 64)
+  const lineH = 24
+  const headerH = 54
+  const footerH = 44
+  const bodyH = Math.max(48, bodyLines.length * lineH)
+  const cardH = padCard + headerH + bodyH + footerH + padCard * 0.6
+  const logicalH = Math.min(2600, Math.round(cardH + padOuter * 2))
+
+  canvas.width = logicalW * dpr
+  canvas.height = logicalH * dpr
+  if (canvas.style) {
+    canvas.style.width = `${logicalW}px`
+    canvas.style.height = `${logicalH}px`
+  }
+
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return { width: logicalW, height: logicalH }
+  ctx.save()
+  ctx.scale(dpr, dpr)
+
+  // Outer canvas
+  ctx.fillStyle = theme.outerBg
+  ctx.fillRect(0, 0, logicalW, logicalH)
+
+  // Elevated Optical Card
+  caRoundRect(ctx, padOuter, padOuter, cardW, cardH, 16)
+  ctx.fillStyle = theme.cardBg
+  ctx.fill()
+  ctx.strokeStyle = theme.cardBorder
+  ctx.lineWidth = 1
+  ctx.stroke()
+
+  // Top subtle prismatic accent hairline
+  const grad = ctx.createLinearGradient(padOuter + 60, 0, padOuter + cardW - 60, 0)
+  grad.addColorStop(0, 'transparent')
+  grad.addColorStop(0.5, theme.accent)
+  grad.addColorStop(1, 'transparent')
+  ctx.fillStyle = grad
+  ctx.fillRect(padOuter + 60, padOuter, cardW - 120, 1.5)
+
+  const leftX = padOuter + padCard
+  let curY = padOuter + padCard
+
+  // Header
+  ctx.fillStyle = theme.accent
+  caRoundRect(ctx, leftX, curY + 2, 10, 10, 3)
+  ctx.fill()
+
+  ctx.font = titleFont
+  ctx.fillStyle = theme.headerText
+  ctx.textBaseline = 'top'
+  const titleText = String(payload?.title || 'DeepSeek Harness').slice(0, 56)
+  ctx.fillText(titleText, leftX + 18, curY - 2)
+
+  ctx.font = metaFont
+  ctx.fillStyle = theme.mutedText
+  ctx.fillText(payload?.subtitle || 'Obsidian Prism Share Card', leftX + 18, curY + 22)
+
+  curY += headerH - 8
+  ctx.fillStyle = theme.divider
+  ctx.fillRect(leftX, curY, contentW, 1)
+  curY += 16
+
+  // Body lines
+  ctx.font = bodyFont
+  ctx.fillStyle = theme.bodyText
+  for (let i = 0; i < bodyLines.length; i += 1) {
+    ctx.fillText(bodyLines[i], leftX, curY)
+    curY += lineH
+  }
+
+  // Footer
+  const footY = padOuter + cardH - footerH + 8
+  ctx.fillStyle = theme.divider
+  ctx.fillRect(leftX, footY - 12, contentW, 1)
+  ctx.font = metaFont
+  ctx.fillStyle = theme.mutedText
+  ctx.fillText('DeepSeek Harness · Prism Optical', leftX, footY)
+  const dateStr = new Date().toLocaleDateString()
+  const dateW = ctx.measureText(dateStr).width
+  ctx.fillText(dateStr, leftX + contentW - dateW, footY)
+
+  ctx.restore()
+  return { width: logicalW, height: logicalH }
+}
+
+function caInsertIntoComposer(doc, text) {
+  if (!doc || !text) return false
+  try {
+    const editor = doc.querySelector('[data-composer-card] [data-composer-input][contenteditable="true"]')
+      || doc.querySelector('[data-composer-input][contenteditable="true"]')
+      || doc.querySelector('[data-composer-card] textarea')
+    if (editor) {
+      if (typeof editor.focus === 'function') editor.focus()
+      if (String(editor.tagName || '').toUpperCase() === 'TEXTAREA') {
+        const cur = String(editor.value || '')
+        const next = cur ? `${cur}\n\n${text}` : text
+        const proto = typeof HTMLTextAreaElement !== 'undefined' ? HTMLTextAreaElement.prototype : null
+        const desc = proto ? Object.getOwnPropertyDescriptor(proto, 'value') : null
+        if (desc && typeof desc.set === 'function') desc.set.call(editor, next)
+        else editor.value = next
+        editor.dispatchEvent(new Event('input', { bubbles: true }))
+        return true
+      }
+      if (typeof doc.execCommand === 'function') {
+        const ok = doc.execCommand('insertText', false, text)
+        if (ok) return true
+      }
+    }
+  } catch { /* ignore */ }
+  try {
+    if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).catch(() => {})
+    }
+  } catch { /* ignore */ }
+  return false
+}
+
+async function caCopyText(text) {
+  if (!text) return false
+  try {
+    if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text)
+      return true
+    }
+  } catch { /* ignore */ }
+  return false
+}
+
+function createContextAnnotationsController(store) {
+  if (typeof document === 'undefined' || !document.body) {
+    return {
+      getItems: () => [],
+      addItem: () => {},
+      clearItems: () => {},
+      dispose() {},
+    }
+  }
+
+  let disposed = false
+  let basketExpanded = false
+  const items = []
+  let selPill = null
+  let basketEl = null
+  let ctxMenuEl = null
+  let shareModalEl = null
+  let selTimer = 0
+
+  const isEnabled = () => {
+    const cfg = store.get()
+    return Boolean(cfg.enabled && cfg.contextTools !== false)
+  }
+
+  const removeEl = (node) => {
+    try {
+      if (node && node.parentNode) node.parentNode.removeChild(node)
+    } catch { /* ignore */ }
+  }
+
+  const closeSelPill = () => {
+    removeEl(selPill)
+    selPill = null
+  }
+
+  const closeCtxMenu = () => {
+    removeEl(ctxMenuEl)
+    ctxMenuEl = null
+  }
+
+  const closeShareModal = () => {
+    removeEl(shareModalEl)
+    shareModalEl = null
+  }
+
+  const renderBasket = () => {
+    removeEl(basketEl)
+    basketEl = null
+    if (disposed || !isEnabled() || items.length === 0) return
+
+    const { t } = createTranslator(store.get().language)
+    const wrap = document.createElement('div')
+    wrap.id = CA_BASKET_ID
+    wrap.setAttribute('data-expanded', basketExpanded ? '1' : '0')
+
+    if (basketExpanded) {
+      const list = document.createElement('div')
+      list.className = 'op-ann-list'
+      for (let i = 0; i < items.length; i += 1) {
+        const it = items[i]
+        const row = document.createElement('div')
+        row.className = 'op-ann-row'
+
+        const num = document.createElement('span')
+        num.className = 'op-ann-num'
+        num.textContent = i < CA_CIRCLED.length ? CA_CIRCLED.charAt(i) : `${i + 1}`
+
+        const body = document.createElement('div')
+        body.className = 'op-ann-body'
+        const q = document.createElement('div')
+        q.className = 'op-ann-quote'
+        q.textContent = it.quote.slice(0, 96)
+        const n = document.createElement('div')
+        n.className = 'op-ann-note'
+        n.textContent = it.note
+        body.appendChild(q)
+        if (it.note) body.appendChild(n)
+
+        const del = document.createElement('button')
+        del.type = 'button'
+        del.className = 'op-ann-del'
+        del.textContent = '×'
+        del.addEventListener('click', (ev) => {
+          ev.stopPropagation()
+          items.splice(i, 1)
+          if (items.length === 0) basketExpanded = false
+          renderBasket()
+        })
+
+        row.appendChild(num)
+        row.appendChild(body)
+        row.appendChild(del)
+        list.appendChild(row)
+      }
+      wrap.appendChild(list)
+    }
+
+    const bar = document.createElement('div')
+    bar.className = 'op-ann-bar'
+
+    const toggleBtn = document.createElement('button')
+    toggleBtn.type = 'button'
+    toggleBtn.className = 'op-ann-toggle'
+    toggleBtn.textContent = `${items.length} ${t('annBasketTitle')} ${basketExpanded ? '▾' : '▴'}`
+    toggleBtn.addEventListener('click', (ev) => {
+      ev.stopPropagation()
+      basketExpanded = !basketExpanded
+      renderBasket()
+    })
+
+    const fillBtn = document.createElement('button')
+    fillBtn.type = 'button'
+    fillBtn.className = 'op-ann-fill'
+    fillBtn.textContent = t('annFillComposer')
+    fillBtn.addEventListener('click', (ev) => {
+      ev.stopPropagation()
+      const prompt = formatAnnotationBasketPrompt(items, t('annPromptHeader'))
+      if (prompt) caInsertIntoComposer(document, prompt)
+      items.length = 0
+      basketExpanded = false
+      renderBasket()
+    })
+
+    const clearBtn = document.createElement('button')
+    clearBtn.type = 'button'
+    clearBtn.className = 'op-ann-clear'
+    clearBtn.textContent = t('annClearAll')
+    clearBtn.addEventListener('click', (ev) => {
+      ev.stopPropagation()
+      items.length = 0
+      basketExpanded = false
+      renderBasket()
+    })
+
+    bar.appendChild(toggleBtn)
+    bar.appendChild(fillBtn)
+    bar.appendChild(clearBtn)
+    wrap.appendChild(bar)
+
+    document.body.appendChild(wrap)
+    basketEl = wrap
+  }
+
+  const addItem = (quote, note = '') => {
+    const cleanQ = String(quote || '').trim()
+    if (!cleanQ) return
+    items.push({ quote: cleanQ.slice(0, 600), note: String(note || '').trim().slice(0, 600) })
+    renderBasket()
+  }
+
+  const openShareModal = (text, title) => {
+    closeShareModal()
+    closeSelPill()
+    closeCtxMenu()
+    if (!text || !text.trim()) return
+
+    const cfg = store.get()
+    const { t } = createTranslator(cfg.language)
+    const isLightNow = !(document.body && document.body.hasAttribute('data-ds-dark-theme'))
+    let themeKey = isLightNow ? 'porcelain' : (cfg.palette === 'warm' ? 'warm' : 'obsidian')
+
+    const backdrop = document.createElement('div')
+    backdrop.id = CA_SHARE_MODAL_ID
+    backdrop.addEventListener('click', (ev) => {
+      if (ev.target === backdrop) closeShareModal()
+    })
+
+    const dialog = document.createElement('div')
+    dialog.className = 'op-share-dialog'
+    dialog.setAttribute('role', 'dialog')
+    dialog.setAttribute('aria-label', t('shareTitle'))
+
+    const head = document.createElement('div')
+    head.className = 'op-share-head'
+    const hTitle = document.createElement('span')
+    hTitle.className = 'op-share-title'
+    hTitle.textContent = t('shareTitle')
+
+    const themeBar = document.createElement('div')
+    themeBar.className = 'op-share-themes'
+
+    const closeBtn = document.createElement('button')
+    closeBtn.type = 'button'
+    closeBtn.className = 'op-share-btn'
+    closeBtn.textContent = t('btnClose')
+    closeBtn.addEventListener('click', closeShareModal)
+
+    head.appendChild(hTitle)
+    head.appendChild(themeBar)
+    head.appendChild(closeBtn)
+
+    const previewWrap = document.createElement('div')
+    previewWrap.className = 'op-share-preview'
+    const cv = document.createElement('canvas')
+    cv.className = 'op-share-canvas'
+    previewWrap.appendChild(cv)
+
+    const foot = document.createElement('div')
+    foot.className = 'op-share-foot'
+    const msgEl = document.createElement('span')
+    msgEl.className = 'op-share-msg'
+
+    const copyBtn = document.createElement('button')
+    copyBtn.type = 'button'
+    copyBtn.className = 'op-share-btn is-primary'
+    copyBtn.textContent = t('shareCopyPng')
+    copyBtn.addEventListener('click', () => {
+      try {
+        cv.toBlob(async (blob) => {
+          if (!blob) return
+          try {
+            if (typeof ClipboardItem === 'function' && navigator.clipboard && navigator.clipboard.write) {
+              await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
+              msgEl.textContent = t('shareCopied')
+              return
+            }
+          } catch { /* fallback message */ }
+          msgEl.textContent = t('shareCopyErr')
+        }, 'image/png')
+      } catch {
+        msgEl.textContent = t('shareCopyErr')
+      }
+    })
+
+    const dlBtn = document.createElement('button')
+    dlBtn.type = 'button'
+    dlBtn.className = 'op-share-btn'
+    dlBtn.textContent = t('shareDownloadPng')
+    dlBtn.addEventListener('click', () => {
+      try {
+        const url = cv.toDataURL('image/png')
+        const a = document.createElement('a')
+        a.href = url
+        a.download = `dsh-prism-share-${Date.now()}.png`
+        document.body.appendChild(a)
+        a.click()
+        document.body.removeChild(a)
+        msgEl.textContent = t('shareDownloaded')
+      } catch { /* ignore */ }
+    })
+
+    foot.appendChild(msgEl)
+    foot.appendChild(dlBtn)
+    foot.appendChild(copyBtn)
+
+    const sessionTitle = String(title || document.title || 'DeepSeek Harness').replace(/\s*[—-]\s*DeepSeek Harness.*$/i, '').trim() || 'DeepSeek Harness'
+    const repaint = () => {
+      renderShareCardToCanvas(cv, { title: sessionTitle, text }, themeKey)
+    }
+
+    const themeSpecs = [
+      ['obsidian', t('shareThemeObsidian')],
+      ['warm', t('shareThemeWarm')],
+      ['porcelain', t('shareThemePorcelain')],
+    ]
+    const themeBtns = []
+    for (const [k, lbl] of themeSpecs) {
+      const b = document.createElement('button')
+      b.type = 'button'
+      b.className = 'op-share-theme-btn'
+      b.setAttribute('data-active', themeKey === k ? '1' : '0')
+      b.textContent = lbl
+      b.addEventListener('click', () => {
+        themeKey = k
+        for (let i = 0; i < themeBtns.length; i += 1) {
+          themeBtns[i].el.setAttribute('data-active', themeBtns[i].key === themeKey ? '1' : '0')
+        }
+        repaint()
+      })
+      themeBtns.push({ key: k, el: b })
+      themeBar.appendChild(b)
+    }
+
+    dialog.appendChild(head)
+    dialog.appendChild(previewWrap)
+    dialog.appendChild(foot)
+    backdrop.appendChild(dialog)
+    document.body.appendChild(backdrop)
+    shareModalEl = backdrop
+    repaint()
+  }
+
+  const showSelectionPill = (selectedText, rect) => {
+    closeSelPill()
+    if (!isEnabled() || !selectedText || !rect) return
+    const { t } = createTranslator(store.get().language)
+
+    const pill = document.createElement('div')
+    pill.id = CA_SEL_PILL_ID
+
+    const mkBtn = (label, onClick) => {
+      const b = document.createElement('button')
+      b.type = 'button'
+      b.className = 'op-sel-btn'
+      b.textContent = label
+      b.addEventListener('mousedown', (ev) => ev.preventDefault())
+      b.addEventListener('click', (ev) => {
+        ev.stopPropagation()
+        onClick()
+      })
+      return b
+    }
+
+    const actionsRow = document.createElement('div')
+    actionsRow.className = 'op-sel-row'
+
+    const openInlineNote = () => {
+      while (pill.firstChild) pill.removeChild(pill.firstChild)
+      const form = document.createElement('div')
+      form.className = 'op-sel-note-form'
+      const inp = document.createElement('input')
+      inp.type = 'text'
+      inp.className = 'op-sel-note-input'
+      inp.placeholder = t('annNotePlaceholder')
+      const okBtn = document.createElement('button')
+      okBtn.type = 'button'
+      okBtn.className = 'op-sel-btn is-accent'
+      okBtn.textContent = t('annConfirm')
+      const commit = () => {
+        addItem(selectedText, inp.value)
+        closeSelPill()
+      }
+      okBtn.addEventListener('click', (ev) => { ev.stopPropagation(); commit() })
+      inp.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter') { ev.preventDefault(); commit() }
+        else if (ev.key === 'Escape') { ev.preventDefault(); closeSelPill() }
+      })
+      form.appendChild(inp)
+      form.appendChild(okBtn)
+      pill.appendChild(form)
+      inp.focus()
+    }
+
+    actionsRow.appendChild(mkBtn(`+ ${t('annAddNote')}`, openInlineNote))
+    actionsRow.appendChild(mkBtn(t('annQuickQuote'), () => {
+      const quoted = selectedText.split('\n').map((l) => `> ${l}`).join('\n') + '\n\n'
+      caInsertIntoComposer(document, quoted)
+      closeSelPill()
+    }))
+    actionsRow.appendChild(mkBtn(t('annShareCard'), () => openShareModal(selectedText)))
+    pill.appendChild(actionsRow)
+
+    document.body.appendChild(pill)
+    const vw = window.innerWidth || 1280
+    const left = Math.max(12, Math.min(vw - 260, Math.round(rect.left + rect.width / 2 - 110)))
+    const top = Math.max(12, Math.round(rect.top - 42))
+    pill.style.left = `${left}px`
+    pill.style.top = `${top}px`
+    selPill = pill
+  }
+
+  const showContextMenu = (ev, turnEl, codeEl, selectedText) => {
+    closeCtxMenu()
+    closeSelPill()
+    const { t } = createTranslator(store.get().language)
+
+    const menu = document.createElement('div')
+    menu.id = CA_CTX_MENU_ID
+    menu.setAttribute('role', 'menu')
+
+    const addEntry = (label, onClick) => {
+      const b = document.createElement('button')
+      b.type = 'button'
+      b.className = 'op-ctx-item'
+      b.setAttribute('role', 'menuitem')
+      b.textContent = label
+      b.addEventListener('click', (e) => {
+        e.stopPropagation()
+        closeCtxMenu()
+        onClick()
+      })
+      menu.appendChild(b)
+    }
+
+    if (selectedText) {
+      addEntry(t('annCopyText'), () => { void caCopyText(selectedText) })
+      addEntry(`+ ${t('annAddNote')}`, () => { addItem(selectedText, '') })
+      addEntry(t('annQuickQuote'), () => {
+        caInsertIntoComposer(document, selectedText.split('\n').map((l) => `> ${l}`).join('\n') + '\n\n')
+      })
+    }
+    if (codeEl) {
+      addEntry(t('annCopyCode'), () => { void caCopyText(String(codeEl.textContent || '').trim()) })
+    }
+    const turnText = String(turnEl?.innerText || turnEl?.textContent || '').trim()
+    if (turnText) {
+      addEntry(t('annCopyTurn'), () => { void caCopyText(turnText) })
+      addEntry(t('annShareCard'), () => openShareModal(selectedText || turnText))
+    }
+
+    if (!menu.firstChild) return
+    document.body.appendChild(menu)
+    const vw = window.innerWidth || 1280
+    const vh = window.innerHeight || 800
+    const x = Math.max(10, Math.min(vw - 196, ev.clientX || 0))
+    const y = Math.max(10, Math.min(vh - 210, ev.clientY || 0))
+    menu.style.left = `${x}px`
+    menu.style.top = `${y}px`
+    ctxMenuEl = menu
+  }
+
+  const onMouseUp = (ev) => {
+    if (disposed || !isEnabled()) return
+    if (selPill && selPill.contains(ev.target)) return
+    if (ctxMenuEl && ctxMenuEl.contains(ev.target)) return
+    if (shareModalEl && shareModalEl.contains(ev.target)) return
+    if (selTimer) clearTimeout(selTimer)
+    selTimer = setTimeout(() => {
+      selTimer = 0
+      if (disposed || !isEnabled()) return
+      const sel = typeof window !== 'undefined' && window.getSelection ? window.getSelection() : null
+      const txt = sel ? String(sel.toString() || '').trim() : ''
+      if (txt.length < 2 || !sel || sel.rangeCount === 0) {
+        closeSelPill()
+        return
+      }
+      const anchorNode = sel.anchorNode
+      const hostEl = anchorNode && anchorNode.nodeType === 1 ? anchorNode : anchorNode?.parentElement
+      if (!hostEl || typeof hostEl.closest !== 'function') {
+        closeSelPill()
+        return
+      }
+      if (hostEl.closest('[data-composer-card], textarea, input, #dsh-prism-studio-host, [role="dialog"]')) {
+        closeSelPill()
+        return
+      }
+      if (!hostEl.closest(CA_TURN_SEL)) {
+        closeSelPill()
+        return
+      }
+      try {
+        const rect = sel.getRangeAt(0).getBoundingClientRect()
+        if (rect && rect.width > 0) showSelectionPill(txt, rect)
+      } catch {
+        closeSelPill()
+      }
+    }, 60)
+  }
+
+  const onContextMenu = (ev) => {
+    if (disposed || !isEnabled() || ev.shiftKey) return
+    const target = ev.target
+    if (!target || typeof target.closest !== 'function') return
+    if (target.closest('[data-composer-card], textarea, input, a[href], #dsh-prism-studio-host, [role="dialog"], [role="menu"]')) return
+    const turnEl = target.closest(CA_TURN_SEL)
+    if (!turnEl) return
+    const codeEl = target.closest('pre')
+    const sel = typeof window !== 'undefined' && window.getSelection ? window.getSelection() : null
+    const selectedText = sel ? String(sel.toString() || '').trim() : ''
+    ev.preventDefault()
+    ev.stopPropagation()
+    showContextMenu(ev, turnEl, codeEl, selectedText)
+  }
+
+  const onPointerDown = (ev) => {
+    if (ctxMenuEl && !ctxMenuEl.contains(ev.target)) closeCtxMenu()
+    if (selPill && !selPill.contains(ev.target)) closeSelPill()
+  }
+
+  const onKeyDown = (ev) => {
+    if (ev.key === 'Escape') {
+      if (shareModalEl) { ev.preventDefault(); closeShareModal() }
+      else if (ctxMenuEl) { ev.preventDefault(); closeCtxMenu() }
+      else if (selPill) { ev.preventDefault(); closeSelPill() }
+    }
+  }
+
+  document.addEventListener('mouseup', onMouseUp, true)
+  document.addEventListener('contextmenu', onContextMenu, true)
+  document.addEventListener('pointerdown', onPointerDown, true)
+  document.addEventListener('keydown', onKeyDown, true)
+
+  const unsub = store.subscribe(() => {
+    if (!isEnabled()) {
+      closeSelPill()
+      closeCtxMenu()
+      closeShareModal()
+      removeEl(basketEl)
+      basketEl = null
+    } else {
+      renderBasket()
+    }
+  })
+
+  return {
+    getItems: () => items.slice(),
+    addItem,
+    clearItems() {
+      items.length = 0
+      basketExpanded = false
+      renderBasket()
+    },
+    openShareModal,
+    dispose() {
+      disposed = true
+      if (selTimer) clearTimeout(selTimer)
+      unsub()
+      document.removeEventListener('mouseup', onMouseUp, true)
+      document.removeEventListener('contextmenu', onContextMenu, true)
+      document.removeEventListener('pointerdown', onPointerDown, true)
+      document.removeEventListener('keydown', onKeyDown, true)
+      closeSelPill()
+      closeCtxMenu()
+      closeShareModal()
+      removeEl(basketEl)
+      basketEl = null
+    },
+  }
+}
+
     // === src/client/studio-panel.js ===
 /**
- * Shadow-DOM live Control Studio drawer (`Ctrl+Alt+O`) for Prism Optical for DSH.
- * Built with 100% pure DOM node creation (no raw HTML injection), full keyboard Escape close,
- * live theme preview, JSON export/import, and required GPL-3.0 attribution.
+ * Prism Dock v3 — Shadow-DOM Swiss Optical Control Center (`Ctrl+Alt+O`) for `dsh-obsidian-prism`.
+ *
+ * Upgraded to match upstream Obsidian Prism's Prism Dock v3 architecture:
+ *   - Two-column Swiss Optical shell (left icon navigation rail with active prism blade + scrollable stage)
+ *   - Neutral graphite elevated segmented controls & monochrome precision sliders (Four Zeros restraint)
+ *   - Live Optical Specimen preview card + visual palette & accent swatches
+ *   - Saved Wallpaper Library gallery with 1-click switch/delete & Admire Mode trigger
+ *   - Live Conflict Guard environment matrix, Custom CSS hot-editor & JSON config portability
+ *   - 100% pure DOM creation (zero raw HTML injection), preserves scroll position & smooth slider drag.
  */
 
 
 const PANEL_HOST_ID = 'dsh-prism-studio-host'
+const DOCK_SVG_NS = 'http://www.w3.org/2000/svg'
+
+const DOCK_TABS = Object.freeze([
+  { id: 'appearance', labelKey: 'dockTabAppearance', paths: ['M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z'] },
+  { id: 'wallpaper', labelKey: 'dockTabWallpaper', paths: ['M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5z', 'M3 16l5-5 4 4 3-3 6 6', 'M8.5 8.5a1.5 1.5 0 1 0 0 .01'] },
+  { id: 'motion', labelKey: 'dockTabMotion', paths: ['M13 2L4 14h7l-1 8 9-12h-7l1-8z'] },
+  { id: 'workbench', labelKey: 'dockTabWorkbench', paths: ['M3 4h18v14H3z', 'M8 21h8', 'M12 18v3', 'M7 9h4', 'M7 13h10'] },
+  { id: 'companions', labelKey: 'dockTabCompanions', paths: ['M9 3h6', 'M10 3v5.4L5.6 17a2.5 2.5 0 0 0 2.2 3.7h8.4a2.5 2.5 0 0 0 2.2-3.7L14 8.4V3'] },
+  { id: 'system', labelKey: 'dockTabSystem', paths: ['M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z', 'M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z'] },
+])
+
+const ACCENT_SWATCHES = Object.freeze([
+  { id: 'follow', color: 'conic-gradient(from 120deg, #669DF6, #A78BFA, #D97757, #669DF6)', labelKey: 'optAccentFollow' },
+  { id: 'cobalt', color: '#4B8BF5', labelKey: 'optAccentCobalt' },
+  { id: 'iris', color: '#9D7CFA', labelKey: 'optAccentIris' },
+  { id: 'amber', color: '#E3A441', labelKey: 'optAccentAmber' },
+  { id: 'mono', color: '#CBD5E1', labelKey: 'optAccentMono' },
+])
 
 const SHADOW_CSS = `
 :host {
   all: initial;
-  font-family: 'Inter', 'Segoe UI Variable', 'PingFang SC', 'Microsoft YaHei UI', system-ui, sans-serif;
+  font-family: "Segoe UI Variable", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 *, *::before, *::after { box-sizing: border-box; }
 .backdrop {
   position: fixed;
   inset: 0;
   z-index: 2147483000;
-  background: rgba(6, 7, 10, 0.42);
-  backdrop-filter: blur(4px);
+  background: rgba(6, 7, 10, 0.52);
+  backdrop-filter: blur(6px);
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
   opacity: 0;
   pointer-events: none;
   transition: opacity 180ms cubic-bezier(0.16, 1, 0.3, 1);
@@ -12505,155 +13929,436 @@ const SHADOW_CSS = `
   opacity: 1;
   pointer-events: auto;
 }
-.drawer {
-  width: min(420px, 94vw);
-  height: 100%;
-  background: #12141B;
-  color: #F2F2F5;
-  border-left: 1px solid rgba(218, 228, 255, 0.12);
-  box-shadow: -16px 0 44px rgba(0, 0, 0, 0.52);
-  display: flex;
-  flex-direction: column;
-  transform: translateX(22px);
+.dock {
+  position: relative;
+  width: min(740px, 95vw);
+  height: min(640px, 88vh);
+  border-radius: 16px;
+  background: #131418;
+  color: #F1F5F9;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  display: grid;
+  grid-template-columns: 168px 1fr;
+  overflow: hidden;
+  transform: translateY(12px) scale(0.985);
   transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
 }
-.backdrop[data-open="1"] .drawer {
-  transform: translateX(0);
+.dock::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 16%;
+  right: 16%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(168, 200, 255, 0.42), rgba(244, 202, 152, 0.32), transparent);
+  pointer-events: none;
+  z-index: 4;
 }
-.backdrop[data-light="1"] .drawer {
-  background: #F8FAFD;
+.backdrop[data-open="1"] .dock {
+  transform: translateY(0) scale(1);
+}
+.backdrop[data-light="1"] .dock {
+  background: #FFFFFF;
   color: #0F172A;
-  border-left-color: rgba(15, 23, 42, 0.14);
-  box-shadow: -16px 0 40px rgba(15, 23, 42, 0.18);
+  border-color: rgba(15, 23, 42, 0.12);
+  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
-.head {
-  padding: 16px 18px 14px;
-  border-bottom: 1px solid rgba(218, 228, 255, 0.10);
+
+/* Left Swiss Navigation Rail */
+.rail {
+  background: #0E0E11;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  padding: 16px 10px 12px;
+  gap: 6px;
+}
+.backdrop[data-light="1"] .rail {
+  background: #F4F6FA;
+  border-right-color: rgba(15, 23, 42, 0.08);
+}
+.brand {
+  padding: 4px 8px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  margin-bottom: 4px;
+}
+.backdrop[data-light="1"] .brand {
+  border-bottom-color: rgba(15, 23, 42, 0.07);
+}
+.brand-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  background: linear-gradient(180deg, rgba(102, 157, 246, 0.10), transparent);
+  gap: 8px;
 }
-.backdrop[data-light="1"] .head {
-  border-bottom-color: rgba(15, 23, 42, 0.10);
-  background: linear-gradient(180deg, rgba(37, 99, 235, 0.08), transparent);
+.brand-gem {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #669DF6 0%, #9D7CFA 52%, #E3A441 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  flex: none;
 }
 .brand-title {
-  font-size: 15px;
+  font-size: 13.5px;
   font-weight: 600;
   letter-spacing: -0.01em;
 }
 .brand-sub {
-  font-size: 11.5px;
-  opacity: 0.72;
-  margin-top: 2px;
+  font-size: 10.5px;
+  opacity: 0.56;
+  margin-top: 4px;
 }
-.close-btn {
-  appearance: none;
-  border: 1px solid rgba(218, 228, 255, 0.16);
-  background: rgba(255, 255, 255, 0.05);
-  color: inherit;
-  border-radius: 8px;
-  padding: 5px 10px;
-  font-size: 12px;
-  cursor: pointer;
-}
-.backdrop[data-light="1"] .close-btn {
-  border-color: rgba(15, 23, 42, 0.16);
-  background: rgba(15, 23, 42, 0.04);
-}
-.close-btn:hover { border-color: #669DF6; }
-.body {
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   flex: 1;
-  overflow-y: auto;
-  padding: 14px 18px 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
 }
-.section {
-  border: 1px solid rgba(218, 228, 255, 0.09);
-  background: rgba(255, 255, 255, 0.025);
-  border-radius: 12px;
-  padding: 12px 13px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.backdrop[data-light="1"] .section {
-  border-color: rgba(15, 23, 42, 0.10);
-  background: #FFFFFF;
-}
-.sec-title {
-  font-size: 11.5px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+.nav-btn {
+  position: relative;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: inherit;
   opacity: 0.68;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 140ms ease, opacity 140ms ease;
 }
-.row {
+.nav-btn:hover {
+  opacity: 0.96;
+  background: rgba(255, 255, 255, 0.045);
+}
+.backdrop[data-light="1"] .nav-btn:hover {
+  background: rgba(15, 23, 42, 0.05);
+}
+.nav-btn[data-active="1"] {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.075);
+}
+.backdrop[data-light="1"] .nav-btn[data-active="1"] {
+  background: #FFFFFF;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08), inset 0 0 0 1px rgba(15, 23, 42, 0.07);
+}
+.nav-btn[data-active="1"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 22%;
+  bottom: 22%;
+  width: 2.5px;
+  border-radius: 999px;
+  background: #F1F5F9;
+}
+.backdrop[data-light="1"] .nav-btn[data-active="1"]::before {
+  background: #2563EB;
+}
+.nav-icon {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  opacity: 0.86;
+}
+.nav-badge {
+  margin-left: auto;
+  font-size: 10px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.22);
+  color: #FBBF24;
+  font-weight: 600;
+}
+.rail-foot {
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.backdrop[data-light="1"] .rail-foot {
+  border-top-color: rgba(15, 23, 42, 0.07);
+}
+.master-lbl {
+  font-size: 11.5px;
+  font-weight: 500;
+  opacity: 0.78;
+}
+
+/* Right Main Stage */
+.stage {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  min-width: 0;
+  min-height: 0;
 }
-.row-inline {
+.stage-head {
+  padding: 14px 18px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
 }
+.backdrop[data-light="1"] .stage-head {
+  border-bottom-color: rgba(15, 23, 42, 0.08);
+}
+.stage-title {
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.stage-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.toast-pill {
+  font-size: 11.5px;
+  color: #8AB4F8;
+  opacity: 0.95;
+}
+.backdrop[data-light="1"] .toast-pill { color: #1D4ED8; }
+.close-btn {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: inherit;
+  border-radius: 8px;
+  padding: 4px 10px;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.backdrop[data-light="1"] .close-btn {
+  border-color: rgba(15, 23, 42, 0.14);
+  background: rgba(15, 23, 42, 0.04);
+}
+.close-btn:hover { border-color: rgba(255, 255, 255, 0.34); }
+.backdrop[data-light="1"] .close-btn:hover { border-color: #2563EB; }
+
+.body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 18px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.body::-webkit-scrollbar { width: 6px; }
+.body::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.26); border-radius: 999px; }
+
+/* Live Optical Specimen Card */
+.specimen {
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  position: relative;
+  overflow: hidden;
+}
+.specimen-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  opacity: 0.68;
+}
+.specimen-bub {
+  align-self: flex-end;
+  padding: 6px 10px;
+  font-size: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  max-width: 82%;
+}
+.specimen-reply {
+  font-size: 12px;
+  opacity: 0.86;
+  line-height: 1.5;
+  border-left: 2px solid var(--sp-acc, #669DF6);
+  padding-left: 9px;
+}
+
+.group {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.024);
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.backdrop[data-light="1"] .group {
+  border-color: rgba(15, 23, 42, 0.09);
+  background: #FAFBFD;
+}
+.group-title {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.56;
+}
+.row { display: flex; flex-direction: column; gap: 6px; }
+.row-inline { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
 .lbl { font-size: 13px; font-weight: 500; }
-.desc { font-size: 11.5px; opacity: 0.68; line-height: 1.45; }
+.desc { font-size: 11.5px; opacity: 0.64; line-height: 1.45; }
+
+/* Four-Zeros Monochrome Segmented Pill */
 .seg {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 3px;
   padding: 3px;
   border-radius: 9px;
-  background: rgba(255, 255, 255, 0.045);
-  border: 1px solid rgba(218, 228, 255, 0.08);
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.07);
 }
 .backdrop[data-light="1"] .seg {
-  background: #EFF3F9;
-  border-color: rgba(15, 23, 42, 0.08);
+  background: #ECEFF5;
+  border-color: rgba(15, 23, 42, 0.07);
 }
 .seg button {
   flex: 1 1 auto;
-  min-width: 58px;
+  min-width: 56px;
   appearance: none;
   border: 0;
   border-radius: 6px;
-  padding: 5px 9px;
+  padding: 5px 10px;
   font: inherit;
   font-size: 12px;
   color: inherit;
-  opacity: 0.78;
+  opacity: 0.72;
   background: transparent;
   cursor: pointer;
-  transition: background-color 120ms ease, opacity 120ms ease;
+  transition: background-color 140ms ease, opacity 140ms ease, box-shadow 140ms ease;
 }
 .seg button:hover { opacity: 1; }
 .seg button[aria-pressed="true"] {
-  background: #669DF6;
-  color: #FFFFFF;
+  background: #24262E;
+  color: #F8FAFC;
   opacity: 1;
   font-weight: 500;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.36), inset 0 0 0 1px rgba(255, 255, 255, 0.09);
 }
 .backdrop[data-light="1"] .seg button[aria-pressed="true"] {
-  background: #2563EB;
+  background: #FFFFFF;
+  color: #0F172A;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12), inset 0 0 0 1px rgba(15, 23, 42, 0.08);
 }
+
+/* Visual Palette Cards & Accent Dots */
+.palette-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.pal-card {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 10px;
+  padding: 8px;
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+  transition: border-color 150ms ease, transform 150ms ease;
+}
+.backdrop[data-light="1"] .pal-card {
+  border-color: rgba(15, 23, 42, 0.10);
+  background: #FFFFFF;
+}
+.pal-card[aria-pressed="true"] {
+  border-color: #E2E8F0;
+  box-shadow: 0 0 0 1px rgba(241, 245, 249, 0.24);
+}
+.backdrop[data-light="1"] .pal-card[aria-pressed="true"] {
+  border-color: #2563EB;
+  box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.22);
+}
+.pal-swatch {
+  height: 28px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 4px 6px;
+}
+.pal-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.pal-name { font-size: 11.5px; font-weight: 500; }
+
+.accent-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.acc-pill {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: rgba(255, 255, 255, 0.03);
+  color: inherit;
+  border-radius: 999px;
+  padding: 4px 10px 4px 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+.backdrop[data-light="1"] .acc-pill {
+  border-color: rgba(15, 23, 42, 0.11);
+  background: #FFFFFF;
+}
+.acc-pill[aria-pressed="true"] {
+  border-color: rgba(241, 245, 249, 0.45);
+  background: rgba(255, 255, 255, 0.10);
+  font-weight: 500;
+}
+.backdrop[data-light="1"] .acc-pill[aria-pressed="true"] {
+  border-color: #2563EB;
+  background: rgba(37, 99, 235, 0.08);
+}
+.acc-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex: none;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+}
+
+/* Precision Toggle Switch */
 .toggle {
   appearance: none;
-  width: 40px;
-  height: 22px;
+  width: 38px;
+  height: 21px;
   border-radius: 999px;
-  border: 1px solid rgba(218, 228, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   background: rgba(255, 255, 255, 0.10);
   position: relative;
   cursor: pointer;
   flex: none;
-  transition: background-color 140ms ease;
+  transition: background-color 150ms ease, border-color 150ms ease;
 }
 .backdrop[data-light="1"] .toggle {
   border-color: rgba(15, 23, 42, 0.18);
@@ -12664,132 +14369,147 @@ const SHADOW_CSS = `
   position: absolute;
   top: 2px;
   left: 2px;
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
   border-radius: 50%;
-  background: #FFFFFF;
-  transition: transform 160ms cubic-bezier(0.34, 1.4, 0.64, 1);
+  background: #A1A6B2;
+  transition: transform 180ms cubic-bezier(0.34, 1.4, 0.64, 1), background-color 150ms ease;
 }
 .toggle[aria-checked="true"] {
-  background: #669DF6;
-  border-color: transparent;
+  background: rgba(226, 232, 240, 0.30);
+  border-color: rgba(241, 245, 249, 0.34);
+}
+.toggle[aria-checked="true"]::after {
+  transform: translateX(17px);
+  background: #F8FAFC;
 }
 .backdrop[data-light="1"] .toggle[aria-checked="true"] {
   background: #2563EB;
+  border-color: transparent;
 }
-.toggle[aria-checked="true"]::after {
-  transform: translateX(18px);
+.backdrop[data-light="1"] .toggle[aria-checked="true"]::after {
+  background: #FFFFFF;
 }
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
+
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .btn {
   appearance: none;
-  border: 1px solid rgba(218, 228, 255, 0.16);
-  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.055);
   color: inherit;
   border-radius: 8px;
-  padding: 6px 11px;
+  padding: 6px 12px;
   font: inherit;
   font-size: 12px;
   cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
 }
 .backdrop[data-light="1"] .btn {
-  border-color: rgba(15, 23, 42, 0.16);
-  background: #F4F7FB;
+  border-color: rgba(15, 23, 42, 0.14);
+  background: #FFFFFF;
 }
-.btn:hover { border-color: #669DF6; }
-.slider-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+.btn:hover { border-color: rgba(255, 255, 255, 0.36); background: rgba(255, 255, 255, 0.10); }
+.backdrop[data-light="1"] .btn:hover { border-color: #2563EB; background: #F1F5FF; }
+
+.slider-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.slider-val { font-size: 11.5px; font-variant-numeric: tabular-nums; opacity: 0.78; font-family: ui-monospace, Consolas, monospace; }
+.slider { width: 100%; accent-color: #E2E8F0; cursor: pointer; }
+.backdrop[data-light="1"] .slider { accent-color: #2563EB; }
+
+/* Wallpaper Gallery */
+.wp-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
-.slider-val {
-  font-size: 11.5px;
-  font-variant-numeric: tabular-nums;
-  opacity: 0.78;
-}
-.slider {
-  width: 100%;
-  accent-color: #669DF6;
+.wp-card {
+  position: relative;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: rgba(0, 0, 0, 0.3);
+  overflow: hidden;
   cursor: pointer;
+  aspect-ratio: 16 / 10;
+  display: flex;
+  align-items: flex-end;
+  padding: 0;
+  color: #F8FAFC;
 }
-.backdrop[data-light="1"] .slider { accent-color: #2563EB; }
-.toast {
-  font-size: 11.5px;
-  color: #8AB4F8;
-  min-height: 16px;
+.wp-card[data-active="1"] {
+  border-color: #8AB4F8;
+  box-shadow: 0 0 0 1px rgba(138, 180, 248, 0.45);
 }
-.backdrop[data-light="1"] .toast { color: #1D4ED8; }
-.notice {
-  font-size: 11.5px;
-  line-height: 1.55;
-  opacity: 0.74;
+.wp-thumb {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
+.wp-card-foot {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding: 4px 6px;
+  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.78));
+  font-size: 10.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+}
+.wp-del {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: 3;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(0, 0, 0, 0.68);
+  color: #F8FAFC;
+  font-size: 11px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.wp-del:hover { background: #EF4444; }
+
 .css-editor {
   width: 100%;
-  min-height: 92px;
+  min-height: 98px;
   resize: vertical;
   padding: 8px 10px;
   border-radius: 8px;
-  border: 1px solid rgba(218, 228, 255, 0.14);
-  background: rgba(8, 10, 14, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(8, 10, 14, 0.78);
   color: inherit;
-  font-family: 'Cascadia Code', 'JetBrains Mono', Consolas, ui-monospace, monospace;
+  font-family: "Cascadia Code", "JetBrains Mono", Consolas, ui-monospace, monospace;
   font-size: 11.5px;
   line-height: 1.48;
   outline: none;
 }
-.css-editor:focus {
-  border-color: #669DF6;
-}
-.backdrop[data-light="1"] .css-editor {
-  background: #F4F7FB;
-  border-color: rgba(15, 23, 42, 0.14);
-}
-.cg-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
+.css-editor:focus { border-color: rgba(241, 245, 249, 0.42); }
+.backdrop[data-light="1"] .css-editor { background: #FFFFFF; border-color: rgba(15, 23, 42, 0.14); }
+
+.cg-list { display: flex; flex-direction: column; gap: 6px; }
 .cg-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 7px 9px;
+  padding: 7px 10px;
   border-radius: 8px;
-  border: 1px solid rgba(218, 228, 255, 0.09);
-  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.025);
 }
-.backdrop[data-light="1"] .cg-row {
-  border-color: rgba(15, 23, 42, 0.09);
-  background: #F8FAFD;
-}
-.cg-row[data-sev="warn"] {
-  border-color: rgba(245, 158, 11, 0.34);
-  background: rgba(245, 158, 11, 0.08);
-}
-.cg-info {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.cg-name {
-  font-size: 12px;
-  font-weight: 550;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.cg-sub {
-  font-size: 11px;
-  opacity: 0.72;
-}
+.backdrop[data-light="1"] .cg-row { border-color: rgba(15, 23, 42, 0.08); background: #FFFFFF; }
+.cg-row[data-sev="warn"] { border-color: rgba(245, 158, 11, 0.36); background: rgba(245, 158, 11, 0.08); }
+.cg-info { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.cg-name { font-size: 12px; font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cg-sub { font-size: 11px; opacity: 0.70; }
 .cg-badge {
   flex: none;
   padding: 2px 7px;
@@ -12799,19 +14519,20 @@ const SHADOW_CSS = `
   background: rgba(52, 211, 153, 0.14);
   color: #34D399;
 }
-.cg-row[data-sev="warn"] .cg-badge {
-  background: rgba(245, 158, 11, 0.18);
-  color: #FBBF24;
-}
-.backdrop[data-light="1"] .cg-badge {
-  color: #059669;
-}
-.backdrop[data-light="1"] .cg-row[data-sev="warn"] .cg-badge {
-  color: #B45309;
+.cg-row[data-sev="warn"] .cg-badge { background: rgba(245, 158, 11, 0.18); color: #FBBF24; }
+.backdrop[data-light="1"] .cg-badge { color: #059669; }
+.backdrop[data-light="1"] .cg-row[data-sev="warn"] .cg-badge { color: #B45309; }
+.notice { font-size: 11.5px; line-height: 1.55; opacity: 0.72; }
+
+@media (max-width: 620px) {
+  .dock { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .rail { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid rgba(255,255,255,0.08); padding: 8px; }
+  .brand, .rail-foot { display: none; }
+  .nav { flex-direction: row; }
 }
 `
 
-function el(tag, attrs, children) {
+function dockEl(tag, attrs, children) {
   const node = document.createElement(tag)
   if (attrs) {
     for (const [k, v] of Object.entries(attrs)) {
@@ -12830,6 +14551,24 @@ function el(tag, attrs, children) {
   return node
 }
 
+function dockSvg(paths, className) {
+  const svg = document.createElementNS(DOCK_SVG_NS, 'svg')
+  svg.setAttribute('viewBox', '0 0 24 24')
+  svg.setAttribute('fill', 'none')
+  svg.setAttribute('stroke', 'currentColor')
+  svg.setAttribute('stroke-width', '1.7')
+  svg.setAttribute('stroke-linecap', 'round')
+  svg.setAttribute('stroke-linejoin', 'round')
+  svg.setAttribute('aria-hidden', 'true')
+  if (className) svg.setAttribute('class', className)
+  for (const d of paths) {
+    const p = document.createElementNS(DOCK_SVG_NS, 'path')
+    p.setAttribute('d', d)
+    svg.appendChild(p)
+  }
+  return svg
+}
+
 function createStudioPanel(store, services = {}) {
   const wallpaperSvc = services.wallpaper || null
   const mascotSvc = services.mascots || null
@@ -12839,11 +14578,12 @@ function createStudioPanel(store, services = {}) {
   let shadow = null
   let backdrop = null
   let isOpen = false
+  let activeTab = 'appearance'
   let statusText = ''
   let statusTimer = null
   let isDraggingSlider = false
   let pendingRenderAfterDrag = false
-  let savedScrollTop = 0
+  let savedScrollByTab = {}
 
   const setToast = (msg) => {
     statusText = msg
@@ -12865,7 +14605,7 @@ function createStudioPanel(store, services = {}) {
     const style = document.createElement('style')
     style.textContent = SHADOW_CSS
     shadow.appendChild(style)
-    backdrop = el('div', {
+    backdrop = dockEl('div', {
       className: 'backdrop',
       'data-open': '0',
       onClick: (ev) => {
@@ -12877,28 +14617,28 @@ function createStudioPanel(store, services = {}) {
   }
 
   const renderSegmented = (label, desc, currentVal, options, onSelect) => {
-    const group = el('div', { className: 'seg', role: 'group', 'aria-label': label },
-      options.map(([val, text]) => el('button', {
+    const group = dockEl('div', { className: 'seg', role: 'group', 'aria-label': label },
+      options.map(([val, text]) => dockEl('button', {
         type: 'button',
         text,
         'aria-pressed': currentVal === val ? 'true' : 'false',
         onClick: () => onSelect(val),
       }))
     )
-    return el('div', { className: 'row' }, [
-      el('div', { className: 'lbl', text: label }),
-      desc ? el('div', { className: 'desc', text: desc }) : null,
+    return dockEl('div', { className: 'row' }, [
+      dockEl('div', { className: 'lbl', text: label }),
+      desc ? dockEl('div', { className: 'desc', text: desc }) : null,
       group,
     ])
   }
 
   const renderToggle = (label, desc, checked, onChange) => {
-    return el('div', { className: 'row-inline' }, [
-      el('div', null, [
-        el('div', { className: 'lbl', text: label }),
-        desc ? el('div', { className: 'desc', text: desc }) : null,
+    return dockEl('div', { className: 'row-inline' }, [
+      dockEl('div', null, [
+        dockEl('div', { className: 'lbl', text: label }),
+        desc ? dockEl('div', { className: 'desc', text: desc }) : null,
       ]),
-      el('button', {
+      dockEl('button', {
         type: 'button',
         role: 'switch',
         className: 'toggle',
@@ -12910,7 +14650,7 @@ function createStudioPanel(store, services = {}) {
   }
 
   const renderSlider = (label, value, min, max, unit, onInput) => {
-    const valNode = el('div', { className: 'slider-val', text: `${value}${unit}` })
+    const valNode = dockEl('div', { className: 'slider-val', text: `${value}${unit}` })
     const endDrag = () => {
       if (!isDraggingSlider) return
       isDraggingSlider = false
@@ -12919,7 +14659,7 @@ function createStudioPanel(store, services = {}) {
         if (isOpen) render()
       }
     }
-    const input = el('input', {
+    const input = dockEl('input', {
       type: 'range',
       className: 'slider',
       min,
@@ -12936,19 +14676,56 @@ function createStudioPanel(store, services = {}) {
         onInput(nextVal)
       },
     })
-    return el('div', { className: 'row' }, [
-      el('div', { className: 'slider-head' }, [
-        el('div', { className: 'lbl', text: label }),
+    return dockEl('div', { className: 'row' }, [
+      dockEl('div', { className: 'slider-head' }, [
+        dockEl('div', { className: 'lbl', text: label }),
         valNode,
       ]),
       input,
     ])
   }
 
+  const buildSpecimenCard = (cfg, isLight, t) => {
+    const accentMap = {
+      follow: cfg.palette === 'warm' ? '#D97757' : (isLight ? '#2563EB' : '#669DF6'),
+      cobalt: isLight ? '#2563EB' : '#4B8BF5',
+      iris: isLight ? '#7C3AED' : '#9D7CFA',
+      amber: isLight ? '#D97706' : '#E3A441',
+      mono: isLight ? '#334155' : '#CBD5E1',
+    }
+    const accent = accentMap[cfg.accentTone] || accentMap.follow
+    const bg = isLight
+      ? (cfg.palette === 'warm' || cfg.lightPreset === 'alabaster' ? '#F6F3EC' : '#F4F7FC')
+      : (cfg.palette === 'warm' ? '#171614' : '#0E0F14')
+    const bubBg = isLight
+      ? (cfg.bubbleStyle === 'aura' ? `linear-gradient(135deg, ${accent}20, #FFFFFF)` : '#FFFFFF')
+      : (cfg.bubbleStyle === 'aura' ? `linear-gradient(135deg, ${accent}24, #14161D)` : '#171921')
+    const radius = cfg.cornerStyle === 'sharp' ? '6px' : cfg.cornerStyle === 'soft' ? '15px' : '10px'
+    const ink = isLight ? '#0F172A' : '#F1F5F9'
+
+    const card = dockEl('div', {
+      className: 'specimen',
+      style: `background:${bg};color:${ink};--sp-acc:${accent};border-radius:${radius}`,
+    }, [
+      dockEl('div', { className: 'specimen-hd' }, [
+        dockEl('span', { text: t('dockSpecimenTitle') }),
+        dockEl('span', { text: `${cfg.palette.toUpperCase()} · ${cfg.bubbleStyle.toUpperCase()}` }),
+      ]),
+      dockEl('div', {
+        className: 'specimen-bub',
+        style: `background:${bubBg};border-radius:${radius};border-color:${cfg.bubbleStyle === 'prism' ? `${accent}55` : 'rgba(148,163,184,0.22)'}`,
+        text: t('dockSpecimenUser'),
+      }),
+      dockEl('div', { className: 'specimen-reply', text: t('dockSpecimenReply') }),
+    ])
+    return card
+  }
+
   const render = () => {
     if (!backdrop) return
     const prevBody = backdrop.querySelector ? backdrop.querySelector('.body') : null
-    if (prevBody) savedScrollTop = prevBody.scrollTop || 0
+    if (prevBody) savedScrollByTab[activeTab] = prevBody.scrollTop || 0
+
     const cfg = store.get()
     const { t } = createTranslator(cfg.language)
     const isLight = !(document.body && document.body.hasAttribute('data-ds-dark-theme'))
@@ -12958,338 +14735,460 @@ function createStudioPanel(store, services = {}) {
     while (backdrop.firstChild) backdrop.removeChild(backdrop.firstChild)
     if (!isOpen) return
 
-    const head = el('div', { className: 'head' }, [
-      el('div', null, [
-        el('div', { className: 'brand-title', text: t('brandTitle') }),
-        el('div', { className: 'brand-sub', text: t('brandSubtitle') }),
-      ]),
-      el('button', { type: 'button', className: 'close-btn', text: t('btnClose'), onClick: close }),
-    ])
-
-    const cyreneActive = Boolean(document.documentElement && document.documentElement.getAttribute('data-cyrene') === 'on')
-    const secCore = el('section', { className: 'section' }, [
-      el('div', { className: 'sec-title', text: t('secCore') }),
-      cyreneActive ? el('div', { className: 'desc', text: t('cyreneCoexistNotice') }) : null,
-      renderToggle(t('lblEnabled'), t('descEnabled'), cfg.enabled, (v) => store.update({ enabled: v })),
-      renderSegmented(t('lblPalette'), t('descPalette'), cfg.palette, [
-        ['obsidian', t('optPaletteObsidian')],
-        ['warm', t('optPaletteWarm')],
-        ['host', t('optPaletteHost')],
-      ], (v) => store.update({ palette: v })),
-      renderSegmented(t('lblLightPreset'), t('descLightPreset'), cfg.lightPreset, [
-        ['crystal', t('optLightCrystal')],
-        ['alabaster', t('optLightAlabaster')],
-      ], (v) => store.update({ lightPreset: v })),
-      renderSegmented(t('lblAccentTone'), t('descAccentTone'), cfg.accentTone, [
-        ['follow', t('optAccentFollow')],
-        ['cobalt', t('optAccentCobalt')],
-        ['iris', t('optAccentIris')],
-        ['amber', t('optAccentAmber')],
-        ['mono', t('optAccentMono')],
-      ], (v) => store.update({ accentTone: v })),
-    ])
-
-    const secOptics = el('section', { className: 'section' }, [
-      el('div', { className: 'sec-title', text: t('secOptics') }),
-      renderToggle(t('lblGlassSurfaces'), t('descGlassSurfaces'), cfg.glassSurfaces, (v) => store.update({ glassSurfaces: v })),
-      renderSegmented(t('lblBubbleStyle'), t('descBubbleStyle'), cfg.bubbleStyle, [
-        ['classic', t('optBubbleClassic')],
-        ['prism', t('optBubblePrism')],
-        ['aura', t('optBubbleAura')],
-      ], (v) => store.update({ bubbleStyle: v })),
-    ])
-
-    const secMotion = el('section', { className: 'section' }, [
-      el('div', { className: 'sec-title', text: t('secMotion') }),
-      renderSegmented(t('lblMotionLevel'), t('descMotionLevel'), cfg.motionLevel, [
-        ['off', t('optMotionOff')],
-        ['subtle', t('optMotionSubtle')],
-        ['standard', t('optMotionStandard')],
-        ['ultra', t('optMotionUltra')],
-      ], (v) => store.update({ motionLevel: v })),
-      renderSegmented(t('lblRippleMode'), t('descRippleMode'), cfg.rippleMode, [
-        ['off', t('optRippleOff')],
-        ['subtle', t('optRippleSubtle')],
-        ['medium', t('optRippleMedium')],
-        ['full', t('optRippleFull')],
-      ], (v) => store.update({ rippleMode: v })),
-      renderToggle(t('lblPrismRim'), t('descPrismRim'), cfg.prismRim, (v) => store.update({ prismRim: v })),
-      renderToggle(t('lblSmoothCaret'), t('descSmoothCaret'), cfg.smoothCaret, (v) => store.update({ smoothCaret: v })),
-      renderToggle(t('lblSpringMotion'), t('descSpringMotion'), cfg.springMotion, (v) => store.update({ springMotion: v })),
-    ])
-
-    const wpMeta = wallpaperSvc && typeof wallpaperSvc.getMeta === 'function' ? wallpaperSvc.getMeta() : null
-    const wpFileInput = el('input', {
-      type: 'file',
-      accept: 'image/jpeg,image/png,image/webp,image/gif,image/avif,video/mp4,video/webm',
-      style: 'display:none',
-      onChange: async (ev) => {
-        const file = ev.target.files && ev.target.files[0]
-        if (!file || !wallpaperSvc) return
-        const ok = await wallpaperSvc.setFile(file)
-        setToast(ok ? t('msgWallpaperSaved') : t('msgWallpaperErr'))
-      },
-    })
-
-    const secWallpaper = el('section', { className: 'section' }, [
-      el('div', { className: 'sec-title', text: t('secWallpaper') }),
-      renderToggle(t('lblWallpaperEnabled'), t('descWallpaperEnabled'), cfg.wallpaperEnabled, (v) => store.update({ wallpaperEnabled: v })),
-      wpFileInput,
-      el('div', { className: 'actions' }, [
-        el('button', {
-          type: 'button',
-          className: 'btn',
-          text: wpMeta ? `${t('btnPickWallpaper')} (${wpMeta.name})` : t('btnPickWallpaper'),
-          onClick: () => wpFileInput.click(),
-        }),
-        wpMeta ? el('button', {
-          type: 'button',
-          className: 'btn',
-          text: t('btnClearWallpaper'),
-          onClick: async () => {
-            if (wallpaperSvc) await wallpaperSvc.clearMedia()
-            setToast(t('msgWallpaperCleared'))
-          },
-        }) : null,
-      ]),
-      renderSlider(t('lblWallpaperOpacity'), cfg.wallpaperOpacity, 10, 100, '%', (v) => store.update({ wallpaperOpacity: v })),
-      renderSlider(t('lblWallpaperBlur'), cfg.wallpaperBlur, 0, 24, 'px', (v) => store.update({ wallpaperBlur: v })),
-      renderSlider(t('lblWallpaperScrim'), cfg.wallpaperScrim, 0, 85, '%', (v) => store.update({ wallpaperScrim: v })),
-      renderSlider(t('lblWallpaperConvOverlay'), cfg.wallpaperConvOverlay, 0, 100, '%', (v) => store.update({ wallpaperConvOverlay: v })),
-    ])
-
-    const dshPetActive = Boolean(mascotSvc && typeof mascotSvc.isDshPetPresent === 'function' && mascotSvc.isDshPetPresent())
-    const secCompanions = el('section', { className: 'section' }, [
-      el('div', { className: 'sec-title', text: t('secCompanions') }),
-      el('div', { className: 'desc', text: dshPetActive ? t('dshPetDetected') : t('dshPetHint') }),
-      renderSegmented(t('lblMascot'), t('descMascot'), cfg.mascot, [
-        ['off', t('optMascotOff')],
-        ['deepy', t('optMascotDeepy')],
-        ['crab', t('optMascotCrab')],
-        ['quad', t('optMascotQuad')],
-      ], (v) => store.update({ mascot: v })),
-      renderToggle(t('lblVialEnabled'), t('descVialEnabled'), cfg.vialEnabled, (v) => store.update({ vialEnabled: v })),
-      renderSegmented(t('lblVialCeiling'), t('descVialCeiling'), cfg.vialCeilingK, [
-        ['128', '128K'],
-        ['200', '200K'],
-        ['512', '512K'],
-      ], (v) => store.update({ vialCeilingK: v })),
-    ])
-
-    const secWorkbench = el('section', { className: 'section' }, [
-      el('div', { className: 'sec-title', text: t('secWorkbench') }),
-      renderToggle(t('lblUnifiedModelPicker'), t('descUnifiedModelPicker'), cfg.unifiedModelPicker, (v) => store.update({ unifiedModelPicker: v })),
-      renderSegmented(t('lblOverviewCardMode'), t('descOverviewCardMode'), cfg.overviewCardMode, [
-        ['auto', t('optOverviewAuto')],
-        ['always', t('optOverviewAlways')],
-        ['off', t('optOverviewOff')],
-      ], (v) => store.update({ overviewCardMode: v })),
-      renderToggle(t('lblStreamFade'), t('descStreamFade'), cfg.streamFade, (v) => store.update({ streamFade: v })),
-      renderToggle(t('lblCodeFold'), t('descCodeFold'), cfg.codeFold, (v) => store.update({ codeFold: v })),
-      renderToggle(t('lblStudioComposer'), t('descStudioComposer'), cfg.studioComposer, (v) => store.update({ studioComposer: v })),
-      renderToggle(t('lblComposerDrafts'), t('descComposerDrafts'), cfg.composerDrafts, (v) => store.update({ composerDrafts: v })),
-      renderToggle(t('lblContextGuard'), t('descContextGuard'), cfg.contextGuard, (v) => store.update({ contextGuard: v })),
-      renderToggle(t('lblMiddleAutoscroll'), t('descMiddleAutoscroll'), cfg.middleAutoscroll, (v) => store.update({ middleAutoscroll: v })),
-      renderToggle(t('lblStrictInputFocus'), t('descStrictInputFocus'), cfg.strictInputFocus, (v) => store.update({ strictInputFocus: v })),
-      renderToggle(t('lblBatterySaver'), t('descBatterySaver'), cfg.batterySaver, (v) => store.update({ batterySaver: v })),
-    ])
-
-    const secTypo = el('section', { className: 'section' }, [
-      el('div', { className: 'sec-title', text: t('secTypography') }),
-      renderSegmented(t('lblCornerStyle'), t('descCornerStyle'), cfg.cornerStyle, [
-        ['sharp', t('optCornerSharp')],
-        ['balanced', t('optCornerBalanced')],
-        ['soft', t('optCornerSoft')],
-      ], (v) => store.update({ cornerStyle: v })),
-      renderSegmented(t('lblChatFont'), t('descChatFont'), cfg.chatFont, [
-        ['default', t('optFontDefault')],
-        ['system-sans', t('optFontSystem')],
-        ['noto-sans', t('optFontNoto')],
-        ['inter', t('optFontInter')],
-        ['harmony', t('optFontHarmony')],
-      ], (v) => store.update({ chatFont: v })),
-      renderSegmented(t('lblCodeFont'), t('descCodeFont'), cfg.codeFont, [
-        ['default', t('optFontDefault')],
-        ['jetbrains', t('optCodeJetbrains')],
-        ['cascadia', t('optCodeCascadia')],
-        ['sfmono', t('optCodeSfmono')],
-      ], (v) => store.update({ codeFont: v })),
-      renderToggle(t('lblCodeLigatures'), t('descCodeLigatures'), cfg.codeLigatures, (v) => store.update({ codeLigatures: v })),
-      renderToggle(t('lblCjkReading'), t('descCjkReading'), cfg.cjkReading, (v) => store.update({ cjkReading: v })),
-      renderSegmented(t('lblLanguage'), t('descLanguage'), cfg.language, [
-        ['auto', t('optLangAuto')],
-        ['zh-CN', '简体中文'],
-        ['en', 'English'],
-      ], (v) => store.update({ language: v })),
-    ])
-
-    const customCssInput = el('textarea', {
-      className: 'css-editor',
-      spellcheck: 'false',
-      placeholder: t('phCustomCss'),
-    })
-    customCssInput.value = uxSvc && typeof uxSvc.getCustomCss === 'function' ? uxSvc.getCustomCss() : ''
-
-    const secCfg = el('section', { className: 'section' }, [
-      el('div', { className: 'sec-title', text: t('secConfig') }),
-      el('div', { className: 'row' }, [
-        el('div', { className: 'lbl', text: t('lblCustomCss') }),
-        el('div', { className: 'desc', text: t('descCustomCss') }),
-        customCssInput,
-        el('div', { className: 'actions' }, [
-          el('button', {
-            type: 'button',
-            className: 'btn',
-            text: t('btnApplyCustomCss'),
-            onClick: () => {
-              if (uxSvc && typeof uxSvc.setCustomCss === 'function') {
-                uxSvc.setCustomCss(customCssInput.value)
-                setToast(t('msgCustomCssSaved'))
-              }
-            },
-          }),
-          el('button', {
-            type: 'button',
-            className: 'btn',
-            text: t('btnClearCustomCss'),
-            onClick: () => {
-              customCssInput.value = ''
-              if (uxSvc && typeof uxSvc.clearCustomCss === 'function') {
-                uxSvc.clearCustomCss()
-                setToast(t('msgCustomCssCleared'))
-              }
-            },
-          }),
-        ]),
-      ]),
-      el('div', { className: 'desc', text: t('shortcutHint') }),
-      el('div', { className: 'actions' }, [
-        el('button', {
-          type: 'button',
-          className: 'btn',
-          text: t('btnExport'),
-          onClick: async () => {
-            const payload = exportConfigJson(store.get())
-            try {
-              await navigator.clipboard.writeText(payload)
-              setToast(t('msgExportCopied'))
-            } catch {
-              window.prompt(t('btnExport'), payload)
-            }
-          },
-        }),
-        el('button', {
-          type: 'button',
-          className: 'btn',
-          text: t('btnImport'),
-          onClick: () => {
-            const raw = window.prompt(t('btnImport'), '')
-            if (raw === null) return
-            try {
-              const next = importConfigJson(raw)
-              store.replace(next)
-              setToast(t('msgImportOk'))
-            } catch {
-              setToast(t('msgImportErr'))
-            }
-          },
-        }),
-        el('button', {
-          type: 'button',
-          className: 'btn',
-          text: t('btnReset'),
-          onClick: () => {
-            store.reset()
-            setToast(t('msgResetOk'))
-          },
-        }),
-      ]),
-      el('div', { className: 'toast', text: statusText }),
-    ])
-
     const cgReport = conflictSvc && typeof conflictSvc.getReport === 'function'
       ? conflictSvc.getReport()
       : { entries: [], count: 0, warningCount: 0 }
 
-    const cgList = el('div', { className: 'cg-list' }, cgReport.entries.length === 0
-      ? [el('div', { className: 'desc', text: t('cgEmptyEnv') })]
-      : cgReport.entries.map((entry) => el('div', { className: 'cg-row', 'data-sev': entry.severity }, [
-        el('div', { className: 'cg-info' }, [
-          el('div', { className: 'cg-name', text: entry.name }),
-          el('div', { className: 'cg-sub', text: t(entry.statusKey) }),
-        ]),
-        entry.fixAction
-          ? el('button', {
-            type: 'button',
-            className: 'btn',
-            text: t(entry.fixAction.labelKey),
-            onClick: () => {
-              store.update(entry.fixAction.patch)
-              if (conflictSvc && typeof conflictSvc.scan === 'function') conflictSvc.scan()
-              setToast(t('cgFixApplied'))
-            },
-          })
-          : el('span', { className: 'cg-badge', text: entry.severity === 'warn' ? t('cgBadgeWarn') : t('cgBadgeOk') }),
-      ])))
+    // Left Navigation Rail
+    const navButtons = DOCK_TABS.map((tab) => {
+      const btn = dockEl('button', {
+        type: 'button',
+        className: 'nav-btn',
+        'data-active': activeTab === tab.id ? '1' : '0',
+        onClick: () => {
+          if (activeTab === tab.id) return
+          activeTab = tab.id
+          render()
+        },
+      }, [
+        dockSvg(tab.paths, 'nav-icon'),
+        dockEl('span', { text: t(tab.labelKey) }),
+        tab.id === 'system' && cgReport.warningCount > 0
+          ? dockEl('span', { className: 'nav-badge', text: String(cgReport.warningCount) })
+          : null,
+      ])
+      return btn
+    })
 
-    const secCompat = el('section', { className: 'section' }, [
-      el('div', { className: 'sec-title', text: t('secCompat') }),
-      el('div', {
-        className: 'desc',
-        text: `${t('cgSummaryPrefix')} ${cgReport.count} ${t('cgSummaryPlugins')} · ${cgReport.warningCount} ${t('cgSummaryWarns')}`,
-      }),
-      renderSegmented(t('lblConflictMode'), t('descConflictMode'), cfg.conflictMode || 'smart', [
-        ['smart', t('optConflictSmart')],
-        ['host-first', t('optConflictHostFirst')],
-        ['prism-first', t('optConflictPrismFirst')],
-      ], (v) => store.update({ conflictMode: v })),
-      cgList,
-      el('div', { className: 'actions' }, [
-        el('button', {
+    const rail = dockEl('aside', { className: 'rail' }, [
+      dockEl('div', { className: 'brand' }, [
+        dockEl('div', { className: 'brand-row' }, [
+          dockEl('span', { className: 'brand-gem' }),
+          dockEl('div', { className: 'brand-title', text: t('brandTitle') }),
+        ]),
+        dockEl('div', { className: 'brand-sub', text: 'Prism Dock v3' }),
+      ]),
+      dockEl('nav', { className: 'nav' }, navButtons),
+      dockEl('div', { className: 'rail-foot' }, [
+        dockEl('span', { className: 'master-lbl', text: cfg.enabled ? t('statusOn') : t('statusOff') }),
+        dockEl('button', {
           type: 'button',
-          className: 'btn',
-          text: t('btnRescanEnv'),
-          onClick: () => {
-            if (conflictSvc && typeof conflictSvc.scan === 'function') conflictSvc.scan()
-            setToast(t('msgEnvRescanned'))
-          },
-        }),
-        el('button', {
-          type: 'button',
-          className: 'btn',
-          text: t('btnCopyDiag'),
-          onClick: async () => {
-            const payload = conflictSvc && typeof conflictSvc.getDiagnosticsJson === 'function'
-              ? conflictSvc.getDiagnosticsJson()
-              : '{}'
-            try {
-              await navigator.clipboard.writeText(payload)
-              setToast(t('msgDiagCopied'))
-            } catch {
-              window.prompt(t('btnCopyDiag'), payload)
-            }
-          },
+          role: 'switch',
+          className: 'toggle',
+          'aria-checked': cfg.enabled ? 'true' : 'false',
+          'aria-label': t('lblEnabled'),
+          onClick: () => store.update({ enabled: !cfg.enabled }),
         }),
       ]),
     ])
 
-    const secAbout = el('section', { className: 'section' }, [
-      el('div', { className: 'sec-title', text: t('secAbout') }),
-      el('div', { className: 'notice', text: t('phaseNotice') }),
-      el('div', { className: 'notice', text: t('aboutText') }),
+    const tabSpec = DOCK_TABS.find((x) => x.id === activeTab) || DOCK_TABS[0]
+    const stageHead = dockEl('div', { className: 'stage-head' }, [
+      dockEl('div', { className: 'stage-title', text: t(tabSpec.labelKey) }),
+      dockEl('div', { className: 'stage-meta' }, [
+        statusText ? dockEl('span', { className: 'toast-pill', text: statusText }) : null,
+        dockEl('button', { type: 'button', className: 'close-btn', text: t('btnClose'), onClick: close }),
+      ]),
     ])
 
-    const bodyEl = el('div', { className: 'body' }, [secCore, secOptics, secMotion, secWallpaper, secCompanions, secWorkbench, secTypo, secCompat, secCfg, secAbout])
-    const drawer = el('aside', { className: 'drawer', role: 'dialog', 'aria-label': t('brandTitle') }, [
-      head,
-      bodyEl,
-    ])
-    backdrop.appendChild(drawer)
-    if (savedScrollTop > 0) bodyEl.scrollTop = savedScrollTop
+    const sections = []
+
+    if (activeTab === 'appearance') {
+      const cyreneActive = Boolean(document.documentElement && document.documentElement.getAttribute('data-cyrene') === 'on')
+      sections.push(buildSpecimenCard(cfg, isLight, t))
+
+      const palCards = dockEl('div', { className: 'palette-grid', role: 'group', 'aria-label': t('lblPalette') }, [
+        ['obsidian', t('optPaletteObsidian'), 'linear-gradient(135deg,#0E0F14,#1B1E2A)', '#669DF6'],
+        ['warm', t('optPaletteWarm'), 'linear-gradient(135deg,#181613,#2A251F)', '#D97757'],
+        ['host', t('optPaletteHost'), 'linear-gradient(135deg,#1E222B,#334155)', '#94A3B8'],
+      ].map(([val, name, bg, dot]) => dockEl('button', {
+        type: 'button',
+        className: 'pal-card',
+        'aria-pressed': cfg.palette === val ? 'true' : 'false',
+        onClick: () => store.update({ palette: val }),
+      }, [
+        dockEl('div', { className: 'pal-swatch', style: `background:${bg}` }, [
+          dockEl('span', { className: 'pal-dot', style: `background:${dot}` }),
+        ]),
+        dockEl('div', { className: 'pal-name', text: name }),
+      ])))
+
+      const accentRow = dockEl('div', { className: 'accent-row', role: 'group', 'aria-label': t('lblAccentTone') },
+        ACCENT_SWATCHES.map((sw) => dockEl('button', {
+          type: 'button',
+          className: 'acc-pill',
+          'aria-pressed': cfg.accentTone === sw.id ? 'true' : 'false',
+          onClick: () => store.update({ accentTone: sw.id }),
+        }, [
+          dockEl('span', { className: 'acc-dot', style: `background:${sw.color}` }),
+          dockEl('span', { text: t(sw.labelKey) }),
+        ]))
+      )
+
+      sections.push(dockEl('section', { className: 'group' }, [
+        dockEl('div', { className: 'group-title', text: t('secCore') }),
+        cyreneActive ? dockEl('div', { className: 'desc', text: t('cyreneCoexistNotice') }) : null,
+        dockEl('div', { className: 'row' }, [
+          dockEl('div', { className: 'lbl', text: t('lblPalette') }),
+          palCards,
+        ]),
+        renderSegmented(t('lblLightPreset'), t('descLightPreset'), cfg.lightPreset, [
+          ['crystal', t('optLightCrystal')],
+          ['alabaster', t('optLightAlabaster')],
+        ], (v) => store.update({ lightPreset: v })),
+        dockEl('div', { className: 'row' }, [
+          dockEl('div', { className: 'lbl', text: t('lblAccentTone') }),
+          accentRow,
+        ]),
+      ]))
+
+      sections.push(dockEl('section', { className: 'group' }, [
+        dockEl('div', { className: 'group-title', text: t('secOptics') }),
+        renderToggle(t('lblNativeSkin'), t('descNativeSkin'), cfg.nativeSkin !== false, (v) => store.update({ nativeSkin: v })),
+        renderToggle(t('lblGlassSurfaces'), t('descGlassSurfaces'), cfg.glassSurfaces, (v) => store.update({ glassSurfaces: v })),
+        renderSegmented(t('lblBubbleStyle'), t('descBubbleStyle'), cfg.bubbleStyle, [
+          ['classic', t('optBubbleClassic')],
+          ['prism', t('optBubblePrism')],
+          ['aura', t('optBubbleAura')],
+        ], (v) => store.update({ bubbleStyle: v })),
+        renderSegmented(t('lblCornerStyle'), t('descCornerStyle'), cfg.cornerStyle, [
+          ['sharp', t('optCornerSharp')],
+          ['balanced', t('optCornerBalanced')],
+          ['soft', t('optCornerSoft')],
+        ], (v) => store.update({ cornerStyle: v })),
+      ]))
+
+      sections.push(dockEl('section', { className: 'group' }, [
+        dockEl('div', { className: 'group-title', text: t('secTypography') }),
+        renderSegmented(t('lblChatFont'), t('descChatFont'), cfg.chatFont, [
+          ['default', t('optFontDefault')],
+          ['system-sans', t('optFontSystem')],
+          ['noto-sans', t('optFontNoto')],
+          ['inter', t('optFontInter')],
+          ['harmony', t('optFontHarmony')],
+        ], (v) => store.update({ chatFont: v })),
+        renderSegmented(t('lblCodeFont'), t('descCodeFont'), cfg.codeFont, [
+          ['default', t('optFontDefault')],
+          ['jetbrains', t('optCodeJetbrains')],
+          ['cascadia', t('optCodeCascadia')],
+          ['sfmono', t('optCodeSfmono')],
+        ], (v) => store.update({ codeFont: v })),
+        renderToggle(t('lblCodeLigatures'), t('descCodeLigatures'), cfg.codeLigatures, (v) => store.update({ codeLigatures: v })),
+        renderToggle(t('lblCjkReading'), t('descCjkReading'), cfg.cjkReading, (v) => store.update({ cjkReading: v })),
+        renderSegmented(t('lblLanguage'), t('descLanguage'), cfg.language, [
+          ['auto', t('optLangAuto')],
+          ['zh-CN', '简体中文'],
+          ['en', 'English'],
+        ], (v) => store.update({ language: v })),
+      ]))
+    } else if (activeTab === 'wallpaper') {
+      const wpMeta = wallpaperSvc && typeof wallpaperSvc.getMeta === 'function' ? wallpaperSvc.getMeta() : null
+      const wpLibrary = wallpaperSvc && typeof wallpaperSvc.getLibrary === 'function' ? wallpaperSvc.getLibrary() : []
+      const admiring = Boolean(wallpaperSvc && typeof wallpaperSvc.isAdmiring === 'function' && wallpaperSvc.isAdmiring())
+      const wpFileInput = dockEl('input', {
+        type: 'file',
+        accept: 'image/jpeg,image/png,image/webp,image/gif,image/avif,video/mp4,video/webm',
+        style: 'display:none',
+        onChange: async (ev) => {
+          const file = ev.target.files && ev.target.files[0]
+          if (!file || !wallpaperSvc) return
+          const ok = await wallpaperSvc.setFile(file)
+          setToast(ok ? t('msgWallpaperSaved') : t('msgWallpaperErr'))
+        },
+      })
+
+      sections.push(dockEl('section', { className: 'group' }, [
+        dockEl('div', { className: 'group-title', text: t('secWallpaper') }),
+        renderToggle(t('lblWallpaperEnabled'), t('descWallpaperEnabled'), cfg.wallpaperEnabled, (v) => store.update({ wallpaperEnabled: v })),
+        renderToggle(t('lblWallpaperMica'), t('descWallpaperMica'), cfg.wallpaperMica !== false, (v) => store.update({ wallpaperMica: v })),
+        wpFileInput,
+        dockEl('div', { className: 'actions' }, [
+          dockEl('button', {
+            type: 'button',
+            className: 'btn',
+            text: wpMeta ? `${t('btnPickWallpaper')} (${wpMeta.name})` : t('btnPickWallpaper'),
+            onClick: () => wpFileInput.click(),
+          }),
+          wpMeta && wallpaperSvc && typeof wallpaperSvc.toggleAdmire === 'function'
+            ? dockEl('button', {
+              type: 'button',
+              className: 'btn',
+              text: admiring ? t('btnWallpaperExitAdmire') : t('btnWallpaperAdmire'),
+              onClick: () => {
+                close()
+                wallpaperSvc.toggleAdmire()
+              },
+            })
+            : null,
+          wpMeta ? dockEl('button', {
+            type: 'button',
+            className: 'btn',
+            text: t('btnClearWallpaper'),
+            onClick: async () => {
+              if (wallpaperSvc) await wallpaperSvc.clearMedia()
+              setToast(t('msgWallpaperCleared'))
+            },
+          }) : null,
+        ]),
+        renderSlider(t('lblWallpaperOpacity'), cfg.wallpaperOpacity, 10, 100, '%', (v) => store.update({ wallpaperOpacity: v })),
+        renderSlider(t('lblWallpaperBlur'), cfg.wallpaperBlur, 0, 24, 'px', (v) => store.update({ wallpaperBlur: v })),
+        renderSlider(t('lblWallpaperScrim'), cfg.wallpaperScrim, 0, 85, '%', (v) => store.update({ wallpaperScrim: v })),
+        renderSlider(t('lblWallpaperConvOverlay'), cfg.wallpaperConvOverlay, 0, 100, '%', (v) => store.update({ wallpaperConvOverlay: v })),
+      ]))
+
+      const galleryBody = wpLibrary.length === 0
+        ? dockEl('div', { className: 'desc', text: t('wpGalleryEmpty') })
+        : dockEl('div', { className: 'wp-grid' }, wpLibrary.map((item) => dockEl('div', {
+          className: 'wp-card',
+          'data-active': wpMeta && wpMeta.id === item.id ? '1' : '0',
+          onClick: async () => {
+            if (wallpaperSvc && typeof wallpaperSvc.selectFromLibrary === 'function') {
+              await wallpaperSvc.selectFromLibrary(item.id)
+              render()
+            }
+          },
+        }, [
+          item.thumb ? dockEl('img', { className: 'wp-thumb', src: item.thumb, alt: '' }) : null,
+          dockEl('button', {
+            type: 'button',
+            className: 'wp-del',
+            text: '×',
+            onClick: async (ev) => {
+              ev.stopPropagation()
+              if (wallpaperSvc && typeof wallpaperSvc.removeFromLibrary === 'function') {
+                await wallpaperSvc.removeFromLibrary(item.id)
+                render()
+              }
+            },
+          }),
+          dockEl('div', { className: 'wp-card-foot', text: item.name }),
+        ])))
+
+      sections.push(dockEl('section', { className: 'group' }, [
+        dockEl('div', { className: 'group-title', text: t('wpGalleryTitle') }),
+        galleryBody,
+      ]))
+    } else if (activeTab === 'motion') {
+      sections.push(dockEl('section', { className: 'group' }, [
+        dockEl('div', { className: 'group-title', text: t('secMotion') }),
+        renderSegmented(t('lblMotionLevel'), t('descMotionLevel'), cfg.motionLevel, [
+          ['off', t('optMotionOff')],
+          ['subtle', t('optMotionSubtle')],
+          ['standard', t('optMotionStandard')],
+          ['ultra', t('optMotionUltra')],
+        ], (v) => store.update({ motionLevel: v })),
+        renderToggle(t('lblStreamFade'), t('descStreamFade'), cfg.streamFade, (v) => store.update({ streamFade: v })),
+        renderSegmented(t('lblRippleMode'), t('descRippleMode'), cfg.rippleMode, [
+          ['off', t('optRippleOff')],
+          ['subtle', t('optRippleSubtle')],
+          ['medium', t('optRippleMedium')],
+          ['full', t('optRippleFull')],
+        ], (v) => store.update({ rippleMode: v })),
+        renderToggle(t('lblPrismRim'), t('descPrismRim'), cfg.prismRim, (v) => store.update({ prismRim: v })),
+        renderToggle(t('lblSmoothCaret'), t('descSmoothCaret'), cfg.smoothCaret, (v) => store.update({ smoothCaret: v })),
+        renderToggle(t('lblSpringMotion'), t('descSpringMotion'), cfg.springMotion, (v) => store.update({ springMotion: v })),
+        renderToggle(t('lblBatterySaver'), t('descBatterySaver'), cfg.batterySaver, (v) => store.update({ batterySaver: v })),
+      ]))
+    } else if (activeTab === 'workbench') {
+      sections.push(dockEl('section', { className: 'group' }, [
+        dockEl('div', { className: 'group-title', text: t('secWorkbench') }),
+        renderToggle(t('lblUnifiedModelPicker'), t('descUnifiedModelPicker'), cfg.unifiedModelPicker, (v) => store.update({ unifiedModelPicker: v })),
+        renderSegmented(t('lblOverviewCardMode'), t('descOverviewCardMode'), cfg.overviewCardMode, [
+          ['auto', t('optOverviewAuto')],
+          ['always', t('optOverviewAlways')],
+          ['off', t('optOverviewOff')],
+        ], (v) => store.update({ overviewCardMode: v })),
+        renderToggle(t('lblContextTools'), t('descContextTools'), cfg.contextTools !== false, (v) => store.update({ contextTools: v })),
+        renderToggle(t('lblCodeFold'), t('descCodeFold'), cfg.codeFold, (v) => store.update({ codeFold: v })),
+        renderToggle(t('lblStudioComposer'), t('descStudioComposer'), cfg.studioComposer, (v) => store.update({ studioComposer: v })),
+        renderToggle(t('lblComposerDrafts'), t('descComposerDrafts'), cfg.composerDrafts, (v) => store.update({ composerDrafts: v })),
+        renderToggle(t('lblContextGuard'), t('descContextGuard'), cfg.contextGuard, (v) => store.update({ contextGuard: v })),
+        renderToggle(t('lblMiddleAutoscroll'), t('descMiddleAutoscroll'), cfg.middleAutoscroll, (v) => store.update({ middleAutoscroll: v })),
+        renderToggle(t('lblStrictInputFocus'), t('descStrictInputFocus'), cfg.strictInputFocus, (v) => store.update({ strictInputFocus: v })),
+      ]))
+    } else if (activeTab === 'companions') {
+      const dshPetActive = Boolean(mascotSvc && typeof mascotSvc.isDshPetPresent === 'function' && mascotSvc.isDshPetPresent())
+      sections.push(dockEl('section', { className: 'group' }, [
+        dockEl('div', { className: 'group-title', text: t('secCompanions') }),
+        renderToggle(t('lblVialEnabled'), t('descVialEnabled'), cfg.vialEnabled, (v) => store.update({ vialEnabled: v })),
+        renderToggle(t('lblCapsuleSkin'), t('descCapsuleSkin'), cfg.capsuleSkin !== false, (v) => store.update({ capsuleSkin: v })),
+        renderSegmented(t('lblVialCeiling'), t('descVialCeiling'), cfg.vialCeilingK, [
+          ['128', '128K'],
+          ['200', '200K'],
+          ['512', '512K'],
+        ], (v) => store.update({ vialCeilingK: v })),
+        dockEl('div', { className: 'desc', text: dshPetActive ? t('dshPetDetected') : t('dshPetHint') }),
+        renderSegmented(t('lblMascot'), t('descMascot'), cfg.mascot, [
+          ['off', t('optMascotOff')],
+          ['deepy', t('optMascotDeepy')],
+          ['crab', t('optMascotCrab')],
+          ['quad', t('optMascotQuad')],
+        ], (v) => store.update({ mascot: v })),
+      ]))
+    } else {
+      const cgList = dockEl('div', { className: 'cg-list' }, cgReport.entries.length === 0
+        ? [dockEl('div', { className: 'desc', text: t('cgEmptyEnv') })]
+        : cgReport.entries.map((entry) => dockEl('div', { className: 'cg-row', 'data-sev': entry.severity }, [
+          dockEl('div', { className: 'cg-info' }, [
+            dockEl('div', { className: 'cg-name', text: entry.name }),
+            dockEl('div', { className: 'cg-sub', text: t(entry.statusKey) }),
+          ]),
+          entry.fixAction
+            ? dockEl('button', {
+              type: 'button',
+              className: 'btn',
+              text: t(entry.fixAction.labelKey),
+              onClick: () => {
+                store.update(entry.fixAction.patch)
+                if (conflictSvc && typeof conflictSvc.scan === 'function') conflictSvc.scan()
+                setToast(t('cgFixApplied'))
+              },
+            })
+            : dockEl('span', { className: 'cg-badge', text: entry.severity === 'warn' ? t('cgBadgeWarn') : t('cgBadgeOk') }),
+        ])))
+
+      sections.push(dockEl('section', { className: 'group' }, [
+        dockEl('div', { className: 'group-title', text: t('secCompat') }),
+        dockEl('div', {
+          className: 'desc',
+          text: `${t('cgSummaryPrefix')} ${cgReport.count} ${t('cgSummaryPlugins')} · ${cgReport.warningCount} ${t('cgSummaryWarns')}`,
+        }),
+        renderSegmented(t('lblConflictMode'), t('descConflictMode'), cfg.conflictMode || 'smart', [
+          ['smart', t('optConflictSmart')],
+          ['host-first', t('optConflictHostFirst')],
+          ['prism-first', t('optConflictPrismFirst')],
+        ], (v) => store.update({ conflictMode: v })),
+        cgList,
+        dockEl('div', { className: 'actions' }, [
+          dockEl('button', {
+            type: 'button',
+            className: 'btn',
+            text: t('btnRescanEnv'),
+            onClick: () => {
+              if (conflictSvc && typeof conflictSvc.scan === 'function') conflictSvc.scan()
+              setToast(t('msgEnvRescanned'))
+            },
+          }),
+          dockEl('button', {
+            type: 'button',
+            className: 'btn',
+            text: t('btnCopyDiag'),
+            onClick: async () => {
+              const payload = conflictSvc && typeof conflictSvc.getDiagnosticsJson === 'function'
+                ? conflictSvc.getDiagnosticsJson()
+                : '{}'
+              try {
+                await navigator.clipboard.writeText(payload)
+                setToast(t('msgDiagCopied'))
+              } catch {
+                window.prompt(t('btnCopyDiag'), payload)
+              }
+            },
+          }),
+        ]),
+      ]))
+
+      const customCssInput = dockEl('textarea', {
+        className: 'css-editor',
+        spellcheck: 'false',
+        placeholder: t('phCustomCss'),
+      })
+      customCssInput.value = uxSvc && typeof uxSvc.getCustomCss === 'function' ? uxSvc.getCustomCss() : ''
+
+      sections.push(dockEl('section', { className: 'group' }, [
+        dockEl('div', { className: 'group-title', text: t('secConfig') }),
+        dockEl('div', { className: 'row' }, [
+          dockEl('div', { className: 'lbl', text: t('lblCustomCss') }),
+          dockEl('div', { className: 'desc', text: t('descCustomCss') }),
+          customCssInput,
+          dockEl('div', { className: 'actions' }, [
+            dockEl('button', {
+              type: 'button',
+              className: 'btn',
+              text: t('btnApplyCustomCss'),
+              onClick: () => {
+                if (uxSvc && typeof uxSvc.setCustomCss === 'function') {
+                  uxSvc.setCustomCss(customCssInput.value)
+                  setToast(t('msgCustomCssSaved'))
+                }
+              },
+            }),
+            dockEl('button', {
+              type: 'button',
+              className: 'btn',
+              text: t('btnClearCustomCss'),
+              onClick: () => {
+                customCssInput.value = ''
+                if (uxSvc && typeof uxSvc.clearCustomCss === 'function') {
+                  uxSvc.clearCustomCss()
+                  setToast(t('msgCustomCssCleared'))
+                }
+              },
+            }),
+          ]),
+        ]),
+        dockEl('div', { className: 'desc', text: t('shortcutHint') }),
+        dockEl('div', { className: 'actions' }, [
+          dockEl('button', {
+            type: 'button',
+            className: 'btn',
+            text: t('btnExport'),
+            onClick: async () => {
+              const payload = exportConfigJson(store.get())
+              try {
+                await navigator.clipboard.writeText(payload)
+                setToast(t('msgExportCopied'))
+              } catch {
+                window.prompt(t('btnExport'), payload)
+              }
+            },
+          }),
+          dockEl('button', {
+            type: 'button',
+            className: 'btn',
+            text: t('btnImport'),
+            onClick: () => {
+              const raw = window.prompt(t('btnImport'), '')
+              if (raw === null) return
+              try {
+                const next = importConfigJson(raw)
+                store.replace(next)
+                setToast(t('msgImportOk'))
+              } catch {
+                setToast(t('msgImportErr'))
+              }
+            },
+          }),
+          dockEl('button', {
+            type: 'button',
+            className: 'btn',
+            text: t('btnReset'),
+            onClick: () => {
+              store.reset()
+              setToast(t('msgResetOk'))
+            },
+          }),
+        ]),
+      ]))
+
+      sections.push(dockEl('section', { className: 'group' }, [
+        dockEl('div', { className: 'group-title', text: t('secAbout') }),
+        dockEl('div', { className: 'notice', text: t('phaseNotice') }),
+        dockEl('div', { className: 'notice', text: t('aboutText') }),
+      ]))
+    }
+
+    const bodyEl = dockEl('div', { className: 'body' }, sections)
+    const stage = dockEl('div', { className: 'stage' }, [stageHead, bodyEl])
+    const dock = dockEl('div', { className: 'dock', role: 'dialog', 'aria-label': t('brandTitle') }, [rail, stage])
+    backdrop.appendChild(dock)
+    const saved = savedScrollByTab[activeTab] || 0
+    if (saved > 0) bodyEl.scrollTop = saved
   }
 
-  const open = () => {
+  const open = (tab) => {
     ensureHost()
+    if (tab && DOCK_TABS.some((x) => x.id === tab)) activeTab = tab
     isOpen = true
     render()
   }
@@ -13555,6 +15454,7 @@ function attachSettingsRows(ctx, React, store, studio) {
 
 
 
+
 const STYLE_ELEMENT_ID = 'dsh-obsidian-prism-styles'
 
 function matchCombo(ev, combo) {
@@ -13620,6 +15520,7 @@ function createClientPlugin(React, bundledCss, version) {
           const sessionGuards = createSessionGuardsController(store, ctx)
           const uxEnhancements = createUxEnhancementsController(store)
           const conflictGuard = createConflictGuardController(store, ctx, version)
+          const contextAnnotations = createContextAnnotationsController(store)
           const studio = createStudioPanel(store, { wallpaper, mascots, uxEnhancements, conflictGuard })
           const overviewCard = createOverviewCardController(store, ctx, { studio, React })
           const stopSettings = attachSettingsRows(ctx, React, store, studio)
@@ -13672,6 +15573,7 @@ function createClientPlugin(React, bundledCss, version) {
             try { stopSettings() } catch { /* ignore */ }
             try { overviewCard.dispose() } catch { /* ignore */ }
             try { studio.dispose() } catch { /* ignore */ }
+            try { contextAnnotations.dispose() } catch { /* ignore */ }
             try { conflictGuard.dispose() } catch { /* ignore */ }
             try { uxEnhancements.dispose() } catch { /* ignore */ }
             try { sessionGuards.dispose() } catch { /* ignore */ }

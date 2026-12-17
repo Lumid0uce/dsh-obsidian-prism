@@ -216,3 +216,179 @@ html[data-dsh-prism="on"][data-dsh-prism-palette="host"][data-cyrene="on"] body 
   --op-bub-aura-fill: radial-gradient(88% 140% at 10% 6%, color-mix(in srgb, var(--cy-accent, #E091C0) 18%, transparent) 0%, transparent 64%), radial-gradient(86% 136% at 92% 96%, color-mix(in srgb, var(--cy-brand, #9B72CB) 16%, transparent) 0%, transparent 66%), linear-gradient(180deg, var(--cy-bubble, var(--cy-surface-2)) 0%, var(--cy-surface-1, var(--cy-bubble)) 100%);
   --op-bub-aura-hfill: radial-gradient(92% 144% at 12% 4%, color-mix(in srgb, var(--cy-accent, #E091C0) 22%, transparent) 0%, transparent 66%), radial-gradient(88% 140% at 90% 96%, color-mix(in srgb, var(--cy-brand, #9B72CB) 18%, transparent) 0%, transparent 66%), linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, transparent 65%);
 }
+
+/* ============================================================================
+ * Ch29 Full-Site Native Optical Skin & Micro-Icon Polish (DSH 0.3.0+ semantic)
+ * Optical Restraint: zero harsh frames, zero double borders, zero `:has()`.
+ * ========================================================================== */
+
+/* 1. Left Sidebar Workspace Headers & Session Rows */
+html[data-dsh-prism="on"][data-dsh-prism-native-skin="1"]:not([data-dsh-prism-palette="host"]):not([data-dsh-prism-ext-theme-yield="1"]) [data-sidebar-workspace-header] {
+  letter-spacing: 0.01em;
+  transition: color 140ms ease, background-color 140ms ease;
+}
+
+html[data-dsh-prism="on"][data-dsh-prism-native-skin="1"]:not([data-dsh-prism-palette="host"]):not([data-dsh-prism-ext-theme-yield="1"]) [data-sidebar-list-area] [data-row-key] {
+  position: relative;
+  border-radius: var(--op-radius-sm, 8px);
+  transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+}
+
+html[data-dsh-prism="on"][data-dsh-prism-native-skin="1"]:not([data-dsh-prism-palette="host"]):not([data-dsh-prism-ext-theme-yield="1"]) [data-sidebar-list-area] [data-row-key][data-active="true"],
+html[data-dsh-prism="on"][data-dsh-prism-native-skin="1"]:not([data-dsh-prism-palette="host"]):not([data-dsh-prism-ext-theme-yield="1"]) [data-sidebar-list-area] [data-row-key][aria-current="page"] {
+  box-shadow: inset 0 1px 0 var(--op-specular, rgba(255, 255, 255, 0.08));
+}
+
+html[data-dsh-prism="on"][data-dsh-prism-native-skin="1"]:not([data-dsh-prism-palette="host"]):not([data-dsh-prism-ext-theme-yield="1"]) [data-sidebar-list-area] [data-row-key][data-active="true"]::before,
+html[data-dsh-prism="on"][data-dsh-prism-native-skin="1"]:not([data-dsh-prism-palette="host"]):not([data-dsh-prism-ext-theme-yield="1"]) [data-sidebar-list-area] [data-row-key][aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 22%;
+  bottom: 22%;
+  width: 2.5px;
+  border-radius: 999px;
+  corner-shape: round !important;
+  background: var(--op-accent, var(--dsw-alias-brand-primary));
+  pointer-events: none;
+}
+
+/* 2. Thinking / Step Process Collapsible Cards (`[data-step-process]`, `[data-turn-process]`) */
+html[data-dsh-prism="on"][data-dsh-prism-native-skin="1"]:not([data-dsh-prism-palette="host"]):not([data-dsh-prism-ext-theme-yield="1"]) [data-step-process],
+html[data-dsh-prism="on"][data-dsh-prism-native-skin="1"]:not([data-dsh-prism-palette="host"]):not([data-dsh-prism-ext-theme-yield="1"]) [data-turn-process] {
+  border-radius: var(--op-radius-md, 10px);
+  border: 1px solid var(--op-line-1, var(--dsw-alias-border-l1));
+  background: color-mix(in srgb, var(--op-surface-1, var(--dsw-alias-bg-layer-1)) 76%, transparent);
+  box-shadow: inset 0 1px 0 var(--op-specular, rgba(255, 255, 255, 0.05));
+  transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+}
+
+html[data-dsh-prism="on"][data-dsh-prism-native-skin="1"]:not([data-dsh-prism-palette="host"]):not([data-dsh-prism-ext-theme-yield="1"]) [data-step-process]:hover,
+html[data-dsh-prism="on"][data-dsh-prism-native-skin="1"]:not([data-dsh-prism-palette="host"]):not([data-dsh-prism-ext-theme-yield="1"]) [data-turn-process]:hover {
+  border-color: var(--op-line-2, var(--dsw-alias-border-l2));
+}
+
+html[data-dsh-prism="on"][data-dsh-prism-native-skin="1"]:not([data-dsh-prism-palette="host"]):not([data-dsh-prism-ext-theme-yield="1"]) [data-step-process][data-streaming],
+html[data-dsh-prism="on"][data-dsh-prism-native-skin="1"]:not([data-dsh-prism-palette="host"]):not([data-dsh-prism-ext-theme-yield="1"]) [data-turn-process][data-chat-running] {
+  border-color: color-mix(in srgb, var(--op-accent, #669DF6) 36%, var(--op-line-2, transparent));
+  box-shadow:
+    inset 0 1px 0 var(--op-specular, rgba(255, 255, 255, 0.08)),
+    0 0 0 1px color-mix(in srgb, var(--op-accent, #669DF6) 10%, transparent);
+}
+
+/* 3. Tool Call Cards & Program Calls (`[data-tool]`, `[data-program-call]`) */
+html[data-dsh-prism="on"][data-dsh-prism-native-skin="1"]:not([data-dsh-prism-palette="host"]):not([data-dsh-prism-ext-theme-yield="1"]) [data-tool],
+html[data-dsh-prism="on"][data-dsh-prism-native-skin="1"]:not([data-dsh-prism-palette="host"]):not([data-dsh-prism-ext-theme-yield="1"]) [data-program-call] {
+  border-radius: var(--op-radius-md, 10px);
+  border: 1px solid var(--op-line-1, var(--dsw-alias-border-l1));
+  background-color: color-mix(in srgb, var(--op-surface-1, var(--dsw-alias-bg-layer-1)) 82%, transparent);
+  box-shadow: inset 0 1px 0 var(--op-specular, rgba(255, 255, 255, 0.05));
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+html[data-dsh-prism="on"][data-dsh-prism-native-skin="1"]:not([data-dsh-prism-palette="host"]):not([data-dsh-prism-ext-theme-yield="1"]) [data-tool]:hover {
+  border-color: var(--op-line-2, var(--dsw-alias-border-l2));
+}
+
+html[data-dsh-prism="on"][data-dsh-prism-native-skin="1"]:not([data-dsh-prism-palette="host"]):not([data-dsh-prism-ext-theme-yield="1"]) [data-tool][data-error="true"] {
+  border-color: rgba(248, 113, 113, 0.34);
+}
+
+/* 4. Permission / Approval Cards (`[data-approval-key]`) */
+html[data-dsh-prism="on"][data-dsh-prism-native-skin="1"]:not([data-dsh-prism-palette="host"]):not([data-dsh-prism-ext-theme-yield="1"]) [data-approval-key] {
+  border-radius: var(--op-radius-lg, 14px);
+  border: 1px solid color-mix(in srgb, var(--op-accent, #669DF6) 24%, var(--op-line-2, rgba(255, 255, 255, 0.14)));
+  background-color: var(--op-surface-1, var(--dsw-alias-bg-layer-1));
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent 36%);
+  box-shadow:
+    inset 0 1px 0 var(--op-specular, rgba(255, 255, 255, 0.12)),
+    var(--op-shadow-2, var(--dsw-elevation-panel));
+}
+
+/* 5. Studio Code Blocks, Blockquotes & Markdown Tables */
+html[data-dsh-prism="on"][data-dsh-prism-native-skin="1"]:not([data-dsh-prism-palette="host"]):not([data-dsh-prism-ext-theme-yield="1"]) [data-chat-turn] pre,
+html[data-dsh-prism="on"][data-dsh-prism-native-skin="1"]:not([data-dsh-prism-palette="host"]):not([data-dsh-prism-ext-theme-yield="1"]) .markdown-body pre {
+  border: 1px solid var(--op-line-1, var(--dsw-alias-border-l1));
+  border-radius: var(--op-radius-md, 10px);
+  box-shadow: inset 0 1px 0 var(--op-specular, rgba(255, 255, 255, 0.05));
+  transition: border-color 160ms ease;
+}
+
+html[data-dsh-prism="on"][data-dsh-prism-native-skin="1"]:not([data-dsh-prism-palette="host"]):not([data-dsh-prism-ext-theme-yield="1"]) [data-chat-turn] pre:hover,
+html[data-dsh-prism="on"][data-dsh-prism-native-skin="1"]:not([data-dsh-prism-palette="host"]):not([data-dsh-prism-ext-theme-yield="1"]) .markdown-body pre:hover {
+  border-color: var(--op-line-2, var(--dsw-alias-border-l2));
+}
+
+html[data-dsh-prism="on"][data-dsh-prism-native-skin="1"]:not([data-dsh-prism-palette="host"]):not([data-dsh-prism-ext-theme-yield="1"]) [data-chat-turn] blockquote,
+html[data-dsh-prism="on"][data-dsh-prism-native-skin="1"]:not([data-dsh-prism-palette="host"]):not([data-dsh-prism-ext-theme-yield="1"]) .markdown-body blockquote {
+  border-left: 2.5px solid color-mix(in srgb, var(--op-accent, #669DF6) 55%, var(--op-line-2, transparent));
+  background: color-mix(in srgb, var(--op-surface-1, transparent) 55%, transparent);
+  border-radius: 0 var(--op-radius-sm, 8px) var(--op-radius-sm, 8px) 0;
+  padding: 6px 12px;
+}
+
+html[data-dsh-prism="on"][data-dsh-prism-native-skin="1"]:not([data-dsh-prism-palette="host"]):not([data-dsh-prism-ext-theme-yield="1"]) [data-chat-turn] table,
+html[data-dsh-prism="on"][data-dsh-prism-native-skin="1"]:not([data-dsh-prism-palette="host"]):not([data-dsh-prism-ext-theme-yield="1"]) .markdown-body table {
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--op-line-1, var(--dsw-alias-border-l1));
+  border-radius: var(--op-radius-sm, 8px);
+  overflow: hidden;
+}
+
+/* 6. Subtle Animated Micro-Icons & Panel Reveal Transitions */
+html[data-dsh-prism="on"][data-dsh-prism-native-skin="1"]:not([data-dsh-prism-motion="off"]) [data-step-process-chevron],
+html[data-dsh-prism="on"][data-dsh-prism-native-skin="1"]:not([data-dsh-prism-motion="off"]) [data-section-fold-icon] {
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 140ms ease;
+}
+
+html[data-dsh-prism="on"][data-dsh-prism-native-skin="1"]:not([data-dsh-prism-motion="off"]) [data-sidebar-toggle] svg,
+html[data-dsh-prism="on"][data-dsh-prism-native-skin="1"]:not([data-dsh-prism-motion="off"]) [data-sidebar-right-expand] svg {
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), color 140ms ease;
+}
+
+html[data-dsh-prism="on"][data-dsh-prism-native-skin="1"]:not([data-dsh-prism-motion="off"]) [data-sidebar-toggle]:hover svg,
+html[data-dsh-prism="on"][data-dsh-prism-native-skin="1"]:not([data-dsh-prism-motion="off"]) [data-sidebar-right-expand]:hover svg {
+  transform: scale(1.08);
+}
+
+/* 7. Wallpaper 5-Zone Mica Auto-Tint Harmonization (when wallpaper + Mica active) */
+html[data-dsh-prism="on"][data-dsh-prism-wallpaper="on"][data-dsh-prism-wallpaper-mica="1"]:not([data-dsh-prism-palette="host"]) {
+  --dsw-specific-sidebar-fill: var(--op-mica-side, var(--op-sidebar));
+  --dsw-specific-input-major: var(--op-mica-input, var(--op-surface-1));
+}
+
+/* 8. Wallpaper Admire Mode (Alt+Shift+W or Dock button) */
+html[data-dsh-prism="on"][data-dsh-prism-admire="1"] body > :not(#dsh-prism-wallpaper-layer):not(#dsh-prism-admire-pill):not(#dsh-prism-studio-host) {
+  opacity: 0.035 !important;
+  pointer-events: none !important;
+  transition: opacity 280ms cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+#dsh-prism-admire-pill {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2147483200;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  corner-shape: round !important;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(14, 15, 20, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #F4F5F7;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+#dsh-prism-admire-pill:hover {
+  border-color: rgba(255, 255, 255, 0.34);
+  background: rgba(20, 22, 28, 0.9);
+}

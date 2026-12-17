@@ -19,6 +19,7 @@ import { attachSessionTelemetryController } from './features/session-telemetry.j
 import { createSessionGuardsController } from './features/session-guards.js'
 import { createUxEnhancementsController } from './features/ux-enhancements.js'
 import { createConflictGuardController } from './features/conflict-guard.js'
+import { createContextAnnotationsController } from './features/context-annotations.js'
 
 const STYLE_ELEMENT_ID = 'dsh-obsidian-prism-styles'
 
@@ -85,6 +86,7 @@ export function createClientPlugin(React, bundledCss, version) {
           const sessionGuards = createSessionGuardsController(store, ctx)
           const uxEnhancements = createUxEnhancementsController(store)
           const conflictGuard = createConflictGuardController(store, ctx, version)
+          const contextAnnotations = createContextAnnotationsController(store)
           const studio = createStudioPanel(store, { wallpaper, mascots, uxEnhancements, conflictGuard })
           const overviewCard = createOverviewCardController(store, ctx, { studio, React })
           const stopSettings = attachSettingsRows(ctx, React, store, studio)
@@ -137,6 +139,7 @@ export function createClientPlugin(React, bundledCss, version) {
             try { stopSettings() } catch { /* ignore */ }
             try { overviewCard.dispose() } catch { /* ignore */ }
             try { studio.dispose() } catch { /* ignore */ }
+            try { contextAnnotations.dispose() } catch { /* ignore */ }
             try { conflictGuard.dispose() } catch { /* ignore */ }
             try { uxEnhancements.dispose() } catch { /* ignore */ }
             try { sessionGuards.dispose() } catch { /* ignore */ }

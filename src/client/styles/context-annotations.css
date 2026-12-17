@@ -1,0 +1,355 @@
+/* ============================================================================
+ * Prism Optical for DSH — Annotation Basket, Context Menu & Share Card Styles
+ * Zero `:has()`, explicit `corner-shape: round !important;`, dark & light safe.
+ * ========================================================================== */
+
+#dsh-prism-sel-pill {
+  position: fixed;
+  z-index: 1200;
+  padding: 4px;
+  border-radius: 10px;
+  corner-shape: round !important;
+  background: var(--op-popover, rgba(16, 18, 24, 0.96));
+  border: 1px solid var(--op-line-2, rgba(220, 230, 255, 0.16));
+  box-shadow:
+    inset 0 1px 0 var(--op-specular, rgba(255, 255, 255, 0.14)),
+    0 12px 30px -8px rgba(0, 0, 0, 0.65);
+  color: var(--op-ink-1, #F1F5F9);
+}
+
+body:not([data-ds-dark-theme]) #dsh-prism-sel-pill {
+  background: rgba(255, 255, 255, 0.98);
+  border-color: rgba(15, 23, 42, 0.14);
+  box-shadow: 0 10px 26px -8px rgba(15, 23, 42, 0.22);
+  color: #0F172A;
+}
+
+.op-sel-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.op-sel-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 4px 8px;
+  border-radius: 7px;
+  corner-shape: round !important;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 120ms ease;
+}
+
+.op-sel-btn:hover {
+  background: rgba(255, 255, 255, 0.09);
+}
+
+body:not([data-ds-dark-theme]) .op-sel-btn:hover {
+  background: rgba(15, 23, 42, 0.06);
+}
+
+.op-sel-btn.is-accent {
+  background: var(--op-accent, #669DF6);
+  color: #FFFFFF;
+}
+
+.op-sel-note-form {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px;
+}
+
+.op-sel-note-input {
+  width: 220px;
+  border: 1px solid var(--op-line-2, rgba(220, 230, 255, 0.16));
+  background: rgba(0, 0, 0, 0.28);
+  color: inherit;
+  border-radius: 7px;
+  padding: 4px 8px;
+  font: inherit;
+  font-size: 12px;
+  outline: none;
+}
+
+body:not([data-ds-dark-theme]) .op-sel-note-input {
+  background: #F4F7FB;
+  border-color: rgba(15, 23, 42, 0.16);
+}
+
+/* Floating Annotation Basket Dock */
+#dsh-prism-ann-basket {
+  position: fixed;
+  right: 18px;
+  bottom: 108px;
+  z-index: 1120;
+  width: min(340px, calc(100vw - 32px));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 13px;
+  corner-shape: round !important;
+  background: var(--op-popover, rgba(16, 18, 24, 0.96));
+  border: 1px solid var(--op-line-2, rgba(220, 230, 255, 0.16));
+  box-shadow:
+    inset 0 1px 0 var(--op-specular, rgba(255, 255, 255, 0.14)),
+    0 18px 42px -12px rgba(0, 0, 0, 0.72);
+  color: var(--op-ink-1, #F1F5F9);
+}
+
+body:not([data-ds-dark-theme]) #dsh-prism-ann-basket {
+  background: rgba(255, 255, 255, 0.98);
+  border-color: rgba(15, 23, 42, 0.14);
+  box-shadow: 0 14px 36px -10px rgba(15, 23, 42, 0.20);
+  color: #0F172A;
+}
+
+.op-ann-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.op-ann-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--op-line-1, rgba(220, 230, 255, 0.08));
+}
+
+body:not([data-ds-dark-theme]) .op-ann-row {
+  background: #F6F8FC;
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+.op-ann-num {
+  flex: none;
+  font-size: 12px;
+  color: var(--op-accent, #669DF6);
+  font-weight: 600;
+}
+
+.op-ann-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.op-ann-quote {
+  font-size: 11px;
+  opacity: 0.7;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.op-ann-note {
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.op-ann-del {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  opacity: 0.55;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.op-ann-del:hover { opacity: 1; }
+
+.op-ann-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.op-ann-toggle {
+  flex: 1 1 auto;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.op-ann-fill,
+.op-ann-clear {
+  appearance: none;
+  border: 1px solid var(--op-line-2, rgba(220, 230, 255, 0.16));
+  background: rgba(255, 255, 255, 0.06);
+  color: inherit;
+  border-radius: 7px;
+  corner-shape: round !important;
+  padding: 4px 8px;
+  font: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.op-ann-fill {
+  background: var(--op-accent, #669DF6);
+  border-color: transparent;
+  color: #FFFFFF;
+  font-weight: 500;
+}
+
+/* Enhanced Smoked-Glass Context Menu */
+#dsh-prism-ctx-menu {
+  position: fixed;
+  z-index: 1250;
+  min-width: 176px;
+  padding: 5px;
+  border-radius: 11px;
+  corner-shape: round !important;
+  background: var(--op-popover, rgba(16, 18, 24, 0.97));
+  border: 1px solid var(--op-line-2, rgba(220, 230, 255, 0.15));
+  box-shadow:
+    inset 0 1px 0 var(--op-specular, rgba(255, 255, 255, 0.14)),
+    0 18px 42px -12px rgba(0, 0, 0, 0.78);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--op-ink-1, #F1F5F9);
+}
+
+body:not([data-ds-dark-theme]) #dsh-prism-ctx-menu {
+  background: rgba(255, 255, 255, 0.985);
+  border-color: rgba(15, 23, 42, 0.12);
+  box-shadow: 0 14px 34px -10px rgba(15, 23, 42, 0.22);
+  color: #0F172A;
+}
+
+.op-ctx-item {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12.5px;
+  text-align: left;
+  padding: 6px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.op-ctx-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+body:not([data-ds-dark-theme]) .op-ctx-item:hover {
+  background: rgba(15, 23, 42, 0.06);
+}
+
+/* HiDPI Share Card Modal */
+#dsh-prism-share-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(6, 7, 10, 0.60);
+  backdrop-filter: blur(8px);
+}
+
+.op-share-dialog {
+  width: min(820px, 94vw);
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  background: var(--op-popover, #14161D);
+  border: 1px solid var(--op-line-2, rgba(220, 230, 255, 0.14));
+  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  color: var(--op-ink-1, #F1F5F9);
+  overflow: hidden;
+}
+
+body:not([data-ds-dark-theme]) .op-share-dialog {
+  background: #FFFFFF;
+  border-color: rgba(15, 23, 42, 0.12);
+  color: #0F172A;
+}
+
+.op-share-head,
+.op-share-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--op-line-1, rgba(220, 230, 255, 0.08));
+}
+
+.op-share-foot {
+  border-bottom: 0;
+  border-top: 1px solid var(--op-line-1, rgba(220, 230, 255, 0.08));
+}
+
+.op-share-title { font-size: 14px; font-weight: 600; }
+.op-share-themes { display: flex; gap: 4px; }
+.op-share-theme-btn,
+.op-share-btn {
+  appearance: none;
+  border: 1px solid var(--op-line-2, rgba(220, 230, 255, 0.15));
+  background: rgba(255, 255, 255, 0.05);
+  color: inherit;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.op-share-theme-btn[data-active="1"],
+.op-share-btn.is-primary {
+  background: var(--op-accent, #669DF6);
+  border-color: transparent;
+  color: #FFFFFF;
+  font-weight: 500;
+}
+
+.op-share-preview {
+  flex: 1 1 auto;
+  overflow: auto;
+  padding: 16px;
+  display: flex;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.24);
+}
+
+.op-share-canvas {
+  max-width: 100%;
+  height: auto !important;
+  border-radius: 12px;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+}
+
+.op-share-msg {
+  flex: 1 1 auto;
+  font-size: 12px;
+  color: var(--op-accent, #8AB4F8);
+}

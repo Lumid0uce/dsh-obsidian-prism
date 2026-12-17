@@ -2,6 +2,27 @@
 
 All notable changes to `dsh-obsidian-prism` will be documented in this file.
 
+## [1.0.0-preview.23] - 2026-12-17 (Obsidian Prism v1.1.0 Craftsmanship Overhaul — 6 Major Pillars)
+
+### Upgraded / Added
+- **1. Ch29 Full-Site Native Optical Skin & Micro-Icon Polish (`src/client/styles/surfaces.css`)**:
+  - Styled DSH `0.3.0`'s real semantic surfaces with restrained Obsidian Prism optics (zero harsh frames, zero `:has()`): left sidebar workspace headers & active session blade (`[data-sidebar-list-area] [data-row-key]`), thinking/step process cards (`[data-step-process]`, `[data-turn-process]`) with streaming accent aura, tool call cards (`[data-tool]`, `[data-program-call]`), permission approval cards (`[data-approval-key]`), studio code blocks / blockquotes / tables, and GPU micro-transitions on fold chevrons and sidebar toggles.
+- **2. Prism Dock v3 Swiss Optical Control Center (`src/client/studio-panel.js`)**:
+  - Replaced the plain single-column drawer with a two-column **Prism Dock v3** workspace (`Ctrl+Alt+O`): left navigation rail with SVG icons & active prism blade across 6 focused tabs (`外观光学` / `壁纸工坊` / `动效与流光` / `工作台交互` / `桌宠与遥测` / `系统与兼容`), live **Optical Specimen preview card**, visual 3-card palette swatches + 5 accent color dots, monochrome graphite segmented controls (Four Zeros restraint), per-tab scroll memory, and smooth zero-teardown slider dragging.
+- **3. Velvet Stream Choreography (`src/client/features/workbench-enhancer.js`, `src/client/styles/workbench.css`)**:
+  - Upgraded 5-level `CSS.highlights` ink feathering (`op-stream-f0..f4`) with 52ms coalesced batching and scoped incremental `characterData` slice tracking strictly inside active DSH `[data-streaming]` / `[data-chat-running]` containers, plus smooth GPU unfold reveal on `[data-step-process-body]`.
+- **4. Bottom Telemetry Capsule Skin + Live Throughput & Latency Speed Card (`src/client/features/session-telemetry.js`, `src/client/styles/telemetry.css`)**:
+  - Styled `[data-composer-dock]` with a translucent smoked-glass optical capsule frame harmonized with Wallpaper Mica tinting.
+  - Added a live SVG Throughput Sparkline & Latency Card inside the Context Vial popover displaying Latest TPS, 5-Step Rolling Avg, TTFT (`sessionStats.ttftMs / ttftSteps`), and LLM / Tool wall times — updated **in-place** with zero WebGL2 teardown.
+- **5. Wallpaper Studio Mica Sampler, Multi-Wallpaper Library & Admire Mode (`src/client/features/wallpaper.js`)**:
+  - Added an L1 5-Zone Mica downsampler (`30×17` offscreen canvas) deriving APCA-safe `--op-mica-side`, `--op-mica-input`, and `--op-mica-accent` CSS variables automatically from the active image/video.
+  - Upgraded IndexedDB storage to a 12-item local Wallpaper Library with auto-generated `160×96` thumbnails (seamless migration from v1 single wallpaper) and 1-click switching/removal in Prism Dock v3.
+  - Added one-click **Wallpaper Admire Mode** (`Alt+Shift+W` or Dock button; press `Escape` or click anywhere to exit).
+- **6. Annotation Basket, Enhanced Conversation Context Menu & HiDPI PNG Share Card (`src/client/features/context-annotations.js`, `src/client/styles/context-annotations.css`)**:
+  - Highlight any text inside a DSH turn to open the floating Selection Action Pill: add numbered (`①②③…`) notes inline to the floating **Annotation Basket** and fill all revisions into DSH's composer in 1 click, quick-quote into composer, or open the Share Card Exporter.
+  - Right-click any conversation turn/bubble/code block (`Shift+Right-Click` keeps stock menu) for Copy Selection / Copy Code / Copy Full Message / Annotate / Quick Quote / **Export 2× HiDPI PNG Share Card** (Obsidian, Alabaster, and Porcelain themes with clipboard PNG copy & download).
+- **Verification**: Added `test/v110-upgrades.test.mjs` (`67 / 67` tests passing).
+
 ## [1.0.0-preview.22] - 2026-12-17 (Full Self-Audit & Stability Bugfix Pass)
 
 ### Fixed
