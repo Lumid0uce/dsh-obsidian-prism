@@ -2,6 +2,25 @@
 
 All notable changes to `dsh-obsidian-prism` will be documented in this file.
 
+## [1.0.0-preview.21] - 2026-12-17 (DeepSeek Harness `0.3.0-rc.3` Full Compatibility)
+
+### Fixed / Adapted
+- **Host WebServer route registration (`src/host/index.js`)**:
+  - Updated local wallpaper route mounting to use DSH `0.3.0`'s renamed `webServer.register(route)` API (with `scope.effect` disposer cleanup so reloads never hit duplicate-route errors, while retaining `registerRoute` / `addRoute` fallbacks for DSH `0.2.x`).
+- **New DSH `0.3.0` design tokens & surface optics (`src/client/styles/tokens.css`, `src/client/styles/surfaces.css`)**:
+  - Mapped DSH `0.3.0`'s new surface/elevation/glass tokens (`--dsw-alias-card-fill*`, `--dsw-alias-settings-card-stroke`, `--dsw-alias-hovercard-*`, `--dsw-alias-button-{elevated,floating,ghost-active}-*`, `--dsw-alias-appearance-selected-*`, `--dsw-specific-sidebar-glass-*`, `--dsw-specific-sidebar-tint/wash-*`, `--dsw-alias-scrollbar-*`, `--dsw-elevation-{soft,panel,prominent}`, `--dsw-radius-panel`, `--dsw-alias-turn-trigger-bg*`) across all 4 optical palettes.
+  - Added `[data-message-bubble]` alongside `[class*="_bubble_"]` for Ch22 `prism` / `aura` user message bubbles, and styled DSH `0.3.0`'s native `[data-session-panel]` with Obsidian Prism smoked-glass optics.
+- **Model Picker DSH `0.3.0` CSS Anchor Positioning & Plugin Detail Panes (`src/client/features/model-picker.js`, `src/client/styles/model-picker.css`)**:
+  - Added `[data-model-menu]` recognition and preserved DSH `0.3.0`'s native CSS Anchor Positioning (`position-anchor: var(--dsh-model-anchor)`) by raising `maxHeight` without clobbering `top`/`bottom` during live search filtering.
+  - Detected DSH `0.3.0`'s `conversation.input.model.pane` plugin detail panes (`role="group"` + `tabindex="-1"` without `searchbox`/`menuitemradio`) so Prism never hijacks or obstructs third-party model detail panes.
+  - Scanned trigger effort spans cleanly from the trailing side while ignoring nested `[data-model-id]` badges.
+- **Overview Card ↔ DSH `0.3.0` Native Session Panel & DockKit Right Sidebar (`src/client/features/overview-card.js`)**:
+  - Automatically yields `#dsh-prism-overview-card` whenever DSH `0.3.0`'s native top-right `[data-session-panel]` or DockKit right sidebar (`[data-sidebar-right-open="true"]`) is visible so the two top-right cards never overlap.
+  - Updated quick-action tab kinds to DSH `0.3.0`'s DockKit identifiers (`files`, `changes-review`, `terminal`) with `betterSidebar` & legacy fallbacks, and added `[data-presented-file]` / `[data-changed-files]` deliverable scanning.
+- **Context Vial & Composer Draft Guards (`src/client/features/session-telemetry.js`, `src/client/features/session-guards.js`)**:
+  - Prioritized DSH `0.3.0`'s official `[data-composer-dock]` / `[data-composer-stat]` status strip and `[data-composer-input][contenteditable="true"]` editor selector, plus English & Chinese fallback metric parsing.
+- **Verification**: Added DSH `0.3.0` regression tests across `test/{build-output,horizon-overview,model-picker,session-telemetry}.test.mjs`.
+
 ## [1.0.0-preview.20] - 2026-12-12 (Locked-120fps Reasoning Effort Slider Drag Overhaul)
 
 ### Fixed / Optimized

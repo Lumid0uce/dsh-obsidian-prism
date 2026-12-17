@@ -235,16 +235,24 @@ export function aggregateAllSessions(byId, rangeDays = 0, nowMs = Date.now()) {
 
 export function findNativeFooterStrip(composerEl) {
   if (!composerEl || composerEl.nodeType !== 1) return null
-  const STAT_RE = /(?:tok\/s|\btok\b|缓存命中|cache|轮\s*\d+\s*步|\bturns?\b|\bsteps?\b|\d+(?:\.\d+)?\s*%)/i
+  const STAT_RE = /(?:tok\/s|\btok(?:ens?)?\b|缓存(?:命中)?|cache|轮\s*(?:·\s*)?\d+\s*步|\bturns?\b|\bsteps?\b|\d+(?:\.\d+)?\s*%)/i
   const isCandidate = (node) => {
     if (!node || node.nodeType !== 1 || node === composerEl) return false
     if (node.getAttribute && node.getAttribute('data-composer-card') !== null) return false
     if (node.id === POPOVER_ID) return false
     const text = (node.textContent || '').replace(/\s+/g, ' ').trim()
     if (!text || text.length > 220) return false
-    if (!STAT_RE.test(text)) return false
+    const hasOfficialStat = Boolean(node.querySelector && node.querySelector('[data-composer-stat]'))
+    if (!hasOfficialStat && !STAT_RE.test(text)) return false
     if (node.querySelector && node.querySelector('textarea, [contenteditable="true"], article, [data-composer-card]')) return false
     return true
+  }
+
+  // 0. DSH 0.3.0+ official `[data-composer-dock]` directly beneath `[data-composer-card]`
+  const parent = composerEl.parentElement
+  if (parent && typeof parent.querySelector === 'function') {
+    const dock = parent.querySelector('[data-composer-dock]')
+    if (dock && isCandidate(dock)) return dock
   }
 
   // 1. Walk up to 5 ancestor levels from `[data-composer-card]` checking following siblings
@@ -296,7 +304,7 @@ export function parseComposerStatusFallback(composerEl, footerEl = null) {
   if (!target) return out
   try {
     const text = (target.textContent || '').replace(/\s+/g, ' ')
-    const turnMatch = /(\d+)\s*轮\s*(\d+)\s*步/.exec(text)
+    const turnMatch = /(\d+)\s*(?:轮|turns?)\s*(?:·\s*)?(\d+)\s*(?:步|steps?)/i.exec(text)
     if (turnMatch) {
       out.turns = Number(turnMatch[1])
       out.steps = Number(turnMatch[2])
@@ -304,16 +312,16 @@ export function parseComposerStatusFallback(composerEl, footerEl = null) {
     const tpsMatch = /(\d+(?:\.\d+)?)\s*tok\/s/i.exec(text)
     if (tpsMatch) out.tps = parseFloat(tpsMatch[1])
 
-    const tokMatch = /(\d+(?:\.\d+)?)\s*([kKmM])\s*tok\b/.exec(text)
+    const tokMatch = /(\d+(?:\.\d+)?)\s*([kKmM])\s*tok(?:ens?)?\b/i.exec(text)
     if (tokMatch) {
       const val = parseFloat(tokMatch[1])
       out.billedTotal = Math.round(val * (tokMatch[2].toLowerCase() === 'm' ? 1e6 : 1e3))
     }
-    const cacheMatch = /(?:缓存命中\s*|cache[^0-9]{0,8})(\d+(?:\.\d+)?)\s*%/i.exec(text)
+    const cacheMatch = /(?:缓存(?:命中)?\s*|cache(?:\s*hit)?[^0-9]{0,8})(\d+(?:\.\d+)?)\s*%/i.exec(text)
     if (cacheMatch) out.cacheHitRate = Math.min(1, parseFloat(cacheMatch[1]) / 100)
 
     // Extract trailing context percentage (avoid matching the cache hit percentage)
-    const stripped = text.replace(/(?:缓存命中\s*|cache[^0-9]{0,8})\d+(?:\.\d+)?\s*%/gi, '')
+    const stripped = text.replace(/(?:缓存(?:命中)?\s*|cache(?:\s*hit)?[^0-9]{0,8})\d+(?:\.\d+)?\s*%/gi, '')
     const pctMatch = /(\d+(?:\.\d+)?)\s*%/.exec(stripped)
     if (pctMatch) out.pct = Math.max(0, Math.min(1, parseFloat(pctMatch[1]) / 100))
   } catch { /* ignore */ }
@@ -340,8 +348,8 @@ function insertCompactIntoComposer(doc, composerEl) {
   let inserted = false
   try {
     const scope = composerEl || doc
-    const editor = scope.querySelector('textarea, [contenteditable="true"]')
-      || doc.querySelector('textarea, [contenteditable="true"]')
+    const editor = scope.querySelector('[data-composer-input][contenteditable="true"], textarea, [contenteditable="true"]')
+      || doc.querySelector('[data-composer-input][contenteditable="true"], textarea, [contenteditable="true"]')
     if (editor) {
       if (typeof editor.focus === 'function') editor.focus()
       if (editor.tagName === 'TEXTAREA' || editor.tagName === 'INPUT') {

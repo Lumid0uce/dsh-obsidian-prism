@@ -107,6 +107,7 @@ export function shouldShowOverviewCard({
   enabled,
   mode,
   rightSidebarOpen,
+  nativeSessionPanelOpen = false,
   viewportWidth,
   inConversation,
   subagentCount,
@@ -114,7 +115,7 @@ export function shouldShowOverviewCard({
   artifactCount,
 }) {
   if (!enabled || mode === 'off') return false
-  if (rightSidebarOpen) return false
+  if (rightSidebarOpen || nativeSessionPanelOpen) return false
   if (typeof viewportWidth === 'number' && viewportWidth > 0 && viewportWidth < 960) return false
   if (!inConversation) return false
   if (mode === 'always') return true
@@ -278,7 +279,7 @@ export function createOverviewCardController(store, ctx, deps = {}) {
     }
   }
 
-  const openSidebarTab = (type, fallbackLabel) => {
+  const openSidebarTab = (type, fallbackLabel, dshTabKinds = [type]) => {
     try {
       const bs = getService('betterSidebar')
       if (bs && typeof bs.openTab === 'function') {
@@ -289,8 +290,12 @@ export function createOverviewCardController(store, ctx, deps = {}) {
     try {
       const sr = getService('sidebarRight')
       if (sr && typeof sr.openTab === 'function') {
-        sr.openTab(type)
-        return true
+        for (const kind of dshTabKinds) {
+          try {
+            sr.openTab(kind)
+            return true
+          } catch { /* try next registered kind */ }
+        }
       }
     } catch { /* ignore */ }
     try {
@@ -324,9 +329,9 @@ export function createOverviewCardController(store, ctx, deps = {}) {
     return false
   }
 
-  const rowReview = mkActionRow('review', () => openSidebarTab('git', 'Git'))
-  const rowFiles = mkActionRow('files', () => openSidebarTab('editor', 'Files'))
-  const rowTerminal = mkActionRow('terminal', () => openSidebarTab('terminal', 'Terminal'))
+  const rowReview = mkActionRow('review', () => openSidebarTab('git', 'Git', ['changes-review', 'git']))
+  const rowFiles = mkActionRow('files', () => openSidebarTab('editor', 'Files', ['files', 'editor']))
+  const rowTerminal = mkActionRow('terminal', () => openSidebarTab('terminal', 'Terminal', ['terminal']))
   const rowPlugins = mkActionRow('plugins', openPluginsView)
   actionsGroup.appendChild(rowReview.btn)
   actionsGroup.appendChild(rowFiles.btn)
@@ -543,8 +548,23 @@ export function createOverviewCardController(store, ctx, deps = {}) {
       for (const el of document.querySelectorAll('[data-sidebar-right-toggle]')) {
         if (ovIsElementVisible(el)) return true
       }
+      for (const el of document.querySelectorAll('[data-sidebar-right-open="true"]')) {
+        if (ovIsElementVisible(el)) return true
+      }
       const sr = getService('sidebarRight')
       if (typeof sr?.isExpanded === 'function') return Boolean(sr.isExpanded())
+    } catch { /* ignore */ }
+    return false
+  }
+
+  // DSH 0.3.0+ ships a native top-right floating/docked Session Panel (`[data-session-panel]`).
+  // Auto-yield Prism's Overview card whenever the native panel is open so the two never overlap.
+  const readNativeSessionPanelOpen = () => {
+    try {
+      for (const el of document.querySelectorAll('[data-session-panel]')) {
+        if (el.getAttribute && el.getAttribute('data-session-panel-motion') === 'exit') continue
+        if (ovIsElementVisible(el)) return true
+      }
     } catch { /* ignore */ }
     return false
   }
@@ -595,9 +615,9 @@ export function createOverviewCardController(store, ctx, deps = {}) {
     const results = []
     const seenKeys = new Set()
 
-    // 1. Live DSH plan / artifact DOM cards in current conversation
+    // 1. Live DSH plan / artifact / deliverable DOM cards in current conversation
     try {
-      const nodes = document.querySelectorAll('[data-plan-card], [data-plan-artifacts] button, [data-testid*="artifact-card"], [class*="planCard"]')
+      const nodes = document.querySelectorAll('[data-plan-card], [data-plan-artifacts] button, [data-presented-file], [data-changed-files], [data-testid*="artifact-card"], [class*="planCard"]')
       for (const node of nodes) {
         if (!ovIsElementVisible(node)) continue
         const heading = node.querySelector('h1, h2, h3, h4, strong, [class*="title"]')
@@ -672,6 +692,7 @@ export function createOverviewCardController(store, ctx, deps = {}) {
     const { t } = createTranslator(cfg.language)
 
     const rightOpen = readRightSidebarOpen()
+    const nativePanelOpen = readNativeSessionPanelOpen()
     const activeSessionId = readActiveSessionId()
     const inConversation = detectInConversation(activeSessionId)
 
@@ -704,6 +725,7 @@ export function createOverviewCardController(store, ctx, deps = {}) {
       enabled: cfg.enabled,
       mode: cfg.overviewCardMode || 'auto',
       rightSidebarOpen: rightOpen,
+      nativeSessionPanelOpen: nativePanelOpen,
       viewportWidth: typeof window !== 'undefined' ? window.innerWidth : 1280,
       inConversation,
       subagentCount,

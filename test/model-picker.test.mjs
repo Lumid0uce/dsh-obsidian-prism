@@ -1095,3 +1095,68 @@ test('slider drag uses direct 1:1 GPU opposing-translate clip and decouples Canv
     globalThis.cancelAnimationFrame = prevCaf
   }
 })
+
+test('DSH 0.3.0 CSS-anchored [data-model-menu] preserves anchor positioning and yields plugin detail panes', () => {
+  const doc = createMockDoc()
+  const composer = doc.createElement('div')
+  composer.setAttribute('data-composer-card', '')
+  const trigger = doc.createElement('button')
+  trigger.setAttribute('aria-haspopup', 'menu')
+  trigger.setAttribute('aria-expanded', 'true')
+  trigger.setAttribute('aria-controls', 'model-menu-030')
+  trigger.getBoundingClientRect = () => ({ left: 400, top: 700, width: 180, height: 28, right: 580, bottom: 728 })
+  const anchor = doc.createElement('span')
+  composer.appendChild(trigger)
+  composer.appendChild(anchor)
+  doc.body.appendChild(composer)
+
+  const menu = doc.createElement('div')
+  menu.setAttribute('id', 'model-menu-030')
+  menu.setAttribute('data-model-menu', '')
+  menu.setAttribute('role', 'menu')
+  menu.getBoundingClientRect = () => ({ left: 400, top: 520, width: 300, height: 300, right: 700, bottom: 820 })
+  const rowModel = doc.createElement('button')
+  rowModel.setAttribute('role', 'menuitem')
+  const rowModelSpan = doc.createElement('span')
+  rowModelSpan.textContent = '模型'
+  rowModel.appendChild(rowModelSpan)
+  menu.appendChild(rowModel)
+  doc.body.appendChild(menu)
+
+  const snapshot = {
+    current: { provider: 'deepseek', model: 'ds-v4', reasoningEffort: 'high' },
+    groups: [
+      {
+        id: 'deepseek',
+        name: 'DeepSeek',
+        models: [{ id: 'ds-v4', name: 'DeepSeek-V4', reasoning: { efforts: [{ id: 'low', name: 'Low' }, { id: 'high', name: 'High' }] } }],
+      },
+    ],
+  }
+  const store = { get: () => ({ ...DEFAULT_CONFIG }), subscribe: () => () => {} }
+  const dirAccess = { getSnapshot: () => snapshot, subscribe: () => () => {}, load: () => {}, select: () => Promise.resolve(true) }
+  const win = {
+    getComputedStyle: (el) => (el === menu ? { position: 'fixed', positionAnchor: '--dsh-model-anchor' } : {}),
+  }
+
+  const bridge = createSessionModelPickerBridge({ doc, win, anchorEl: anchor, store, dirAccess })
+  bridge.scan()
+
+  // CSS-anchored DSH 0.3.0 menu updates maxHeight only and never overwrites top/bottom!
+  assert.equal(menu.getAttribute('data-op-mp-enhanced'), '1')
+  assert.equal(menu.style.maxHeight, '600px')
+  assert.equal(menu.style.top, '')
+  assert.equal(menu.style.bottom, '')
+
+  // Transitioning into a plugin detail pane (role="group", tabindex="-1", no searchbox/menuitemradio) detaches cleanly!
+  menu.setAttribute('role', 'group')
+  menu.setAttribute('tabindex', '-1')
+  while (menu.firstChild) menu.removeChild(menu.firstChild)
+  const detailBody = doc.createElement('div')
+  detailBody.textContent = 'Plugin detail pane'
+  menu.appendChild(detailBody)
+  bridge.scan()
+  assert.equal(menu.getAttribute('data-op-mp-enhanced'), null, 'Must yield when menu drills into plugin detail pane')
+
+  bridge.dispose()
+})

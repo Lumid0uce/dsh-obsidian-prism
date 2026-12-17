@@ -117,6 +117,31 @@ test('findNativeFooterStrip locates DSH bottom 3-item status strip and extracts 
   }
   assert.equal(findNativeFooterStrip(composerCard), footerStrip)
 
+  // DSH 0.3.0+ official [data-composer-dock] with [data-composer-stat] pills
+  const dockEl = {
+    nodeType: 1,
+    textContent: '3 turns 8 steps · 92 tok/s   480K tok · Cache hit 86%   24%',
+    getAttribute: (k) => (k === 'data-composer-dock' ? '' : null),
+    querySelector: (sel) => (sel === '[data-composer-stat]' ? { nodeType: 1 } : null),
+    nextElementSibling: null,
+  }
+  const composer030 = {
+    nodeType: 1,
+    getAttribute: (k) => (k === 'data-composer-card' ? '' : null),
+    nextElementSibling: null,
+    parentElement: {
+      querySelector: (sel) => (sel === '[data-composer-dock]' ? dockEl : null),
+    },
+  }
+  assert.equal(findNativeFooterStrip(composer030), dockEl)
+  const parsedEn = parseComposerStatusFallback(composer030, dockEl)
+  assert.equal(parsedEn.turns, 3)
+  assert.equal(parsedEn.steps, 8)
+  assert.equal(parsedEn.tps, 92)
+  assert.equal(parsedEn.billedTotal, 480000)
+  assert.ok(Math.abs(parsedEn.cacheHitRate - 0.86) < 0.001)
+  assert.ok(Math.abs(parsedEn.pct - 0.24) < 0.001)
+
   // Deeply nested wrapper (3 levels up) is also discovered
   const deepFooter = {
     nodeType: 1,

@@ -100,7 +100,8 @@ export function evaluateContextGuard({
 
 function sgFindComposerInput(doc) {
   if (!doc || typeof doc.querySelector !== 'function') return null
-  return doc.querySelector('[data-lexical-editor="true"][contenteditable="true"]')
+  return doc.querySelector('[data-composer-input][contenteditable="true"]')
+    || doc.querySelector('[data-lexical-editor="true"][contenteditable="true"]')
     || doc.querySelector('[contenteditable="true"][role="textbox"]')
     || doc.querySelector('textarea')
     || null

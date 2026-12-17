@@ -159,17 +159,36 @@ function createWallpaperHandler(wallpaperDir) {
 function mountWallpaperRoutes(scope, logger) {
   const ws = scope && scope.webServer
   if (!ws) return
-  const reg = typeof ws.registerRoute === 'function'
-    ? ws.registerRoute.bind(ws)
-    : (typeof ws.addRoute === 'function' ? ws.addRoute.bind(ws) : null)
+  // DSH 0.3.0+ uses `webServer.register(route)` (returning a disposer);
+  // keep `registerRoute` / `addRoute` fallbacks for DSH 0.2.x hosts.
+  const reg = typeof ws.register === 'function'
+    ? ws.register.bind(ws)
+    : (typeof ws.registerRoute === 'function'
+      ? ws.registerRoute.bind(ws)
+      : (typeof ws.addRoute === 'function' ? ws.addRoute.bind(ws) : null))
   if (!reg) return
   const wallpaperDir = resolveWallpaperDir()
   const handler = createWallpaperHandler(wallpaperDir)
-  try {
-    reg({ kind: 'exact', path: WALLPAPER_ROUTE_PREFIX, handler })
-    reg({ kind: 'prefix', path: `${WALLPAPER_ROUTE_PREFIX}/`, handler })
-  } catch (error) {
-    logger?.debug?.('[dsh-obsidian-prism] wallpaper route registration skipped:', error?.message ?? error)
+  const registerAll = () => {
+    const disposers = []
+    try {
+      const d1 = reg({ kind: 'exact', path: WALLPAPER_ROUTE_PREFIX, handler })
+      if (typeof d1 === 'function') disposers.push(d1)
+      const d2 = reg({ kind: 'prefix', path: `${WALLPAPER_ROUTE_PREFIX}/`, handler })
+      if (typeof d2 === 'function') disposers.push(d2)
+    } catch (error) {
+      logger?.debug?.('[dsh-obsidian-prism] wallpaper route registration skipped:', error?.message ?? error)
+    }
+    return () => {
+      for (const dispose of disposers) {
+        try { dispose() } catch { /* ignore */ }
+      }
+    }
+  }
+  if (scope && typeof scope.effect === 'function') {
+    scope.effect(registerAll)
+  } else {
+    registerAll()
   }
 }
 

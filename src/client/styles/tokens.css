@@ -406,6 +406,8 @@ html[data-dsh-prism="on"][data-dsh-prism-palette]:not([data-dsh-prism-palette="h
   --dsw-alias-border-l2-darkmode-thin: var(--op-line-1);
   --dsw-alias-border-l3: var(--op-line-3);
   --dsw-alias-border-l4: var(--op-line-4);
+  --dsw-alias-border-selected: var(--op-accent);
+  --dsw-alias-settings-card-stroke: var(--op-line-2);
 
   --dsw-alias-brand-primary: var(--op-accent);
   --dsw-alias-brand-text: var(--op-ink-1);
@@ -415,10 +417,28 @@ html[data-dsh-prism="on"][data-dsh-prism-palette]:not([data-dsh-prism-palette="h
   --dsw-alias-button-primary-dimmed: var(--op-accent-soft);
   --dsw-alias-button-info-fill: var(--op-accent);
   --dsw-alias-button-info-hover: var(--op-accent-deep);
+  --dsw-alias-button-elevated-fill: var(--op-surface-2);
+  --dsw-alias-button-floating-fill: var(--op-surface-1);
+  --dsw-alias-button-floating-hover: var(--op-surface-2);
+  --dsw-alias-button-ghost-active-fill: var(--op-accent-soft);
+  --dsw-alias-button-ghost-active-hover: var(--op-accent-soft-2);
+  --dsw-alias-button-ghost-active-border: var(--op-line-3);
+  --dsw-alias-appearance-selected-fill: var(--op-accent-soft);
+  --dsw-alias-appearance-selected-border: var(--op-accent);
   --dsw-alias-state-business-primary: var(--op-accent);
   --dsw-alias-state-business-tertiary: var(--op-accent-soft);
   --dsw-alias-link: var(--op-accent-deep);
   --dsw-alias-menu-icon: var(--op-ink-2);
+
+  --dsw-alias-card-fill: var(--op-surface-1);
+  --dsw-alias-card-fill-hover: var(--op-surface-2);
+  --dsw-alias-card-tile-fill: var(--op-hover);
+  --dsw-alias-hovercard-bg: var(--op-popover);
+  --dsw-alias-hovercard-label-primary: var(--op-ink-1);
+  --dsw-alias-hovercard-label-secondary: var(--op-ink-2);
+  --dsw-alias-hovercard-label-tertiary: var(--op-ink-3);
+  --dsw-alias-turn-trigger-bg: var(--op-hover);
+  --dsw-alias-turn-trigger-bg-hover: var(--op-active);
 
   --dsw-alias-interactive-bg-hover: var(--op-hover);
   --dsw-alias-interactive-bg-hover-solid: var(--op-surface-2);
@@ -435,6 +455,13 @@ html[data-dsh-prism="on"][data-dsh-prism-palette]:not([data-dsh-prism-palette="h
   --dsw-alias-settings-card-fill: var(--op-surface-1);
 
   --dsw-specific-sidebar-fill: var(--op-sidebar);
+  --dsw-specific-sidebar-tint: color-mix(in srgb, var(--op-sidebar) 58%, transparent);
+  --dsw-specific-sidebar-glass-fill: var(--op-hover);
+  --dsw-specific-sidebar-glass-hover: var(--op-active);
+  --dsw-specific-sidebar-glass-collapsed-fill: var(--op-hover);
+  --dsw-specific-sidebar-glass-collapsed-hover: var(--op-active);
+  --dsw-specific-sidebar-wash-top: var(--op-aura-a);
+  --dsw-specific-sidebar-wash-bottom: var(--op-aura-b);
   --dsw-specific-sidebar-nav-item-active: var(--op-accent-soft);
   --dsw-specific-sidebar-nav-item-active-accent: var(--op-accent-soft-2);
   --dsw-specific-sidebar-nav-item-hover: var(--op-hover);
@@ -453,7 +480,14 @@ html[data-dsh-prism="on"][data-dsh-prism-palette]:not([data-dsh-prism-palette="h
 
   --dsh-scrollbar-thumb: var(--op-scroll);
   --dsh-scrollbar-thumb-hover: var(--op-scroll-hover);
+  --dsw-alias-scrollbar-bg-l1: var(--op-scroll);
+  --dsw-alias-scrollbar-bg-l2: var(--op-scroll);
+  --dsw-alias-scrollbar-hover-l1: var(--op-scroll-hover);
+  --dsw-alias-scrollbar-hover-l2: var(--op-scroll-hover);
   --dsw-elevation-stroke-color: var(--op-line-2);
+  --dsw-elevation-soft: var(--op-shadow-1);
+  --dsw-elevation-panel: var(--op-shadow-2);
+  --dsw-elevation-prominent: var(--op-shadow-3);
   --dsw-shadow-lv1: var(--op-shadow-1);
   --dsw-shadow-lv1-blur: var(--op-shadow-1);
   --dsw-shadow-lv2: var(--op-shadow-2);
@@ -467,6 +501,7 @@ html[data-dsh-prism="on"]:not([data-dsh-prism-palette="host"]):not([data-dsh-pri
   --dsw-radius-md: var(--op-r-md);
   --dsw-radius-lg: var(--op-r-lg);
   --dsw-radius-xl: var(--op-r-xl);
+  --dsw-radius-panel: var(--op-r-lg);
 }
 
 /* Harmonize Cyrene's pink/purple ambient wash when Obsidian / Warm leads the canvas

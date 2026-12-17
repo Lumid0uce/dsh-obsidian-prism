@@ -5,8 +5,10 @@
  * Strictly scoped under `html[data-dsh-prism="on"]`, zero `:has()`.
  * ========================================================================== */
 
-/* Enhanced DSH model popover container — covers BOTH `role="menu"` (model selected)
-   and `role="group"` (no model selected yet, DSH opens `pane="model"` directly) */
+/* Enhanced DSH model popover container — covers `role="menu"` (model selected),
+   `role="group"` (no model selected yet, DSH opens `pane="model"` directly),
+   and DSH 0.3.0+ `[data-model-menu]` */
+html[data-dsh-prism="on"][data-dsh-prism-model-picker="1"] [data-model-menu][data-op-mp-enhanced="1"],
 html[data-dsh-prism="on"][data-dsh-prism-model-picker="1"] [role="menu"][data-op-mp-enhanced="1"],
 html[data-dsh-prism="on"][data-dsh-prism-model-picker="1"] [role="group"][data-op-mp-enhanced="1"] {
   --dsw-menu-backdrop-filter: none !important;
@@ -35,6 +37,7 @@ html[data-dsh-prism="on"][data-dsh-prism-model-picker="1"] [role="group"][data-o
 
 /* CRITICAL (DSH MenuSurface): hide DSH's inner `_material` div (`blur(40px) saturate(150%)`)
    so Chromium never runs a full-menu 40px Gaussian backdrop readback during 120fps slider drag! */
+html[data-dsh-prism="on"][data-dsh-prism-model-picker="1"] [data-model-menu][data-op-mp-enhanced="1"] > div[aria-hidden="true"],
 html[data-dsh-prism="on"][data-dsh-prism-model-picker="1"] [role="menu"][data-op-mp-enhanced="1"] > div[aria-hidden="true"],
 html[data-dsh-prism="on"][data-dsh-prism-model-picker="1"] [role="group"][data-op-mp-enhanced="1"] > div[aria-hidden="true"] {
   display: none !important;

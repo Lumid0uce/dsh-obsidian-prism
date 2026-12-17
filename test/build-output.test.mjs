@@ -36,6 +36,35 @@ test('Built host index.js registers webserver/index-inject defensively', async (
   assert.equal(injected[0].kind, 'style')
   assert.equal(injected[1].kind, 'script')
 
+  // DSH 0.3.0+ uses `webServer.register(route)` returning a disposer inside `scope.effect`
+  const registeredRoutes = []
+  let disposedCount = 0
+  let effectCleanup = null
+  hostMod.apply({
+    on() {},
+    inject(deps, cb) {
+      if (deps.includes('webServer')) {
+        cb({
+          webServer: {
+            register(route) {
+              registeredRoutes.push(route)
+              return () => { disposedCount += 1 }
+            },
+          },
+          effect(fn) {
+            effectCleanup = fn()
+          },
+        })
+      }
+    },
+  })
+  assert.equal(registeredRoutes.length, 2)
+  assert.equal(registeredRoutes[0].kind, 'exact')
+  assert.equal(registeredRoutes[1].kind, 'prefix')
+  assert.equal(typeof effectCleanup, 'function')
+  effectCleanup()
+  assert.equal(disposedCount, 2)
+
   // Headless host without ctx.on must not throw
   assert.doesNotThrow(() => hostMod.apply({}))
 })

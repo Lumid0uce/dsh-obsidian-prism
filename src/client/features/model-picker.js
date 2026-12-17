@@ -581,6 +581,23 @@ export function createSessionModelPickerBridge({
     setMenuOpenFlag(false)
   }
 
+  const isCssAnchoredModelMenu = (menu) => {
+    if (!menu || typeof menu.getAttribute !== 'function') return false
+    if (menu.getAttribute('data-model-menu') === null) return false
+    const styleWin = (win && typeof win.getComputedStyle === 'function')
+      ? win
+      : (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function' ? window : null)
+    if (!styleWin) return false
+    try {
+      const cs = styleWin.getComputedStyle(menu)
+      if (!cs || cs.position !== 'fixed') return false
+      const anchor = cs.positionAnchor || cs.getPropertyValue?.('position-anchor') || ''
+      return Boolean(anchor && anchor !== 'none' && anchor !== 'auto')
+    } catch {
+      return false
+    }
+  }
+
   const clampMenuAboveTrigger = (menu, trigger) => {
     if (!menu || !trigger || !menu.style) return
     if (typeof trigger.getBoundingClientRect !== 'function' || typeof menu.getBoundingClientRect !== 'function') return
@@ -593,6 +610,10 @@ export function createSessionModelPickerBridge({
       const availAbove = Math.max(220, Math.floor(tr.top - margin - gap))
       const cappedMax = Math.min(600, availAbove)
       menu.style.maxHeight = `${cappedMax}px`
+      // DSH 0.3.0+ uses native CSS Anchor Positioning (`position-anchor: var(--dsh-model-anchor)` +
+      // `bottom: calc(anchor(top) + 8px); align-self: safe end`). Never clobber `top`/`bottom`
+      // on anchored menus so the popover stays glued 8px above the trigger during live search!
+      if (isCssAnchoredModelMenu(menu)) return
       const actualHeight = Math.min(menu.offsetHeight || mr.height || cappedMax, cappedMax)
       if (mr.bottom > tr.top - gap || mr.top + actualHeight > tr.top - gap) {
         const nextTop = Math.max(margin, Math.round(tr.top - actualHeight - gap))
@@ -714,9 +735,10 @@ export function createSessionModelPickerBridge({
     let matchedSpan = null
     if (normalizedEfforts.size > 0) {
       const spans = trigger.querySelectorAll('span')
-      for (let i = 0; i < spans.length; i += 1) {
+      for (let i = spans.length - 1; i >= 0; i -= 1) {
         const sp = spans[i]
         if (sp.classList && sp.classList.contains('op-mp-glyph')) continue
+        if (typeof sp.getAttribute === 'function' && sp.getAttribute('data-model-id') !== null) continue
         const key = (sp.textContent || '').replace(/\s+/g, '').toLowerCase()
         if (normalizedEfforts.has(key)) {
           matchedSpan = sp
@@ -783,9 +805,20 @@ export function createSessionModelPickerBridge({
     if (el.style) el.style.display = 'none'
   }
 
+  const isPluginDetailPane = (menu) => {
+    if (!menu || typeof menu.getAttribute !== 'function') return false
+    if (menu.getAttribute('role') !== 'group') return false
+    if (menu.getAttribute('tabindex') !== '-1') return false
+    if (typeof menu.querySelectorAll !== 'function') return false
+    if (menu.querySelectorAll('button[role="menuitemradio"]').length > 0) return false
+    if (menu.querySelectorAll('input[role="searchbox"]').length > 0) return false
+    return true
+  }
+
   const isDirectModelListPane = (menu) => {
     if (!menu || typeof menu.getAttribute !== 'function') return false
     if (menu.getAttribute('role') !== 'group') return false
+    if (isPluginDetailPane(menu)) return false
     if (typeof menu.querySelectorAll !== 'function') return false
     if (menu.querySelectorAll('button[role="menuitemradio"]').length > 0) return true
     if (menu.querySelectorAll('input[role="searchbox"]').length > 0) return true
@@ -2120,6 +2153,11 @@ export function createSessionModelPickerBridge({
     if (activeMenu !== menu) {
       // Guard against duplicate bridge instances fighting over the same open menu
       if (menu.getAttribute('data-op-mp-enhanced') === '1') return
+      // Never hijack DSH 0.3.0+ plugin `pane.kind === 'detail'` panes
+      if (isPluginDetailPane(menu)) {
+        detachMenu()
+        return
+      }
       let isModelPickerMenu = isDirectModelListPane(menu)
       if (!isModelPickerMenu) {
         for (let i = 0; i < menuItems.length; i += 1) {
@@ -2150,6 +2188,12 @@ export function createSessionModelPickerBridge({
       hideNativeMenuRows(menu, useExternalSlider)
       dirAccess.load()
     } else {
+      // If user clicked a plugin option row that drilled into a `pane.kind === 'detail'` pane,
+      // yield immediately so the plugin's detail pane renders cleanly without obstruction!
+      if (isPluginDetailPane(menu)) {
+        detachMenu()
+        return
+      }
       activeTrigger = openSeat
       // Re-hide any native `模型` / `推理等级` rows DSH may re-mount on model switch!
       hideNativeMenuRows(menu, useExternalSlider)

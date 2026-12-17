@@ -73,6 +73,7 @@ test('shouldShowOverviewCard enforces on-demand auto visibility and right-sideba
   assert.equal(shouldShowOverviewCard({ ...base, taskCount: 1 }), true, 'shows when background tasks exist')
   assert.equal(shouldShowOverviewCard({ ...base, artifactCount: 1 }), true, 'shows when artifacts exist')
   assert.equal(shouldShowOverviewCard({ ...base, subagentCount: 2, rightSidebarOpen: true }), false, 'yields when right sidebar is expanded')
+  assert.equal(shouldShowOverviewCard({ ...base, subagentCount: 2, nativeSessionPanelOpen: true }), false, 'yields when DSH 0.3.0 native session panel is visible')
   assert.equal(shouldShowOverviewCard({ ...base, subagentCount: 2, viewportWidth: 820 }), false, 'yields on narrow viewports')
   assert.equal(shouldShowOverviewCard({ ...base, mode: 'always' }), true, 'always mode shows even on plain chat')
   assert.equal(shouldShowOverviewCard({ ...base, mode: 'off', subagentCount: 5 }), false, 'off mode stays hidden')
@@ -198,8 +199,9 @@ test('createOverviewCardController mounts, reacts to subagents, collapses, yield
     useEffect: (fn) => { fn() },
   }
 
+  let ctrl = null
   try {
-    const ctrl = createOverviewCardController(store, ctx, { React: mockReact })
+    ctrl = createOverviewCardController(store, ctx, { React: mockReact })
     const card = body.children.find((n) => n.id === 'dsh-prism-overview-card')
     assert.ok(card, 'Expected #dsh-prism-overview-card to mount in body')
     assert.equal(card.getAttribute('data-visible'), '0', 'Hidden initially on plain session in auto mode')
@@ -253,6 +255,9 @@ test('createOverviewCardController mounts, reacts to subagents, collapses, yield
     assert.equal(slotDisposed, true)
     assert.equal(registeredSlot, null)
   } finally {
+    if (ctrl) {
+      try { ctrl.dispose() } catch { /* ignore */ }
+    }
     globalThis.document = prevDoc
     globalThis.window = prevWin
     globalThis.getComputedStyle = prevGcs
