@@ -395,6 +395,22 @@ function insertCompactIntoComposer(doc, composerEl) {
  * Mounts the Obsidian Prism Context Vial & Session Telemetry HUD into DSH's
  * `conversation.input.right` slot via non-blocking Cordis sub-injection.
  */
+function detectComposerModelName(composerEl) {
+  if (!composerEl || typeof composerEl.querySelectorAll !== 'function') return ''
+  try {
+    const btns = composerEl.querySelectorAll('button')
+    for (let i = 0; i < btns.length; i += 1) {
+      const btn = btns[i]
+      const txt = (btn.textContent || '').replace(/\s+/g, ' ').trim()
+      if (!txt || txt.length < 3 || txt.length > 64) continue
+      if (/(?:claude|deepseek|gemini|gpt|o1|o3|o4|qwen|kimi|glm|minimax|llama|mistral|sonnet|opus|haiku|flash|pro|codex)/i.test(txt)) {
+        return txt.replace(/\s+(?:Max|High|Medium|Low|Off|Minimal|None)$/i, '').trim()
+      }
+    }
+  } catch { /* ignore */ }
+  return ''
+}
+
 function formatWallMs(ms) {
   if (!Number.isFinite(ms) || ms <= 0) return '—'
   if (ms < 1000) return `${Math.round(ms)}ms`
@@ -403,6 +419,16 @@ function formatWallMs(ms) {
   const m = Math.floor(sec / 60)
   const r = Math.round(sec % 60)
   return `${m}m${r}s`
+}
+
+function formatLatencySplit(ms) {
+  if (!Number.isFinite(ms) || ms <= 0) return { num: '—', unit: '' }
+  if (ms < 1000) return { num: String(Math.round(ms)), unit: 'ms' }
+  const sec = ms / 1000
+  if (sec < 60) return { num: sec.toFixed(1), unit: 's' }
+  const m = Math.floor(sec / 60)
+  const r = Math.round(sec % 60)
+  return { num: `${m}m${r}`, unit: 's' }
 }
 
 function renderSpeedSparklinePoints(samples, w = 220, h = 28) {
@@ -518,6 +544,10 @@ export function attachSessionTelemetryController(ctx, React, store) {
         const footer = footerRef.current && footerRef.current.isConnected
           ? footerRef.current
           : findNativeFooterStrip(composer)
+        if (!m.model) {
+          const detectedModel = detectComposerModelName(composer)
+          if (detectedModel) m.model = detectedModel
+        }
         const domFb = parseComposerStatusFallback(composer, footer)
         if (m.tps === null && domFb.tps !== null) m.tps = domFb.tps
         if (m.turns === null && domFb.turns !== null) m.turns = domFb.turns
@@ -666,8 +696,8 @@ export function attachSessionTelemetryController(ctx, React, store) {
 
         let vialInst = null
         let hasBootSplashed = false
-        const VIAL_W = 96
-        const VIAL_H = 220
+        const VIAL_W = 94
+        const VIAL_H = 204
 
         const disposeVial = () => {
           stopRaf()
@@ -679,7 +709,7 @@ export function attachSessionTelemetryController(ctx, React, store) {
 
         const renderVialFrame = (ts) => {
           rafId = 0
-          if (disposed || !vialInst || activeTab !== 'current' || vialMode !== 'vial' || doc.hidden) {
+          if (disposed || !vialInst || vialMode !== 'vial' || doc.hidden) {
             lastTs = 0
             return
           }
@@ -711,7 +741,7 @@ export function attachSessionTelemetryController(ctx, React, store) {
 
         const wakeVial = (markInteractive = false) => {
           if (markInteractive) lastInteractionAt = Date.now()
-          if (disposed || !vialInst || activeTab !== 'current' || vialMode !== 'vial' || doc.hidden) return
+          if (disposed || !vialInst || vialMode !== 'vial' || doc.hidden) return
           try { vialInst.wake() } catch { /* ignore */ }
           if (!rafId && typeof requestAnimationFrame === 'function') {
             lastTs = 0
@@ -727,7 +757,7 @@ export function attachSessionTelemetryController(ctx, React, store) {
           const ar = anchor.getBoundingClientRect()
           const vw = window.innerWidth || 1280
           const vh = window.innerHeight || 800
-          const width = activeTab === 'current' && vialMode === 'vial' ? 428 : 340
+          const width = vialMode === 'vial' ? 452 : 348
           const clampedW = Math.min(width, vw - 24)
           pop.style.width = `${clampedW}px`
           const centeredLeft = Math.round(ar.left + ar.width / 2 - clampedW / 2)
@@ -739,7 +769,15 @@ export function attachSessionTelemetryController(ctx, React, store) {
         }
 
         let currentTabRefs = null
-        const tpsHistory = []
+
+        const readCacheMode = () => {
+          try {
+            if (typeof localStorage !== 'undefined' && localStorage.getItem(CACHE_MODE_STORAGE_KEY) === 'latest') {
+              return 'latest'
+            }
+          } catch { /* ignore */ }
+          return 'avg'
+        }
 
         const updateCurrentTabInPlace = (m) => {
           if (!currentTabRefs) return false
@@ -749,6 +787,7 @@ export function attachSessionTelemetryController(ctx, React, store) {
           const pctText = m.usedFraction < 0.1 && m.usedFraction > 0
             ? `${(m.usedFraction * 100).toFixed(1)}%`
             : `${pctInt}%`
+          const remInt = Math.max(0, 100 - pctInt)
           const warnLevel = m.usedFraction >= 0.85 ? 'crit' : m.usedFraction >= 0.70 ? 'warn' : 'ok'
 
           if (currentTabRefs.ctxPct) {
@@ -756,106 +795,99 @@ export function attachSessionTelemetryController(ctx, React, store) {
             currentTabRefs.ctxPct.textContent = pctText
           }
           if (currentTabRefs.wellFt) {
-            currentTabRefs.wellFt.textContent = m.tps
-              ? `${m.tps.toFixed(0)} tok/s`
+            currentTabRefs.wellFt.textContent = m.tps !== null
+              ? `${m.tps >= 100 ? m.tps.toFixed(0) : m.tps.toFixed(1)} tok/s`
               : (m.running ? t('pulseRunning') : t('pulseIdle'))
           }
-          if (currentTabRefs.heroLeft) {
-            currentTabRefs.heroLeft.setAttribute('data-warn', warnLevel)
-            currentTabRefs.heroLeft.textContent = pctText
+          if (currentTabRefs.heroPct) {
+            currentTabRefs.heroPct.setAttribute('data-warn', warnLevel)
+            currentTabRefs.heroPct.textContent = pctText
+          }
+          if (currentTabRefs.heroSub) {
+            currentTabRefs.heroSub.textContent = `${t('pulseUsed')} · ${remInt}% ${t('pulseRemaining')}`
           }
           if (currentTabRefs.capLine) {
             currentTabRefs.capLine.textContent = `${formatCompactTokens(m.usedTokens)} / ${formatCompactTokens(m.contextWindow)}`
           }
-          if (currentTabRefs.statePill) {
-            currentTabRefs.statePill.setAttribute('data-warn', warnLevel)
-            currentTabRefs.statePill.textContent = warnLevel === 'crit'
-              ? t('pulsePaceCrit')
-              : warnLevel === 'warn'
-                ? t('pulsePaceWarn')
-                : t('pulsePaceOk')
-          }
-          const segNames = [t('pulseSegSystem'), t('pulseSegMessages'), t('pulseSegTools')]
           for (let s = 0; s < 3; s += 1) {
             const seg = m.breakdown[s]
             if (currentTabRefs.segEls[s]) {
               currentTabRefs.segEls[s].style.width = `${(Math.min(1, seg.ratio) * 100).toFixed(2)}%`
             }
-            if (currentTabRefs.legendTxtEls[s]) {
-              currentTabRefs.legendTxtEls[s].textContent = `${segNames[s]} ${formatCompactTokens(seg.tokens)}`
-            }
           }
-          if (typeof currentTabRefs.updateCaption === 'function') currentTabRefs.updateCaption()
-          if (currentTabRefs.speedVal) {
-            currentTabRefs.speedVal.textContent = (m.turns !== null || m.steps !== null)
-              ? `${m.turns ?? 0} ${t('pulseTurns')} ${m.steps ?? 0} ${t('pulseSteps')}`
-              : (m.tps !== null ? `${m.tps.toFixed(0)} tok/s` : '—')
+          if (typeof currentTabRefs.updateModelLine === 'function') currentTabRefs.updateModelLine()
+
+          // Row 4: 3-column horizontal metric strip
+          if (currentTabRefs.speedNum) {
+            currentTabRefs.speedNum.textContent = m.tps !== null
+              ? (m.tps >= 100 ? m.tps.toFixed(0) : m.tps.toFixed(1))
+              : '—'
+          }
+          if (currentTabRefs.speedUnit) {
+            currentTabRefs.speedUnit.textContent = m.tps !== null ? 'tok/s' : ''
           }
           if (currentTabRefs.speedSub) {
-            currentTabRefs.speedSub.textContent = m.tps !== null
-              ? `${m.tps.toFixed(0)} tok/s`
+            currentTabRefs.speedSub.textContent = (m.turns !== null || m.steps !== null)
+              ? `${m.turns ?? 0} ${t('pulseTurns')} ${m.steps ?? 0} ${t('pulseSteps')}`
               : (m.running ? t('pulseRunning') : t('pulseIdle'))
           }
-          if (currentTabRefs.billedVal) {
-            currentTabRefs.billedVal.textContent = m.billedTotal > 0 ? formatCompactTokens(m.billedTotal) : '—'
-          }
-          if (currentTabRefs.billedSub) {
-            currentTabRefs.billedSub.textContent = m.billedTotal > 0
-              ? `${t('pulseIn')} ${formatCompactTokens(m.inputTotal)} · ${t('pulseOut')} ${formatCompactTokens(m.outputTokens)}`
-              : t('pulseNoData')
-          }
-          let cacheMode = 'avg'
-          try {
-            if (typeof localStorage !== 'undefined' && localStorage.getItem(CACHE_MODE_STORAGE_KEY) === 'latest') {
-              cacheMode = 'latest'
+
+          const latPrimary = m.ttftMs !== null ? formatLatencySplit(m.ttftMs) : formatLatencySplit(m.llmMs)
+          if (currentTabRefs.latNum) currentTabRefs.latNum.textContent = latPrimary.num
+          if (currentTabRefs.latUnit) currentTabRefs.latUnit.textContent = latPrimary.unit
+          if (currentTabRefs.latSub) {
+            if (m.llmMs > 0) {
+              currentTabRefs.latSub.textContent = m.toolMs > 0
+                ? `${t('pulseModelTime')} ${formatWallMs(m.llmMs)} · ${t('pulseToolTime')} ${formatWallMs(m.toolMs)}`
+                : `${t('pulseModelTime')} ${formatWallMs(m.llmMs)}`
+            } else {
+              currentTabRefs.latSub.textContent = m.running ? t('pulseRunning') : t('pulseIdle')
             }
-          } catch { /* ignore */ }
+          }
+
+          const cacheMode = readCacheMode()
           const useLatestCache = cacheMode === 'latest' && m.latestCacheHitRate !== null
           const shownCacheRate = useLatestCache ? m.latestCacheHitRate : m.cacheHitRate
           const shownCacheRead = useLatestCache ? m.latestCacheRead : m.cacheRead
           const cacheModeTag = useLatestCache ? t('pulseCacheLatest') : t('pulseCacheAvg')
-          if (currentTabRefs.cLbl) currentTabRefs.cLbl.textContent = `${t('pulseKpiCache')} · ${cacheModeTag}`
-          if (currentTabRefs.cVal) currentTabRefs.cVal.textContent = shownCacheRate !== null ? `${Math.round(shownCacheRate * 100)}%` : '—'
-          if (currentTabRefs.cSub) {
-            currentTabRefs.cSub.textContent = shownCacheRead > 0
-              ? `${t('pulseCacheRead')} ${formatCompactTokens(shownCacheRead)}`
-              : t('pulseCacheEmpty')
+          if (currentTabRefs.cacheTag) currentTabRefs.cacheTag.textContent = cacheModeTag
+          if (currentTabRefs.cacheVal) {
+            currentTabRefs.cacheVal.textContent = shownCacheRate !== null
+              ? `${(shownCacheRate * 100).toFixed(shownCacheRate >= 0.995 || shownCacheRate === 0 ? 0 : 1)}%`
+              : '—'
           }
-          if (currentTabRefs.freeVal) currentTabRefs.freeVal.textContent = formatCompactTokens(m.freeTokens)
-          if (currentTabRefs.freeSub) currentTabRefs.freeSub.textContent = `${t('pulseWindow')} ${formatCompactTokens(m.contextWindow)}`
-          if (currentTabRefs.speedCard) {
-            if (m.tps !== null && Number.isFinite(m.tps) && m.tps > 0) {
-              const lastSample = tpsHistory[tpsHistory.length - 1]
-              if (lastSample === undefined || Math.abs(lastSample - m.tps) >= 0.4 || m.running) {
-                tpsHistory.push(m.tps)
-                if (tpsHistory.length > 20) tpsHistory.shift()
-              }
-            }
-            const showSpeed = curCfg.capsuleSkin !== false && (m.tps !== null || m.ttftMs !== null || m.llmMs > 0)
-            currentTabRefs.speedCard.style.display = showSpeed ? '' : 'none'
-            if (showSpeed) {
-              const latestTps = tpsHistory.length ? tpsHistory[tpsHistory.length - 1] : m.tps
-              const recent5 = tpsHistory.slice(-5)
-              const avg5 = recent5.length ? recent5.reduce((a, b) => a + b, 0) / recent5.length : latestTps
-              if (currentTabRefs.spLatest) currentTabRefs.spLatest.textContent = latestTps !== null ? `${latestTps.toFixed(0)} tok/s` : '—'
-              if (currentTabRefs.spAvg5) currentTabRefs.spAvg5.textContent = avg5 !== null ? `${avg5.toFixed(0)} tok/s` : '—'
-              if (currentTabRefs.spTtft) currentTabRefs.spTtft.textContent = formatWallMs(m.ttftMs)
-              if (currentTabRefs.spWall) {
-                currentTabRefs.spWall.textContent = m.llmMs > 0
-                  ? `${formatWallMs(m.llmMs)}${m.toolMs > 0 ? ` / ${formatWallMs(m.toolMs)}` : ''}`
-                  : '—'
-              }
-              if (currentTabRefs.spLine && currentTabRefs.spArea) {
-                const geom = renderSpeedSparklinePoints(tpsHistory.length ? tpsHistory : (m.tps ? [m.tps] : []))
-                currentTabRefs.spLine.setAttribute('points', geom.line)
-                currentTabRefs.spArea.setAttribute('points', geom.area)
-              }
+          if (currentTabRefs.cacheSub) {
+            if (useLatestCache && m.cacheHitRate !== null) {
+              currentTabRefs.cacheSub.textContent = `${t('pulseCacheAvg')} ${Math.round(m.cacheHitRate * 100)}%`
+            } else {
+              currentTabRefs.cacheSub.textContent = shownCacheRead > 0
+                ? `${t('pulseCacheRead')} ${formatCompactTokens(shownCacheRead)}`
+                : t('pulseCacheEmpty')
             }
           }
-          if (currentTabRefs.bookEl) {
-            const bookText = pickBookEquivalent(m.billedTotal || m.usedTokens, locale)
-            currentTabRefs.bookEl.textContent = bookText
-            currentTabRefs.bookEl.style.display = bookText ? '' : 'none'
+
+          // Row 5: Bottom compact usage bars (when in 'current' sub-view)
+          if (currentTabRefs.usageBadge && activeTab === 'current') {
+            currentTabRefs.usageBadge.textContent = m.billedTotal > 0
+              ? `${formatCompactTokens(m.billedTotal)} tok`
+              : t('pulseIdle')
+          }
+          if (currentTabRefs.barCacheFill) {
+            const cPct = m.cacheHitRate !== null ? Math.round(m.cacheHitRate * 100) : 0
+            currentTabRefs.barCacheFill.style.width = `${Math.max(0, Math.min(100, cPct))}%`
+            if (currentTabRefs.barCacheVal) {
+              currentTabRefs.barCacheVal.textContent = m.cacheHitRate !== null
+                ? `${cPct}% · ${formatCompactTokens(m.cacheRead)}`
+                : '—'
+            }
+          }
+          if (currentTabRefs.barWinFill) {
+            currentTabRefs.barWinFill.style.width = `${remInt}%`
+            if (currentTabRefs.barWinVal) {
+              currentTabRefs.barWinVal.textContent = `${remInt}% · ${formatCompactTokens(m.freeTokens)}`
+            }
+            const bookTip = pickBookEquivalent(m.billedTotal || m.usedTokens, locale)
+            if (bookTip && currentTabRefs.usageWrap) currentTabRefs.usageWrap.title = bookTip
           }
           return true
         }
@@ -871,24 +903,398 @@ export function attachSessionTelemetryController(ctx, React, store) {
           const curCfg = store.get()
           const { locale, t } = createTranslator(curCfg.language)
 
-          pop.setAttribute('data-mode', activeTab === 'current' ? vialMode : 'all')
+          pop.setAttribute('data-mode', vialMode)
 
-          // Top header bar (drag horizontally on header to slosh the liquid vial!)
+          const pctInt = Math.round(m.usedFraction * 100)
+          const pctText = m.usedFraction < 0.1 && m.usedFraction > 0
+            ? `${(m.usedFraction * 100).toFixed(1)}%`
+            : `${pctInt}%`
+          const remInt = Math.max(0, 100 - pctInt)
+          const warnLevel = m.usedFraction >= 0.85 ? 'crit' : m.usedFraction >= 0.70 ? 'warn' : 'ok'
+
+          const grid = doc.createElement('div')
+          grid.className = vialMode === 'vial' ? 'op-pulse-grid has-vial' : 'op-pulse-grid'
+
+          let ctxPctEl = null
+          let wellFtEl = null
+
+          // Left Full-Height Shallow-Water Physical Vial Rail (1:1 Antigravity Obsidian Prism geometry)
+          if (vialMode === 'vial') {
+            const rail = doc.createElement('aside')
+            rail.className = 'op-pulse-rail'
+
+            const well = doc.createElement('div')
+            well.className = 'op-pulse-well'
+
+            const wellHd = doc.createElement('div')
+            wellHd.className = 'op-pulse-well-hd'
+            const ctxLbl = doc.createElement('span')
+            ctxLbl.textContent = 'CTX'
+            const ctxPct = doc.createElement('strong')
+            ctxPct.setAttribute('data-warn', warnLevel)
+            ctxPct.textContent = pctText
+            ctxPctEl = ctxPct
+            wellHd.appendChild(ctxLbl)
+            wellHd.appendChild(ctxPct)
+            well.appendChild(wellHd)
+
+            const cvWrap = doc.createElement('div')
+            cvWrap.className = 'op-pulse-vial-slot'
+            cvWrap.title = t('pulseSloshTip')
+            const cv = doc.createElement('canvas')
+            cv.className = 'op-pulse-vial-cv'
+            cv.width = VIAL_W
+            cv.height = VIAL_H
+            cv.style.width = `${VIAL_W}px`
+            cv.style.height = `${VIAL_H}px`
+            cvWrap.appendChild(cv)
+            well.appendChild(cvWrap)
+
+            const isDarkNow = Boolean(doc.body && doc.body.hasAttribute('data-ds-dark-theme'))
+            const reduceM = store.get().motionLevel === 'off'
+            vialInst = mountPhysicalWaterVial(cv, {
+              isDark: isDarkNow,
+              streaming: !reduceM,
+              fill: Math.max(0.06, Math.min(0.95, m.usedFraction)),
+              maxTokens: m.contextWindow,
+              reduceMotion: reduceM,
+              onWake: () => wakeVial(true),
+              getState: () => {
+                const cfgNow = store.get()
+                const darkNow = Boolean(doc.body && doc.body.hasAttribute('data-ds-dark-theme'))
+                const fNow = Math.max(0.06, Math.min(0.95, latestMetrics.usedFraction))
+                const modelTxt = latestMetrics.model || (live.composer && live.composer.textContent) || ''
+                const campNow = /claude|anthropic/i.test(modelTxt) ? 'claude' : 'gemini'
+                return {
+                  isDark: darkNow,
+                  lightPreset: cfgNow.lightPreset || 'crystal',
+                  accentTone: cfgNow.accentTone || 'follow',
+                  palette: cfgNow.palette || 'obsidian',
+                  camp: campNow,
+                  critical: latestMetrics.usedFraction >= 0.85,
+                  fill: fNow,
+                  maxTokens: latestMetrics.contextWindow || 512000,
+                  hoveredSlice,
+                  streaming: cfgNow.motionLevel !== 'off',
+                  ratios: latestMetrics.breakdown.map((b) => b.ratio),
+                }
+              },
+            })
+
+            const wellFt = doc.createElement('div')
+            wellFt.className = 'op-pulse-well-ft'
+            wellFt.textContent = m.tps !== null
+              ? `${m.tps >= 100 ? m.tps.toFixed(0) : m.tps.toFixed(1)} tok/s`
+              : (m.running ? t('pulseRunning') : t('pulseIdle'))
+            wellFtEl = wellFt
+            well.appendChild(wellFt)
+
+            rail.appendChild(well)
+            grid.appendChild(rail)
+          }
+
+          // Right Compact Swiss Dashboard Column
+          const col = doc.createElement('div')
+          col.className = 'op-pulse-main'
+
+          // Row 1: Title Bar + Mode icon + Compact pill (drag horizontally to slosh!)
           const head = doc.createElement('div')
           head.className = 'op-pulse-head'
           head.addEventListener('pointerdown', (ev) => {
             if (ev.target && ev.target.closest && ev.target.closest('button')) return
-            if (activeTab !== 'current' || vialMode !== 'vial') return
+            if (vialMode !== 'vial') return
             dragSlosh = true
             dragLastX = ev.clientX || 0
             head.setAttribute('data-dragging', '1')
           })
 
-          const tabGroup = doc.createElement('div')
-          tabGroup.className = 'op-pulse-tabs'
-          tabGroup.setAttribute('role', 'tablist')
+          const titleEl = doc.createElement('div')
+          titleEl.className = 'op-pulse-title'
+          titleEl.textContent = t('pulseWindowTitle')
+          head.appendChild(titleEl)
 
-          const mkTab = (id, label) => {
+          const acts = doc.createElement('div')
+          acts.className = 'op-pulse-acts'
+
+          const modeBtn = doc.createElement('button')
+          modeBtn.type = 'button'
+          modeBtn.className = 'op-pulse-act op-pulse-icon-btn'
+          modeBtn.title = vialMode === 'vial' ? t('pulseModeBar') : t('pulseModeVial')
+          modeBtn.setAttribute('aria-label', modeBtn.title)
+          const SVG_NS = 'http://www.w3.org/2000/svg'
+          const modeSvg = doc.createElementNS(SVG_NS, 'svg')
+          modeSvg.setAttribute('width', '12')
+          modeSvg.setAttribute('height', '12')
+          modeSvg.setAttribute('viewBox', '0 0 16 16')
+          modeSvg.setAttribute('fill', 'none')
+          modeSvg.setAttribute('stroke', 'currentColor')
+          modeSvg.setAttribute('stroke-width', '1.5')
+          const modePath = doc.createElementNS(SVG_NS, 'path')
+          modePath.setAttribute('d', vialMode === 'vial'
+            ? 'M2 5h12M2 8h8M2 11h10'
+            : 'M5.5 2.5h5v9.5a2.5 2.5 0 0 1-5 0V2.5zM5.5 8h5')
+          modePath.setAttribute('stroke-linecap', 'round')
+          modePath.setAttribute('stroke-linejoin', 'round')
+          modeSvg.appendChild(modePath)
+          modeBtn.appendChild(modeSvg)
+          modeBtn.addEventListener('click', (ev) => {
+            ev.stopPropagation()
+            vialMode = vialMode === 'vial' ? 'bar' : 'vial'
+            saveVialMode(vialMode)
+            hasBootSplashed = false
+            renderPopoverBody()
+          })
+          acts.appendChild(modeBtn)
+
+          const compactBtn = doc.createElement('button')
+          compactBtn.type = 'button'
+          compactBtn.className = 'op-pulse-act op-pulse-compact'
+          compactBtn.textContent = `✦ ${t('pulseCompactShort')}`
+          compactBtn.title = t('pulseCompactTip')
+          compactBtn.addEventListener('click', (ev) => {
+            ev.stopPropagation()
+            const ok = insertCompactIntoComposer(doc, live.composer)
+            compactBtn.textContent = ok ? `✓ ${t('pulseInserted')}` : `✓ ${t('pulseCopied')}`
+            if (compactResetTimer) clearTimeout(compactResetTimer)
+            compactResetTimer = setTimeout(() => {
+              if (!disposed) compactBtn.textContent = `✦ ${t('pulseCompactShort')}`
+            }, 1400)
+          })
+          acts.appendChild(compactBtn)
+          head.appendChild(acts)
+          col.appendChild(head)
+
+          // Row 2: Hero Stat Line (`52%  已用 · 48% 剩余`  + right-aligned `266.8k / 512k`)
+          const hero = doc.createElement('div')
+          hero.className = 'op-pulse-hero'
+          const heroLeftWrap = doc.createElement('div')
+          heroLeftWrap.className = 'op-pulse-hero-left'
+          const heroPct = doc.createElement('span')
+          heroPct.className = 'op-pulse-hero-pct'
+          heroPct.setAttribute('data-warn', warnLevel)
+          heroPct.textContent = pctText
+          const heroSub = doc.createElement('span')
+          heroSub.className = 'op-pulse-hero-sub'
+          heroSub.textContent = `${t('pulseUsed')} · ${remInt}% ${t('pulseRemaining')}`
+          heroLeftWrap.appendChild(heroPct)
+          heroLeftWrap.appendChild(heroSub)
+
+          const capLine = doc.createElement('div')
+          capLine.className = 'op-pulse-cap'
+          capLine.textContent = `${formatCompactTokens(m.usedTokens)} / ${formatCompactTokens(m.contextWindow)}`
+          hero.appendChild(heroLeftWrap)
+          hero.appendChild(capLine)
+          col.appendChild(hero)
+
+          // Row 3: Active Model Indicator + 3-Segment Breakdown Bar + Compact Dot Legend
+          const segNamesFull = [t('pulseSegSystem'), t('pulseSegMessages'), t('pulseSegTools')]
+          const segNamesShort = [t('pulseSegSysShort'), t('pulseSegMsgShort'), t('pulseSegToolShort')]
+          const segWrap = doc.createElement('div')
+          segWrap.className = 'op-pulse-bar-wrap'
+
+          const modelLine = doc.createElement('div')
+          modelLine.className = 'op-pulse-model-line'
+          const modelDot = doc.createElement('i')
+          modelDot.className = 'op-pulse-model-dot'
+          const modelText = doc.createElement('span')
+          modelText.className = 'op-pulse-model-text'
+          modelLine.appendChild(modelDot)
+          modelLine.appendChild(modelText)
+
+          const updateModelLine = () => {
+            const cur = latestMetrics || m
+            if (hoveredSlice >= 0 && hoveredSlice <= 2) {
+              const seg = cur.breakdown[hoveredSlice]
+              modelLine.setAttribute('data-hover', String(hoveredSlice))
+              modelText.textContent = `${segNamesFull[hoveredSlice]} · ${formatCompactTokens(seg.tokens)} (${(seg.ratio * 100).toFixed(1)}%)`
+            } else {
+              modelLine.removeAttribute('data-hover')
+              modelText.textContent = cur.model || `${t('pulseFreeWindow')} ${formatCompactTokens(cur.freeTokens)}`
+            }
+          }
+          updateModelLine()
+          segWrap.appendChild(modelLine)
+
+          const trk = doc.createElement('div')
+          trk.className = 'op-pulse-bar-trk'
+          const segEls = []
+          for (let s = 0; s < 3; s += 1) {
+            const seg = m.breakdown[s]
+            const segEl = doc.createElement('span')
+            segEl.className = `op-pulse-seg is-s${s}`
+            segEl.style.width = `${(Math.min(1, seg.ratio) * 100).toFixed(2)}%`
+            segEl.addEventListener('pointerenter', () => {
+              hoveredSlice = s
+              updateModelLine()
+              wakeVial()
+            })
+            segEl.addEventListener('pointerleave', () => {
+              if (hoveredSlice === s) {
+                hoveredSlice = -1
+                updateModelLine()
+                wakeVial()
+              }
+            })
+            trk.appendChild(segEl)
+            segEls.push(segEl)
+          }
+          const thresh = doc.createElement('i')
+          thresh.className = 'op-pulse-thresh'
+          thresh.title = '85%'
+          trk.appendChild(thresh)
+          segWrap.appendChild(trk)
+
+          const legendRow = doc.createElement('div')
+          legendRow.className = 'op-pulse-legend'
+          for (let s = 0; s < 3; s += 1) {
+            const item = doc.createElement('span')
+            item.className = 'op-pulse-legend-item'
+            const dot = doc.createElement('i')
+            dot.className = `op-pulse-dot is-s${s}`
+            const txt = doc.createElement('span')
+            txt.textContent = segNamesShort[s]
+            item.appendChild(dot)
+            item.appendChild(txt)
+            item.addEventListener('pointerenter', () => {
+              hoveredSlice = s
+              updateModelLine()
+              wakeVial()
+            })
+            item.addEventListener('pointerleave', () => {
+              if (hoveredSlice === s) {
+                hoveredSlice = -1
+                updateModelLine()
+                wakeVial()
+              }
+            })
+            legendRow.appendChild(item)
+          }
+          segWrap.appendChild(legendRow)
+          col.appendChild(segWrap)
+
+          // Row 4: 3-Column Horizontal Metric Strip (`速度` | `延迟` | `缓存`) — 1:1 Antigravity layout
+          const strip = doc.createElement('div')
+          strip.className = 'op-pulse-metrics-3 op-pulse-speed-card'
+
+          // Metric 1: Speed
+          const mSpeed = doc.createElement('div')
+          mSpeed.className = 'op-pulse-mcard'
+          const mSpeedLbl = doc.createElement('div')
+          mSpeedLbl.className = 'op-pulse-mcard-hd'
+          mSpeedLbl.textContent = t('pulseMetricSpeed')
+          const mSpeedVal = doc.createElement('div')
+          mSpeedVal.className = 'op-pulse-mcard-val'
+          const speedNum = doc.createElement('b')
+          speedNum.textContent = m.tps !== null ? (m.tps >= 100 ? m.tps.toFixed(0) : m.tps.toFixed(1)) : '—'
+          const speedUnit = doc.createElement('span')
+          speedUnit.textContent = m.tps !== null ? 'tok/s' : ''
+          mSpeedVal.appendChild(speedNum)
+          mSpeedVal.appendChild(speedUnit)
+          const speedSub = doc.createElement('div')
+          speedSub.className = 'op-pulse-mcard-sub'
+          speedSub.textContent = (m.turns !== null || m.steps !== null)
+            ? `${m.turns ?? 0} ${t('pulseTurns')} ${m.steps ?? 0} ${t('pulseSteps')}`
+            : (m.running ? t('pulseRunning') : t('pulseIdle'))
+          mSpeed.appendChild(mSpeedLbl)
+          mSpeed.appendChild(mSpeedVal)
+          mSpeed.appendChild(speedSub)
+          strip.appendChild(mSpeed)
+
+          // Metric 2: Latency (TTFT + LLM/Tool wall time)
+          const mLat = doc.createElement('div')
+          mLat.className = 'op-pulse-mcard'
+          const mLatLbl = doc.createElement('div')
+          mLatLbl.className = 'op-pulse-mcard-hd'
+          mLatLbl.textContent = t('pulseMetricLatency')
+          const latInit = m.ttftMs !== null ? formatLatencySplit(m.ttftMs) : formatLatencySplit(m.llmMs)
+          const mLatVal = doc.createElement('div')
+          mLatVal.className = 'op-pulse-mcard-val'
+          const latNum = doc.createElement('b')
+          latNum.textContent = latInit.num
+          const latUnit = doc.createElement('span')
+          latUnit.textContent = latInit.unit
+          mLatVal.appendChild(latNum)
+          mLatVal.appendChild(latUnit)
+          const latSub = doc.createElement('div')
+          latSub.className = 'op-pulse-mcard-sub'
+          latSub.textContent = m.llmMs > 0
+            ? (m.toolMs > 0
+              ? `${t('pulseModelTime')} ${formatWallMs(m.llmMs)} · ${t('pulseToolTime')} ${formatWallMs(m.toolMs)}`
+              : `${t('pulseModelTime')} ${formatWallMs(m.llmMs)}`)
+            : (m.running ? t('pulseRunning') : t('pulseIdle'))
+          mLat.appendChild(mLatLbl)
+          mLat.appendChild(mLatVal)
+          mLat.appendChild(latSub)
+          strip.appendChild(mLat)
+
+          // Metric 3: Cache Hit (clickable toggle Avg / Latest)
+          const cacheMode = readCacheMode()
+          const useLatestCache = cacheMode === 'latest' && m.latestCacheHitRate !== null
+          const shownCacheRate = useLatestCache ? m.latestCacheHitRate : m.cacheHitRate
+          const shownCacheRead = useLatestCache ? m.latestCacheRead : m.cacheRead
+          const cacheModeTag = useLatestCache ? t('pulseCacheLatest') : t('pulseCacheAvg')
+
+          const mCache = doc.createElement('button')
+          mCache.type = 'button'
+          mCache.className = 'op-pulse-mcard op-pulse-mcard-btn'
+          mCache.title = t('pulseCacheToggleTip')
+          const mCacheHd = doc.createElement('div')
+          mCacheHd.className = 'op-pulse-mcard-hd'
+          const cacheLblTxt = doc.createElement('span')
+          cacheLblTxt.textContent = t('pulseMetricCache')
+          const cacheTag = doc.createElement('em')
+          cacheTag.className = 'op-pulse-mcard-tag'
+          cacheTag.textContent = cacheModeTag
+          mCacheHd.appendChild(cacheLblTxt)
+          mCacheHd.appendChild(cacheTag)
+          const mCacheVal = doc.createElement('div')
+          mCacheVal.className = 'op-pulse-mcard-val'
+          const cacheVal = doc.createElement('b')
+          cacheVal.textContent = shownCacheRate !== null
+            ? `${(shownCacheRate * 100).toFixed(shownCacheRate >= 0.995 || shownCacheRate === 0 ? 0 : 1)}%`
+            : '—'
+          mCacheVal.appendChild(cacheVal)
+          const cacheSub = doc.createElement('div')
+          cacheSub.className = 'op-pulse-mcard-sub'
+          cacheSub.textContent = (useLatestCache && m.cacheHitRate !== null)
+            ? `${t('pulseCacheAvg')} ${Math.round(m.cacheHitRate * 100)}%`
+            : (shownCacheRead > 0 ? `${t('pulseCacheRead')} ${formatCompactTokens(shownCacheRead)}` : t('pulseCacheEmpty'))
+          mCache.appendChild(mCacheHd)
+          mCache.appendChild(mCacheVal)
+          mCache.appendChild(cacheSub)
+          mCache.addEventListener('click', (ev) => {
+            ev.stopPropagation()
+            const nextMode = readCacheMode() === 'latest' ? 'avg' : 'latest'
+            try {
+              if (typeof localStorage !== 'undefined') localStorage.setItem(CACHE_MODE_STORAGE_KEY, nextMode)
+            } catch { /* ignore */ }
+            updateCurrentTabInPlace(latestMetrics || m)
+          })
+          strip.appendChild(mCache)
+          col.appendChild(strip)
+
+          // Row 5: Bottom Compact Usage / All-Sessions Section (mirrors Antigravity bottom Quota block!)
+          const usageWrap = doc.createElement('div')
+          usageWrap.className = 'op-pulse-usage'
+          const bookTipInit = pickBookEquivalent(m.billedTotal || m.usedTokens, locale)
+          if (bookTipInit) usageWrap.title = bookTipInit
+
+          const usageHd = doc.createElement('div')
+          usageHd.className = 'op-pulse-usage-hd'
+          const usageLeft = doc.createElement('div')
+          usageLeft.className = 'op-pulse-usage-left'
+          const usageTitle = doc.createElement('span')
+          usageTitle.className = 'op-pulse-usage-title'
+          usageTitle.textContent = t('pulseUsageTitle')
+          const usageBadge = doc.createElement('span')
+          usageBadge.className = 'op-pulse-usage-badge'
+          usageLeft.appendChild(usageTitle)
+          usageLeft.appendChild(usageBadge)
+
+          const segSwitch = doc.createElement('div')
+          segSwitch.className = 'op-pulse-tabs'
+          segSwitch.setAttribute('role', 'tablist')
+          const mkSubTab = (id, label) => {
             const btn = doc.createElement('button')
             btn.type = 'button'
             btn.className = 'op-pulse-tab'
@@ -904,442 +1310,66 @@ export function attachSessionTelemetryController(ctx, React, store) {
             })
             return btn
           }
-          tabGroup.appendChild(mkTab('current', t('pulseTabCurrent')))
-          tabGroup.appendChild(mkTab('all', t('pulseTabAll')))
-          head.appendChild(tabGroup)
+          segSwitch.appendChild(mkSubTab('current', t('pulseTabThis')))
+          segSwitch.appendChild(mkSubTab('all', t('pulseTabAllShort')))
 
-          const acts = doc.createElement('div')
-          acts.className = 'op-pulse-acts'
+          usageHd.appendChild(usageLeft)
+          usageHd.appendChild(segSwitch)
+          usageWrap.appendChild(usageHd)
 
-          if (activeTab === 'current') {
-            const compactBtn = doc.createElement('button')
-            compactBtn.type = 'button'
-            compactBtn.className = 'op-pulse-act op-pulse-compact'
-            compactBtn.textContent = '/compact'
-            compactBtn.title = t('pulseCompactTip')
-            compactBtn.addEventListener('click', (ev) => {
-              ev.stopPropagation()
-              const ok = insertCompactIntoComposer(doc, live.composer)
-              compactBtn.textContent = ok ? `✓ ${t('pulseInserted')}` : `✓ ${t('pulseCopied')}`
-              if (compactResetTimer) clearTimeout(compactResetTimer)
-              compactResetTimer = setTimeout(() => {
-                if (!disposed) compactBtn.textContent = '/compact'
-              }, 1400)
-            })
-            acts.appendChild(compactBtn)
-
-            const modeBtn = doc.createElement('button')
-            modeBtn.type = 'button'
-            modeBtn.className = 'op-pulse-act'
-            modeBtn.textContent = vialMode === 'vial' ? t('pulseModeVial') : t('pulseModeBar')
-            modeBtn.addEventListener('click', (ev) => {
-              ev.stopPropagation()
-              vialMode = vialMode === 'vial' ? 'bar' : 'vial'
-              saveVialMode(vialMode)
-              hasBootSplashed = false
-              renderPopoverBody()
-            })
-            acts.appendChild(modeBtn)
-          }
-          head.appendChild(acts)
-          pop.appendChild(head)
+          let barCacheFill = null
+          let barCacheVal = null
+          let barWinFill = null
+          let barWinVal = null
 
           if (activeTab === 'current') {
-            const pctInt = Math.round(m.usedFraction * 100)
-            const pctText = m.usedFraction < 0.1 && m.usedFraction > 0
-              ? `${(m.usedFraction * 100).toFixed(1)}%`
-              : `${pctInt}%`
-            const warnLevel = m.usedFraction >= 0.85 ? 'crit' : m.usedFraction >= 0.70 ? 'warn' : 'ok'
+            usageBadge.textContent = m.billedTotal > 0 ? `${formatCompactTokens(m.billedTotal)} tok` : t('pulseIdle')
 
-            const grid = doc.createElement('div')
-            grid.className = vialMode === 'vial' ? 'op-pulse-grid has-vial' : 'op-pulse-grid'
-
-            let ctxPctEl = null
-            let wellFtEl = null
-
-            // Left Shallow-Water Physical Vial Rail
-            if (vialMode === 'vial') {
-              const rail = doc.createElement('aside')
-              rail.className = 'op-pulse-rail'
-
-              const well = doc.createElement('div')
-              well.className = 'op-pulse-well'
-
-              const wellHd = doc.createElement('div')
-              wellHd.className = 'op-pulse-well-hd'
-              const ctxLbl = doc.createElement('span')
-              ctxLbl.textContent = 'CTX'
-              const ctxPct = doc.createElement('strong')
-              ctxPct.setAttribute('data-warn', warnLevel)
-              ctxPct.textContent = pctText
-              ctxPctEl = ctxPct
-              wellHd.appendChild(ctxLbl)
-              wellHd.appendChild(ctxPct)
-              well.appendChild(wellHd)
-
-              const cvWrap = doc.createElement('div')
-              cvWrap.className = 'op-pulse-vial-slot'
-              cvWrap.title = t('pulseSloshTip')
-              const cv = doc.createElement('canvas')
-              cv.className = 'op-pulse-vial-cv'
-              cv.width = VIAL_W
-              cv.height = VIAL_H
-              cv.style.width = `${VIAL_W}px`
-              cv.style.height = `${VIAL_H}px`
-              cvWrap.appendChild(cv)
-              well.appendChild(cvWrap)
-
-              const isDarkNow = Boolean(doc.body && doc.body.hasAttribute('data-ds-dark-theme'))
-              const reduceM = store.get().motionLevel === 'off'
-              vialInst = mountPhysicalWaterVial(cv, {
-                isDark: isDarkNow,
-                streaming: !reduceM,
-                fill: Math.max(0.06, Math.min(0.95, m.usedFraction)),
-                maxTokens: m.contextWindow,
-                reduceMotion: reduceM,
-                onWake: () => wakeVial(true),
-                getState: () => {
-                  const cfgNow = store.get()
-                  const darkNow = Boolean(doc.body && doc.body.hasAttribute('data-ds-dark-theme'))
-                  const fNow = Math.max(0.06, Math.min(0.95, latestMetrics.usedFraction))
-                  const modelTxt = (live.composer && live.composer.textContent) || ''
-                  const campNow = /claude|anthropic/i.test(modelTxt) ? 'claude' : 'gemini'
-                  return {
-                    isDark: darkNow,
-                    lightPreset: cfgNow.lightPreset || 'crystal',
-                    accentTone: cfgNow.accentTone || 'follow',
-                    palette: cfgNow.palette || 'obsidian',
-                    camp: campNow,
-                    critical: latestMetrics.usedFraction >= 0.85,
-                    fill: fNow,
-                    maxTokens: latestMetrics.contextWindow || 512000,
-                    hoveredSlice,
-                    streaming: cfgNow.motionLevel !== 'off',
-                    ratios: latestMetrics.breakdown.map((b) => b.ratio),
-                  }
-                },
-              })
-
-              const wellFt = doc.createElement('div')
-              wellFt.className = 'op-pulse-well-ft'
-              wellFt.textContent = m.tps ? `${m.tps.toFixed(0)} tok/s` : (m.running ? t('pulseRunning') : t('pulseIdle'))
-              wellFtEl = wellFt
-              well.appendChild(wellFt)
-
-              rail.appendChild(well)
-              grid.appendChild(rail)
+            const mkQuotaRow = (lbl, pct, valText, toneCls) => {
+              const rowEl = doc.createElement('div')
+              rowEl.className = 'op-pulse-qrow'
+              const lEl = doc.createElement('span')
+              lEl.className = 'op-pulse-qrow-lbl'
+              lEl.textContent = lbl
+              const barTrk = doc.createElement('div')
+              barTrk.className = 'op-pulse-qrow-trk'
+              const fill = doc.createElement('i')
+              fill.className = toneCls
+              fill.style.width = `${Math.max(0, Math.min(100, pct))}%`
+              barTrk.appendChild(fill)
+              const vEl = doc.createElement('span')
+              vEl.className = 'op-pulse-qrow-val'
+              vEl.textContent = valText
+              rowEl.appendChild(lEl)
+              rowEl.appendChild(barTrk)
+              rowEl.appendChild(vEl)
+              usageWrap.appendChild(rowEl)
+              return { fill, vEl }
             }
 
-            // Right Context & Session Telemetry Column
-            const col = doc.createElement('div')
-            col.className = 'op-pulse-main'
-
-            // Hero readout
-            const hero = doc.createElement('div')
-            hero.className = 'op-pulse-hero'
-            const heroLeft = doc.createElement('div')
-            heroLeft.className = 'op-pulse-hero-pct'
-            heroLeft.setAttribute('data-warn', warnLevel)
-            heroLeft.textContent = pctText
-            const heroRight = doc.createElement('div')
-            heroRight.className = 'op-pulse-hero-meta'
-            const capLine = doc.createElement('div')
-            capLine.className = 'op-pulse-cap'
-            capLine.textContent = `${formatCompactTokens(m.usedTokens)} / ${formatCompactTokens(m.contextWindow)}`
-            const statePill = doc.createElement('span')
-            statePill.className = 'op-pulse-pace'
-            statePill.setAttribute('data-warn', warnLevel)
-            statePill.textContent = warnLevel === 'crit'
-              ? t('pulsePaceCrit')
-              : warnLevel === 'warn'
-                ? t('pulsePaceWarn')
-                : t('pulsePaceOk')
-            heroRight.appendChild(capLine)
-            heroRight.appendChild(statePill)
-            hero.appendChild(heroLeft)
-            hero.appendChild(heroRight)
-            col.appendChild(hero)
-
-            // 3-Segment Stacked Context Breakdown Bar
-            const segNames = [t('pulseSegSystem'), t('pulseSegMessages'), t('pulseSegTools')]
-            const segWrap = doc.createElement('div')
-            segWrap.className = 'op-pulse-bar-wrap'
-
-            const trk = doc.createElement('div')
-            trk.className = 'op-pulse-bar-trk'
-
-            const caption = doc.createElement('div')
-            caption.className = 'op-pulse-bar-cap'
-
-            const updateCaption = () => {
-              const cur = latestMetrics || m
-              if (hoveredSlice >= 0 && hoveredSlice <= 2) {
-                const seg = cur.breakdown[hoveredSlice]
-                caption.textContent = `${segNames[hoveredSlice]} · ~${formatCompactTokens(seg.tokens)} (${(seg.ratio * 100).toFixed(1)}%)`
-              } else {
-                caption.textContent = `${t('pulseFreeWindow')} ${formatCompactTokens(cur.freeTokens)}`
-              }
-            }
-
-            const segEls = []
-            for (let s = 0; s < 3; s += 1) {
-              const seg = m.breakdown[s]
-              const segEl = doc.createElement('span')
-              segEl.className = `op-pulse-seg is-s${s}`
-              segEl.style.width = `${(Math.min(1, seg.ratio) * 100).toFixed(2)}%`
-              segEl.addEventListener('pointerenter', () => {
-                hoveredSlice = s
-                updateCaption()
-                wakeVial()
-              })
-              segEl.addEventListener('pointerleave', () => {
-                if (hoveredSlice === s) {
-                  hoveredSlice = -1
-                  updateCaption()
-                  wakeVial()
-                }
-              })
-              trk.appendChild(segEl)
-              segEls.push(segEl)
-            }
-            const thresh = doc.createElement('i')
-            thresh.className = 'op-pulse-thresh'
-            thresh.title = '85%'
-            trk.appendChild(thresh)
-            segWrap.appendChild(trk)
-
-            const legendRow = doc.createElement('div')
-            legendRow.className = 'op-pulse-legend'
-            const legendTxtEls = []
-            for (let s = 0; s < 3; s += 1) {
-              const seg = m.breakdown[s]
-              const item = doc.createElement('span')
-              item.className = 'op-pulse-legend-item'
-              const dot = doc.createElement('i')
-              dot.className = `op-pulse-dot is-s${s}`
-              const txt = doc.createElement('span')
-              txt.textContent = `${segNames[s]} ${formatCompactTokens(seg.tokens)}`
-              item.appendChild(dot)
-              item.appendChild(txt)
-              item.addEventListener('pointerenter', () => {
-                hoveredSlice = s
-                updateCaption()
-                wakeVial()
-              })
-              item.addEventListener('pointerleave', () => {
-                if (hoveredSlice === s) {
-                  hoveredSlice = -1
-                  updateCaption()
-                  wakeVial()
-                }
-              })
-              legendRow.appendChild(item)
-              legendTxtEls.push(txt)
-            }
-            segWrap.appendChild(legendRow)
-            updateCaption()
-            segWrap.appendChild(caption)
-            col.appendChild(segWrap)
-
-            // 4-Tile Session KPI Grid
-            const kpis = doc.createElement('div')
-            kpis.className = 'op-pulse-kpis'
-
-            const addKpi = (label, value, sub) => {
-              const card = doc.createElement('div')
-              card.className = 'op-pulse-kpi'
-              const lblEl = doc.createElement('div')
-              lblEl.className = 'op-pulse-kpi-lbl'
-              lblEl.textContent = label
-              const valEl = doc.createElement('div')
-              valEl.className = 'op-pulse-kpi-val'
-              valEl.textContent = value
-              const subEl = doc.createElement('div')
-              subEl.className = 'op-pulse-kpi-sub'
-              subEl.textContent = sub
-              card.appendChild(lblEl)
-              card.appendChild(valEl)
-              card.appendChild(subEl)
-              kpis.appendChild(card)
-              return { valEl, subEl }
-            }
-
-            const speedTile = addKpi(
-              t('pulseKpiSpeed'),
-              (m.turns !== null || m.steps !== null)
-                ? `${m.turns ?? 0} ${t('pulseTurns')} ${m.steps ?? 0} ${t('pulseSteps')}`
-                : (m.tps !== null ? `${m.tps.toFixed(0)} tok/s` : '—'),
-              m.tps !== null
-                ? `${m.tps.toFixed(0)} tok/s`
-                : (m.running ? t('pulseRunning') : t('pulseIdle'))
+            const cPct = m.cacheHitRate !== null ? Math.round(m.cacheHitRate * 100) : 0
+            const r1 = mkQuotaRow(
+              t('pulseBarCache'),
+              cPct,
+              m.cacheHitRate !== null ? `${cPct}% · ${formatCompactTokens(m.cacheRead)}` : '—',
+              'is-cyan'
             )
-            const billedTile = addKpi(
-              t('pulseKpiBilled'),
-              m.billedTotal > 0 ? formatCompactTokens(m.billedTotal) : '—',
-              m.billedTotal > 0
-                ? `${t('pulseIn')} ${formatCompactTokens(m.inputTotal)} · ${t('pulseOut')} ${formatCompactTokens(m.outputTokens)}`
-                : t('pulseNoData')
+            barCacheFill = r1.fill
+            barCacheVal = r1.vEl
+
+            const r2 = mkQuotaRow(
+              t('pulseBarWindow'),
+              remInt,
+              `${remInt}% · ${formatCompactTokens(m.freeTokens)}`,
+              'is-blue'
             )
-            let cacheMode = 'avg'
-            try {
-              if (typeof localStorage !== 'undefined' && localStorage.getItem(CACHE_MODE_STORAGE_KEY) === 'latest') {
-                cacheMode = 'latest'
-              }
-            } catch { /* ignore */ }
-            const useLatestCache = cacheMode === 'latest' && m.latestCacheHitRate !== null
-            const shownCacheRate = useLatestCache ? m.latestCacheHitRate : m.cacheHitRate
-            const shownCacheRead = useLatestCache ? m.latestCacheRead : m.cacheRead
-            const cacheModeTag = useLatestCache ? t('pulseCacheLatest') : t('pulseCacheAvg')
-
-            const cacheCard = doc.createElement('button')
-            cacheCard.type = 'button'
-            cacheCard.className = 'op-pulse-kpi op-pulse-kpi-btn'
-            cacheCard.title = t('pulseCacheToggleTip')
-            const cLbl = doc.createElement('div')
-            cLbl.className = 'op-pulse-kpi-lbl'
-            cLbl.textContent = `${t('pulseKpiCache')} · ${cacheModeTag}`
-            const cVal = doc.createElement('div')
-            cVal.className = 'op-pulse-kpi-val'
-            cVal.textContent = shownCacheRate !== null ? `${Math.round(shownCacheRate * 100)}%` : '—'
-            const cSub = doc.createElement('div')
-            cSub.className = 'op-pulse-kpi-sub'
-            cSub.textContent = shownCacheRead > 0 ? `${t('pulseCacheRead')} ${formatCompactTokens(shownCacheRead)}` : t('pulseCacheEmpty')
-            cacheCard.appendChild(cLbl)
-            cacheCard.appendChild(cVal)
-            cacheCard.appendChild(cSub)
-            cacheCard.addEventListener('click', (ev) => {
-              ev.stopPropagation()
-              let curMode = 'avg'
-              try {
-                if (typeof localStorage !== 'undefined' && localStorage.getItem(CACHE_MODE_STORAGE_KEY) === 'latest') {
-                  curMode = 'latest'
-                }
-              } catch { /* ignore */ }
-              const nextMode = curMode === 'latest' ? 'avg' : 'latest'
-              try {
-                if (typeof localStorage !== 'undefined') localStorage.setItem(CACHE_MODE_STORAGE_KEY, nextMode)
-              } catch { /* ignore */ }
-              updateCurrentTabInPlace(latestMetrics || m)
-            })
-            kpis.appendChild(cacheCard)
-            const freeTile = addKpi(
-              t('pulseKpiFree'),
-              formatCompactTokens(m.freeTokens),
-              `${t('pulseWindow')} ${formatCompactTokens(m.contextWindow)}`
-            )
-            col.appendChild(kpis)
-
-            // Throughput & Latency Sparkline Card (Ch13 Speed Card)
-            if (m.tps !== null && Number.isFinite(m.tps) && m.tps > 0 && tpsHistory.length === 0) {
-              tpsHistory.push(m.tps)
-            }
-            const showSpeedInit = curCfg.capsuleSkin !== false && (m.tps !== null || m.ttftMs !== null || m.llmMs > 0)
-            const speedCard = doc.createElement('div')
-            speedCard.className = 'op-pulse-speed-card'
-            speedCard.style.display = showSpeedInit ? '' : 'none'
-
-            const spHead = doc.createElement('div')
-            spHead.className = 'op-pulse-speed-hd'
-            const spTitle = doc.createElement('span')
-            spTitle.textContent = t('pulseSpeedTitle')
-            const spLatest = doc.createElement('strong')
-            spLatest.textContent = m.tps !== null ? `${m.tps.toFixed(0)} tok/s` : '—'
-            spHead.appendChild(spTitle)
-            spHead.appendChild(spLatest)
-            speedCard.appendChild(spHead)
-
-            const SVG_NS = 'http://www.w3.org/2000/svg'
-            const spSvg = doc.createElementNS(SVG_NS, 'svg')
-            spSvg.setAttribute('class', 'op-pulse-spark')
-            spSvg.setAttribute('viewBox', '0 0 220 28')
-            spSvg.setAttribute('preserveAspectRatio', 'none')
-            spSvg.setAttribute('aria-hidden', 'true')
-            const spGeom = renderSpeedSparklinePoints(tpsHistory.length ? tpsHistory : (m.tps ? [m.tps] : []))
-            const spArea = doc.createElementNS(SVG_NS, 'polygon')
-            spArea.setAttribute('class', 'op-pulse-spark-area')
-            spArea.setAttribute('points', spGeom.area)
-            const spLine = doc.createElementNS(SVG_NS, 'polyline')
-            spLine.setAttribute('class', 'op-pulse-spark-line')
-            spLine.setAttribute('points', spGeom.line)
-            spSvg.appendChild(spArea)
-            spSvg.appendChild(spLine)
-            speedCard.appendChild(spSvg)
-
-            const spGrid = doc.createElement('div')
-            spGrid.className = 'op-pulse-speed-meta'
-            const mkSpStat = (lbl, val) => {
-              const box = doc.createElement('div')
-              box.className = 'op-pulse-speed-stat'
-              const l = doc.createElement('span')
-              l.textContent = lbl
-              const v = doc.createElement('b')
-              v.textContent = val
-              box.appendChild(l)
-              box.appendChild(v)
-              spGrid.appendChild(box)
-              return v
-            }
-            const recent5Init = tpsHistory.slice(-5)
-            const avg5Init = recent5Init.length ? recent5Init.reduce((a, b) => a + b, 0) / recent5Init.length : m.tps
-            const spAvg5 = mkSpStat(t('pulseSpeedAvg5'), avg5Init !== null ? `${avg5Init.toFixed(0)} tok/s` : '—')
-            const spTtft = mkSpStat(t('pulseSpeedTtft'), formatWallMs(m.ttftMs))
-            const spWall = mkSpStat(
-              t('pulseSpeedLlm'),
-              m.llmMs > 0 ? `${formatWallMs(m.llmMs)}${m.toolMs > 0 ? ` / ${formatWallMs(m.toolMs)}` : ''}` : '—'
-            )
-            speedCard.appendChild(spGrid)
-            col.appendChild(speedCard)
-
-            // Literary Book Equivalent
-            const bookText = pickBookEquivalent(m.billedTotal || m.usedTokens, locale)
-            const book = doc.createElement('div')
-            book.className = 'op-pulse-book'
-            book.textContent = bookText
-            book.style.display = bookText ? '' : 'none'
-            col.appendChild(book)
-
-            currentTabRefs = {
-              ctxPct: ctxPctEl,
-              wellFt: wellFtEl,
-              heroLeft,
-              capLine,
-              statePill,
-              segEls,
-              legendTxtEls,
-              updateCaption,
-              speedVal: speedTile.valEl,
-              speedSub: speedTile.subEl,
-              billedVal: billedTile.valEl,
-              billedSub: billedTile.subEl,
-              cLbl,
-              cVal,
-              cSub,
-              freeVal: freeTile.valEl,
-              freeSub: freeTile.subEl,
-              speedCard,
-              spLatest,
-              spAvg5,
-              spTtft,
-              spWall,
-              spLine,
-              spArea,
-              bookEl: book,
-            }
-
-            grid.appendChild(col)
-            pop.appendChild(grid)
-
-            if (vialInst) {
-              if (!hasBootSplashed && store.get().motionLevel !== 'off') {
-                hasBootSplashed = true
-                vialInst.impulse(1.1)
-                vialInst.spawnDroplet()
-              }
-              wakeVial(true)
-            }
+            barWinFill = r2.fill
+            barWinVal = r2.vEl
           } else {
-            // Tab 2: All-Sessions Rollup (like Obsidian Prism Home Studio Panel)
             const agg = aggregateAllSessions(live.byId, rangeDays)
+            usageBadge.textContent = agg.totalBilled > 0
+              ? `${formatCompactTokens(agg.totalBilled)} · ${agg.sessionCount}`
+              : String(agg.sessionCount)
 
             const rangeBar = doc.createElement('div')
             rangeBar.className = 'op-pulse-ranges'
@@ -1364,61 +1394,14 @@ export function attachSessionTelemetryController(ctx, React, store) {
               })
               rangeBar.appendChild(btn)
             }
-            pop.appendChild(rangeBar)
-
-            const kpis = doc.createElement('div')
-            kpis.className = 'op-pulse-kpis'
-            const addGlobalKpi = (label, value, sub) => {
-              const card = doc.createElement('div')
-              card.className = 'op-pulse-kpi'
-              const lEl = doc.createElement('div')
-              lEl.className = 'op-pulse-kpi-lbl'
-              lEl.textContent = label
-              const vEl = doc.createElement('div')
-              vEl.className = 'op-pulse-kpi-val'
-              vEl.textContent = value
-              const sEl = doc.createElement('div')
-              sEl.className = 'op-pulse-kpi-sub'
-              sEl.textContent = sub
-              card.appendChild(lEl)
-              card.appendChild(vEl)
-              card.appendChild(sEl)
-              kpis.appendChild(card)
+            if (agg.cacheHitRate !== null) {
+              const gCache = doc.createElement('span')
+              gCache.className = 'op-pulse-range-meta'
+              gCache.textContent = `${t('pulseChipCache')} ${Math.round(agg.cacheHitRate * 100)}%`
+              rangeBar.appendChild(gCache)
             }
+            usageWrap.appendChild(rangeBar)
 
-            addGlobalKpi(
-              t('pulseGlobalSessions'),
-              String(agg.sessionCount),
-              agg.activeCount > 0 ? `${agg.activeCount} ${t('pulseRunning')}` : t('pulseLocalNote')
-            )
-            addGlobalKpi(
-              t('pulseGlobalTokens'),
-              agg.totalBilled > 0 ? formatCompactTokens(agg.totalBilled) : '—',
-              `${t('pulseIn')} ${formatCompactTokens(agg.totalInput)} · ${t('pulseOut')} ${formatCompactTokens(agg.totalOutput)}`
-            )
-            addGlobalKpi(
-              t('pulseKpiCache'),
-              agg.cacheHitRate !== null ? `${Math.round(agg.cacheHitRate * 100)}%` : '—',
-              `${t('pulseCacheRead')} ${formatCompactTokens(agg.totalCacheRead)}`
-            )
-            addGlobalKpi(
-              t('pulseGlobalOut'),
-              formatCompactTokens(agg.totalOutput),
-              agg.totalBilled > 0
-                ? `${((agg.totalOutput / agg.totalBilled) * 100).toFixed(1)}% ${t('pulseOfTotal')}`
-                : '—'
-            )
-            pop.appendChild(kpis)
-
-            const bookText = pickBookEquivalent(agg.totalBilled, locale)
-            if (bookText) {
-              const book = doc.createElement('div')
-              book.className = 'op-pulse-book'
-              book.textContent = bookText
-              pop.appendChild(book)
-            }
-
-            // Clickable Top Sessions list
             const listWrap = doc.createElement('div')
             listWrap.className = 'op-pulse-sessions'
             if (!agg.topSessions.length) {
@@ -1437,14 +1420,14 @@ export function attachSessionTelemetryController(ctx, React, store) {
 
                 const topLine = doc.createElement('div')
                 topLine.className = 'op-pulse-sess-top'
-                const titleEl = doc.createElement('span')
-                titleEl.className = 'op-pulse-sess-title'
-                titleEl.textContent = item.title || item.id.slice(0, 12)
-                const valEl = doc.createElement('span')
-                valEl.className = 'op-pulse-sess-val'
-                valEl.textContent = `${formatCompactTokens(item.billedTotal)} · ${Math.round(item.usedFraction * 100)}%`
-                topLine.appendChild(titleEl)
-                topLine.appendChild(valEl)
+                const sTitle = doc.createElement('span')
+                sTitle.className = 'op-pulse-sess-title'
+                sTitle.textContent = item.title || item.id.slice(0, 12)
+                const sVal = doc.createElement('span')
+                sVal.className = 'op-pulse-sess-val'
+                sVal.textContent = `${formatCompactTokens(item.billedTotal)} · ${Math.round(item.usedFraction * 100)}%`
+                topLine.appendChild(sTitle)
+                topLine.appendChild(sVal)
 
                 const bar = doc.createElement('div')
                 bar.className = 'op-pulse-sess-bar'
@@ -1468,7 +1451,45 @@ export function attachSessionTelemetryController(ctx, React, store) {
                 listWrap.appendChild(rowBtn)
               }
             }
-            pop.appendChild(listWrap)
+            usageWrap.appendChild(listWrap)
+          }
+
+          col.appendChild(usageWrap)
+          grid.appendChild(col)
+          pop.appendChild(grid)
+
+          currentTabRefs = {
+            ctxPct: ctxPctEl,
+            wellFt: wellFtEl,
+            heroPct,
+            heroSub,
+            capLine,
+            segEls,
+            updateModelLine,
+            speedNum,
+            speedUnit,
+            speedSub,
+            latNum,
+            latUnit,
+            latSub,
+            cacheTag,
+            cacheVal,
+            cacheSub,
+            usageWrap,
+            usageBadge,
+            barCacheFill,
+            barCacheVal,
+            barWinFill,
+            barWinVal,
+          }
+
+          if (vialInst) {
+            if (!hasBootSplashed && store.get().motionLevel !== 'off') {
+              hasBootSplashed = true
+              vialInst.impulse(1.1)
+              vialInst.spawnDroplet()
+            }
+            wakeVial(true)
           }
 
           positionPopover()

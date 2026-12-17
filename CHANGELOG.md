@@ -2,6 +2,18 @@
 
 All notable changes to `dsh-obsidian-prism` will be documented in this file.
 
+## [1.0.0-preview.26] - 2026-12-17 (1:1 Antigravity Obsidian Prism Context Vial HUD Parity)
+
+### Redesigned
+- **Context Vial & Telemetry Popover (`src/client/features/session-telemetry.js`, `src/client/styles/telemetry.css`, `src/shared/i18n.js`)**:
+  - Rebuilt the popover to match Antigravity Obsidian Prism's compact horizontal Swiss HUD 1:1 (~452×265px instead of a tall stacked column):
+    - **Full-height left Vial Rail** (`CTX XX%` header, `94×204` WebGL2 physical shallow-water glass vial with dynamic laser scale ticks, and bottom `tok/s` readout) separated by a crisp vertical hairline with zero nested double-box padding.
+    - **Right Dashboard Row 1**: `上下文窗口` title + compact Vial/Bar icon toggle + `✦ 压缩` (`/compact`) pill in one sleek row (drag horizontally to slosh).
+    - **Right Dashboard Row 2**: Bold percentage + inline `已用 · XX% 剩余` + right-aligned `used / ceiling` capacity.
+    - **Right Dashboard Row 3**: Active model indicator (`● Claude Opus 5.5 · pico` etc., dynamically detected from DSH projection/composer; switches on hover to exact segment breakdown) + 5px 3-segment context bar with 85% marker + compact `● 系统 ● 消息 ● 工具` legend.
+    - **Right Dashboard Row 4**: Single-row 3-column horizontal metric cards (`速度` with turns/steps, `延迟` with TTFT & LLM/Tool wall times, `缓存` with clickable `均值 / 单次` badge).
+    - **Right Dashboard Row 5**: Compact `会话用量` footer with emerald token badge, `[ 本会话 | 全部 ]` segmented switch, two Antigravity-style slim gradient progress bars (`缓存命中` & `窗口余量`), and inline All-Sessions rollup + clickable session jump without tearing down the WebGL2 vial.
+
 ## [1.0.0-preview.25] - 2026-12-17 (Bottom Telemetry Dock Unified Click & Capsule Binding Fix)
 
 ### Fixed
