@@ -460,8 +460,8 @@ html[data-dsh-prism="on"][data-dsh-prism-palette]:not([data-dsh-prism-palette="h
   --dsw-specific-sidebar-glass-hover: var(--op-active);
   --dsw-specific-sidebar-glass-collapsed-fill: var(--op-hover);
   --dsw-specific-sidebar-glass-collapsed-hover: var(--op-active);
-  --dsw-specific-sidebar-wash-top: var(--op-aura-a);
-  --dsw-specific-sidebar-wash-bottom: var(--op-aura-b);
+  --dsw-specific-sidebar-wash-top: color-mix(in srgb, var(--op-accent) 7%, transparent);
+  --dsw-specific-sidebar-wash-bottom: color-mix(in srgb, var(--op-accent) 4%, transparent);
   --dsw-specific-sidebar-nav-item-active: var(--op-accent-soft);
   --dsw-specific-sidebar-nav-item-active-accent: var(--op-accent-soft-2);
   --dsw-specific-sidebar-nav-item-hover: var(--op-hover);
@@ -486,8 +486,8 @@ html[data-dsh-prism="on"][data-dsh-prism-palette]:not([data-dsh-prism-palette="h
   --dsw-alias-scrollbar-hover-l2: var(--op-scroll-hover);
   --dsw-elevation-stroke-color: var(--op-line-2);
   --dsw-elevation-soft: var(--op-shadow-1);
-  --dsw-elevation-panel: var(--op-shadow-2);
-  --dsw-elevation-prominent: var(--op-shadow-3);
+  --dsw-elevation-panel: 0 0 0 0.5px var(--dsw-elevation-stroke-color), var(--op-shadow-2);
+  --dsw-elevation-prominent: 0 0 0 0.5px var(--dsw-elevation-stroke-color), var(--op-shadow-3);
   --dsw-shadow-lv1: var(--op-shadow-1);
   --dsw-shadow-lv1-blur: var(--op-shadow-1);
   --dsw-shadow-lv2: var(--op-shadow-2);

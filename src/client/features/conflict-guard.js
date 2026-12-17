@@ -40,6 +40,9 @@ const KNOWN_PLUGIN_CSS_PATTERNS = Object.freeze([
   { id: 'dsh-context', name: 'dsh-context', category: 'workbench', re: /dsh-context/i },
 ])
 
+// Built-in official DeepSeek Harness core styles must NEVER be misclassified as third-party themes!
+const OFFICIAL_CORE_STYLE_RE = /^@?deepseek-ai\/|^dsh-client-ui-|^dsh-theme-default|^dsh-core-|^vite-dev-id/i
+
 function cgLooksLikeExternalThemeCss(cssText) {
   if (typeof cssText !== 'string' || cssText.length < 40) return false
   let hits = 0
@@ -137,6 +140,7 @@ export function analyzePluginConflicts(signals, cfg = {}) {
     const text = String(st.text || '')
     if (id === 'dsh-obsidian-prism-styles' || id === 'dsh-prism-custom-css') continue
     if (/obsidian-prism/i.test(pluginCss)) continue
+    if (OFFICIAL_CORE_STYLE_RE.test(pluginCss) || OFFICIAL_CORE_STYLE_RE.test(id)) continue
 
     let matchedKnown = false
     for (const spec of KNOWN_PLUGIN_CSS_PATTERNS) {
@@ -286,8 +290,8 @@ function cgCollectDomSignals(ctx) {
     || hasSel('[data-dsh-glass-frame]')
   )
   const extWallpaperActive = Boolean(
-    hasSel('[data-we-wallpaper], [data-we-glass-page]')
-    || hasSel('[id*="wallpaper"]:not(#dsh-prism-wallpaper-layer)')
+    hasSel('[data-we-wallpaper], [data-we-glass-page], [data-cyrene-wallpaper]')
+    || hasSel('[id*="wallpaper-layer"]:not(#dsh-prism-wallpaper-layer), [id*="wallpaper-bg"]:not(#dsh-prism-wallpaper-layer), .dsh-wallpaper-layer:not(#dsh-prism-wallpaper-layer)')
   )
   const effortSliderActive = Boolean(
     hasSel('[data-ces-key], style[data-plugin-css*="codex-effort-slider"]')

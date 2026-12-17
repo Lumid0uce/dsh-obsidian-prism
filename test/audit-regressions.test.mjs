@@ -1,0 +1,260 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import path from 'node:path'
+
+import { attachSettingsRows } from '../src/client/settings-rows.js'
+import { attachModelPickerController } from '../src/client/features/model-picker.js'
+import { attachSessionTelemetryController, extractSessionMetrics } from '../src/client/features/session-telemetry.js'
+import { analyzePluginConflicts } from '../src/client/features/conflict-guard.js'
+import { createOverviewCardController } from '../src/client/features/overview-card.js'
+import { DEFAULT_CONFIG } from '../src/shared/config-schema.js'
+
+const ROOT = path.resolve(import.meta.dirname, '..')
+
+function makeMockStore(overrides = {}) {
+  let state = { ...DEFAULT_CONFIG, ...overrides }
+  const subs = new Set()
+  return {
+    get: () => state,
+    update(patch) {
+      state = { ...state, ...patch }
+      for (const fn of subs) fn(state)
+    },
+    subscribe(fn) {
+      subs.add(fn)
+      return () => subs.delete(fn)
+    },
+  }
+}
+
+const fakeReact = {
+  createElement: (type, props, ...children) => ({ type, props, children }),
+  useRef: (v) => ({ current: v }),
+  useState: (init) => [typeof init === 'function' ? init() : init, () => {}],
+  useEffect: () => {},
+  useCallback: (fn) => fn,
+}
+
+test('settings-rows prefers DSH 0.3.0 display group without duplicates and disposes cleanly', () => {
+  const active = new Map()
+  const injectDisposed = []
+  const registerDisposed = []
+
+  const slots = {
+    inject(slotName, fn) {
+      const cleanup = fn()
+      return () => {
+        injectDisposed.push(slotName)
+        if (typeof cleanup === 'function') cleanup()
+      }
+    },
+    register(opts, comp) {
+      const key = `${opts.name}:${opts.id}`
+      active.set(key, comp)
+      return () => {
+        active.delete(key)
+        registerDisposed.push(key)
+      }
+    },
+  }
+
+  const dispose = attachSettingsRows({ slots }, fakeReact, makeMockStore(), { open() {} })
+  // Only DSH 0.3.0 Display group rows should remain active (legacy fallback must yield)
+  assert.equal(active.size, 3)
+  assert.ok(active.has('settings.general.group.display.item:dsh-prism-master'))
+  assert.ok(active.has('settings.general.group.display.item:dsh-prism-palette'))
+  assert.ok(active.has('settings.general.group.display.item:dsh-prism-light-preset'))
+
+  dispose()
+  assert.equal(active.size, 0)
+  assert.ok(injectDisposed.includes('settings.general.group.display.item'))
+  assert.ok(registerDisposed.includes('settings.general.group.display.item:dsh-prism-master'))
+})
+
+test('settings-rows falls back to settings.general.item on DSH 0.2.x when display group is absent', () => {
+  const active = new Map()
+  const slots = {
+    inject(slotName, fn) {
+      if (slotName === 'settings.general.group.display.item') return () => {}
+      const cleanup = fn()
+      return () => { if (typeof cleanup === 'function') cleanup() }
+    },
+    register(opts, comp) {
+      const key = `${opts.name}:${opts.id}`
+      active.set(key, comp)
+      return () => active.delete(key)
+    },
+  }
+
+  const dispose = attachSettingsRows({ slots }, fakeReact, makeMockStore(), { open() {} })
+  assert.equal(active.size, 3)
+  assert.ok(active.has('settings.general.item:dsh-prism-master'))
+  dispose()
+  assert.equal(active.size, 0)
+})
+
+test('model-picker injects only [slots, modelDirectories] and disposes cleanly', () => {
+  const injectedDeps = []
+  let injectCancelled = false
+  let slotCancelled = false
+
+  const childScope = {
+    slots: {
+      inject(_name, fn) {
+        fn()
+        return () => { slotCancelled = true }
+      },
+      register: () => () => {},
+    },
+    modelDirectories: { directoryFor: () => ({}) },
+  }
+
+  const ctx = {
+    inject(deps, cb) {
+      injectedDeps.push(...deps)
+      cb(childScope)
+      return () => { injectCancelled = true }
+    },
+  }
+
+  const dispose = attachModelPickerController(ctx, fakeReact, makeMockStore())
+  assert.deepEqual(injectedDeps, ['slots', 'modelDirectories'])
+  dispose()
+  assert.equal(injectCancelled, true)
+  assert.equal(slotCancelled, true)
+})
+
+test('session-telemetry extracts DSH 0.3.0 sessionStats and disposes Cordis registrations cleanly', () => {
+  const m = extractSessionMetrics({
+    displayTitle: 'Audit Test',
+    running: false,
+    projectionValues: {
+      contextPressure: { projectedTokens: 48000, contextWindow: 200000 },
+      tokenUsage: { uncachedInputTokens: 10000, cacheReadTokens: 30000, cacheWriteTokens: 0, outputTokens: 2000 },
+      sessionStats: { turns: 5, steps: 14, llmMs: 12000, toolMs: 3000, ttftMs: 1500, ttftSteps: 5, decodeMs: 8000, decodeTokens: 2000 },
+    },
+  })
+  assert.equal(m.turns, 5)
+  assert.equal(m.steps, 14)
+  assert.equal(m.tps, 250)
+
+  let slotCancelled = false
+  let injectCancelled = false
+  const ctx = {
+    inject(_deps, cb) {
+      cb({
+        slots: {
+          inject(_name, fn) {
+            fn()
+            return () => { slotCancelled = true }
+          },
+          register: () => () => {},
+        },
+      })
+      return () => { injectCancelled = true }
+    },
+  }
+  const dispose = attachSessionTelemetryController(ctx, fakeReact, makeMockStore())
+  dispose()
+  assert.equal(slotCancelled, true)
+  assert.equal(injectCancelled, true)
+})
+
+test('conflict-guard never flags official @deepseek-ai or dsh-client-ui core theme styles as third-party themes', () => {
+  const coreCss = `
+    :root {
+      --dsw-alias-bg-base: #121212;
+      --dsw-alias-label-primary: #ffffff;
+      --dsw-alias-brand-primary: #4d6bfe;
+      --dsw-specific-sidebar-fill: #181818;
+    }
+  `
+  const report = analyzePluginConflicts({
+    styles: [
+      { id: '', pluginCss: '@deepseek-ai/dsh-client-ui-theme', text: coreCss },
+      { id: 'dsh-client-ui-theme-tokens', pluginCss: '', text: coreCss },
+    ],
+  }, { enabled: true, conflictMode: 'smart', palette: 'obsidian' })
+
+  assert.equal(report.hasExternalTheme, false)
+  assert.equal(report.count, 0)
+  assert.equal(report.warningCount, 0)
+})
+
+test('overview-card yields when DSH 0.3.0 DockKit boolean data-sidebar-right-open attribute is present', () => {
+  const attrs = new Map()
+  const makeNode = (tag) => ({
+    tagName: tag.toUpperCase(),
+    nodeType: 1,
+    isConnected: true,
+    style: { setProperty() {}, removeProperty() {} },
+    className: '',
+    textContent: '',
+    hidden: false,
+    children: [],
+    parentNode: null,
+    _attrs: new Map(),
+    appendChild(c) { c.parentNode = this; this.children.push(c); return c },
+    removeChild(c) { const i = this.children.indexOf(c); if (i >= 0) this.children.splice(i, 1); c.parentNode = null },
+    get firstChild() { return this.children[0] || null },
+    setAttribute(k, v) { this._attrs.set(k, String(v)) },
+    getAttribute(k) { return this._attrs.has(k) ? this._attrs.get(k) : null },
+    removeAttribute(k) { this._attrs.delete(k) },
+    addEventListener() {},
+    removeEventListener() {},
+    getBoundingClientRect: () => ({ top: 0, left: 0, right: 320, bottom: 800, width: 320, height: 800 }),
+  })
+
+  const rightPanel = makeNode('div')
+  rightPanel.setAttribute('data-sidebar-right-open', '') // React boolean attribute renders as ""
+
+  const prevDoc = globalThis.document
+  const prevWin = globalThis.window
+  const body = makeNode('body')
+  globalThis.window = { innerWidth: 1440, addEventListener() {}, removeEventListener() {}, location: { pathname: '/', hash: '' } }
+  globalThis.document = {
+    hidden: false,
+    body,
+    documentElement: makeNode('html'),
+    createElement: makeNode,
+    createElementNS: (_ns, t) => makeNode(t),
+    getElementById: () => null,
+    querySelector: () => null,
+    querySelectorAll: (sel) => (sel === '[data-sidebar-right-open]' ? [rightPanel] : []),
+    addEventListener() {},
+    removeEventListener() {},
+  }
+
+  let ctrl = null
+  try {
+    ctrl = createOverviewCardController(makeMockStore({ overviewCardMode: 'always' }), {
+      get: (name) => {
+        if (name === 'sidebarRight') return { mounted: { getSnapshot: () => 'sess-1', subscribe: () => () => {} } }
+        if (name === 'sessions') return { list: { getSnapshot: () => ({ byId: { 'sess-1': { id: 'sess-1' } } }), subscribe: () => () => {} } }
+        return undefined
+      },
+    })
+    assert.equal(ctrl.getHeaderState().showButton, false, 'Overview card must yield when data-sidebar-right-open="" is active')
+    assert.equal(attrs.size, 0)
+  } finally {
+    if (ctrl) ctrl.dispose()
+    globalThis.document = prevDoc
+    globalThis.window = prevWin
+  }
+})
+
+test('CSS contracts enforce DSH 0.3.0 z-index, superellipse round safety, elevation hairline, and composer card target', () => {
+  const telemetryCss = fs.readFileSync(path.join(ROOT, 'src/client/styles/telemetry.css'), 'utf8')
+  const workbenchCss = fs.readFileSync(path.join(ROOT, 'src/client/styles/workbench.css'), 'utf8')
+  const tokensCss = fs.readFileSync(path.join(ROOT, 'src/client/styles/tokens.css'), 'utf8')
+  const motionCss = fs.readFileSync(path.join(ROOT, 'src/client/styles/motion.css'), 'utf8')
+
+  const zMatch = /#dsh-prism-pulse-popover\s*\{[^}]*z-index:\s*(\d+)/.exec(telemetryCss)
+  assert.ok(zMatch && Number(zMatch[1]) >= 1100, '#dsh-prism-pulse-popover z-index must be >= 1100 for DSH 0.3.0')
+
+  assert.match(workbenchCss, /\.op-code-fold-btn\s*\{[^}]*corner-shape:\s*round\s*!important/s)
+  assert.match(workbenchCss, /\[data-dsh-prism-studio-composer="1"\]\s*\[data-composer-card\]/)
+  assert.match(motionCss, /#dsh-prism-caret\s*\{[^}]*corner-shape:\s*round\s*!important/s)
+  assert.match(tokensCss, /--dsw-elevation-panel:\s*0 0 0 0\.5px var\(--dsw-elevation-stroke-color\)/)
+})

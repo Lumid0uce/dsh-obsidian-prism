@@ -100,10 +100,11 @@ export function evaluateContextGuard({
 
 function sgFindComposerInput(doc) {
   if (!doc || typeof doc.querySelector !== 'function') return null
-  return doc.querySelector('[data-composer-input][contenteditable="true"]')
-    || doc.querySelector('[data-lexical-editor="true"][contenteditable="true"]')
-    || doc.querySelector('[contenteditable="true"][role="textbox"]')
-    || doc.querySelector('textarea')
+  return doc.querySelector('[data-composer-card] [data-composer-input][contenteditable="true"]')
+    || doc.querySelector('[data-composer-input][contenteditable="true"]')
+    || doc.querySelector('[data-composer-card] [data-lexical-editor="true"][contenteditable="true"]')
+    || doc.querySelector('[data-composer-card] [contenteditable="true"][role="textbox"]')
+    || doc.querySelector('[data-composer-card] textarea')
     || null
 }
 
@@ -115,11 +116,14 @@ function sgReadEditorText(el) {
   return String(el.innerText ?? el.textContent ?? '').replace(/\u200b/g, '')
 }
 
-function sgWriteEditorText(doc, el, text) {
+function sgWriteEditorText(doc, el, text, opts = {}) {
   if (!el || !text) return false
+  const preserveFocus = opts && opts.preserveFocus === true
+  const prevActive = preserveFocus && doc ? doc.activeElement : null
   try {
-    if (typeof el.focus === 'function') el.focus()
-    if (String(el.tagName || '').toUpperCase() === 'TEXTAREA') {
+    const isTextarea = String(el.tagName || '').toUpperCase() === 'TEXTAREA'
+    if (isTextarea) {
+      if (!preserveFocus && typeof el.focus === 'function') el.focus()
       const proto = typeof HTMLTextAreaElement !== 'undefined' ? HTMLTextAreaElement.prototype : null
       const desc = proto ? Object.getOwnPropertyDescriptor(proto, 'value') : null
       if (desc && typeof desc.set === 'function') desc.set.call(el, text)
@@ -127,13 +131,16 @@ function sgWriteEditorText(doc, el, text) {
       el.dispatchEvent(new Event('input', { bubbles: true }))
       return true
     }
+    // Lexical contenteditable: NEVER directly assign `el.textContent`, which corrupts Lexical's managed DOM!
     if (typeof doc.execCommand === 'function') {
+      if (typeof el.focus === 'function') el.focus()
       const ok = doc.execCommand('insertText', false, text)
-      if (ok) return true
+      if (preserveFocus && prevActive && prevActive !== el && typeof prevActive.focus === 'function') {
+        try { prevActive.focus() } catch { /* ignore */ }
+      }
+      return Boolean(ok)
     }
-    el.textContent = text
-    el.dispatchEvent(new Event('input', { bubbles: true }))
-    return true
+    return false
   } catch {
     return false
   }
@@ -146,6 +153,7 @@ export function createSessionGuardsController(store, ctx) {
 
   let disposed = false
   let saveTimer = null
+  let restoreTimer = null
   let pollTimer = null
   let lastSessionId = null
   let restoredForSession = new Set()
@@ -295,14 +303,27 @@ export function createSessionGuardsController(store, ctx) {
     const cfg = store.get()
     if (!cfg.enabled || !cfg.composerDrafts || !sid || !storage) return
     if (restoredForSession.has(sid)) return
-    const editor = sgFindComposerInput(document)
-    if (!editor) return
-    restoredForSession.add(sid)
-    const currentText = sgReadEditorText(editor).trim()
-    if (currentText.length > 0) return
     const saved = loadComposerDraft(storage, sid)
-    if (!saved.trim()) return
-    sgWriteEditorText(document, editor, saved)
+    if (!saved.trim()) {
+      restoredForSession.add(sid)
+      return
+    }
+    if (restoreTimer) clearTimeout(restoreTimer)
+    // Yield 280ms so DSH 0.3.0's native `draft.ts` Lexical restoration settles first;
+    // only restore if the composer is still empty afterwards, without stealing focus from modals/inputs.
+    restoreTimer = setTimeout(() => {
+      restoreTimer = null
+      if (disposed || readActiveSessionId() !== sid || restoredForSession.has(sid)) return
+      const editor = sgFindComposerInput(document)
+      if (!editor) return
+      restoredForSession.add(sid)
+      const currentText = sgReadEditorText(editor).trim()
+      if (currentText.length > 0) return
+      const active = document.activeElement
+      const userBusyElsewhere = active && active !== document.body && active !== document.documentElement && active !== editor
+      if (userBusyElsewhere) return
+      sgWriteEditorText(document, editor, saved, { preserveFocus: true })
+    }, 280)
   }
 
   const scheduleDraftSave = () => {
@@ -403,6 +424,7 @@ export function createSessionGuardsController(store, ctx) {
     dispose() {
       disposed = true
       if (saveTimer) clearTimeout(saveTimer)
+      if (restoreTimer) clearTimeout(restoreTimer)
       if (pollTimer) clearInterval(pollTimer)
       document.removeEventListener('input', onInput, true)
       document.removeEventListener('keydown', onKeyDown, true)

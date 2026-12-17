@@ -2,6 +2,38 @@
 
 All notable changes to `dsh-obsidian-prism` will be documented in this file.
 
+## [1.0.0-preview.22] - 2026-12-17 (Full Self-Audit & Stability Bugfix Pass)
+
+### Fixed
+- **Studio Panel (`src/client/studio-panel.js`)**:
+  - Fixed full drawer DOM teardown during `<input type="range">` drags and toggle clicks: preserved `.body.scrollTop` across re-renders and deferred full drawer re-renders until slider drag finishes, keeping wallpaper sliders 100% smooth without losing pointer capture or jumping scroll position back to the top.
+- **Session Telemetry & WebGL2 Vial (`src/client/features/session-telemetry.js`, `src/client/styles/telemetry.css`)**:
+  - Eliminated WebGL2 context teardown/recreation every 2.2 seconds during streaming: live popover updates now mutate percentages, breakdown bar widths, legend tokens, KPI tiles, book equivalents, and `vialInst.setLevel()` **in place** without destroying the `<canvas>` or resetting hover state.
+  - Stopped hijacking DSH `0.3.0`'s native `[data-composer-stat="activity"]` and `[data-composer-stat="usage"]` dialog buttons (and allowed `Shift+Click` to open DSH's native ContextMeter dialog), while keeping clicks on the ContextMeter `%` ring/dock opening Prism's WebGL2 Vial HUD.
+  - Added live DSH `0.3.0` `sessionStats` projection reading via `sessions.binding(id).session.projections.faceOf('sessionStats')` (since `sessionStats` is excluded from `sessions.list` summary rows) so Turns, Steps, and decode TPS populate accurately.
+  - Raised `#dsh-prism-pulse-popover` `z-index` from `95` to `1150` so it never hides behind DSH `0.3.0` overlays/dialogs (`z-index: 1100`).
+  - Properly tracked and invoked Cordis `ctx.inject` & `slots.inject` disposers on plugin teardown.
+- **Model Picker (`src/client/features/model-picker.js`)**:
+  - Narrowed `ctx.inject` dependencies strictly to `['slots', 'modelDirectories']` (removing unused `sessions`/`remote`/`remote.session` gates that could prevent mounting) and properly disposed all Cordis registrations on teardown.
+  - Prevented `mousedown` focus blur on `.op-mp-track` so dragging the effort slider never triggers DSH `0.3.0` `ModelSelect.onBlur` menu dismissal.
+- **Settings Rows (`src/client/settings-rows.js`)**:
+  - Mounted Prism's native settings rows into DSH `0.3.0`'s dedicated Display group (`settings.general.group.display.item`) with automatic fallback to `settings.general.item` on DSH `0.2.x` (zero duplicate rows), and properly disposed all slot/inject registrations on teardown.
+- **Overview Card (`src/client/features/overview-card.js`)**:
+  - Fixed DSH `0.3.0` DockKit right-sidebar open detection to match React's boolean `[data-sidebar-right-open]` attribute (rendered as `""` or `"true"`), ensuring the Overview Card reliably yields whenever the right sidebar opens.
+  - Stopped calling `syncTopOffset()` (`getBoundingClientRect()`) on every 650ms poll when nothing changed, and disposed `ctx.inject` on teardown.
+- **Composer Draft Guards (`src/client/features/session-guards.js`)**:
+  - Strictly scoped composer input lookup to `[data-composer-card]` (never touching unrelated `<textarea>` / `[contenteditable]` inputs in settings or modals).
+  - Removed unsafe `el.textContent = ...` direct DOM mutation on Lexical contenteditable editors, stopped stealing focus when the user is interacting elsewhere, and added a 280ms settle window so DSH `0.3.0`'s native `draft.ts` restoration always runs first without duplication.
+- **Conflict Guard (`src/client/features/conflict-guard.js`)**:
+  - Excluded official DSH core stylesheets (`@deepseek-ai/*`, `dsh-client-ui-*`, `dsh-theme-default*`) from unknown-theme CSS heuristics so stock DSH is never falsely flagged as a conflicting third-party theme.
+  - Tightened external wallpaper detection (removed over-broad `[id*="wallpaper"]` selector) to prevent false positives on settings/input elements.
+- **DSH `0.3.0` Selectors, Motion & Visual Polish (`src/client/features/ux-enhancements.js`, `src/client/features/prism-rim.js`, `src/client/features/motion-engine.js`, `src/client/styles/{tokens,workbench,motion}.css`)**:
+  - Updated `strictInputFocus` composer detection (`uxIsComposerInput`) and `studio-composer` CSS to recognize DSH `0.3.0`'s `[data-composer-input]` and `[data-composer-card]`.
+  - Restricted `prism-rim` to `[data-composer-card]` when present so stray legacy `[class*="_seat"]` wrappers never receive ghost borders.
+  - Excluded CSS-anchored popup triggers (`aria-haspopup="menu"|"dialog"`) and menu/slider controls from `motion-engine` WAAPI press-scale so anchored menus stay jitter-free.
+  - Softened `--dsw-specific-sidebar-wash-*` opacity (`7%`/`4%`), restored DSH `0.3.0`'s `0.5px` `--dsw-elevation-stroke-color` hairline on `--dsw-elevation-panel`/`--dsw-elevation-prominent`, and added `corner-shape: round !important;` to `.op-code-fold-btn` and `#dsh-prism-caret`.
+- **Verification**: Added `test/audit-regressions.test.mjs` (`61 / 61` tests passing).
+
 ## [1.0.0-preview.21] - 2026-12-17 (DeepSeek Harness `0.3.0-rc.3` Full Compatibility)
 
 ### Fixed / Adapted

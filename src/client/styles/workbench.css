@@ -123,6 +123,7 @@ html[data-dsh-prism="on"][data-dsh-prism-code-fold="1"] pre[data-dsh-prism-long-
   font-size: 11px;
   font-weight: 500;
   border-radius: 999px;
+  corner-shape: round !important;
   border: 1px solid var(--op-line-3, var(--dsw-alias-border-l2));
   background: var(--op-popover, var(--dsw-alias-bg-layer-1));
   color: var(--op-ink-2, var(--dsw-alias-label-secondary));
@@ -136,12 +137,14 @@ html[data-dsh-prism="on"][data-dsh-prism-code-fold="1"] pre[data-dsh-prism-long-
   border-color: var(--op-accent, var(--dsw-alias-brand-primary));
 }
 
-/* --- Phase 5: Targeted DSH Studio Composer Polish (strictly DSH `_seat`, never generic `<form>`) --- */
+/* --- Phase 5: Targeted DSH Studio Composer Polish (`[data-composer-card]` on 0.3.0+, `_seat` legacy) --- */
+html[data-dsh-prism="on"][data-dsh-prism-studio-composer="1"] [data-composer-card],
 html[data-dsh-prism="on"][data-dsh-prism-studio-composer="1"] [class*="_seat"] {
   box-shadow: inset 0 1px 0 var(--op-specular, rgba(255, 255, 255, 0.08)), var(--op-shadow-1, none);
   transition: box-shadow 180ms var(--op-ease-out, ease), border-color 180ms var(--op-ease-out, ease);
 }
 
+html[data-dsh-prism="on"][data-dsh-prism-studio-composer="1"] [data-composer-card]:focus-within,
 html[data-dsh-prism="on"][data-dsh-prism-studio-composer="1"] [class*="_seat"]:focus-within {
   box-shadow:
     inset 0 1px 0 var(--op-specular, rgba(255, 255, 255, 0.12)),

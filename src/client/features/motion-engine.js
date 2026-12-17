@@ -142,6 +142,11 @@ export function createSpringChoreography(store) {
     const ctl = target.closest('button, [role="button"], [role="tab"]')
     if (!ctl || ctl.disabled || ctl.getAttribute('aria-disabled') === 'true') return null
     if (ctl.hasAttribute('data-dsh-motion-pop')) return null
+    // Avoid scaling CSS-anchored popover triggers or menu items, where transient transform/scale
+    // layers can jitter portaled anchor positioning in DSH 0.3.0+.
+    const hasPopup = ctl.getAttribute('aria-haspopup')
+    if (hasPopup === 'menu' || hasPopup === 'dialog') return null
+    if (ctl.closest('[role="menu"], [data-model-menu], [data-op-mp-panel="1"], [role="slider"]')) return null
     return ctl
   }
 

@@ -366,6 +366,9 @@ export function createStudioPanel(store, services = {}) {
   let isOpen = false
   let statusText = ''
   let statusTimer = null
+  let isDraggingSlider = false
+  let pendingRenderAfterDrag = false
+  let savedScrollTop = 0
 
   const setToast = (msg) => {
     statusText = msg
@@ -432,24 +435,45 @@ export function createStudioPanel(store, services = {}) {
   }
 
   const renderSlider = (label, value, min, max, unit, onInput) => {
+    const valNode = el('div', { className: 'slider-val', text: `${value}${unit}` })
+    const endDrag = () => {
+      if (!isDraggingSlider) return
+      isDraggingSlider = false
+      if (pendingRenderAfterDrag) {
+        pendingRenderAfterDrag = false
+        if (isOpen) render()
+      }
+    }
+    const input = el('input', {
+      type: 'range',
+      className: 'slider',
+      min,
+      max,
+      value,
+      onPointerdown: () => { isDraggingSlider = true },
+      onPointerup: endDrag,
+      onPointercancel: endDrag,
+      onChange: endDrag,
+      onInput: (ev) => {
+        const nextVal = Number(ev.target.value)
+        valNode.textContent = `${nextVal}${unit}`
+        isDraggingSlider = true
+        onInput(nextVal)
+      },
+    })
     return el('div', { className: 'row' }, [
       el('div', { className: 'slider-head' }, [
         el('div', { className: 'lbl', text: label }),
-        el('div', { className: 'slider-val', text: `${value}${unit}` }),
+        valNode,
       ]),
-      el('input', {
-        type: 'range',
-        className: 'slider',
-        min,
-        max,
-        value,
-        onInput: (ev) => onInput(Number(ev.target.value)),
-      }),
+      input,
     ])
   }
 
   const render = () => {
     if (!backdrop) return
+    const prevBody = backdrop.querySelector ? backdrop.querySelector('.body') : null
+    if (prevBody) savedScrollTop = prevBody.scrollTop || 0
     const cfg = store.get()
     const { t } = createTranslator(cfg.language)
     const isLight = !(document.body && document.body.hasAttribute('data-ds-dark-theme'))
@@ -780,11 +804,13 @@ export function createStudioPanel(store, services = {}) {
       el('div', { className: 'notice', text: t('aboutText') }),
     ])
 
+    const bodyEl = el('div', { className: 'body' }, [secCore, secOptics, secMotion, secWallpaper, secCompanions, secWorkbench, secTypo, secCompat, secCfg, secAbout])
     const drawer = el('aside', { className: 'drawer', role: 'dialog', 'aria-label': t('brandTitle') }, [
       head,
-      el('div', { className: 'body' }, [secCore, secOptics, secMotion, secWallpaper, secCompanions, secWorkbench, secTypo, secCompat, secCfg, secAbout]),
+      bodyEl,
     ])
     backdrop.appendChild(drawer)
+    if (savedScrollTop > 0) bodyEl.scrollTop = savedScrollTop
   }
 
   const open = () => {
@@ -812,7 +838,12 @@ export function createStudioPanel(store, services = {}) {
 
   document.addEventListener('keydown', onKeyDown)
   const unsub = store.subscribe(() => {
-    if (isOpen) render()
+    if (!isOpen) return
+    if (isDraggingSlider) {
+      pendingRenderAfterDrag = true
+      return
+    }
+    render()
   })
 
   const dispose = () => {

@@ -93,16 +93,18 @@ function uxFindScrollContainer(startNode, doc, win) {
 function uxIsComposerInput(el) {
   if (!el || typeof el !== 'object') return false
   const tag = String(el.tagName || '').toUpperCase()
+  const isComposerAttr = el.getAttribute?.('data-composer-input') !== null && el.getAttribute?.('data-composer-input') !== undefined
   const isEditable = tag === 'TEXTAREA'
+    || isComposerAttr
     || el.isContentEditable === true
     || el.getAttribute?.('contenteditable') === 'true'
     || el.getAttribute?.('data-lexical-editor') === 'true'
   if (!isEditable) return false
   if (typeof el.closest === 'function') {
     if (el.closest('[role="dialog"], #dsh-prism-studio-host, [role="menu"]')) return false
-    if (el.closest('[class*="_seat"], [data-composer-card], form')) return true
+    if (el.closest('[data-composer-card], [data-composer-input], [class*="_seat"], form')) return true
   }
-  return el.getAttribute?.('data-lexical-editor') === 'true'
+  return isComposerAttr || el.getAttribute?.('data-lexical-editor') === 'true'
 }
 
 export function createUxEnhancementsController(store) {
@@ -339,7 +341,7 @@ export function createUxEnhancementsController(store) {
     if (!cfg.enabled || !cfg.strictInputFocus) return
     const now = nowMs()
     const t = ev.target
-    if (uxIsComposerInput(t) || (typeof t?.closest === 'function' && t.closest('[class*="_seat"] [contenteditable="true"], [data-composer-card] textarea'))) {
+    if (uxIsComposerInput(t) || (typeof t?.closest === 'function' && t.closest('[data-composer-input], [data-composer-card] [contenteditable="true"], [data-composer-card] textarea, [class*="_seat"] [contenteditable="true"]'))) {
       focusAuthUntil = now + 900
       postSendBlockUntil = 0
       return

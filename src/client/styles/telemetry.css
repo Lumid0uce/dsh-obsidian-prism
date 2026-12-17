@@ -35,7 +35,7 @@ html[data-dsh-prism="on"][data-dsh-prism-vial="1"] body:not([data-ds-dark-theme]
 /* Smoked-Glass Telemetry Popover */
 #dsh-prism-pulse-popover {
   position: fixed;
-  z-index: 95;
+  z-index: 1150;
   display: flex;
   flex-direction: column;
   gap: 10px;

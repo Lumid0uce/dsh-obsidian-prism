@@ -1664,6 +1664,10 @@ export function createSessionModelPickerBridge({
       }
     })
 
+    // Prevent DSH 0.3.0 ModelSelect onBlur from closing the portaled menu when dragging the slider track
+    track.addEventListener('mousedown', (ev) => {
+      ev.preventDefault()
+    })
     track.addEventListener('pointermove', (ev) => {
       if (!winDragListenersAttached) handleDragMove(ev)
     })
@@ -2294,9 +2298,11 @@ export function attachModelPickerController(ctx, React, store) {
   if (!React || typeof React.createElement !== 'function') return () => {}
   const h = React.createElement
   let mounted = false
+  let disposed = false
+  const disposers = []
 
   function registerWithScope(scope) {
-    if (mounted) return true
+    if (mounted || disposed) return true
     let slots = null
     let modelDirs = null
     try {
@@ -2339,13 +2345,14 @@ export function attachModelPickerController(ctx, React, store) {
     }
 
     try {
-      slots.inject('conversation.input.right', () => slots.register({
+      const disposeSlot = slots.inject('conversation.input.right', () => slots.register({
         name: 'conversation.input.right',
         id: 'dsh-prism-model-picker',
         order: 38,
         label: () => 'Prism Model Selector',
         inject: (sessionId) => ({ sessionId }),
       }, ModelPickerAnchor))
+      if (typeof disposeSlot === 'function') disposers.push(disposeSlot)
       return true
     } catch {
       mounted = false
@@ -2355,13 +2362,20 @@ export function attachModelPickerController(ctx, React, store) {
 
   try {
     if (!registerWithScope(ctx) && ctx && typeof ctx.inject === 'function') {
-      ctx.inject(['slots', 'sessions', 'modelDirectories', 'remote', 'remote.session'], (child) => {
+      const disposeInject = ctx.inject(['slots', 'modelDirectories'], (child) => {
         try { registerWithScope(child) } catch { /* fail-open */ }
       })
+      if (typeof disposeInject === 'function') disposers.push(disposeInject)
     }
   } catch {
     // Non-fatal: fail-open, stock DSH model menu remains intact.
   }
 
-  return () => {}
+  return () => {
+    disposed = true
+    while (disposers.length > 0) {
+      const fn = disposers.pop()
+      try { if (typeof fn === 'function') fn() } catch { /* ignore */ }
+    }
+  }
 }

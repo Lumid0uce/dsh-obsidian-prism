@@ -95,7 +95,12 @@ export function attachSettingsRows(ctx, React, store, studio) {
     )
   }
 
+  const disposers = []
+  let registered = false
+  let disposed = false
+
   const registerInto = (scope) => {
+    if (registered || disposed) return true
     let slots = null
     try {
       slots = scope && scope.slots
@@ -105,40 +110,89 @@ export function attachSettingsRows(ctx, React, store, studio) {
     if (!slots || typeof slots.inject !== 'function' || typeof slots.register !== 'function') {
       return false
     }
-    try {
-      slots.inject('settings.general.item', () => slots.register({
-        name: 'settings.general.item',
+    registered = true
+
+    let displayMounted = false
+    let fallbackCleanups = []
+
+    const registerThree = (slotName) => {
+      const r1 = slots.register({
+        name: slotName,
         id: 'dsh-prism-master',
         order: 54,
         label: 'Prism Optical',
-      }, MasterStudioRow))
-      slots.inject('settings.general.item', () => slots.register({
-        name: 'settings.general.item',
+      }, MasterStudioRow)
+      const r2 = slots.register({
+        name: slotName,
         id: 'dsh-prism-palette',
         order: 55,
         label: 'Prism Palette',
-      }, PaletteRow))
-      slots.inject('settings.general.item', () => slots.register({
-        name: 'settings.general.item',
+      }, PaletteRow)
+      const r3 = slots.register({
+        name: slotName,
         id: 'dsh-prism-light-preset',
         order: 56,
         label: 'Prism Daylight Surface',
-      }, LightPresetRow))
+      }, LightPresetRow)
+      return () => {
+        for (const fn of [r1, r2, r3]) {
+          try { if (typeof fn === 'function') fn() } catch { /* ignore */ }
+        }
+      }
+    }
+
+    try {
+      // Preferred DSH 0.3.0+ Display settings group (`settings.general.group.display.item`)
+      const dDisplay = slots.inject('settings.general.group.display.item', () => {
+        if (disposed) return () => {}
+        displayMounted = true
+        for (const fn of fallbackCleanups) {
+          try { fn() } catch { /* ignore */ }
+        }
+        fallbackCleanups = []
+        const clean = registerThree('settings.general.group.display.item')
+        return () => {
+          displayMounted = false
+          clean()
+        }
+      })
+      if (typeof dDisplay === 'function') disposers.push(dDisplay)
+
+      // Backwards-compatible fallback for DSH 0.2.x (`settings.general.item`); yields automatically if Display exists
+      const dLegacy = slots.inject('settings.general.item', () => {
+        if (disposed || displayMounted) return () => {}
+        const clean = registerThree('settings.general.item')
+        fallbackCleanups.push(clean)
+        return () => {
+          fallbackCleanups = fallbackCleanups.filter((fn) => fn !== clean)
+          clean()
+        }
+      })
+      if (typeof dLegacy === 'function') disposers.push(dLegacy)
+
       return true
     } catch {
+      registered = false
       return false
     }
   }
 
   try {
     if (!registerInto(ctx) && ctx && typeof ctx.inject === 'function') {
-      ctx.inject(['slots'], (child) => {
+      const dInject = ctx.inject(['slots'], (child) => {
         try { registerInto(child) } catch { /* ignore */ }
       })
+      if (typeof dInject === 'function') disposers.push(dInject)
     }
   } catch {
     // Non-fatal: users can still open the Control Studio via Ctrl+Alt+O.
   }
 
-  return () => {}
+  return () => {
+    disposed = true
+    while (disposers.length > 0) {
+      const fn = disposers.pop()
+      try { if (typeof fn === 'function') fn() } catch { /* ignore */ }
+    }
+  }
 }

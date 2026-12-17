@@ -26,6 +26,7 @@
   width: 2px;
   height: 18px;
   border-radius: 999px;
+  corner-shape: round !important;
   pointer-events: none;
   z-index: 99999;
   opacity: 0;

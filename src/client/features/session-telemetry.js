@@ -80,6 +80,7 @@ export function extractSessionMetrics(row, fallbackCeilingK = 200) {
   const cb = proj && typeof proj.contextBreakdown === 'object' ? proj.contextBreakdown : null
   const tu = proj && typeof proj.tokenUsage === 'object' ? proj.tokenUsage : null
   const tl = proj && typeof proj.contextTimeline === 'object' ? proj.contextTimeline : null
+  const ss = proj && typeof proj.sessionStats === 'object' ? proj.sessionStats : null
 
   const contextWindow = toFiniteNonNeg(cp?.contextWindow) || fallbackWindow
   let usedTokens = toFiniteNonNeg(cp?.projectedTokens)
@@ -155,14 +156,22 @@ export function extractSessionMetrics(row, fallbackCeilingK = 200) {
     }
   }
 
-  const turns = toFiniteNonNeg(tl?.counts?.turns)
-  const steps = toFiniteNonNeg(tl?.counts?.steps)
+  const turns = toFiniteNonNeg(ss?.turns)
+    ?? toFiniteNonNeg(tl?.counts?.turns)
+  const steps = toFiniteNonNeg(ss?.steps)
+    ?? toFiniteNonNeg(tl?.counts?.steps)
     ?? (Array.isArray(tl?.requests) ? tl.requests.length : null)
 
   let tps = null
-  const modelMs = toFiniteNonNeg(tl?.timing?.modelMs)
-  if (modelMs && modelMs > 100 && outputTokens > 0) {
-    tps = outputTokens / (modelMs / 1000)
+  const decodeMs = toFiniteNonNeg(ss?.decodeMs)
+  const decodeTokens = toFiniteNonNeg(ss?.decodeTokens)
+  if (decodeMs && decodeMs > 50 && decodeTokens && decodeTokens > 0) {
+    tps = decodeTokens / (decodeMs / 1000)
+  } else {
+    const modelMs = toFiniteNonNeg(tl?.timing?.modelMs)
+    if (modelMs && modelMs > 100 && outputTokens > 0) {
+      tps = outputTokens / (modelMs / 1000)
+    }
   }
 
   return {
@@ -377,9 +386,11 @@ export function attachSessionTelemetryController(ctx, React, store) {
   if (!React || typeof React.createElement !== 'function') return () => {}
   const h = React.createElement
   let registered = false
+  let disposedRoot = false
+  const rootDisposers = []
 
   function registerWithScope(scope) {
-    if (registered) return true
+    if (registered || disposedRoot) return true
     let slots = null
     try {
       slots = scope && scope.slots
@@ -426,7 +437,43 @@ export function attachSessionTelemetryController(ctx, React, store) {
           byId = null
         }
         const row = byId && sessionId ? byId[sessionId] : null
-        const m = extractSessionMetrics(row, currentCfg.vialCeilingK)
+        // DSH 0.3.0+ excludes `sessionStats` from summary list rows (`SessionProjectionSummaryExcluded`);
+        // enrich from the live per-session binding projections when available.
+        let enrichedRow = row
+        try {
+          const binding = sessionId && sessionsSvc && typeof sessionsSvc.binding === 'function'
+            ? sessionsSvc.binding(sessionId)
+            : null
+          const faces = binding && binding.session && binding.session.projections
+          if (faces && typeof faces.faceOf === 'function') {
+            const readFace = (key) => {
+              try {
+                const face = faces.faceOf(key)
+                return face && typeof face.getSnapshot === 'function' ? face.getSnapshot() : undefined
+              } catch {
+                return undefined
+              }
+            }
+            const liveStats = readFace('sessionStats')
+            const livePressure = readFace('contextPressure')
+            const liveBreakdown = readFace('contextBreakdown')
+            const liveUsage = readFace('tokenUsage')
+            if (liveStats !== undefined || livePressure !== undefined || liveBreakdown !== undefined || liveUsage !== undefined) {
+              const baseProj = (row && (row.projectionValues || row.projections)) || {}
+              enrichedRow = {
+                ...(row || {}),
+                projectionValues: {
+                  ...baseProj,
+                  ...(livePressure !== undefined ? { contextPressure: livePressure } : {}),
+                  ...(liveBreakdown !== undefined ? { contextBreakdown: liveBreakdown } : {}),
+                  ...(liveUsage !== undefined ? { tokenUsage: liveUsage } : {}),
+                  ...(liveStats !== undefined ? { sessionStats: liveStats } : {}),
+                },
+              }
+            }
+          }
+        } catch { /* ignore */ }
+        const m = extractSessionMetrics(enrichedRow, currentCfg.vialCeilingK)
 
         const composer = findComposer()
         const footer = footerRef.current && footerRef.current.isConnected
@@ -469,6 +516,14 @@ export function attachSessionTelemetryController(ctx, React, store) {
           if (!boundFooter) return
           const target = ev.target
           if (!target || !boundFooter.contains(target)) return
+          // Shift+Click always falls through to DSH's native breakdown dialog
+          if (ev.shiftKey) return
+          // DSH 0.3.0+ native ActivityPill / UsagePill dialogs stay clickable natively!
+          // Clicking the ContextMeter ring/% pill (or any non-stat area of the dock) opens Prism's Vial HUD.
+          if (typeof target.closest === 'function') {
+            const statPill = target.closest('[data-composer-stat="activity"], [data-composer-stat="usage"]')
+            if (statPill && boundFooter.contains(statPill)) return
+          }
           ev.preventDefault()
           ev.stopPropagation()
           if (typeof ev.stopImmediatePropagation === 'function') ev.stopImmediatePropagation()
@@ -649,8 +704,101 @@ export function attachSessionTelemetryController(ctx, React, store) {
           pop.style.top = 'auto'
         }
 
+        let currentTabRefs = null
+
+        const updateCurrentTabInPlace = (m) => {
+          if (!currentTabRefs) return false
+          const curCfg = store.get()
+          const { locale, t } = createTranslator(curCfg.language)
+          const pctInt = Math.round(m.usedFraction * 100)
+          const pctText = m.usedFraction < 0.1 && m.usedFraction > 0
+            ? `${(m.usedFraction * 100).toFixed(1)}%`
+            : `${pctInt}%`
+          const warnLevel = m.usedFraction >= 0.85 ? 'crit' : m.usedFraction >= 0.70 ? 'warn' : 'ok'
+
+          if (currentTabRefs.ctxPct) {
+            currentTabRefs.ctxPct.setAttribute('data-warn', warnLevel)
+            currentTabRefs.ctxPct.textContent = pctText
+          }
+          if (currentTabRefs.wellFt) {
+            currentTabRefs.wellFt.textContent = m.tps
+              ? `${m.tps.toFixed(0)} tok/s`
+              : (m.running ? t('pulseRunning') : t('pulseIdle'))
+          }
+          if (currentTabRefs.heroLeft) {
+            currentTabRefs.heroLeft.setAttribute('data-warn', warnLevel)
+            currentTabRefs.heroLeft.textContent = pctText
+          }
+          if (currentTabRefs.capLine) {
+            currentTabRefs.capLine.textContent = `${formatCompactTokens(m.usedTokens)} / ${formatCompactTokens(m.contextWindow)}`
+          }
+          if (currentTabRefs.statePill) {
+            currentTabRefs.statePill.setAttribute('data-warn', warnLevel)
+            currentTabRefs.statePill.textContent = warnLevel === 'crit'
+              ? t('pulsePaceCrit')
+              : warnLevel === 'warn'
+                ? t('pulsePaceWarn')
+                : t('pulsePaceOk')
+          }
+          const segNames = [t('pulseSegSystem'), t('pulseSegMessages'), t('pulseSegTools')]
+          for (let s = 0; s < 3; s += 1) {
+            const seg = m.breakdown[s]
+            if (currentTabRefs.segEls[s]) {
+              currentTabRefs.segEls[s].style.width = `${(Math.min(1, seg.ratio) * 100).toFixed(2)}%`
+            }
+            if (currentTabRefs.legendTxtEls[s]) {
+              currentTabRefs.legendTxtEls[s].textContent = `${segNames[s]} ${formatCompactTokens(seg.tokens)}`
+            }
+          }
+          if (typeof currentTabRefs.updateCaption === 'function') currentTabRefs.updateCaption()
+          if (currentTabRefs.speedVal) {
+            currentTabRefs.speedVal.textContent = (m.turns !== null || m.steps !== null)
+              ? `${m.turns ?? 0} ${t('pulseTurns')} ${m.steps ?? 0} ${t('pulseSteps')}`
+              : (m.tps !== null ? `${m.tps.toFixed(0)} tok/s` : '—')
+          }
+          if (currentTabRefs.speedSub) {
+            currentTabRefs.speedSub.textContent = m.tps !== null
+              ? `${m.tps.toFixed(0)} tok/s`
+              : (m.running ? t('pulseRunning') : t('pulseIdle'))
+          }
+          if (currentTabRefs.billedVal) {
+            currentTabRefs.billedVal.textContent = m.billedTotal > 0 ? formatCompactTokens(m.billedTotal) : '—'
+          }
+          if (currentTabRefs.billedSub) {
+            currentTabRefs.billedSub.textContent = m.billedTotal > 0
+              ? `${t('pulseIn')} ${formatCompactTokens(m.inputTotal)} · ${t('pulseOut')} ${formatCompactTokens(m.outputTokens)}`
+              : t('pulseNoData')
+          }
+          let cacheMode = 'avg'
+          try {
+            if (typeof localStorage !== 'undefined' && localStorage.getItem(CACHE_MODE_STORAGE_KEY) === 'latest') {
+              cacheMode = 'latest'
+            }
+          } catch { /* ignore */ }
+          const useLatestCache = cacheMode === 'latest' && m.latestCacheHitRate !== null
+          const shownCacheRate = useLatestCache ? m.latestCacheHitRate : m.cacheHitRate
+          const shownCacheRead = useLatestCache ? m.latestCacheRead : m.cacheRead
+          const cacheModeTag = useLatestCache ? t('pulseCacheLatest') : t('pulseCacheAvg')
+          if (currentTabRefs.cLbl) currentTabRefs.cLbl.textContent = `${t('pulseKpiCache')} · ${cacheModeTag}`
+          if (currentTabRefs.cVal) currentTabRefs.cVal.textContent = shownCacheRate !== null ? `${Math.round(shownCacheRate * 100)}%` : '—'
+          if (currentTabRefs.cSub) {
+            currentTabRefs.cSub.textContent = shownCacheRead > 0
+              ? `${t('pulseCacheRead')} ${formatCompactTokens(shownCacheRead)}`
+              : t('pulseCacheEmpty')
+          }
+          if (currentTabRefs.freeVal) currentTabRefs.freeVal.textContent = formatCompactTokens(m.freeTokens)
+          if (currentTabRefs.freeSub) currentTabRefs.freeSub.textContent = `${t('pulseWindow')} ${formatCompactTokens(m.contextWindow)}`
+          if (currentTabRefs.bookEl) {
+            const bookText = pickBookEquivalent(m.billedTotal || m.usedTokens, locale)
+            currentTabRefs.bookEl.textContent = bookText
+            currentTabRefs.bookEl.style.display = bookText ? '' : 'none'
+          }
+          return true
+        }
+
         const renderPopoverBody = () => {
           disposeVial()
+          currentTabRefs = null
           while (pop.firstChild) pop.removeChild(pop.firstChild)
 
           const live = readLive()
@@ -742,6 +890,9 @@ export function attachSessionTelemetryController(ctx, React, store) {
             const grid = doc.createElement('div')
             grid.className = vialMode === 'vial' ? 'op-pulse-grid has-vial' : 'op-pulse-grid'
 
+            let ctxPctEl = null
+            let wellFtEl = null
+
             // Left Shallow-Water Physical Vial Rail
             if (vialMode === 'vial') {
               const rail = doc.createElement('aside')
@@ -757,6 +908,7 @@ export function attachSessionTelemetryController(ctx, React, store) {
               const ctxPct = doc.createElement('strong')
               ctxPct.setAttribute('data-warn', warnLevel)
               ctxPct.textContent = pctText
+              ctxPctEl = ctxPct
               wellHd.appendChild(ctxLbl)
               wellHd.appendChild(ctxPct)
               well.appendChild(wellHd)
@@ -807,6 +959,7 @@ export function attachSessionTelemetryController(ctx, React, store) {
               const wellFt = doc.createElement('div')
               wellFt.className = 'op-pulse-well-ft'
               wellFt.textContent = m.tps ? `${m.tps.toFixed(0)} tok/s` : (m.running ? t('pulseRunning') : t('pulseIdle'))
+              wellFtEl = wellFt
               well.appendChild(wellFt)
 
               rail.appendChild(well)
@@ -855,14 +1008,16 @@ export function attachSessionTelemetryController(ctx, React, store) {
             caption.className = 'op-pulse-bar-cap'
 
             const updateCaption = () => {
+              const cur = latestMetrics || m
               if (hoveredSlice >= 0 && hoveredSlice <= 2) {
-                const seg = m.breakdown[hoveredSlice]
+                const seg = cur.breakdown[hoveredSlice]
                 caption.textContent = `${segNames[hoveredSlice]} · ~${formatCompactTokens(seg.tokens)} (${(seg.ratio * 100).toFixed(1)}%)`
               } else {
-                caption.textContent = `${t('pulseFreeWindow')} ${formatCompactTokens(m.freeTokens)}`
+                caption.textContent = `${t('pulseFreeWindow')} ${formatCompactTokens(cur.freeTokens)}`
               }
             }
 
+            const segEls = []
             for (let s = 0; s < 3; s += 1) {
               const seg = m.breakdown[s]
               const segEl = doc.createElement('span')
@@ -881,6 +1036,7 @@ export function attachSessionTelemetryController(ctx, React, store) {
                 }
               })
               trk.appendChild(segEl)
+              segEls.push(segEl)
             }
             const thresh = doc.createElement('i')
             thresh.className = 'op-pulse-thresh'
@@ -890,6 +1046,7 @@ export function attachSessionTelemetryController(ctx, React, store) {
 
             const legendRow = doc.createElement('div')
             legendRow.className = 'op-pulse-legend'
+            const legendTxtEls = []
             for (let s = 0; s < 3; s += 1) {
               const seg = m.breakdown[s]
               const item = doc.createElement('span')
@@ -913,6 +1070,7 @@ export function attachSessionTelemetryController(ctx, React, store) {
                 }
               })
               legendRow.appendChild(item)
+              legendTxtEls.push(txt)
             }
             segWrap.appendChild(legendRow)
             updateCaption()
@@ -939,9 +1097,10 @@ export function attachSessionTelemetryController(ctx, React, store) {
               card.appendChild(valEl)
               card.appendChild(subEl)
               kpis.appendChild(card)
+              return { valEl, subEl }
             }
 
-            addKpi(
+            const speedTile = addKpi(
               t('pulseKpiSpeed'),
               (m.turns !== null || m.steps !== null)
                 ? `${m.turns ?? 0} ${t('pulseTurns')} ${m.steps ?? 0} ${t('pulseSteps')}`
@@ -950,7 +1109,7 @@ export function attachSessionTelemetryController(ctx, React, store) {
                 ? `${m.tps.toFixed(0)} tok/s`
                 : (m.running ? t('pulseRunning') : t('pulseIdle'))
             )
-            addKpi(
+            const billedTile = addKpi(
               t('pulseKpiBilled'),
               m.billedTotal > 0 ? formatCompactTokens(m.billedTotal) : '—',
               m.billedTotal > 0
@@ -986,14 +1145,20 @@ export function attachSessionTelemetryController(ctx, React, store) {
             cacheCard.appendChild(cSub)
             cacheCard.addEventListener('click', (ev) => {
               ev.stopPropagation()
-              const nextMode = cacheMode === 'latest' ? 'avg' : 'latest'
+              let curMode = 'avg'
+              try {
+                if (typeof localStorage !== 'undefined' && localStorage.getItem(CACHE_MODE_STORAGE_KEY) === 'latest') {
+                  curMode = 'latest'
+                }
+              } catch { /* ignore */ }
+              const nextMode = curMode === 'latest' ? 'avg' : 'latest'
               try {
                 if (typeof localStorage !== 'undefined') localStorage.setItem(CACHE_MODE_STORAGE_KEY, nextMode)
               } catch { /* ignore */ }
-              renderPopoverBody()
+              updateCurrentTabInPlace(latestMetrics || m)
             })
             kpis.appendChild(cacheCard)
-            addKpi(
+            const freeTile = addKpi(
               t('pulseKpiFree'),
               formatCompactTokens(m.freeTokens),
               `${t('pulseWindow')} ${formatCompactTokens(m.contextWindow)}`
@@ -1002,11 +1167,31 @@ export function attachSessionTelemetryController(ctx, React, store) {
 
             // Literary Book Equivalent
             const bookText = pickBookEquivalent(m.billedTotal || m.usedTokens, locale)
-            if (bookText) {
-              const book = doc.createElement('div')
-              book.className = 'op-pulse-book'
-              book.textContent = bookText
-              col.appendChild(book)
+            const book = doc.createElement('div')
+            book.className = 'op-pulse-book'
+            book.textContent = bookText
+            book.style.display = bookText ? '' : 'none'
+            col.appendChild(book)
+
+            currentTabRefs = {
+              ctxPct: ctxPctEl,
+              wellFt: wellFtEl,
+              heroLeft,
+              capLine,
+              statePill,
+              segEls,
+              legendTxtEls,
+              updateCaption,
+              speedVal: speedTile.valEl,
+              speedSub: speedTile.subEl,
+              billedVal: billedTile.valEl,
+              billedSub: billedTile.subEl,
+              cLbl,
+              cVal,
+              cSub,
+              freeVal: freeTile.valEl,
+              freeSub: freeTile.subEl,
+              bookEl: book,
             }
 
             grid.appendChild(col)
@@ -1206,14 +1391,19 @@ export function attachSessionTelemetryController(ctx, React, store) {
             const live = readLive()
             if (Math.abs(live.metrics.usedFraction - latestMetrics.usedFraction) > 0.004
               || live.metrics.billedTotal !== latestMetrics.billedTotal
-              || live.metrics.running !== latestMetrics.running) {
+              || live.metrics.running !== latestMetrics.running
+              || live.metrics.turns !== latestMetrics.turns
+              || live.metrics.steps !== latestMetrics.steps) {
               latestMetrics = live.metrics
               if (vialInst) {
                 vialInst.setLevel(Math.max(0.06, Math.min(0.95, live.metrics.usedFraction)))
                 if (live.metrics.running) vialInst.impulse(0.35)
                 wakeVial(true)
               }
-              renderPopoverBody()
+              // Update labels, bars, and KPI tiles in-place — NEVER destroy/recreate WebGL2 canvas!
+              if (!updateCurrentTabInPlace(live.metrics)) {
+                renderPopoverBody()
+              }
             }
           }
         }, 2200)
@@ -1246,13 +1436,14 @@ export function attachSessionTelemetryController(ctx, React, store) {
     }
 
     try {
-      slots.inject('conversation.input.right', () => slots.register({
+      const disposeSlot = slots.inject('conversation.input.right', () => slots.register({
         name: 'conversation.input.right',
         id: 'dsh-prism-session-telemetry',
         order: 36,
         label: () => 'Prism Context & Session Telemetry',
         inject: (sessionId) => ({ sessionId }),
       }, SessionTelemetryBridge))
+      if (typeof disposeSlot === 'function') rootDisposers.push(disposeSlot)
       return true
     } catch {
       registered = false
@@ -1262,13 +1453,20 @@ export function attachSessionTelemetryController(ctx, React, store) {
 
   try {
     if (!registerWithScope(ctx) && ctx && typeof ctx.inject === 'function') {
-      ctx.inject(['slots', 'sessions'], (child) => {
+      const disposeInject = ctx.inject(['slots', 'sessions'], (child) => {
         try { registerWithScope(child) } catch { /* fail-open */ }
       })
+      if (typeof disposeInject === 'function') rootDisposers.push(disposeInject)
     }
   } catch {
     // Non-fatal: fail-open cleanly.
   }
 
-  return () => {}
+  return () => {
+    disposedRoot = true
+    while (rootDisposers.length > 0) {
+      const fn = rootDisposers.pop()
+      try { if (typeof fn === 'function') fn() } catch { /* ignore */ }
+    }
+  }
 }

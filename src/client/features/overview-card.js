@@ -532,9 +532,10 @@ export function createOverviewCardController(store, ctx, deps = {}) {
       return false
     }
   }
+  let disposeHeaderInject = null
   try {
     if (!registerHeaderSlot(ctx) && ctx && typeof ctx.inject === 'function') {
-      ctx.inject(['slots'], (child) => {
+      disposeHeaderInject = ctx.inject(['slots'], (child) => {
         try { registerHeaderSlot(child) } catch { /* fail-open */ }
       })
     }
@@ -542,13 +543,15 @@ export function createOverviewCardController(store, ctx, deps = {}) {
 
   const readRightSidebarOpen = () => {
     try {
+      // DSH 0.3.0+ DockKit SidebarPanel sets boolean `data-sidebar-right-open` (value "" or "true") when expanded
+      for (const el of document.querySelectorAll('[data-sidebar-right-open]')) {
+        const val = el.getAttribute ? el.getAttribute('data-sidebar-right-open') : null
+        if (val !== 'false' && ovIsElementVisible(el)) return true
+      }
       for (const el of document.querySelectorAll('[data-sidebar-right-expand]')) {
         if (ovIsElementVisible(el)) return false
       }
       for (const el of document.querySelectorAll('[data-sidebar-right-toggle]')) {
-        if (ovIsElementVisible(el)) return true
-      }
-      for (const el of document.querySelectorAll('[data-sidebar-right-open="true"]')) {
         if (ovIsElementVisible(el)) return true
       }
       const sr = getService('sidebarRight')
@@ -669,7 +672,12 @@ export function createOverviewCardController(store, ctx, deps = {}) {
     } catch { /* ignore */ }
   }
 
-  const syncTopOffset = () => {
+  let lastTopPx = -1
+  let needTopSync = true
+
+  const syncTopOffset = (force = false) => {
+    if (!force && !needTopSync) return
+    needTopSync = false
     let topPx = 56
     try {
       const anchor = document.querySelector('[data-op-ov-header-toggle="1"]')
@@ -679,7 +687,10 @@ export function createOverviewCardController(store, ctx, deps = {}) {
         topPx = Math.max(48, Math.min(92, Math.round(rect.bottom + 10)))
       }
     } catch { /* ignore */ }
-    card.style.top = `${topPx}px`
+    if (topPx !== lastTopPx) {
+      lastTopPx = topPx
+      card.style.top = `${topPx}px`
+    }
   }
 
   const clearChildren = (node) => {
@@ -746,7 +757,7 @@ export function createOverviewCardController(store, ctx, deps = {}) {
       return
     }
 
-    syncTopOffset()
+    syncTopOffset(sessionChanged || !wantsCardVisible)
 
     const isRunning = Boolean(activeRow?.running) || subData.runningCount > 0 || jobData.runningCount > 0
     card.setAttribute('data-running', isRunning ? '1' : '0')
@@ -942,7 +953,10 @@ export function createOverviewCardController(store, ctx, deps = {}) {
     }
   } catch { /* ignore */ }
 
-  const onResize = () => render()
+  const onResize = () => {
+    needTopSync = true
+    render()
+  }
   const onVis = () => {
     if (!document.hidden) render()
   }
@@ -970,6 +984,10 @@ export function createOverviewCardController(store, ctx, deps = {}) {
       if (typeof disposeHeaderSlot === 'function') {
         try { disposeHeaderSlot() } catch { /* ignore */ }
         disposeHeaderSlot = null
+      }
+      if (typeof disposeHeaderInject === 'function') {
+        try { disposeHeaderInject() } catch { /* ignore */ }
+        disposeHeaderInject = null
       }
       headerListeners.clear()
       if (typeof releaseJobWatch === 'function') {

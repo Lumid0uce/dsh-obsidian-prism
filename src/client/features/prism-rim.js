@@ -183,9 +183,10 @@ export function createPrismRimController(store) {
       next.push({ el, x: rect.left, y: rect.top, w: rect.width, h: rect.height, r: radius })
     }
 
-    // Only target persistent composer shells — never ephemeral `[role="menu"]` popovers,
-    // which unmount abruptly and would otherwise leave stale ghost borders on the overlay canvas.
-    const seats = document.querySelectorAll('[data-composer-card], [class*="_seat"]')
+    // Prefer DSH 0.3.0+ `[data-composer-card]` exclusively when present so unrelated legacy
+    // `[class*="_seat"]` slot wrappers never receive stray ghost borders.
+    const cards = document.querySelectorAll('[data-composer-card]')
+    const seats = cards.length > 0 ? cards : document.querySelectorAll('[class*="_seat"]')
     for (let i = 0; i < seats.length && next.length < 4; i++) {
       addBox(seats[i], 14)
     }
