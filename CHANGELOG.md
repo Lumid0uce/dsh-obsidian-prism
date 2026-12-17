@@ -2,6 +2,12 @@
 
 All notable changes to `dsh-obsidian-prism` will be documented in this file.
 
+## [1.0.0-preview.27] - 2026-12-17 (Cyrene Pink Thinking Shimmer Preservation)
+
+### Fixed
+- **Cyrene Thinking Indicator Coexistence (`src/client/styles/tokens.css`, `src/client/styles/surfaces.css`)**:
+  - Preserved `dsh-theme-cyrene`'s `--cy-brand` / `--cy-brand-hover` pink/lavender shimmer tokens on `--dsw-alias-label-deep-diving` and `--dsw-alias-label-deep-diving-shimmer` (plus streaming `[data-step-process]` / `[data-turn-process]` rim tint) whenever `html[data-cyrene="on"]` is active alongside Obsidian / Warm optical palettes, so `♪ 与你一起，我们无所不能 / 用时…` stays Cyrene pink instead of turning Obsidian cobalt blue.
+
 ## [1.0.0-preview.26] - 2026-12-17 (1:1 Antigravity Obsidian Prism Context Vial HUD Parity)
 
 ### Redesigned

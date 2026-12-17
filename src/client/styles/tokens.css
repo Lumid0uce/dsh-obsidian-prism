@@ -510,6 +510,13 @@ html[data-dsh-prism="on"]:not([data-dsh-prism-palette="host"]):not([data-dsh-pri
   opacity: 0.16 !important;
 }
 
+/* Preserve Cyrene's signature pink/lavender thinking shimmer (`♪ 与你一起，我们无所不能 / 用时…`)
+   when Cyrene is active alongside Obsidian / Warm optical canvas */
+html[data-dsh-prism="on"][data-dsh-prism-palette]:not([data-dsh-prism-palette="host"]):not([data-dsh-prism-ext-theme-yield="1"])[data-cyrene="on"] body {
+  --dsw-alias-label-deep-diving: var(--cy-brand, var(--cy-accent, var(--op-accent)));
+  --dsw-alias-label-deep-diving-shimmer: var(--cy-brand-hover, var(--cy-accent-deep, var(--op-accent-deep)));
+}
+
 /* --------------------------------------------------------------------------
  * Live Coexistence Token Bridge for `dsh-theme-cyrene` (`palette="host"` or `host-first`)
  * When yielding global colors to Cyrene, every Prism overlay dynamically adopts

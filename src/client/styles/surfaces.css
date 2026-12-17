@@ -276,6 +276,14 @@ html[data-dsh-prism="on"][data-dsh-prism-native-skin="1"]:not([data-dsh-prism-pa
     0 0 0 1px color-mix(in srgb, var(--op-accent, #669DF6) 10%, transparent);
 }
 
+html[data-dsh-prism="on"][data-dsh-prism-native-skin="1"]:not([data-dsh-prism-palette="host"]):not([data-dsh-prism-ext-theme-yield="1"])[data-cyrene="on"] [data-step-process][data-streaming],
+html[data-dsh-prism="on"][data-dsh-prism-native-skin="1"]:not([data-dsh-prism-palette="host"]):not([data-dsh-prism-ext-theme-yield="1"])[data-cyrene="on"] [data-turn-process][data-chat-running] {
+  border-color: color-mix(in srgb, var(--cy-accent, var(--op-accent, #669DF6)) 40%, var(--op-line-2, transparent));
+  box-shadow:
+    inset 0 1px 0 var(--op-specular, rgba(255, 255, 255, 0.08)),
+    0 0 0 1px color-mix(in srgb, var(--cy-accent, var(--op-accent, #669DF6)) 12%, transparent);
+}
+
 /* 3. Tool Call Cards & Program Calls (`[data-tool]`, `[data-program-call]`) */
 html[data-dsh-prism="on"][data-dsh-prism-native-skin="1"]:not([data-dsh-prism-palette="host"]):not([data-dsh-prism-ext-theme-yield="1"]) [data-tool],
 html[data-dsh-prism="on"][data-dsh-prism-native-skin="1"]:not([data-dsh-prism-palette="host"]):not([data-dsh-prism-ext-theme-yield="1"]) [data-program-call] {
