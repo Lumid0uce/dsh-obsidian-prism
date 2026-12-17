@@ -1,6 +1,6 @@
 # Prism Optical for DSH (`dsh-obsidian-prism`)
 
-**Optical UI & Motion Suite for DeepSeek Harness (DSH) — Community GPL-3.0 Port Inspired by Obsidian Prism**
+**Optical UI, WebGL2 Physical Context Vial & Motion Suite for DeepSeek Harness (DSH `0.2.x` / `0.3.0+`) — Community GPL-3.0 Port Inspired by Obsidian Prism**
 
 [简体中文](./README.md) | English (Current) | [Phased Roadmap](./docs/ROADMAP.md) | [Changelog](./CHANGELOG.md)
 
@@ -9,28 +9,50 @@
 
 ---
 
-## Complete Feature Suite (`v1.0.0-preview.7` · Preview Channel)
+## Complete Feature Suite (`v1.0.0-preview.27` · Preview Channel)
 
-- **Four Optical Themes & Surfaces**: Obsidian Dark, Alabaster Warm Dark, Daylight Crystal Light, Warm Alabaster Light; 5 industrial accent tones, 3 corner scales, zero-blur GPU bottom aura (`Polar Silk` / `Abyssal Glow`), smoked glass overlays, typography & code ligatures.
-- **Unified Model Selector & 9-Brand Signature Effort Slider**:
-  - Single-layer smoked-glass model selector with in-place multi-token search, horizontal provider filter pills, brand SVG glyphs, and upward viewport clamping.
-  - **9 Brand-Morphing Reasoning Effort Sliders** (two-stage model-first detection that works cleanly across relay/proxy providers, 120fps lockstep drag & smooth spring auto-snap):
-    - **Gemini** (Google 4-color chromatic prism rainbow + 4-point sparkles), **Claude** (Ultracode 6-row pixel-matrix dithering + notched grip thumb), **DeepSeek** (abyssal caustic waves + rising micro-bubbles), **Xiaomi / MiMo** (Hyper Orange kinetic speed streaks + orange-dot pill thumb), **Qwen** (violet/cyan dual-helix ribbons), **OpenAI / GPT** (emerald harmonic equalizer + dual-notch vernier thumb), **Kimi** (lunar moonlight tide + silver halo), **GLM / Zhipu** (crystal facet lattice + diamond prism thumb), and **Other Models** (classic blue→violet cosmic starfield with 22 flowing stars).
-  - Automatic coexistence with `dsh-codex-effort-slider`.
-- **WebGL2 Physical Context Vial & Unified Session Overview**:
-  - Binds directly to DSH's native bottom 3-item status strip (zero extra composer toolbar pill).
-  - Full WebGL2 `#version 300 es` optical physical water vial (`96×220` borosilicate/obsidian glass, 3D meniscus, 3-octave FBM ionized plasma, 24-node shallow-water slosh, rising bubbles/droplets, dynamic laser token scale ruler, interactive poke/splash/slosh, automatic 2D fallback) paired with real-time Session Overview & All-Sessions analytics.
-- **Ambient Motion, Custom Wallpaper & Workbench Polish**:
-  - Character Matrix Ripple Canvas (default off), Pointer-Proximity Prism Rim, FastDOM Smooth Caret (`<textarea>` + `contenteditable`), 4-Tier Damped-Spring Engine, IndexedDB + optional host HTTP Range Static/Video Wallpaper (`0fps` auto-pause), `dsh-pet` (`petApi7340`) auto-yielding pixel mascots (default off), 5-level `CSS.highlights` ink streaming fade-in, and collapsible long code blocks (`>= 48` lines).
-- **Native DSH Integration**: Zero external runtime dependencies, zero `:has()`, zero raw HTML injection, native `settings.general.item` rows + Shadow-DOM **Prism Optical Studio** (`Ctrl+Alt+O` / `Ctrl+Alt+X` / `?prism=off`).
+### 1. Four Optical Themes, Full-Site Ch29 Skin & Prism Dock v3
+- **Four Auto-Adaptive Optical Themes**: **Obsidian Dark**, **Alabaster Warm Dark**, **Daylight Crystal Light**, and **Warm Alabaster Light**, plus a **Follow Host (`host`)** palette mode for effortless coexistence with other themes.
+- **Full-Site Native DSH `0.3.0` Optical Skin**: Restraint-first smoked glass styling on DSH semantic surfaces (`[data-sidebar-list-area] [data-row-key]` active blades, `[data-step-process]` / `[data-turn-process]` thinking cards, `[data-tool]` call cards, `[data-approval-key]` permission cards, code blocks, tables, and micro-icon transitions), plus 5 industrial accent tones, 3 corner scales, 3 user message bubble styles (`Classic` / `Prism Rim` / `Aura Wash`), custom typography & code ligatures, and CJK reading rhythm.
+- **Prism Dock v3 Two-Column Control Center (`Ctrl+Alt+O`)**: Shadow-DOM isolated Swiss optical workspace with 6 tabs (`Appearance` / `Wallpaper Studio` / `Motion & Glow` / `Workbench` / `Pets & Telemetry` / `System & Compat`), live Optical Specimen preview card, visual palette cards, accent dots, Custom CSS hot-editor, conflict diagnostics, and JSON config export/import.
 
-> **Scope Note**: The Periodic Model Picker is intentionally excluded by design.
+### 2. 1:1 Antigravity WebGL2 Context Vial & Compact Telemetry HUD
+- **Native Bottom Dock Integration (`[data-composer-dock]`)**: Frames DSH's bottom stats strip in a smoked-glass capsule; left-clicking any pill opens Prism's unified compact HUD (`Shift+Click` opens DSH's native dialog).
+- **Full-Height WebGL2 `#version 300 es` Physical Water Vial**: `94×204` borosilicate/obsidian glass cylinder with 3D meniscus, 3-octave FBM ionized plasma, 24-node damped shallow-water waves + gravity pendulum, rising bubbles/droplets, dynamic laser token scale ruler, interactive click-splash & drag-to-slosh, `0fps` idle sleep, and automatic Canvas 2D fallback.
+- **Compact Swiss Dashboard**:
+  - Single-row header (`Context Window` + Vial/Bar icon toggle + one-click `✦ Compact` `/compact` action).
+  - Active model indicator + 3-segment context breakdown bar (`System / Messages / Tools`) with 85% threshold marker & hover layer highlight inside the vial.
+  - **3-Column Horizontal Metric Strip**: **Speed** (`tok/s` + turns/steps), **Latency** (live DSH `0.3.0` `sessionStats` TTFT + LLM/Tool wall times), and **Cache** (clickable `Avg / Latest` toggle).
+  - Bottom **Session Usage** dual gradient progress bars (`Cache Hit` / `Window`) + inline **`[ Session | All ]`** switch for cross-session analytics (`All / 30d / 7d / Today`) and one-click session jump.
+
+### 3. Unified Model Selector & 9 Brand-Morphing 120fps Effort Sliders
+- Single-layer smoked-glass selector supporting DSH `0.3.0` CSS-anchored `[data-model-menu]` and direct `role="group"` empty-model panes, with live multi-token search, horizontal wheel-scroll provider filter pills, brand SVG icons, and viewport clamping.
+- **9 Brand-Specific Reasoning Effort Sliders** (model-name-first detection across relay/proxy providers, 1:1 GPU opposing-translate drag clipping): **Gemini**, **Claude**, **DeepSeek**, **Xiaomi / MiMo**, **Qwen**, **OpenAI / GPT**, **Kimi**, **GLM / Zhipu**, and **Other Models**; automatically yields to `dsh-codex-effort-slider`.
+
+### 4. On-Demand Volumetric Overview Card
+- Right-top floating card (`auto` / `always` / `off`) with edge-slide entrance, volumetric highlight, native topbar toggle integration, and automatic yield when DSH `0.3.0` DockKit right sidebar (`[data-sidebar-right-open]`) opens or on narrow windows.
+
+### 5. Wallpaper Studio v2 (5-Zone Mica, 12-Item Library & Admire Mode)
+- Local static (`JPG / PNG / WebP / GIF / AVIF`) & video (`MP4 / WebM`) wallpaper support with a **12-item IndexedDB thumbnail library** and DSH `0.3.0` anonymous prefix host media route (`/api/dsh-obsidian-prism/wallpapers`, HTTP `Range` streaming + traversal guards).
+- **L1 5-Zone Mica Sampler** (`30×17` downsampler computing APCA-safe sidebar/composer/accent tints), `0fps` auto-pause on blur/hidden, and **`Alt+Shift+W` Admire Mode** (`Esc` or click to exit).
+
+### 6. Annotation Basket, Conversation Context Menu & 2× HiDPI Share Card
+- Highlight text inside any turn to add numbered (`①②③`) notes to the floating **Annotation Basket** and inject consolidated revision prompts into DSH's composer in 1 click, or quick-quote directly.
+- Right-click any turn/bubble/code block (`Shift+Right-Click` keeps stock menu) for Copy Selection / Copy Code / Copy Full Message / Annotate / Quick Quote / **Export 2× HiDPI PNG Share Card** (Obsidian, Alabaster, and Porcelain themes via pure Canvas 2D).
+
+### 7. Velvet Stream Choreography, Session Guards & Universal Conflict Guard
+- **Velvet Stream & Reading**: 52ms coalesced `CSS.highlights` 5-level ink feathering strictly scoped inside active `[data-streaming]` / `[data-chat-running]` regions, smooth `[data-step-process-body]` reveal, and collapsible long code blocks (`>= 48` lines).
+- **Guards & Comfort**: Cross-restart per-session composer drafts, `>= 85%` context high-water `/compact` reminder, middle-click smooth autoscroll, strict input focus guard, low-battery saver, and `dsh-pet` (`petApi7340`) auto-yielding pixel mascots (default off).
+- **Universal Plugin Coexistence**: Zero top-level global script declarations (DSH `0.3.0` `MainScriptRealm` & `dsh-unlag` reload safe); automatic detection and smart coexistence with `dsh-theme-cyrene` (preserving Cyrene's splash, brand mark, watermark, `♪` note & pink thinking shimmer, with non-colliding `Ctrl+Alt+Shift+X`), `@michengai/dsh-codex-ui`, `dsh-codex-effort-slider`, `dsh-pet`, `dsh-better-sidebar`, `dsh-motion`, `dsh-unlag`, `dsh-context`, and unknown third-party themes.
+
+> **Scope & Restraint Notes**: The Periodic Model Picker is intentionally excluded by design, and the legacy bottom rainbow horizon glow has been permanently removed. Zero external runtime dependencies, zero `:has()`, zero raw HTML injection, and 100% lossless teardown under `html[data-dsh-prism="on"]`.
 
 ---
 
 ## Build, Test & Install
 
 ```bash
+# Requires Node.js >= 20 — builds host/client bundles and runs all 68 automated tests
 npm run verify
 
 # Install directly from GitHub into your DSH desktop profile
@@ -39,6 +61,18 @@ dsh plugin --profile desktop add github:Lumid0uce/dsh-obsidian-prism
 # Or install a local checkout
 dsh plugin --profile desktop add <path-to>/dsh-obsidian-prism
 ```
+
+Restart DSH Desktop (or press the `dsh-unlag` reload button) to activate.
+
+---
+
+## Shortcuts
+
+- **`Ctrl + Alt + O`**: Toggle **Prism Dock v3 Control Center**
+- **`Ctrl + Alt + Shift + X`**: Lossless master toggle (avoids colliding with Cyrene's `Ctrl + Alt + X`; `?prism=off` URL escape hatch also supported)
+- **`Alt + Shift + W`**: Toggle **Wallpaper Admire Mode** (`Esc` to exit)
+- **`Shift + Click` on bottom telemetry dock**: Open DSH's native stats/context popover
+- **`Shift + Right-Click` in conversation**: Open stock browser/host context menu
 
 ---
 
