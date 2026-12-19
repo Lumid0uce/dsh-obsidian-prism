@@ -12,7 +12,7 @@
  * Pure DOM creation (zero raw HTML injection), lossless teardown on dispose.
  */
 import { createTranslator } from '../../shared/i18n.js'
-import { extractSessionMetrics } from './session-telemetry.js'
+import { extractSessionMetrics, insertCompactIntoComposer } from './session-telemetry.js'
 
 const SG_DRAFTS_KEY = 'dsh.obsidianPrism.drafts.v1'
 const SG_GUARD_ID = 'dsh-prism-context-guard'
@@ -153,17 +153,20 @@ export function createSessionGuardsController(store, ctx) {
 
   let disposed = false
   let saveTimer = null
+  let pendingDraft = null
+  let submitTimer = null
   let restoreTimer = null
   let pollTimer = null
   let lastSessionId = null
-  let restoredForSession = new Set()
+  const restoredForSession = new Set()
   const dismissedSessions = new Set()
   let guardNode = null
   let guardLabel = null
   let guardCompactBtn = null
   let currentGuardSid = ''
 
-  const storage = typeof localStorage !== 'undefined' ? localStorage : null
+  let storage = null
+  try { storage = window.localStorage } catch { /* storage blocked by host */ }
 
   const getService = (name) => {
     try {
@@ -217,19 +220,19 @@ export function createSessionGuardsController(store, ctx) {
       const act = document.createElement('button')
       act.type = 'button'
       act.className = 'op-cg-btn'
-      act.addEventListener('click', (ev) => {
+      act.addEventListener('click', async (ev) => {
         ev.stopPropagation()
-        const editor = sgFindComposerInput(document)
-        let inserted = false
-        if (editor) {
-          inserted = sgWriteEditorText(document, editor, '/compact')
+        const targetSid = currentGuardSid
+        act.disabled = true
+        const result = await insertCompactIntoComposer(document)
+        if (disposed || act !== guardCompactBtn) return
+        act.disabled = false
+        if (targetSid !== currentGuardSid) return
+        if (result === 'failed') {
+          act.textContent = t('annCopyFailed')
+          return
         }
-        try {
-          if (!inserted && navigator?.clipboard?.writeText) {
-            navigator.clipboard.writeText('/compact')
-          }
-        } catch { /* ignore */ }
-        if (currentGuardSid) dismissedSessions.add(currentGuardSid)
+        if (targetSid) dismissedSessions.add(targetSid)
         removeGuardBanner()
       })
 
@@ -313,7 +316,9 @@ export function createSessionGuardsController(store, ctx) {
     // only restore if the composer is still empty afterwards, without stealing focus from modals/inputs.
     restoreTimer = setTimeout(() => {
       restoreTimer = null
-      if (disposed || readActiveSessionId() !== sid || restoredForSession.has(sid)) return
+      const current = store.get()
+      if (disposed || !current.enabled || !current.composerDrafts ||
+          readActiveSessionId() !== sid || restoredForSession.has(sid)) return
       const editor = sgFindComposerInput(document)
       if (!editor) return
       restoredForSession.add(sid)
@@ -326,21 +331,43 @@ export function createSessionGuardsController(store, ctx) {
     }, 280)
   }
 
-  const scheduleDraftSave = () => {
+  const flushDraft = () => {
+    clearTimeout(saveTimer)
+    saveTimer = null
+    const draft = pendingDraft
+    pendingDraft = null
+    if (!draft) return
+    if (draft.text.trim()) saveComposerDraft(storage, draft.sid, draft.text)
+    else clearComposerDraft(storage, draft.sid)
+  }
+
+  const scheduleDraftSave = (editor) => {
     if (disposed || !storage) return
-    const cfg = store.get()
-    if (!cfg.enabled || !cfg.composerDrafts) return
-    if (saveTimer) clearTimeout(saveTimer)
-    saveTimer = setTimeout(() => {
-      saveTimer = null
-      if (disposed) return
-      const sid = readActiveSessionId() || '__default__'
-      const editor = sgFindComposerInput(document)
-      if (!editor) return
-      const text = sgReadEditorText(editor)
-      if (text.trim()) saveComposerDraft(storage, sid, text)
-      else clearComposerDraft(storage, sid)
-    }, 260)
+    const sid = readActiveSessionId()
+    if (!sid) return
+    if (pendingDraft && pendingDraft.sid !== sid) flushDraft()
+    clearTimeout(saveTimer)
+    // Never read the next session's editor from a previous session's timer.
+    pendingDraft = { sid, text: sgReadEditorText(editor).slice(0, SG_MAX_DRAFT_CHARS) }
+    restoredForSession.add(sid)
+    saveTimer = setTimeout(flushDraft, 260)
+  }
+
+  const confirmSubmit = (editor) => {
+    const sid = readActiveSessionId()
+    if (!sid || !editor) return
+    clearTimeout(submitTimer)
+    submitTimer = setTimeout(() => {
+      submitTimer = null
+      if (disposed || readActiveSessionId() !== sid || !store.get().composerDrafts ||
+          !store.get().enabled || sgFindComposerInput(document) !== editor) return
+      if (sgReadEditorText(editor).trim()) return
+      if (pendingDraft?.sid === sid) {
+        pendingDraft = null
+        clearTimeout(saveTimer)
+      }
+      clearComposerDraft(storage, sid)
+    }, 150)
   }
 
   const onInput = (ev) => {
@@ -350,7 +377,7 @@ export function createSessionGuardsController(store, ctx) {
     if (!t) return
     const editor = sgFindComposerInput(document)
     if (editor && (t === editor || (typeof editor.contains === 'function' && editor.contains(t)))) {
-      scheduleDraftSave()
+      scheduleDraftSave(editor)
     }
   }
 
@@ -360,12 +387,7 @@ export function createSessionGuardsController(store, ctx) {
     if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing && !ev.ctrlKey && !ev.altKey && !ev.metaKey) {
       const editor = sgFindComposerInput(document)
       if (editor && (ev.target === editor || (typeof editor.contains === 'function' && editor.contains(ev.target)))) {
-        const sid = readActiveSessionId() || '__default__'
-        if (saveTimer) {
-          clearTimeout(saveTimer)
-          saveTimer = null
-        }
-        clearComposerDraft(storage, sid)
+        confirmSubmit(editor)
       }
     }
   }
@@ -374,19 +396,22 @@ export function createSessionGuardsController(store, ctx) {
     const cfg = store.get()
     if (!cfg.enabled || !cfg.composerDrafts || !storage) return
     const btn = ev.target && typeof ev.target.closest === 'function' ? ev.target.closest('button') : null
-    if (!btn) return
+    if (!btn || !btn.closest('[data-composer-card], [data-composer-dock]')) return
     const aria = String(btn.getAttribute('aria-label') || '')
     const isSubmit = btn.type === 'submit' || /\b(?:send|submit)\b|发送/i.test(aria)
-    if (isSubmit) {
-      const sid = readActiveSessionId() || '__default__'
-      clearComposerDraft(storage, sid)
-    }
+    if (isSubmit) confirmSubmit(sgFindComposerInput(document))
   }
 
   const syncAll = () => {
     if (disposed) return
     const sid = readActiveSessionId()
+    if (!store.get().enabled || !store.get().composerDrafts) {
+      clearTimeout(saveTimer)
+      pendingDraft = null
+    }
     if (sid !== lastSessionId) {
+      if (pendingDraft && pendingDraft.sid !== sid) flushDraft()
+      restoredForSession.clear()
       lastSessionId = sid
       if (sid) tryRestoreDraft(sid)
     } else if (sid && !restoredForSession.has(sid)) {
@@ -395,6 +420,7 @@ export function createSessionGuardsController(store, ctx) {
     checkContextGuard()
   }
 
+  window.addEventListener('pagehide', flushDraft)
   document.addEventListener('input', onInput, true)
   document.addEventListener('keydown', onKeyDown, true)
   document.addEventListener('click', onClick, true)
@@ -423,7 +449,9 @@ export function createSessionGuardsController(store, ctx) {
     checkNow: syncAll,
     dispose() {
       disposed = true
-      if (saveTimer) clearTimeout(saveTimer)
+      window.removeEventListener('pagehide', flushDraft)
+      flushDraft()
+      clearTimeout(submitTimer)
       if (restoreTimer) clearTimeout(restoreTimer)
       if (pollTimer) clearInterval(pollTimer)
       document.removeEventListener('input', onInput, true)

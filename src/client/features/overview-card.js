@@ -122,6 +122,10 @@ export function shouldShowOverviewCard({
   return (Number(subagentCount) || 0) > 0 || (Number(taskCount) || 0) > 0 || (Number(artifactCount) || 0) > 0
 }
 
+export function isEditSummaryLabel(label) {
+  return /^(?:已编辑\s*\d+\s*个文件|\d+\s*个文件已修改|edited\s+\d+\s+files?|\d+\s+files?\s+changed)$/i.test(label.trim())
+}
+
 function ovCreateSvgIcon(paths, className = 'op-ov-ico', size = 14) {
   const mk = (tag) => (typeof document.createElementNS === 'function'
     ? document.createElementNS(OV_SVG_NS, tag)
@@ -190,6 +194,7 @@ export function createOverviewCardController(store, ctx, deps = {}) {
   let wantsCardVisible = false
   let hasAnimatedEntry = false
   let lastRenderSig = ''
+  let shownNodes = []
   const headerListeners = new Set()
   let headerSnap = { showButton: false, open: false, running: false, totalCount: 0, label: 'Overview' }
 
@@ -630,7 +635,7 @@ export function createOverviewCardController(store, ctx, deps = {}) {
         const heading = node.querySelector('h1, h2, h3, h4, strong, [class*="title"]')
         const rawLabel = String(heading?.textContent || node.getAttribute('aria-label') || node.textContent || '').trim()
         const label = rawLabel.split('\n')[0].trim().slice(0, 48)
-        if (!label || /^(?:已编辑|edited)\s*\d+/i.test(label)) continue
+        if (!label || node.closest?.('[data-changed-files]') || isEditSummaryLabel(label)) continue
         const key = `dom:${label}`
         if (seenKeys.has(key)) continue
         seenKeys.add(key)
@@ -706,6 +711,15 @@ export function createOverviewCardController(store, ctx, deps = {}) {
     const cfg = store.get()
     const { t } = createTranslator(cfg.language)
 
+    if (!cfg.enabled || cfg.overviewCardMode === 'off' || document.hidden) {
+      if (pollTimer) clearInterval(pollTimer)
+      pollTimer = null
+      syncJobWatcher(null, false)
+      setCardVisible(false)
+      publishHeaderSnap({ showButton: false, open: false, running: false, totalCount: 0, label: t('ovToggleOpen') })
+      return
+    }
+    if (!pollTimer) pollTimer = setInterval(render, 650)
     const rightOpen = readRightSidebarOpen()
     const nativePanelOpen = readNativeSessionPanelOpen()
     const activeSessionId = readActiveSessionId()
@@ -790,12 +804,16 @@ export function createOverviewCardController(store, ctx, deps = {}) {
       taskCount,
       jobData.runningCount,
       artifactCount,
-      subData.items.slice(0, 6).map((x) => `${x.id}:${x.running ? 1 : 0}:${x.title}`).join('|'),
-      jobData.items.slice(0, 6).map((x) => `${x.id}:${x.status}:${x.label}`).join('|'),
-      artifacts.slice(0, 6).map((x) => x.key).join('|'),
+      activeSessionId,
+      subData.items.slice(0, 8).map((x) => `${x.id}:${x.running ? 1 : 0}:${x.title}`).join('|'),
+      jobData.items.slice(0, 8).map((x) => `${x.id}:${x.status}:${x.label}`).join('|'),
+      artifacts.slice(0, 8).map((x) => x.key + ':' + x.label).join('|'),
     ].join('::')
 
-    if (sig === lastRenderSig) return
+    // Virtualized cards may be replaced in place without a change to their labels.
+    const nodes = artifacts.slice(0, 8).map((a) => a.node)
+    if (sig === lastRenderSig && nodes.every((n, i) => shownNodes[i] === n)) return
+    shownNodes = nodes
     lastRenderSig = sig
 
     // Labels
@@ -961,16 +979,9 @@ export function createOverviewCardController(store, ctx, deps = {}) {
     needTopSync = true
     render()
   }
-  const onVis = () => {
-    if (!document.hidden) render()
-  }
+  const onVis = () => render()
   window.addEventListener('resize', onResize, { passive: true })
   document.addEventListener('visibilitychange', onVis)
-
-  // Lightweight 650ms sync for right-sidebar open/close & DOM plan cards (paused when hidden)
-  pollTimer = setInterval(() => {
-    if (!document.hidden) render()
-  }, 650)
 
   render()
 

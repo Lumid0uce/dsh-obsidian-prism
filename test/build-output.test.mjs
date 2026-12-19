@@ -262,6 +262,15 @@ test('Built client.js mounts, switches palette live, and tears down losslessly',
   assert.equal(docEl.getAttribute('data-dsh-prism-mascot'), 'quad')
   assert.ok(findById(docEl, 'dsh-prism-mascot-stage'), 'Expected free-float mascot stage when enabled')
 
+  // Simulate Cordis disposing a stale effect after an in-place hot reload.
+  const oldTeardown = teardown
+  mockWindow.__dshObsidianPrismOwner.dispose()
+  loadedModule.factory(() => null).apply({ effect(fn) { teardown = fn() } })
+  oldTeardown()
+  assert.ok(mockWindow.__dshObsidianPrismOwner.active)
+  assert.ok(findById(docEl, 'dsh-obsidian-prism-styles'))
+  assert.equal(docEl.getAttribute('data-dsh-prism'), 'on')
+
   // Lossless teardown
   assert.equal(typeof teardown, 'function')
   teardown()

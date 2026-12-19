@@ -1,5 +1,5 @@
 /**
- * dsh-obsidian-prism v1.0.0-preview.28 — Built Browser Entry (do not edit directly; run `npm run build`)
+ * dsh-obsidian-prism v1.0.0-preview.28.local.1 — Built Browser Entry (do not edit directly; run `npm run build`)
  * Community DeepSeek Harness (DSH) port inspired by Obsidian Prism (RMvdesi/obsidian-prism).
  * License: GPL-3.0-only — see LICENSE, NOTICE, and THIRD_PARTY_NOTICES.md.
  */
@@ -10,7 +10,7 @@ window.__ModuleLoader__.load({
     'use strict'
 
     const MODULE_ID = "dsh-obsidian-prism"
-    const VERSION = "1.0.0-preview.28"
+    const VERSION = "1.0.0-preview.28.local.1"
 
     let React = null
     try {
@@ -437,6 +437,7 @@ const MESSAGES = Object.freeze({
     annConfirm: '添加',
     annBasketTitle: '条修改批注',
     annFillComposer: '填入输入框',
+    annCopyFailed: '复制失败，点此重试',
     annClearAll: '清空',
     annPromptHeader: '请按以下 {n} 处批注修改：',
     annFilledToast: '已将批注填入输入框',
@@ -748,6 +749,7 @@ const MESSAGES = Object.freeze({
     annConfirm: 'Add',
     annBasketTitle: 'annotations',
     annFillComposer: 'Fill Composer',
+    annCopyFailed: 'Copy failed — retry',
     annClearAll: 'Clear',
     annPromptHeader: 'Please revise according to these {n} annotations:',
     annFilledToast: 'Annotations inserted into composer',
@@ -2406,34 +2408,30 @@ function openWallpaperDb() {
   })
 }
 
-async function idbGetKey(key) {
+async function wpTransaction(mode, run) {
   const db = await openWallpaperDb()
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(WP_STORE_NAME, 'readonly')
-    const req = tx.objectStore(WP_STORE_NAME).get(key)
-    req.onsuccess = () => resolve(req.result || null)
-    req.onerror = () => reject(req.error)
-  })
+  try {
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction(WP_STORE_NAME, mode)
+      tx.onabort = tx.onerror = () => reject(tx.error || new Error('Wallpaper transaction aborted'))
+      const req = run(tx.objectStore(WP_STORE_NAME))
+      tx.oncomplete = () => resolve(req.result ?? null)
+    })
+  } finally {
+    db.close()
+  }
 }
 
-async function idbPutKey(key, val) {
-  const db = await openWallpaperDb()
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(WP_STORE_NAME, 'readwrite')
-    tx.objectStore(WP_STORE_NAME).put(val, key)
-    tx.oncomplete = () => resolve()
-    tx.onerror = () => reject(tx.error)
-  })
+function idbGetKey(key) {
+  return wpTransaction('readonly', (store) => store.get(key))
 }
 
-async function idbDeleteKey(key) {
-  const db = await openWallpaperDb()
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(WP_STORE_NAME, 'readwrite')
-    tx.objectStore(WP_STORE_NAME).delete(key)
-    tx.oncomplete = () => resolve()
-    tx.onerror = () => reject(tx.error)
-  })
+function idbPutKey(key, val) {
+  return wpTransaction('readwrite', (store) => store.put(val, key))
+}
+
+function idbDeleteKey(key) {
+  return wpTransaction('readwrite', (store) => store.delete(key))
 }
 
 function wpCaptureThumbnail(mediaEl) {
@@ -2697,6 +2695,7 @@ function createWallpaperController(store) {
           await idbPutKey(`item:${migratedId}`, legacy)
           await idbPutKey(WP_LIBRARY_KEY, { activeId: migratedId, items: libraryItems })
         } catch { /* ignore */ }
+        if (destroyed) return
         revokeUrl()
         currentObjectUrl = URL.createObjectURL(legacy.blob)
         mountMedia(currentObjectUrl, legacy.kind || 'image', legacy.name, migratedId)
@@ -2706,7 +2705,7 @@ function createWallpaperController(store) {
       // IndexedDB absent or empty; try optional host folder route.
     }
 
-    if (typeof fetch !== 'function') return
+    if (destroyed || typeof fetch !== 'function') return
     try {
       const resp = await fetch('/api/dsh-obsidian-prism/wallpapers', { cache: 'no-store' })
       if (!resp.ok || destroyed) return
@@ -2736,6 +2735,7 @@ function createWallpaperController(store) {
     } catch {
       // Still allow session-only preview even if IndexedDB is blocked
     }
+    if (destroyed) return false
     revokeUrl()
     currentObjectUrl = URL.createObjectURL(file)
     mountMedia(currentObjectUrl, kind, file.name, id)
@@ -2752,6 +2752,7 @@ function createWallpaperController(store) {
       currentObjectUrl = URL.createObjectURL(rec.blob)
       mountMedia(currentObjectUrl, rec.kind || 'image', rec.name, id)
       await persistLibraryIndex()
+      if (destroyed) return false
       store.update({ wallpaperEnabled: true })
       return true
     } catch {
@@ -2776,6 +2777,7 @@ function createWallpaperController(store) {
 
   const clearMedia = async () => {
     try { await idbDeleteKey(WP_RECORD_KEY) } catch { /* ignore */ }
+    if (destroyed) return
     revokeUrl()
     currentMeta = null
     clearMicaVars()
@@ -2788,6 +2790,7 @@ function createWallpaperController(store) {
       mediaEl = null
     }
     await persistLibraryIndex()
+    if (destroyed) return
     store.update({ wallpaperEnabled: false })
     applyVisualVars()
   }
@@ -5507,7 +5510,7 @@ const MAX_ACTIVE_RANGES = 48
 const LONG_CODE_LINE_THRESHOLD = 48
 const CODE_FOLD_BTN_CLASS = 'op-code-fold-btn'
 const STREAM_SKIP_SEL = 'textarea, input, script, style, pre, code, table, #dsh-prism-studio-host, #dsh-prism-pulse-popover, #dsh-prism-overview-card'
-const STREAM_SCOPE_SEL = '[data-streaming], [data-chat-flow], [data-chat-turn], [data-text-interaction-surface], main, [role="main"], article, .markdown-body'
+const STREAM_SCOPE_SEL = '[data-streaming]:not([data-streaming="false"]), [data-chat-running]:not([data-chat-running="false"])'
 
 function countCodeLines(text) {
   if (typeof text !== 'string' || text.length === 0) return 0
@@ -5525,6 +5528,8 @@ function createWorkbenchEnhancer(store) {
 
   let observer = null
   const streamObservers = new Map()
+  const foldControls = new WeakMap()
+  const pendingCode = new Set()
   let fadeTimer = 0
   let batchTimer = 0
   let scanTimer = 0
@@ -5667,7 +5672,17 @@ function createWorkbenchEnhancer(store) {
     }
   }
 
+  const removeFold = (pre) => {
+    foldControls.get(pre)?.remove()
+    foldControls.delete(pre)
+    pre.removeAttribute('data-dsh-prism-long-code')
+    pre.removeAttribute('data-dsh-prism-collapsed')
+  }
+
   const cleanupCodeFold = () => {
+    clearTimeout(scanTimer)
+    scanTimer = 0
+    pendingCode.clear()
     try {
       const bars = document.querySelectorAll('.op-code-fold-bar')
       for (let i = 0; i < bars.length; i++) {
@@ -5679,8 +5694,7 @@ function createWorkbenchEnhancer(store) {
       }
       const pres = document.querySelectorAll('[data-dsh-prism-long-code]')
       for (let i = 0; i < pres.length; i++) {
-        pres[i].removeAttribute('data-dsh-prism-long-code')
-        pres[i].removeAttribute('data-dsh-prism-collapsed')
+        removeFold(pres[i])
       }
     } catch {
       // ignore teardown errors
@@ -5696,26 +5710,35 @@ function createWorkbenchEnhancer(store) {
       return
     }
     const { t } = createTranslator(cfg.language)
-    const pres = document.querySelectorAll('pre')
-    for (let i = 0; i < pres.length; i++) {
-      const pre = pres[i]
-      if (!pre || pre.hasAttribute('data-dsh-prism-long-code')) continue
-      if (pre.closest('#dsh-prism-studio-host, [data-diff-code], [data-streaming], [data-composer-card]')) continue
+    const pres = Array.from(pendingCode)
+    pendingCode.clear()
+    for (const pre of pres) {
+      if (!pre.isConnected || pre.closest('#dsh-prism-studio-host, [data-diff-code], [data-composer-card]') ||
+          pre.closest(STREAM_SCOPE_SEL)) {
+        removeFold(pre)
+        continue
+      }
       const lines = countCodeLines(pre.textContent || '')
+      const prev = foldControls.get(pre)
+      if (prev?.isConnected && prev.dataset.lines === String(lines) && prev.dataset.lang === (cfg.language || '')) continue
+      const collapsedBefore = pre.getAttribute('data-dsh-prism-collapsed') === '1'
+      removeFold(pre)
       if (lines < LONG_CODE_LINE_THRESHOLD) continue
 
       pre.setAttribute('data-dsh-prism-long-code', '1')
-      pre.setAttribute('data-dsh-prism-collapsed', '0')
+      pre.setAttribute('data-dsh-prism-collapsed', collapsedBefore ? '1' : '0')
 
       const btn = document.createElement('button')
       btn.type = 'button'
       btn.className = CODE_FOLD_BTN_CLASS
-      btn.textContent = `${t('btnCodeCollapse')} (${lines})`
+      btn.setAttribute('aria-expanded', String(!collapsedBefore))
+      btn.textContent = `${t(collapsedBefore ? 'btnCodeExpand' : 'btnCodeCollapse')} (${lines})`
       btn.addEventListener('click', (ev) => {
         ev.stopPropagation()
         const collapsed = pre.getAttribute('data-dsh-prism-collapsed') === '1'
         const nextCollapsed = !collapsed
         pre.setAttribute('data-dsh-prism-collapsed', nextCollapsed ? '1' : '0')
+        btn.setAttribute('aria-expanded', String(!nextCollapsed))
         const tr = createTranslator(store.get().language).t
         btn.textContent = `${nextCollapsed ? tr('btnCodeExpand') : tr('btnCodeCollapse')} (${lines})`
       })
@@ -5726,22 +5749,31 @@ function createWorkbenchEnhancer(store) {
       const banner = parent && typeof parent.querySelector === 'function'
         ? parent.querySelector('[data-code-block-banner]')
         : null
-      if (banner && !banner.contains(pre)) {
+      let control = btn
+      if (banner && !banner.closest('pre') && !banner.contains(pre) && parent.querySelectorAll('pre').length === 1) {
         btn.classList.add('is-inline')
         banner.appendChild(btn)
       } else if (parent) {
         const bar = document.createElement('div')
+        control = bar
         bar.className = 'op-code-fold-bar'
         bar.appendChild(btn)
         if (pre.nextSibling) parent.insertBefore(bar, pre.nextSibling)
         else parent.appendChild(bar)
       }
+      control.dataset.lines = String(lines)
+      control.dataset.lang = cfg.language || ''
+      foldControls.set(pre, control)
     }
   }
 
-  const scheduleCodeScan = () => {
-    if (destroyed || scanTimer) return
-    scanTimer = setTimeout(decorateCodeBlocks, 260)
+  const scheduleCodeScan = (root = document) => {
+    if (destroyed || !root) return
+    if (root.tagName === 'PRE') pendingCode.add(root)
+    else if (root.querySelectorAll) {
+      for (const pre of root.querySelectorAll('pre')) pendingCode.add(pre)
+    }
+    if (!scanTimer && pendingCode.size) scanTimer = setTimeout(decorateCodeBlocks, 260)
   }
 
   const detachAllStreamObservers = () => {
@@ -5758,8 +5790,11 @@ function createWorkbenchEnhancer(store) {
     }
     const activeNodes = new Set()
     try {
-      const found = document.querySelectorAll('[data-streaming], [data-chat-running]')
-      for (let i = 0; i < found.length; i += 1) activeNodes.add(found[i])
+      for (const node of document.querySelectorAll(STREAM_SCOPE_SEL)) {
+        if (node === document.body || node === document.documentElement) continue
+        const ancestor = node.parentElement?.closest(STREAM_SCOPE_SEL)
+        if (!ancestor || ancestor === document.body || ancestor === document.documentElement) activeNodes.add(node)
+      }
     } catch { /* ignore */ }
 
     for (const [node, obs] of streamObservers.entries()) {
@@ -5794,34 +5829,44 @@ function createWorkbenchEnhancer(store) {
     if (observer || typeof MutationObserver !== 'function') return
     observer = new MutationObserver((records) => {
       if (destroyed) return
-      let sawCode = false
-      let sawStreamAttr = false
-      const fadeActive = canStreamFade()
-      for (let i = 0; i < records.length; i++) {
-        const rec = records[i]
+      const cfg = store.get()
+      const fold = cfg.enabled && cfg.codeFold
+      const fade = canStreamFade()
+      let syncStreams = false
+      for (const rec of records) {
         if (rec.type === 'attributes') {
-          sawStreamAttr = true
+          syncStreams = true
+          // React often removes the streaming flag without replacing the <pre>.
+          if (fold) scheduleCodeScan(rec.target)
           continue
         }
-        const added = rec.addedNodes
-        if (!added || added.length === 0) continue
-        for (let j = 0; j < added.length; j++) {
-          const n = added[j]
+        for (const n of rec.removedNodes) {
+          if (n.nodeType !== 1) continue
+          if (streamObservers.size && !syncStreams) {
+            for (const node of streamObservers.keys()) {
+              if (!node.isConnected) { syncStreams = true; break }
+            }
+          }
+          if (fold && !n.isConnected) {
+            if (n.tagName === 'PRE') removeFold(n)
+            else if (n.childElementCount) {
+              for (const pre of n.querySelectorAll('pre[data-dsh-prism-long-code]')) removeFold(pre)
+            }
+          }
+        }
+        for (const n of rec.addedNodes) {
           if (n.nodeType === 3) {
-            if (fadeActive) queueTextSlice(n, 0)
+            if (fade) queueTextSlice(n, 0)
           } else if (n.nodeType === 1) {
-            if (n.hasAttribute && (n.hasAttribute('data-streaming') || n.hasAttribute('data-chat-running'))) {
-              sawStreamAttr = true
-            }
-            if (n.tagName === 'PRE' || (typeof n.querySelector === 'function' && n.querySelector('pre'))) {
-              sawCode = true
-            }
-            if (fadeActive) enqueueElementText(n)
+            if (fold && (n.tagName === 'PRE' || n.childElementCount)) scheduleCodeScan(n)
+            if (!fade) continue
+            if (!syncStreams && (n.matches(STREAM_SCOPE_SEL) ||
+                (n.childElementCount && n.querySelector(STREAM_SCOPE_SEL)))) syncStreams = true
+            if (n.closest(STREAM_SCOPE_SEL)) enqueueElementText(n)
           }
         }
       }
-      if (sawStreamAttr) syncStreamObservers()
-      if (sawCode) scheduleCodeScan()
+      if (syncStreams) syncStreamObservers()
     })
     // NEVER observe `characterData` on `document.body` — zero overhead on typing, timers, or terminals!
     observer.observe(document.body, {
@@ -5830,7 +5875,6 @@ function createWorkbenchEnhancer(store) {
       attributes: true,
       attributeFilter: ['data-streaming', 'data-chat-running'],
     })
-    syncStreamObservers()
   }
 
   const onVis = () => {
@@ -5840,13 +5884,16 @@ function createWorkbenchEnhancer(store) {
 
   const sync = () => {
     const cfg = store.get()
-    if (!cfg.enabled) {
+    if (!cfg.enabled || (!cfg.codeFold && !cfg.streamFade)) {
+      observer?.disconnect()
+      observer = null
       detachAllStreamObservers()
       clearHighlights()
       cleanupCodeFold()
       return
     }
-    if (!cfg.streamFade) {
+    startObserver()
+    if (!canStreamFade()) {
       detachAllStreamObservers()
       clearHighlights()
     } else {
@@ -5856,7 +5903,6 @@ function createWorkbenchEnhancer(store) {
     else scheduleCodeScan()
   }
 
-  startObserver()
   const unsub = store.subscribe(sync)
   sync()
 
@@ -9320,6 +9366,10 @@ function shouldShowOverviewCard({
   return (Number(subagentCount) || 0) > 0 || (Number(taskCount) || 0) > 0 || (Number(artifactCount) || 0) > 0
 }
 
+function isEditSummaryLabel(label) {
+  return /^(?:已编辑\s*\d+\s*个文件|\d+\s*个文件已修改|edited\s+\d+\s+files?|\d+\s+files?\s+changed)$/i.test(label.trim())
+}
+
 function ovCreateSvgIcon(paths, className = 'op-ov-ico', size = 14) {
   const mk = (tag) => (typeof document.createElementNS === 'function'
     ? document.createElementNS(OV_SVG_NS, tag)
@@ -9388,6 +9438,7 @@ function createOverviewCardController(store, ctx, deps = {}) {
   let wantsCardVisible = false
   let hasAnimatedEntry = false
   let lastRenderSig = ''
+  let shownNodes = []
   const headerListeners = new Set()
   let headerSnap = { showButton: false, open: false, running: false, totalCount: 0, label: 'Overview' }
 
@@ -9828,7 +9879,7 @@ function createOverviewCardController(store, ctx, deps = {}) {
         const heading = node.querySelector('h1, h2, h3, h4, strong, [class*="title"]')
         const rawLabel = String(heading?.textContent || node.getAttribute('aria-label') || node.textContent || '').trim()
         const label = rawLabel.split('\n')[0].trim().slice(0, 48)
-        if (!label || /^(?:已编辑|edited)\s*\d+/i.test(label)) continue
+        if (!label || node.closest?.('[data-changed-files]') || isEditSummaryLabel(label)) continue
         const key = `dom:${label}`
         if (seenKeys.has(key)) continue
         seenKeys.add(key)
@@ -9904,6 +9955,15 @@ function createOverviewCardController(store, ctx, deps = {}) {
     const cfg = store.get()
     const { t } = createTranslator(cfg.language)
 
+    if (!cfg.enabled || cfg.overviewCardMode === 'off' || document.hidden) {
+      if (pollTimer) clearInterval(pollTimer)
+      pollTimer = null
+      syncJobWatcher(null, false)
+      setCardVisible(false)
+      publishHeaderSnap({ showButton: false, open: false, running: false, totalCount: 0, label: t('ovToggleOpen') })
+      return
+    }
+    if (!pollTimer) pollTimer = setInterval(render, 650)
     const rightOpen = readRightSidebarOpen()
     const nativePanelOpen = readNativeSessionPanelOpen()
     const activeSessionId = readActiveSessionId()
@@ -9988,12 +10048,16 @@ function createOverviewCardController(store, ctx, deps = {}) {
       taskCount,
       jobData.runningCount,
       artifactCount,
-      subData.items.slice(0, 6).map((x) => `${x.id}:${x.running ? 1 : 0}:${x.title}`).join('|'),
-      jobData.items.slice(0, 6).map((x) => `${x.id}:${x.status}:${x.label}`).join('|'),
-      artifacts.slice(0, 6).map((x) => x.key).join('|'),
+      activeSessionId,
+      subData.items.slice(0, 8).map((x) => `${x.id}:${x.running ? 1 : 0}:${x.title}`).join('|'),
+      jobData.items.slice(0, 8).map((x) => `${x.id}:${x.status}:${x.label}`).join('|'),
+      artifacts.slice(0, 8).map((x) => x.key + ':' + x.label).join('|'),
     ].join('::')
 
-    if (sig === lastRenderSig) return
+    // Virtualized cards may be replaced in place without a change to their labels.
+    const nodes = artifacts.slice(0, 8).map((a) => a.node)
+    if (sig === lastRenderSig && nodes.every((n, i) => shownNodes[i] === n)) return
+    shownNodes = nodes
     lastRenderSig = sig
 
     // Labels
@@ -10159,16 +10223,9 @@ function createOverviewCardController(store, ctx, deps = {}) {
     needTopSync = true
     render()
   }
-  const onVis = () => {
-    if (!document.hidden) render()
-  }
+  const onVis = () => render()
   window.addEventListener('resize', onResize, { passive: true })
   document.addEventListener('visibilitychange', onVis)
-
-  // Lightweight 650ms sync for right-sidebar open/close & DOM plan cards (paused when hidden)
-  pollTimer = setInterval(() => {
-    if (!document.hidden) render()
-  }, 650)
 
   render()
 
@@ -10577,30 +10634,31 @@ function saveVialMode(mode) {
   } catch { /* ignore */ }
 }
 
-function insertCompactIntoComposer(doc, composerEl) {
+async function insertCompactIntoComposer(doc, composerEl) {
   const cmd = '/compact'
-  let inserted = false
   try {
-    const scope = composerEl || doc
-    const editor = scope.querySelector('[data-composer-input][contenteditable="true"], textarea, [contenteditable="true"]')
-      || doc.querySelector('[data-composer-input][contenteditable="true"], textarea, [contenteditable="true"]')
-    if (editor) {
-      if (typeof editor.focus === 'function') editor.focus()
-      if (editor.tagName === 'TEXTAREA' || editor.tagName === 'INPUT') {
-        editor.value = cmd
+    const scope = composerEl || doc.querySelector('[data-composer-card]')
+    const editor = scope?.querySelector('[data-composer-input][contenteditable="true"], [data-lexical-editor="true"][contenteditable="true"], textarea')
+      || doc.querySelector('[data-composer-input][contenteditable="true"]')
+    const textarea = editor?.tagName === 'TEXTAREA'
+    const draft = textarea ? editor.value : (editor?.innerText ?? editor?.textContent)
+    // A slash command must never replace an unsent message or target an unrelated editor.
+    if (editor && !editor.disabled && !editor.readOnly && !String(draft || '').replace(/\u200b/g, '').trim()) {
+      editor.focus?.()
+      if (textarea) {
+        const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set
+        if (setter) setter.call(editor, cmd)
+        else editor.value = cmd
         editor.dispatchEvent(new Event('input', { bubbles: true }))
-        inserted = true
-      } else if (typeof doc.execCommand === 'function' && doc.execCommand('insertText', false, cmd)) {
-        inserted = true
+        return 'inserted'
       }
+      if (doc.activeElement === editor && doc.execCommand?.('insertText', false, cmd)) return 'inserted'
     }
-  } catch { /* ignore */ }
+  } catch { /* fall back to clipboard */ }
   try {
-    if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(cmd).catch(() => {})
-    }
-  } catch { /* ignore */ }
-  return inserted
+    await navigator.clipboard.writeText(cmd)
+    return 'copied'
+  } catch { return 'failed' }
 }
 
 /**
@@ -10787,6 +10845,7 @@ function attachSessionTelemetryController(ctx, React, store) {
         }
 
         let boundFooter = null
+        let previousTitle = null
         let observer = null
         let scanRaf = 0
 
@@ -10811,7 +10870,8 @@ function attachSessionTelemetryController(ctx, React, store) {
           try {
             boundFooter.removeAttribute('data-op-pulse-footer')
             boundFooter.removeAttribute('data-op-pulse-open')
-            boundFooter.removeAttribute('title')
+            if (previousTitle === null) boundFooter.removeAttribute('title')
+            else boundFooter.setAttribute('title', previousTitle)
           } catch { /* ignore */ }
           boundFooter = null
           footerRef.current = null
@@ -10831,6 +10891,7 @@ function attachSessionTelemetryController(ctx, React, store) {
           const { t } = createTranslator(store.get().language)
           boundFooter.setAttribute('data-op-pulse-footer', '1')
           boundFooter.setAttribute('data-op-pulse-open', open ? '1' : '0')
+          previousTitle = boundFooter.getAttribute('title')
           boundFooter.setAttribute('title', t('pulseChipTip'))
         }
 
@@ -10855,8 +10916,11 @@ function attachSessionTelemetryController(ctx, React, store) {
           || (composer && composer.parentElement)
           || document.body
         if (typeof MutationObserver === 'function' && observeRoot) {
-          observer = new MutationObserver(() => scheduleBind())
-          observer.observe(observeRoot, { childList: true, subtree: true, characterData: true })
+          observer = new MutationObserver(() => {
+            if (!boundFooter?.isConnected) scheduleBind()
+          })
+          // Rebinding needs structural changes only, never a whole-page text observer.
+          observer.observe(observeRoot, { childList: true, subtree: true })
         }
 
         return () => {
@@ -11263,10 +11327,14 @@ function attachSessionTelemetryController(ctx, React, store) {
           compactBtn.className = 'op-pulse-act op-pulse-compact'
           compactBtn.textContent = `✦ ${t('pulseCompactShort')}`
           compactBtn.title = t('pulseCompactTip')
-          compactBtn.addEventListener('click', (ev) => {
+          compactBtn.addEventListener('click', async (ev) => {
             ev.stopPropagation()
-            const ok = insertCompactIntoComposer(doc, live.composer)
-            compactBtn.textContent = ok ? `✓ ${t('pulseInserted')}` : `✓ ${t('pulseCopied')}`
+            compactBtn.disabled = true
+            const result = await insertCompactIntoComposer(doc, live.composer)
+            if (disposed || !compactBtn.isConnected) return
+            compactBtn.disabled = false
+            compactBtn.textContent = result === 'failed' ? t('annCopyFailed')
+              : '✓ ' + t(result === 'inserted' ? 'pulseInserted' : 'pulseCopied')
             if (compactResetTimer) clearTimeout(compactResetTimer)
             compactResetTimer = setTimeout(() => {
               if (!disposed) compactBtn.textContent = `✦ ${t('pulseCompactShort')}`
@@ -11991,17 +12059,20 @@ function createSessionGuardsController(store, ctx) {
 
   let disposed = false
   let saveTimer = null
+  let pendingDraft = null
+  let submitTimer = null
   let restoreTimer = null
   let pollTimer = null
   let lastSessionId = null
-  let restoredForSession = new Set()
+  const restoredForSession = new Set()
   const dismissedSessions = new Set()
   let guardNode = null
   let guardLabel = null
   let guardCompactBtn = null
   let currentGuardSid = ''
 
-  const storage = typeof localStorage !== 'undefined' ? localStorage : null
+  let storage = null
+  try { storage = window.localStorage } catch { /* storage blocked by host */ }
 
   const getService = (name) => {
     try {
@@ -12055,19 +12126,19 @@ function createSessionGuardsController(store, ctx) {
       const act = document.createElement('button')
       act.type = 'button'
       act.className = 'op-cg-btn'
-      act.addEventListener('click', (ev) => {
+      act.addEventListener('click', async (ev) => {
         ev.stopPropagation()
-        const editor = sgFindComposerInput(document)
-        let inserted = false
-        if (editor) {
-          inserted = sgWriteEditorText(document, editor, '/compact')
+        const targetSid = currentGuardSid
+        act.disabled = true
+        const result = await insertCompactIntoComposer(document)
+        if (disposed || act !== guardCompactBtn) return
+        act.disabled = false
+        if (targetSid !== currentGuardSid) return
+        if (result === 'failed') {
+          act.textContent = t('annCopyFailed')
+          return
         }
-        try {
-          if (!inserted && navigator?.clipboard?.writeText) {
-            navigator.clipboard.writeText('/compact')
-          }
-        } catch { /* ignore */ }
-        if (currentGuardSid) dismissedSessions.add(currentGuardSid)
+        if (targetSid) dismissedSessions.add(targetSid)
         removeGuardBanner()
       })
 
@@ -12151,7 +12222,9 @@ function createSessionGuardsController(store, ctx) {
     // only restore if the composer is still empty afterwards, without stealing focus from modals/inputs.
     restoreTimer = setTimeout(() => {
       restoreTimer = null
-      if (disposed || readActiveSessionId() !== sid || restoredForSession.has(sid)) return
+      const current = store.get()
+      if (disposed || !current.enabled || !current.composerDrafts ||
+          readActiveSessionId() !== sid || restoredForSession.has(sid)) return
       const editor = sgFindComposerInput(document)
       if (!editor) return
       restoredForSession.add(sid)
@@ -12164,21 +12237,43 @@ function createSessionGuardsController(store, ctx) {
     }, 280)
   }
 
-  const scheduleDraftSave = () => {
+  const flushDraft = () => {
+    clearTimeout(saveTimer)
+    saveTimer = null
+    const draft = pendingDraft
+    pendingDraft = null
+    if (!draft) return
+    if (draft.text.trim()) saveComposerDraft(storage, draft.sid, draft.text)
+    else clearComposerDraft(storage, draft.sid)
+  }
+
+  const scheduleDraftSave = (editor) => {
     if (disposed || !storage) return
-    const cfg = store.get()
-    if (!cfg.enabled || !cfg.composerDrafts) return
-    if (saveTimer) clearTimeout(saveTimer)
-    saveTimer = setTimeout(() => {
-      saveTimer = null
-      if (disposed) return
-      const sid = readActiveSessionId() || '__default__'
-      const editor = sgFindComposerInput(document)
-      if (!editor) return
-      const text = sgReadEditorText(editor)
-      if (text.trim()) saveComposerDraft(storage, sid, text)
-      else clearComposerDraft(storage, sid)
-    }, 260)
+    const sid = readActiveSessionId()
+    if (!sid) return
+    if (pendingDraft && pendingDraft.sid !== sid) flushDraft()
+    clearTimeout(saveTimer)
+    // Never read the next session's editor from a previous session's timer.
+    pendingDraft = { sid, text: sgReadEditorText(editor).slice(0, SG_MAX_DRAFT_CHARS) }
+    restoredForSession.add(sid)
+    saveTimer = setTimeout(flushDraft, 260)
+  }
+
+  const confirmSubmit = (editor) => {
+    const sid = readActiveSessionId()
+    if (!sid || !editor) return
+    clearTimeout(submitTimer)
+    submitTimer = setTimeout(() => {
+      submitTimer = null
+      if (disposed || readActiveSessionId() !== sid || !store.get().composerDrafts ||
+          !store.get().enabled || sgFindComposerInput(document) !== editor) return
+      if (sgReadEditorText(editor).trim()) return
+      if (pendingDraft?.sid === sid) {
+        pendingDraft = null
+        clearTimeout(saveTimer)
+      }
+      clearComposerDraft(storage, sid)
+    }, 150)
   }
 
   const onInput = (ev) => {
@@ -12188,7 +12283,7 @@ function createSessionGuardsController(store, ctx) {
     if (!t) return
     const editor = sgFindComposerInput(document)
     if (editor && (t === editor || (typeof editor.contains === 'function' && editor.contains(t)))) {
-      scheduleDraftSave()
+      scheduleDraftSave(editor)
     }
   }
 
@@ -12198,12 +12293,7 @@ function createSessionGuardsController(store, ctx) {
     if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing && !ev.ctrlKey && !ev.altKey && !ev.metaKey) {
       const editor = sgFindComposerInput(document)
       if (editor && (ev.target === editor || (typeof editor.contains === 'function' && editor.contains(ev.target)))) {
-        const sid = readActiveSessionId() || '__default__'
-        if (saveTimer) {
-          clearTimeout(saveTimer)
-          saveTimer = null
-        }
-        clearComposerDraft(storage, sid)
+        confirmSubmit(editor)
       }
     }
   }
@@ -12212,19 +12302,22 @@ function createSessionGuardsController(store, ctx) {
     const cfg = store.get()
     if (!cfg.enabled || !cfg.composerDrafts || !storage) return
     const btn = ev.target && typeof ev.target.closest === 'function' ? ev.target.closest('button') : null
-    if (!btn) return
+    if (!btn || !btn.closest('[data-composer-card], [data-composer-dock]')) return
     const aria = String(btn.getAttribute('aria-label') || '')
     const isSubmit = btn.type === 'submit' || /\b(?:send|submit)\b|发送/i.test(aria)
-    if (isSubmit) {
-      const sid = readActiveSessionId() || '__default__'
-      clearComposerDraft(storage, sid)
-    }
+    if (isSubmit) confirmSubmit(sgFindComposerInput(document))
   }
 
   const syncAll = () => {
     if (disposed) return
     const sid = readActiveSessionId()
+    if (!store.get().enabled || !store.get().composerDrafts) {
+      clearTimeout(saveTimer)
+      pendingDraft = null
+    }
     if (sid !== lastSessionId) {
+      if (pendingDraft && pendingDraft.sid !== sid) flushDraft()
+      restoredForSession.clear()
       lastSessionId = sid
       if (sid) tryRestoreDraft(sid)
     } else if (sid && !restoredForSession.has(sid)) {
@@ -12233,6 +12326,7 @@ function createSessionGuardsController(store, ctx) {
     checkContextGuard()
   }
 
+  window.addEventListener('pagehide', flushDraft)
   document.addEventListener('input', onInput, true)
   document.addEventListener('keydown', onKeyDown, true)
   document.addEventListener('click', onClick, true)
@@ -12261,7 +12355,9 @@ function createSessionGuardsController(store, ctx) {
     checkNow: syncAll,
     dispose() {
       disposed = true
-      if (saveTimer) clearTimeout(saveTimer)
+      window.removeEventListener('pagehide', flushDraft)
+      flushDraft()
+      clearTimeout(submitTimer)
       if (restoreTimer) clearTimeout(restoreTimer)
       if (pollTimer) clearInterval(pollTimer)
       document.removeEventListener('input', onInput, true)
@@ -12397,7 +12493,8 @@ function createUxEnhancementsController(store) {
   }
 
   let disposed = false
-  const storage = typeof localStorage !== 'undefined' ? localStorage : null
+  let storage = null
+  try { storage = typeof localStorage !== 'undefined' ? localStorage : null } catch { /* storage blocked */ }
 
   // =========================================================================
   // 1. Custom CSS Live Hot-Injection
@@ -13447,7 +13544,8 @@ function caInsertIntoComposer(doc, text) {
   try {
     const editor = doc.querySelector('[data-composer-card] [data-composer-input][contenteditable="true"]')
       || doc.querySelector('[data-composer-input][contenteditable="true"]')
-      || doc.querySelector('[data-composer-card] textarea')
+      || doc.querySelector('[data-composer-card] [data-lexical-editor="true"][contenteditable="true"]')
+      || doc.querySelector('[data-composer-card] textarea:not([readonly]):not(:disabled)')
     if (editor) {
       if (typeof editor.focus === 'function') editor.focus()
       if (String(editor.tagName || '').toUpperCase() === 'TEXTAREA') {
@@ -13466,31 +13564,35 @@ function caInsertIntoComposer(doc, text) {
       }
     }
   } catch { /* ignore */ }
-  try {
-    if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).catch(() => {})
-    }
-  } catch { /* ignore */ }
   return false
 }
 
+const CA_NON_BODY = '[data-step-process], [data-turn-process], [data-tool], [data-program-call], [data-approval-key], [data-code-block-banner], .op-code-fold-bar, .op-code-fold-btn, button, [role="button"], [hidden], [aria-hidden="true"]'
+
 function caExtractCleanTurnText(turnEl) {
-  if (!turnEl) return ''
-  try {
-    if (typeof turnEl.querySelectorAll === 'function') {
-      const cleanBodies = turnEl.querySelectorAll('.markdown-body, [data-message-bubble]')
-      if (cleanBodies.length > 0) {
-        const parts = []
-        for (let i = 0; i < cleanBodies.length; i += 1) {
-          if (cleanBodies[i].closest && cleanBodies[i].closest('[data-step-process], [data-turn-process], [data-tool]')) continue
-          const txt = String(cleanBodies[i].innerText || cleanBodies[i].textContent || '').trim()
-          if (txt) parts.push(txt)
-        }
-        if (parts.length > 0) return parts.join('\n\n')
-      }
+  if (!turnEl || turnEl.closest(CA_NON_BODY)) return ''
+  const selector = '.markdown-body, [data-message-bubble]'
+  const bodies = turnEl.matches(selector) ? [turnEl] : Array.from(turnEl.querySelectorAll(selector))
+  const parts = []
+  for (const body of bodies.length ? bodies : [turnEl]) {
+    if (body.closest(CA_NON_BODY)) continue
+    // A bubble may contain multiple markdown blocks. Read each subtree exactly once.
+    if (body !== turnEl && turnEl.contains(body.parentElement?.closest(selector))) continue
+    let content = body
+    if (body.querySelector(CA_NON_BODY)) {
+      content = body.cloneNode(true)
+      for (const node of content.querySelectorAll(CA_NON_BODY)) node.remove()
+      for (const br of content.querySelectorAll('br')) br.replaceWith('\n')
+      for (const block of content.querySelectorAll('p, li, pre, h1, h2, h3, h4, .markdown-body')) block.append('\n')
     }
-  } catch { /* ignore */ }
-  return String(turnEl.innerText || turnEl.textContent || '').trim()
+    const text = String(content.innerText ?? content.textContent ?? '').trim()
+    if (text) parts.push(text)
+  }
+  return parts.join('\n\n')
+}
+
+function caQuote(doc, text) {
+  if (!caInsertIntoComposer(doc, text)) void caCopyText(text)
 }
 
 async function caCopyText(text) {
@@ -13516,6 +13618,9 @@ function createContextAnnotationsController(store) {
 
   let disposed = false
   let basketExpanded = false
+  let filling = false
+  let feedback = ''
+  let feedbackTimer = 0
   const items = []
   let selPill = null
   let basketEl = null
@@ -13552,7 +13657,7 @@ function createContextAnnotationsController(store) {
   const renderBasket = () => {
     removeEl(basketEl)
     basketEl = null
-    if (disposed || !isEnabled() || items.length === 0) return
+    if (disposed || !isEnabled() || (!items.length && !feedback)) return
 
     const { t } = createTranslator(store.get().language)
     const wrap = document.createElement('div')
@@ -13617,28 +13722,37 @@ function createContextAnnotationsController(store) {
     const fillBtn = document.createElement('button')
     fillBtn.type = 'button'
     fillBtn.className = 'op-ann-fill'
-    fillBtn.textContent = t('annFillComposer')
-    fillBtn.addEventListener('click', (ev) => {
+    fillBtn.textContent = feedback || t('annFillComposer')
+    fillBtn.disabled = filling || !items.length
+    fillBtn.setAttribute('aria-live', 'polite')
+    fillBtn.addEventListener('click', async (ev) => {
       ev.stopPropagation()
+      if (disposed || filling || !isEnabled()) return
+      const sent = new Set(items)
       const prompt = formatAnnotationBasketPrompt(items, t('annPromptHeader'))
       if (!prompt) return
+      filling = true
+      fillBtn.disabled = true
       const inserted = caInsertIntoComposer(document, prompt)
-      if (inserted) {
-        items.length = 0
-        basketExpanded = false
-        renderBasket()
-      } else {
-        // Fallback: copy to clipboard and give clear feedback without silently losing notes
-        void caCopyText(prompt)
-        fillBtn.textContent = `✓ ${t('pulseCopied')}`
-        setTimeout(() => {
-          if (!disposed) {
-            items.length = 0
-            basketExpanded = false
-            renderBasket()
-          }
-        }, 900)
+      const delivered = inserted || await caCopyText(prompt)
+      filling = false
+      if (disposed) return
+      // The basket can be edited while the clipboard permission dialog is open.
+      if (delivered) {
+        for (let i = items.length - 1; i >= 0; i--) {
+          if (sent.has(items[i])) items.splice(i, 1)
+        }
+        if (!items.length) basketExpanded = false
       }
+      clearTimeout(feedbackTimer)
+      feedback = inserted ? '' : t(delivered ? 'pulseCopied' : 'annCopyFailed')
+      if (feedback) {
+        feedbackTimer = setTimeout(() => {
+          feedback = ''
+          if (!disposed) renderBasket()
+        }, 1600)
+      }
+      renderBasket()
     })
 
     const clearBtn = document.createElement('button')
@@ -13664,6 +13778,7 @@ function createContextAnnotationsController(store) {
   const addItem = (quote, note = '') => {
     const cleanQ = String(quote || '').trim()
     if (!cleanQ) return
+    feedback = ''
     items.push({ quote: cleanQ.slice(0, 600), note: String(note || '').trim().slice(0, 600) })
     renderBasket()
   }
@@ -13861,7 +13976,7 @@ function createContextAnnotationsController(store) {
     actionsRow.appendChild(mkBtn(`+ ${t('annAddNote')}`, openInlineNote))
     actionsRow.appendChild(mkBtn(t('annQuickQuote'), () => {
       const quoted = selectedText.split('\n').map((l) => `> ${l}`).join('\n') + '\n\n'
-      caInsertIntoComposer(document, quoted)
+      caQuote(document, quoted)
       closeSelPill()
     }))
     actionsRow.appendChild(mkBtn(t('annShareCard'), () => openShareModal(selectedText)))
@@ -13903,7 +14018,7 @@ function createContextAnnotationsController(store) {
       addEntry(t('annCopyText'), () => { void caCopyText(selectedText) })
       addEntry(`+ ${t('annAddNote')}`, () => { addItem(selectedText, '') })
       addEntry(t('annQuickQuote'), () => {
-        caInsertIntoComposer(document, selectedText.split('\n').map((l) => `> ${l}`).join('\n') + '\n\n')
+        caQuote(document, selectedText.split('\n').map((l) => `> ${l}`).join('\n') + '\n\n')
       })
     }
     if (codeEl) {
@@ -13915,7 +14030,7 @@ function createContextAnnotationsController(store) {
       addEntry(t('annShareCard'), () => openShareModal(selectedText || turnText))
     }
 
-    if (!menu.firstChild) return
+    if (!menu.firstChild) return false
     document.body.appendChild(menu)
     const vw = window.innerWidth || 1280
     const vh = window.innerHeight || 800
@@ -13924,6 +14039,7 @@ function createContextAnnotationsController(store) {
     menu.style.left = `${x}px`
     menu.style.top = `${y}px`
     ctxMenuEl = menu
+    return true
   }
 
   const onMouseUp = (ev) => {
@@ -13971,7 +14087,7 @@ function createContextAnnotationsController(store) {
     // Preserve DSH native context menus on composer, interactive controls, tool/thinking cards, and native menu triggers
     if (target.closest(
       '[data-composer-card], textarea, input, a[href], img, video, button, [role="button"], '
-      + '[data-context-menu-trigger], [data-tool], [data-step-process], [data-turn-process], [data-approval-key], '
+      + '[data-context-menu-trigger], [data-tool], [data-program-call], [data-step-process], [data-turn-process], [data-approval-key], '
       + '#dsh-prism-studio-host, [role="dialog"], [role="menu"]'
     )) return
     const turnEl = target.closest(CA_TURN_SEL)
@@ -13979,9 +14095,10 @@ function createContextAnnotationsController(store) {
     const codeEl = target.closest('pre')
     const sel = typeof window !== 'undefined' && window.getSelection ? window.getSelection() : null
     const selectedText = sel ? String(sel.toString() || '').trim() : ''
-    ev.preventDefault()
-    ev.stopPropagation()
-    showContextMenu(ev, turnEl, codeEl, selectedText)
+    if (showContextMenu(ev, turnEl, codeEl, selectedText)) {
+      ev.preventDefault()
+      ev.stopPropagation()
+    }
   }
 
   const onPointerDown = (ev) => {
@@ -14025,6 +14142,7 @@ function createContextAnnotationsController(store) {
     openShareModal,
     dispose() {
       disposed = true
+      clearTimeout(feedbackTimer)
       if (selTimer) clearTimeout(selTimer)
       unsub()
       document.removeEventListener('mouseup', onMouseUp, true)
@@ -14936,7 +15054,7 @@ function createStudioPanel(store, services = {}) {
           dockEl('span', { className: 'brand-gem' }),
           dockEl('div', { className: 'brand-title', text: t('brandTitle') }),
         ]),
-        dockEl('div', { className: 'brand-sub', text: 'Prism Dock v3' }),
+        dockEl('div', { className: 'brand-sub', text: services.version ? 'v' + services.version : 'Prism Dock v3' }),
       ]),
       dockEl('nav', { className: 'nav' }, navButtons),
       dockEl('div', { className: 'rail-foot' }, [
@@ -15649,8 +15767,10 @@ function createClientPlugin(React, bundledCss, version) {
   return {
     apply(ctx) {
       try {
+        let cancelled = false
+        let teardown = null
         const start = () => {
-          if (mounted || typeof document === 'undefined') return
+          if (cancelled || mounted || typeof document === 'undefined') return
           // Global single-instance owner guard: DSH Desktop can evaluate a client bundle
           // twice across restarts/reloads; never allow two copies to fight over DOM/menus,
           // but re-mount cleanly if the previous <style> element was detached during a rebuild.
@@ -15677,6 +15797,7 @@ function createClientPlugin(React, bundledCss, version) {
             styleEl.textContent = bundledCss
             ;(document.head || document.documentElement).appendChild(styleEl)
           } else {
+            styleEl.setAttribute('data-version', version)
             styleEl.textContent = bundledCss
           }
 
@@ -15693,7 +15814,7 @@ function createClientPlugin(React, bundledCss, version) {
           const uxEnhancements = createUxEnhancementsController(store)
           const conflictGuard = createConflictGuardController(store, ctx, version)
           const contextAnnotations = createContextAnnotationsController(store)
-          const studio = createStudioPanel(store, { wallpaper, mascots, uxEnhancements, conflictGuard })
+          const studio = createStudioPanel(store, { wallpaper, mascots, uxEnhancements, conflictGuard, version })
           const overviewCard = createOverviewCardController(store, ctx, { studio, React })
           const stopSettings = attachSettingsRows(ctx, React, store, studio)
 
@@ -15740,7 +15861,11 @@ function createClientPlugin(React, bundledCss, version) {
             // ignore window property errors
           }
 
+          let disposed = false
           const dispose = () => {
+            // The old Cordis effect may run again after a newer plugin takes ownership.
+            if (disposed) return
+            disposed = true
             document.removeEventListener('keydown', onGlobalKey)
             try { stopSettings() } catch { /* ignore */ }
             try { overviewCard.dispose() } catch { /* ignore */ }
@@ -15782,16 +15907,19 @@ function createClientPlugin(React, bundledCss, version) {
             }
           } catch { /* ignore */ }
 
-          if (ctx && typeof ctx.effect === 'function') {
-            try {
-              ctx.effect(() => dispose, 'dsh-obsidian-prism: optical skin')
-            } catch {
-              // ignore
-            }
-          }
+          teardown = dispose
         }
 
         if (typeof document === 'undefined') return
+        if (ctx && typeof ctx.effect === 'function') {
+          try {
+            ctx.effect(() => () => {
+              cancelled = true
+              document.removeEventListener('DOMContentLoaded', start)
+              teardown?.()
+            }, 'dsh-obsidian-prism: optical skin')
+          } catch { /* optional Cordis lifecycle */ }
+        }
         if (document.readyState === 'loading') {
           document.addEventListener('DOMContentLoaded', start, { once: true })
         } else {

@@ -894,7 +894,7 @@ export function createStudioPanel(store, services = {}) {
           dockEl('span', { className: 'brand-gem' }),
           dockEl('div', { className: 'brand-title', text: t('brandTitle') }),
         ]),
-        dockEl('div', { className: 'brand-sub', text: 'Prism Dock v3' }),
+        dockEl('div', { className: 'brand-sub', text: services.version ? 'v' + services.version : 'Prism Dock v3' }),
       ]),
       dockEl('nav', { className: 'nav' }, navButtons),
       dockEl('div', { className: 'rail-foot' }, [

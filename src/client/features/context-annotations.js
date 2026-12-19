@@ -237,7 +237,8 @@ function caInsertIntoComposer(doc, text) {
   try {
     const editor = doc.querySelector('[data-composer-card] [data-composer-input][contenteditable="true"]')
       || doc.querySelector('[data-composer-input][contenteditable="true"]')
-      || doc.querySelector('[data-composer-card] textarea')
+      || doc.querySelector('[data-composer-card] [data-lexical-editor="true"][contenteditable="true"]')
+      || doc.querySelector('[data-composer-card] textarea:not([readonly]):not(:disabled)')
     if (editor) {
       if (typeof editor.focus === 'function') editor.focus()
       if (String(editor.tagName || '').toUpperCase() === 'TEXTAREA') {
@@ -256,31 +257,35 @@ function caInsertIntoComposer(doc, text) {
       }
     }
   } catch { /* ignore */ }
-  try {
-    if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).catch(() => {})
-    }
-  } catch { /* ignore */ }
   return false
 }
 
+const CA_NON_BODY = '[data-step-process], [data-turn-process], [data-tool], [data-program-call], [data-approval-key], [data-code-block-banner], .op-code-fold-bar, .op-code-fold-btn, button, [role="button"], [hidden], [aria-hidden="true"]'
+
 function caExtractCleanTurnText(turnEl) {
-  if (!turnEl) return ''
-  try {
-    if (typeof turnEl.querySelectorAll === 'function') {
-      const cleanBodies = turnEl.querySelectorAll('.markdown-body, [data-message-bubble]')
-      if (cleanBodies.length > 0) {
-        const parts = []
-        for (let i = 0; i < cleanBodies.length; i += 1) {
-          if (cleanBodies[i].closest && cleanBodies[i].closest('[data-step-process], [data-turn-process], [data-tool]')) continue
-          const txt = String(cleanBodies[i].innerText || cleanBodies[i].textContent || '').trim()
-          if (txt) parts.push(txt)
-        }
-        if (parts.length > 0) return parts.join('\n\n')
-      }
+  if (!turnEl || turnEl.closest(CA_NON_BODY)) return ''
+  const selector = '.markdown-body, [data-message-bubble]'
+  const bodies = turnEl.matches(selector) ? [turnEl] : Array.from(turnEl.querySelectorAll(selector))
+  const parts = []
+  for (const body of bodies.length ? bodies : [turnEl]) {
+    if (body.closest(CA_NON_BODY)) continue
+    // A bubble may contain multiple markdown blocks. Read each subtree exactly once.
+    if (body !== turnEl && turnEl.contains(body.parentElement?.closest(selector))) continue
+    let content = body
+    if (body.querySelector(CA_NON_BODY)) {
+      content = body.cloneNode(true)
+      for (const node of content.querySelectorAll(CA_NON_BODY)) node.remove()
+      for (const br of content.querySelectorAll('br')) br.replaceWith('\n')
+      for (const block of content.querySelectorAll('p, li, pre, h1, h2, h3, h4, .markdown-body')) block.append('\n')
     }
-  } catch { /* ignore */ }
-  return String(turnEl.innerText || turnEl.textContent || '').trim()
+    const text = String(content.innerText ?? content.textContent ?? '').trim()
+    if (text) parts.push(text)
+  }
+  return parts.join('\n\n')
+}
+
+function caQuote(doc, text) {
+  if (!caInsertIntoComposer(doc, text)) void caCopyText(text)
 }
 
 async function caCopyText(text) {
@@ -306,6 +311,9 @@ export function createContextAnnotationsController(store) {
 
   let disposed = false
   let basketExpanded = false
+  let filling = false
+  let feedback = ''
+  let feedbackTimer = 0
   const items = []
   let selPill = null
   let basketEl = null
@@ -342,7 +350,7 @@ export function createContextAnnotationsController(store) {
   const renderBasket = () => {
     removeEl(basketEl)
     basketEl = null
-    if (disposed || !isEnabled() || items.length === 0) return
+    if (disposed || !isEnabled() || (!items.length && !feedback)) return
 
     const { t } = createTranslator(store.get().language)
     const wrap = document.createElement('div')
@@ -407,28 +415,37 @@ export function createContextAnnotationsController(store) {
     const fillBtn = document.createElement('button')
     fillBtn.type = 'button'
     fillBtn.className = 'op-ann-fill'
-    fillBtn.textContent = t('annFillComposer')
-    fillBtn.addEventListener('click', (ev) => {
+    fillBtn.textContent = feedback || t('annFillComposer')
+    fillBtn.disabled = filling || !items.length
+    fillBtn.setAttribute('aria-live', 'polite')
+    fillBtn.addEventListener('click', async (ev) => {
       ev.stopPropagation()
+      if (disposed || filling || !isEnabled()) return
+      const sent = new Set(items)
       const prompt = formatAnnotationBasketPrompt(items, t('annPromptHeader'))
       if (!prompt) return
+      filling = true
+      fillBtn.disabled = true
       const inserted = caInsertIntoComposer(document, prompt)
-      if (inserted) {
-        items.length = 0
-        basketExpanded = false
-        renderBasket()
-      } else {
-        // Fallback: copy to clipboard and give clear feedback without silently losing notes
-        void caCopyText(prompt)
-        fillBtn.textContent = `✓ ${t('pulseCopied')}`
-        setTimeout(() => {
-          if (!disposed) {
-            items.length = 0
-            basketExpanded = false
-            renderBasket()
-          }
-        }, 900)
+      const delivered = inserted || await caCopyText(prompt)
+      filling = false
+      if (disposed) return
+      // The basket can be edited while the clipboard permission dialog is open.
+      if (delivered) {
+        for (let i = items.length - 1; i >= 0; i--) {
+          if (sent.has(items[i])) items.splice(i, 1)
+        }
+        if (!items.length) basketExpanded = false
       }
+      clearTimeout(feedbackTimer)
+      feedback = inserted ? '' : t(delivered ? 'pulseCopied' : 'annCopyFailed')
+      if (feedback) {
+        feedbackTimer = setTimeout(() => {
+          feedback = ''
+          if (!disposed) renderBasket()
+        }, 1600)
+      }
+      renderBasket()
     })
 
     const clearBtn = document.createElement('button')
@@ -454,6 +471,7 @@ export function createContextAnnotationsController(store) {
   const addItem = (quote, note = '') => {
     const cleanQ = String(quote || '').trim()
     if (!cleanQ) return
+    feedback = ''
     items.push({ quote: cleanQ.slice(0, 600), note: String(note || '').trim().slice(0, 600) })
     renderBasket()
   }
@@ -651,7 +669,7 @@ export function createContextAnnotationsController(store) {
     actionsRow.appendChild(mkBtn(`+ ${t('annAddNote')}`, openInlineNote))
     actionsRow.appendChild(mkBtn(t('annQuickQuote'), () => {
       const quoted = selectedText.split('\n').map((l) => `> ${l}`).join('\n') + '\n\n'
-      caInsertIntoComposer(document, quoted)
+      caQuote(document, quoted)
       closeSelPill()
     }))
     actionsRow.appendChild(mkBtn(t('annShareCard'), () => openShareModal(selectedText)))
@@ -693,7 +711,7 @@ export function createContextAnnotationsController(store) {
       addEntry(t('annCopyText'), () => { void caCopyText(selectedText) })
       addEntry(`+ ${t('annAddNote')}`, () => { addItem(selectedText, '') })
       addEntry(t('annQuickQuote'), () => {
-        caInsertIntoComposer(document, selectedText.split('\n').map((l) => `> ${l}`).join('\n') + '\n\n')
+        caQuote(document, selectedText.split('\n').map((l) => `> ${l}`).join('\n') + '\n\n')
       })
     }
     if (codeEl) {
@@ -705,7 +723,7 @@ export function createContextAnnotationsController(store) {
       addEntry(t('annShareCard'), () => openShareModal(selectedText || turnText))
     }
 
-    if (!menu.firstChild) return
+    if (!menu.firstChild) return false
     document.body.appendChild(menu)
     const vw = window.innerWidth || 1280
     const vh = window.innerHeight || 800
@@ -714,6 +732,7 @@ export function createContextAnnotationsController(store) {
     menu.style.left = `${x}px`
     menu.style.top = `${y}px`
     ctxMenuEl = menu
+    return true
   }
 
   const onMouseUp = (ev) => {
@@ -761,7 +780,7 @@ export function createContextAnnotationsController(store) {
     // Preserve DSH native context menus on composer, interactive controls, tool/thinking cards, and native menu triggers
     if (target.closest(
       '[data-composer-card], textarea, input, a[href], img, video, button, [role="button"], '
-      + '[data-context-menu-trigger], [data-tool], [data-step-process], [data-turn-process], [data-approval-key], '
+      + '[data-context-menu-trigger], [data-tool], [data-program-call], [data-step-process], [data-turn-process], [data-approval-key], '
       + '#dsh-prism-studio-host, [role="dialog"], [role="menu"]'
     )) return
     const turnEl = target.closest(CA_TURN_SEL)
@@ -769,9 +788,10 @@ export function createContextAnnotationsController(store) {
     const codeEl = target.closest('pre')
     const sel = typeof window !== 'undefined' && window.getSelection ? window.getSelection() : null
     const selectedText = sel ? String(sel.toString() || '').trim() : ''
-    ev.preventDefault()
-    ev.stopPropagation()
-    showContextMenu(ev, turnEl, codeEl, selectedText)
+    if (showContextMenu(ev, turnEl, codeEl, selectedText)) {
+      ev.preventDefault()
+      ev.stopPropagation()
+    }
   }
 
   const onPointerDown = (ev) => {
@@ -815,6 +835,7 @@ export function createContextAnnotationsController(store) {
     openShareModal,
     dispose() {
       disposed = true
+      clearTimeout(feedbackTimer)
       if (selTimer) clearTimeout(selTimer)
       unsub()
       document.removeEventListener('mouseup', onMouseUp, true)

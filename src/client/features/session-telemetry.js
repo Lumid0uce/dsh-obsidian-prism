@@ -365,30 +365,31 @@ function saveVialMode(mode) {
   } catch { /* ignore */ }
 }
 
-function insertCompactIntoComposer(doc, composerEl) {
+export async function insertCompactIntoComposer(doc, composerEl) {
   const cmd = '/compact'
-  let inserted = false
   try {
-    const scope = composerEl || doc
-    const editor = scope.querySelector('[data-composer-input][contenteditable="true"], textarea, [contenteditable="true"]')
-      || doc.querySelector('[data-composer-input][contenteditable="true"], textarea, [contenteditable="true"]')
-    if (editor) {
-      if (typeof editor.focus === 'function') editor.focus()
-      if (editor.tagName === 'TEXTAREA' || editor.tagName === 'INPUT') {
-        editor.value = cmd
+    const scope = composerEl || doc.querySelector('[data-composer-card]')
+    const editor = scope?.querySelector('[data-composer-input][contenteditable="true"], [data-lexical-editor="true"][contenteditable="true"], textarea')
+      || doc.querySelector('[data-composer-input][contenteditable="true"]')
+    const textarea = editor?.tagName === 'TEXTAREA'
+    const draft = textarea ? editor.value : (editor?.innerText ?? editor?.textContent)
+    // A slash command must never replace an unsent message or target an unrelated editor.
+    if (editor && !editor.disabled && !editor.readOnly && !String(draft || '').replace(/\u200b/g, '').trim()) {
+      editor.focus?.()
+      if (textarea) {
+        const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set
+        if (setter) setter.call(editor, cmd)
+        else editor.value = cmd
         editor.dispatchEvent(new Event('input', { bubbles: true }))
-        inserted = true
-      } else if (typeof doc.execCommand === 'function' && doc.execCommand('insertText', false, cmd)) {
-        inserted = true
+        return 'inserted'
       }
+      if (doc.activeElement === editor && doc.execCommand?.('insertText', false, cmd)) return 'inserted'
     }
-  } catch { /* ignore */ }
+  } catch { /* fall back to clipboard */ }
   try {
-    if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(cmd).catch(() => {})
-    }
-  } catch { /* ignore */ }
-  return inserted
+    await navigator.clipboard.writeText(cmd)
+    return 'copied'
+  } catch { return 'failed' }
 }
 
 /**
@@ -575,6 +576,7 @@ export function attachSessionTelemetryController(ctx, React, store) {
         }
 
         let boundFooter = null
+        let previousTitle = null
         let observer = null
         let scanRaf = 0
 
@@ -599,7 +601,8 @@ export function attachSessionTelemetryController(ctx, React, store) {
           try {
             boundFooter.removeAttribute('data-op-pulse-footer')
             boundFooter.removeAttribute('data-op-pulse-open')
-            boundFooter.removeAttribute('title')
+            if (previousTitle === null) boundFooter.removeAttribute('title')
+            else boundFooter.setAttribute('title', previousTitle)
           } catch { /* ignore */ }
           boundFooter = null
           footerRef.current = null
@@ -619,6 +622,7 @@ export function attachSessionTelemetryController(ctx, React, store) {
           const { t } = createTranslator(store.get().language)
           boundFooter.setAttribute('data-op-pulse-footer', '1')
           boundFooter.setAttribute('data-op-pulse-open', open ? '1' : '0')
+          previousTitle = boundFooter.getAttribute('title')
           boundFooter.setAttribute('title', t('pulseChipTip'))
         }
 
@@ -643,8 +647,11 @@ export function attachSessionTelemetryController(ctx, React, store) {
           || (composer && composer.parentElement)
           || document.body
         if (typeof MutationObserver === 'function' && observeRoot) {
-          observer = new MutationObserver(() => scheduleBind())
-          observer.observe(observeRoot, { childList: true, subtree: true, characterData: true })
+          observer = new MutationObserver(() => {
+            if (!boundFooter?.isConnected) scheduleBind()
+          })
+          // Rebinding needs structural changes only, never a whole-page text observer.
+          observer.observe(observeRoot, { childList: true, subtree: true })
         }
 
         return () => {
@@ -1051,10 +1058,14 @@ export function attachSessionTelemetryController(ctx, React, store) {
           compactBtn.className = 'op-pulse-act op-pulse-compact'
           compactBtn.textContent = `✦ ${t('pulseCompactShort')}`
           compactBtn.title = t('pulseCompactTip')
-          compactBtn.addEventListener('click', (ev) => {
+          compactBtn.addEventListener('click', async (ev) => {
             ev.stopPropagation()
-            const ok = insertCompactIntoComposer(doc, live.composer)
-            compactBtn.textContent = ok ? `✓ ${t('pulseInserted')}` : `✓ ${t('pulseCopied')}`
+            compactBtn.disabled = true
+            const result = await insertCompactIntoComposer(doc, live.composer)
+            if (disposed || !compactBtn.isConnected) return
+            compactBtn.disabled = false
+            compactBtn.textContent = result === 'failed' ? t('annCopyFailed')
+              : '✓ ' + t(result === 'inserted' ? 'pulseInserted' : 'pulseCopied')
             if (compactResetTimer) clearTimeout(compactResetTimer)
             compactResetTimer = setTimeout(() => {
               if (!disposed) compactBtn.textContent = `✦ ${t('pulseCompactShort')}`

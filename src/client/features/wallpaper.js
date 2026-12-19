@@ -100,34 +100,30 @@ function openWallpaperDb() {
   })
 }
 
-async function idbGetKey(key) {
+async function wpTransaction(mode, run) {
   const db = await openWallpaperDb()
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(WP_STORE_NAME, 'readonly')
-    const req = tx.objectStore(WP_STORE_NAME).get(key)
-    req.onsuccess = () => resolve(req.result || null)
-    req.onerror = () => reject(req.error)
-  })
+  try {
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction(WP_STORE_NAME, mode)
+      tx.onabort = tx.onerror = () => reject(tx.error || new Error('Wallpaper transaction aborted'))
+      const req = run(tx.objectStore(WP_STORE_NAME))
+      tx.oncomplete = () => resolve(req.result ?? null)
+    })
+  } finally {
+    db.close()
+  }
 }
 
-async function idbPutKey(key, val) {
-  const db = await openWallpaperDb()
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(WP_STORE_NAME, 'readwrite')
-    tx.objectStore(WP_STORE_NAME).put(val, key)
-    tx.oncomplete = () => resolve()
-    tx.onerror = () => reject(tx.error)
-  })
+function idbGetKey(key) {
+  return wpTransaction('readonly', (store) => store.get(key))
 }
 
-async function idbDeleteKey(key) {
-  const db = await openWallpaperDb()
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(WP_STORE_NAME, 'readwrite')
-    tx.objectStore(WP_STORE_NAME).delete(key)
-    tx.oncomplete = () => resolve()
-    tx.onerror = () => reject(tx.error)
-  })
+function idbPutKey(key, val) {
+  return wpTransaction('readwrite', (store) => store.put(val, key))
+}
+
+function idbDeleteKey(key) {
+  return wpTransaction('readwrite', (store) => store.delete(key))
 }
 
 function wpCaptureThumbnail(mediaEl) {
@@ -391,6 +387,7 @@ export function createWallpaperController(store) {
           await idbPutKey(`item:${migratedId}`, legacy)
           await idbPutKey(WP_LIBRARY_KEY, { activeId: migratedId, items: libraryItems })
         } catch { /* ignore */ }
+        if (destroyed) return
         revokeUrl()
         currentObjectUrl = URL.createObjectURL(legacy.blob)
         mountMedia(currentObjectUrl, legacy.kind || 'image', legacy.name, migratedId)
@@ -400,7 +397,7 @@ export function createWallpaperController(store) {
       // IndexedDB absent or empty; try optional host folder route.
     }
 
-    if (typeof fetch !== 'function') return
+    if (destroyed || typeof fetch !== 'function') return
     try {
       const resp = await fetch('/api/dsh-obsidian-prism/wallpapers', { cache: 'no-store' })
       if (!resp.ok || destroyed) return
@@ -430,6 +427,7 @@ export function createWallpaperController(store) {
     } catch {
       // Still allow session-only preview even if IndexedDB is blocked
     }
+    if (destroyed) return false
     revokeUrl()
     currentObjectUrl = URL.createObjectURL(file)
     mountMedia(currentObjectUrl, kind, file.name, id)
@@ -446,6 +444,7 @@ export function createWallpaperController(store) {
       currentObjectUrl = URL.createObjectURL(rec.blob)
       mountMedia(currentObjectUrl, rec.kind || 'image', rec.name, id)
       await persistLibraryIndex()
+      if (destroyed) return false
       store.update({ wallpaperEnabled: true })
       return true
     } catch {
@@ -470,6 +469,7 @@ export function createWallpaperController(store) {
 
   const clearMedia = async () => {
     try { await idbDeleteKey(WP_RECORD_KEY) } catch { /* ignore */ }
+    if (destroyed) return
     revokeUrl()
     currentMeta = null
     clearMicaVars()
@@ -482,6 +482,7 @@ export function createWallpaperController(store) {
       mediaEl = null
     }
     await persistLibraryIndex()
+    if (destroyed) return
     store.update({ wallpaperEnabled: false })
     applyVisualVars()
   }

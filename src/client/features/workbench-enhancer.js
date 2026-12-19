@@ -21,7 +21,7 @@ const MAX_ACTIVE_RANGES = 48
 const LONG_CODE_LINE_THRESHOLD = 48
 const CODE_FOLD_BTN_CLASS = 'op-code-fold-btn'
 const STREAM_SKIP_SEL = 'textarea, input, script, style, pre, code, table, #dsh-prism-studio-host, #dsh-prism-pulse-popover, #dsh-prism-overview-card'
-const STREAM_SCOPE_SEL = '[data-streaming], [data-chat-flow], [data-chat-turn], [data-text-interaction-surface], main, [role="main"], article, .markdown-body'
+const STREAM_SCOPE_SEL = '[data-streaming]:not([data-streaming="false"]), [data-chat-running]:not([data-chat-running="false"])'
 
 export function countCodeLines(text) {
   if (typeof text !== 'string' || text.length === 0) return 0
@@ -39,6 +39,8 @@ export function createWorkbenchEnhancer(store) {
 
   let observer = null
   const streamObservers = new Map()
+  const foldControls = new WeakMap()
+  const pendingCode = new Set()
   let fadeTimer = 0
   let batchTimer = 0
   let scanTimer = 0
@@ -181,7 +183,17 @@ export function createWorkbenchEnhancer(store) {
     }
   }
 
+  const removeFold = (pre) => {
+    foldControls.get(pre)?.remove()
+    foldControls.delete(pre)
+    pre.removeAttribute('data-dsh-prism-long-code')
+    pre.removeAttribute('data-dsh-prism-collapsed')
+  }
+
   const cleanupCodeFold = () => {
+    clearTimeout(scanTimer)
+    scanTimer = 0
+    pendingCode.clear()
     try {
       const bars = document.querySelectorAll('.op-code-fold-bar')
       for (let i = 0; i < bars.length; i++) {
@@ -193,8 +205,7 @@ export function createWorkbenchEnhancer(store) {
       }
       const pres = document.querySelectorAll('[data-dsh-prism-long-code]')
       for (let i = 0; i < pres.length; i++) {
-        pres[i].removeAttribute('data-dsh-prism-long-code')
-        pres[i].removeAttribute('data-dsh-prism-collapsed')
+        removeFold(pres[i])
       }
     } catch {
       // ignore teardown errors
@@ -210,26 +221,35 @@ export function createWorkbenchEnhancer(store) {
       return
     }
     const { t } = createTranslator(cfg.language)
-    const pres = document.querySelectorAll('pre')
-    for (let i = 0; i < pres.length; i++) {
-      const pre = pres[i]
-      if (!pre || pre.hasAttribute('data-dsh-prism-long-code')) continue
-      if (pre.closest('#dsh-prism-studio-host, [data-diff-code], [data-streaming], [data-composer-card]')) continue
+    const pres = Array.from(pendingCode)
+    pendingCode.clear()
+    for (const pre of pres) {
+      if (!pre.isConnected || pre.closest('#dsh-prism-studio-host, [data-diff-code], [data-composer-card]') ||
+          pre.closest(STREAM_SCOPE_SEL)) {
+        removeFold(pre)
+        continue
+      }
       const lines = countCodeLines(pre.textContent || '')
+      const prev = foldControls.get(pre)
+      if (prev?.isConnected && prev.dataset.lines === String(lines) && prev.dataset.lang === (cfg.language || '')) continue
+      const collapsedBefore = pre.getAttribute('data-dsh-prism-collapsed') === '1'
+      removeFold(pre)
       if (lines < LONG_CODE_LINE_THRESHOLD) continue
 
       pre.setAttribute('data-dsh-prism-long-code', '1')
-      pre.setAttribute('data-dsh-prism-collapsed', '0')
+      pre.setAttribute('data-dsh-prism-collapsed', collapsedBefore ? '1' : '0')
 
       const btn = document.createElement('button')
       btn.type = 'button'
       btn.className = CODE_FOLD_BTN_CLASS
-      btn.textContent = `${t('btnCodeCollapse')} (${lines})`
+      btn.setAttribute('aria-expanded', String(!collapsedBefore))
+      btn.textContent = `${t(collapsedBefore ? 'btnCodeExpand' : 'btnCodeCollapse')} (${lines})`
       btn.addEventListener('click', (ev) => {
         ev.stopPropagation()
         const collapsed = pre.getAttribute('data-dsh-prism-collapsed') === '1'
         const nextCollapsed = !collapsed
         pre.setAttribute('data-dsh-prism-collapsed', nextCollapsed ? '1' : '0')
+        btn.setAttribute('aria-expanded', String(!nextCollapsed))
         const tr = createTranslator(store.get().language).t
         btn.textContent = `${nextCollapsed ? tr('btnCodeExpand') : tr('btnCodeCollapse')} (${lines})`
       })
@@ -240,22 +260,31 @@ export function createWorkbenchEnhancer(store) {
       const banner = parent && typeof parent.querySelector === 'function'
         ? parent.querySelector('[data-code-block-banner]')
         : null
-      if (banner && !banner.contains(pre)) {
+      let control = btn
+      if (banner && !banner.closest('pre') && !banner.contains(pre) && parent.querySelectorAll('pre').length === 1) {
         btn.classList.add('is-inline')
         banner.appendChild(btn)
       } else if (parent) {
         const bar = document.createElement('div')
+        control = bar
         bar.className = 'op-code-fold-bar'
         bar.appendChild(btn)
         if (pre.nextSibling) parent.insertBefore(bar, pre.nextSibling)
         else parent.appendChild(bar)
       }
+      control.dataset.lines = String(lines)
+      control.dataset.lang = cfg.language || ''
+      foldControls.set(pre, control)
     }
   }
 
-  const scheduleCodeScan = () => {
-    if (destroyed || scanTimer) return
-    scanTimer = setTimeout(decorateCodeBlocks, 260)
+  const scheduleCodeScan = (root = document) => {
+    if (destroyed || !root) return
+    if (root.tagName === 'PRE') pendingCode.add(root)
+    else if (root.querySelectorAll) {
+      for (const pre of root.querySelectorAll('pre')) pendingCode.add(pre)
+    }
+    if (!scanTimer && pendingCode.size) scanTimer = setTimeout(decorateCodeBlocks, 260)
   }
 
   const detachAllStreamObservers = () => {
@@ -272,8 +301,11 @@ export function createWorkbenchEnhancer(store) {
     }
     const activeNodes = new Set()
     try {
-      const found = document.querySelectorAll('[data-streaming], [data-chat-running]')
-      for (let i = 0; i < found.length; i += 1) activeNodes.add(found[i])
+      for (const node of document.querySelectorAll(STREAM_SCOPE_SEL)) {
+        if (node === document.body || node === document.documentElement) continue
+        const ancestor = node.parentElement?.closest(STREAM_SCOPE_SEL)
+        if (!ancestor || ancestor === document.body || ancestor === document.documentElement) activeNodes.add(node)
+      }
     } catch { /* ignore */ }
 
     for (const [node, obs] of streamObservers.entries()) {
@@ -308,34 +340,44 @@ export function createWorkbenchEnhancer(store) {
     if (observer || typeof MutationObserver !== 'function') return
     observer = new MutationObserver((records) => {
       if (destroyed) return
-      let sawCode = false
-      let sawStreamAttr = false
-      const fadeActive = canStreamFade()
-      for (let i = 0; i < records.length; i++) {
-        const rec = records[i]
+      const cfg = store.get()
+      const fold = cfg.enabled && cfg.codeFold
+      const fade = canStreamFade()
+      let syncStreams = false
+      for (const rec of records) {
         if (rec.type === 'attributes') {
-          sawStreamAttr = true
+          syncStreams = true
+          // React often removes the streaming flag without replacing the <pre>.
+          if (fold) scheduleCodeScan(rec.target)
           continue
         }
-        const added = rec.addedNodes
-        if (!added || added.length === 0) continue
-        for (let j = 0; j < added.length; j++) {
-          const n = added[j]
+        for (const n of rec.removedNodes) {
+          if (n.nodeType !== 1) continue
+          if (streamObservers.size && !syncStreams) {
+            for (const node of streamObservers.keys()) {
+              if (!node.isConnected) { syncStreams = true; break }
+            }
+          }
+          if (fold && !n.isConnected) {
+            if (n.tagName === 'PRE') removeFold(n)
+            else if (n.childElementCount) {
+              for (const pre of n.querySelectorAll('pre[data-dsh-prism-long-code]')) removeFold(pre)
+            }
+          }
+        }
+        for (const n of rec.addedNodes) {
           if (n.nodeType === 3) {
-            if (fadeActive) queueTextSlice(n, 0)
+            if (fade) queueTextSlice(n, 0)
           } else if (n.nodeType === 1) {
-            if (n.hasAttribute && (n.hasAttribute('data-streaming') || n.hasAttribute('data-chat-running'))) {
-              sawStreamAttr = true
-            }
-            if (n.tagName === 'PRE' || (typeof n.querySelector === 'function' && n.querySelector('pre'))) {
-              sawCode = true
-            }
-            if (fadeActive) enqueueElementText(n)
+            if (fold && (n.tagName === 'PRE' || n.childElementCount)) scheduleCodeScan(n)
+            if (!fade) continue
+            if (!syncStreams && (n.matches(STREAM_SCOPE_SEL) ||
+                (n.childElementCount && n.querySelector(STREAM_SCOPE_SEL)))) syncStreams = true
+            if (n.closest(STREAM_SCOPE_SEL)) enqueueElementText(n)
           }
         }
       }
-      if (sawStreamAttr) syncStreamObservers()
-      if (sawCode) scheduleCodeScan()
+      if (syncStreams) syncStreamObservers()
     })
     // NEVER observe `characterData` on `document.body` — zero overhead on typing, timers, or terminals!
     observer.observe(document.body, {
@@ -344,7 +386,6 @@ export function createWorkbenchEnhancer(store) {
       attributes: true,
       attributeFilter: ['data-streaming', 'data-chat-running'],
     })
-    syncStreamObservers()
   }
 
   const onVis = () => {
@@ -354,13 +395,16 @@ export function createWorkbenchEnhancer(store) {
 
   const sync = () => {
     const cfg = store.get()
-    if (!cfg.enabled) {
+    if (!cfg.enabled || (!cfg.codeFold && !cfg.streamFade)) {
+      observer?.disconnect()
+      observer = null
       detachAllStreamObservers()
       clearHighlights()
       cleanupCodeFold()
       return
     }
-    if (!cfg.streamFade) {
+    startObserver()
+    if (!canStreamFade()) {
       detachAllStreamObservers()
       clearHighlights()
     } else {
@@ -370,7 +414,6 @@ export function createWorkbenchEnhancer(store) {
     else scheduleCodeScan()
   }
 
-  startObserver()
   const unsub = store.subscribe(sync)
   sync()
 

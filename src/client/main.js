@@ -45,8 +45,10 @@ export function createClientPlugin(React, bundledCss, version) {
   return {
     apply(ctx) {
       try {
+        let cancelled = false
+        let teardown = null
         const start = () => {
-          if (mounted || typeof document === 'undefined') return
+          if (cancelled || mounted || typeof document === 'undefined') return
           // Global single-instance owner guard: DSH Desktop can evaluate a client bundle
           // twice across restarts/reloads; never allow two copies to fight over DOM/menus,
           // but re-mount cleanly if the previous <style> element was detached during a rebuild.
@@ -73,6 +75,7 @@ export function createClientPlugin(React, bundledCss, version) {
             styleEl.textContent = bundledCss
             ;(document.head || document.documentElement).appendChild(styleEl)
           } else {
+            styleEl.setAttribute('data-version', version)
             styleEl.textContent = bundledCss
           }
 
@@ -89,7 +92,7 @@ export function createClientPlugin(React, bundledCss, version) {
           const uxEnhancements = createUxEnhancementsController(store)
           const conflictGuard = createConflictGuardController(store, ctx, version)
           const contextAnnotations = createContextAnnotationsController(store)
-          const studio = createStudioPanel(store, { wallpaper, mascots, uxEnhancements, conflictGuard })
+          const studio = createStudioPanel(store, { wallpaper, mascots, uxEnhancements, conflictGuard, version })
           const overviewCard = createOverviewCardController(store, ctx, { studio, React })
           const stopSettings = attachSettingsRows(ctx, React, store, studio)
 
@@ -136,7 +139,11 @@ export function createClientPlugin(React, bundledCss, version) {
             // ignore window property errors
           }
 
+          let disposed = false
           const dispose = () => {
+            // The old Cordis effect may run again after a newer plugin takes ownership.
+            if (disposed) return
+            disposed = true
             document.removeEventListener('keydown', onGlobalKey)
             try { stopSettings() } catch { /* ignore */ }
             try { overviewCard.dispose() } catch { /* ignore */ }
@@ -178,16 +185,19 @@ export function createClientPlugin(React, bundledCss, version) {
             }
           } catch { /* ignore */ }
 
-          if (ctx && typeof ctx.effect === 'function') {
-            try {
-              ctx.effect(() => dispose, 'dsh-obsidian-prism: optical skin')
-            } catch {
-              // ignore
-            }
-          }
+          teardown = dispose
         }
 
         if (typeof document === 'undefined') return
+        if (ctx && typeof ctx.effect === 'function') {
+          try {
+            ctx.effect(() => () => {
+              cancelled = true
+              document.removeEventListener('DOMContentLoaded', start)
+              teardown?.()
+            }, 'dsh-obsidian-prism: optical skin')
+          } catch { /* optional Cordis lifecycle */ }
+        }
         if (document.readyState === 'loading') {
           document.addEventListener('DOMContentLoaded', start, { once: true })
         } else {

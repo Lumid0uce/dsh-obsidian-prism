@@ -119,7 +119,8 @@ export function createUxEnhancementsController(store) {
   }
 
   let disposed = false
-  const storage = typeof localStorage !== 'undefined' ? localStorage : null
+  let storage = null
+  try { storage = typeof localStorage !== 'undefined' ? localStorage : null } catch { /* storage blocked */ }
 
   // =========================================================================
   // 1. Custom CSS Live Hot-Injection

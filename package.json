@@ -1,6 +1,6 @@
 {
   "name": "dsh-obsidian-prism",
-  "version": "1.0.0-preview.28",
+  "version": "1.0.0-preview.28.local.1",
   "description": "Prism Optical UI & Motion Suite for DeepSeek Harness (DSH) — community GPL-3.0 port inspired by Obsidian Prism with four optical themes, smoked glass surfaces, and live studio controls.",
   "type": "module",
   "main": "./index.js",
@@ -36,7 +36,11 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node --test test/*.test.mjs",
+    "test:dom": "node test/client-dom.mjs",
     "verify": "npm run build && npm test"
+  },
+  "devDependencies": {
+    "jsdom": "26.1.0"
   },
   "dsh": {
     "engines": {
