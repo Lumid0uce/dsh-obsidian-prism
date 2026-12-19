@@ -15,6 +15,7 @@
  * Zero raw HTML injection, zero `:has()`, zero external deps, lossless teardown on dispose.
  */
 import { createTranslator } from '../../shared/i18n.js'
+import { bindPrismSearchKeys } from './search-keys.js'
 
 const CA_CIRCLED = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳'
 const CA_SEL_PILL_ID = 'dsh-prism-sel-pill'
@@ -681,7 +682,9 @@ export function createContextAnnotationsController(store) {
         closeSelPill()
       }
       okBtn.addEventListener('click', (ev) => { ev.stopPropagation(); commit() })
-      inp.addEventListener('keydown', (ev) => {
+      // Let an active IME consume candidate-confirmation keys. The shared
+      // guard also covers engines that report the legacy keyCode 229.
+      bindPrismSearchKeys(inp, (ev) => {
         if (ev.key === 'Enter') { ev.preventDefault(); commit() }
         else if (ev.key === 'Escape') { ev.preventDefault(); closeSelPill() }
       })

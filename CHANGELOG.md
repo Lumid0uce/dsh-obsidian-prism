@@ -2,6 +2,10 @@
 
 All notable changes to dsh-obsidian-prism will be documented in this file.
 
+## [1.0.0-preview.39] - Unreleased (Annotation input)
+
+- Keep inline annotation notes open while an IME confirms a candidate; Enter commits only after composition ends.
+
 ## [1.0.0-preview.38] - Unreleased (Unified picker and reading navigation)
 
 - Let the input method handle Enter, ArrowDown and Escape while composing a search, without selecting a model, moving focus or clearing the query.

@@ -1,5 +1,5 @@
 /**
- * dsh-obsidian-prism v1.0.0-preview.38 — Built Browser Entry (do not edit directly; run `npm run build`)
+ * dsh-obsidian-prism v1.0.0-preview.39 — Built Browser Entry (do not edit directly; run `npm run build`)
  * Community DeepSeek Harness (DSH) port inspired by Obsidian Prism (RMvdesi/obsidian-prism).
  * License: GPL-3.0-only — see LICENSE, NOTICE, and THIRD_PARTY_NOTICES.md.
  */
@@ -10,7 +10,7 @@ window.__ModuleLoader__.load({
     'use strict'
 
     const MODULE_ID = "dsh-obsidian-prism"
-    const VERSION = "1.0.0-preview.38"
+    const VERSION = "1.0.0-preview.39"
 
     let React = null
     try {
@@ -13808,6 +13808,7 @@ function createConflictGuardController(store, ctx, version = '1.0.0') {
  * Zero raw HTML injection, zero `:has()`, zero external deps, lossless teardown on dispose.
  */
 
+
 const CA_CIRCLED = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳'
 const CA_SEL_PILL_ID = 'dsh-prism-sel-pill'
 const CA_BASKET_ID = 'dsh-prism-ann-basket'
@@ -14473,7 +14474,9 @@ function createContextAnnotationsController(store) {
         closeSelPill()
       }
       okBtn.addEventListener('click', (ev) => { ev.stopPropagation(); commit() })
-      inp.addEventListener('keydown', (ev) => {
+      // Let an active IME consume candidate-confirmation keys. The shared
+      // guard also covers engines that report the legacy keyCode 229.
+      bindPrismSearchKeys(inp, (ev) => {
         if (ev.key === 'Enter') { ev.preventDefault(); commit() }
         else if (ev.key === 'Escape') { ev.preventDefault(); closeSelPill() }
       })
