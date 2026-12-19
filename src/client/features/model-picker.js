@@ -1969,7 +1969,17 @@ export function createSessionModelPickerBridge({
       view.populateModelList()
     })
 
+    // Candidate navigation and confirmation belong to the IME, not the
+    // picker or DSH's parent menu. Some engines only report keyCode 229.
+    let composing = false
+    searchInput.addEventListener('compositionstart', () => { composing = true })
+    searchInput.addEventListener('compositionend', () => { composing = false })
+    searchInput.addEventListener('blur', () => { composing = false })
     searchInput.addEventListener('keydown', (ev) => {
+      if (composing || ev.isComposing || ev.keyCode === 229) {
+        ev.stopPropagation()
+        return
+      }
       if (ev.key === 'Escape') {
         if (searchQuery) {
           ev.preventDefault()

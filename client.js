@@ -1,5 +1,5 @@
 /**
- * dsh-obsidian-prism v1.0.0-preview.37 — Built Browser Entry (do not edit directly; run `npm run build`)
+ * dsh-obsidian-prism v1.0.0-preview.38 — Built Browser Entry (do not edit directly; run `npm run build`)
  * Community DeepSeek Harness (DSH) port inspired by Obsidian Prism (RMvdesi/obsidian-prism).
  * License: GPL-3.0-only — see LICENSE, NOTICE, and THIRD_PARTY_NOTICES.md.
  */
@@ -10,7 +10,7 @@ window.__ModuleLoader__.load({
     'use strict'
 
     const MODULE_ID = "dsh-obsidian-prism"
-    const VERSION = "1.0.0-preview.37"
+    const VERSION = "1.0.0-preview.38"
 
     let React = null
     try {
@@ -8973,7 +8973,17 @@ function createSessionModelPickerBridge({
       view.populateModelList()
     })
 
+    // Candidate navigation and confirmation belong to the IME, not the
+    // picker or DSH's parent menu. Some engines only report keyCode 229.
+    let composing = false
+    searchInput.addEventListener('compositionstart', () => { composing = true })
+    searchInput.addEventListener('compositionend', () => { composing = false })
+    searchInput.addEventListener('blur', () => { composing = false })
     searchInput.addEventListener('keydown', (ev) => {
+      if (composing || ev.isComposing || ev.keyCode === 229) {
+        ev.stopPropagation()
+        return
+      }
       if (ev.key === 'Escape') {
         if (searchQuery) {
           ev.preventDefault()
