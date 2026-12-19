@@ -1,7 +1,20 @@
 # Changelog
 
-All notable changes to `dsh-obsidian-prism` will be documented in this file.
+All notable changes to dsh-obsidian-prism will be documented in this file.
 
+## [1.0.0-preview.29] - 2026-12-19 (Runtime Hardening & Lifecycle Cleanup)
+
+### Fixed
+- Hardened annotation basket delivery so clipboard failures and concurrent edits never silently discard notes.
+- Cleaned full-message extraction to avoid duplicated nested bodies and tool/thinking output.
+- Reworked streaming/code-fold observers for subtree lifecycle changes, virtualization, and teardown without stale observers.
+- Fixed overview artifact filtering, virtualized artifact replacement, and explicit SVG sizing.
+- Hardened per-session draft save/restore and /compact behavior so unsent text is never overwritten or incorrectly cleared.
+- Closed wallpaper IndexedDB handles and guarded async work during disposal.
+- Made plugin hot-reload disposal idempotent and exposed the exact build version in Prism Dock.
+
+### Verified
+- 72 automated Node tests and 29 DOM regression checks pass on DSH 0.3.0-rc.4 compatibility fixtures.
 ## [1.0.0-preview.28] - 2026-12-19 (Overview Card Exploded SVG Fix + Deep Polish & Performance Sweep)
 
 ### Fixed
