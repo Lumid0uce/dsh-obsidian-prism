@@ -7008,6 +7008,31 @@ function computeThemedSliderVisuals(pct, level, isOffFn, starTotal, opts = null)
   return SLIDER_THEMES_IMPL.computeThemedVisuals(pct, level, isOffFn, starTotal, opts)
 }
 
+    // === src/client/features/search-keys.js ===
+// IME candidate keys belong to neither the search action nor the parent
+// menu. Don't preventDefault: the input method still needs the keystroke.
+function bindPrismSearchKeys(input, handle) {
+  let composing = false
+  input.addEventListener('compositionstart', () => { composing = true })
+  input.addEventListener('compositionend', () => { composing = false })
+  input.addEventListener('blur', () => { composing = false })
+  input.addEventListener('keydown', ev => {
+    if (composing || ev.isComposing || ev.keyCode === 229) {
+      ev.stopPropagation()
+      return
+    }
+    if (!ev.defaultPrevented) handle(ev)
+  })
+}
+
+function bindFirstSearchResult(input, list) {
+  bindPrismSearchKeys(input, ev => {
+    if (ev.key !== 'Enter') return
+    ev.preventDefault()
+    list.querySelector('button')?.click()
+  })
+}
+
     // === src/client/features/model-picker.js ===
 /**
  * Phase 5+: Unified Obsidian Prism Model Selector & Reasoning Effort Slider for DSH.
@@ -7034,6 +7059,7 @@ function computeThemedSliderVisuals(pct, level, isOffFn, starTotal, opts = null)
  *   - Zero `getBoundingClientRect()` calls during `pointermove` (cached once on `pointerdown`
  *     and coalesced via rAF with GPU-only `transform` / `clip-path` / `opacity`)
  */
+
 
 
 const SVG_NS = 'http://www.w3.org/2000/svg'
@@ -8992,17 +9018,7 @@ function createSessionModelPickerBridge({
       view.populateModelList()
     })
 
-    // Candidate navigation and confirmation belong to the IME, not the
-    // picker or DSH's parent menu. Some engines only report keyCode 229.
-    let composing = false
-    searchInput.addEventListener('compositionstart', () => { composing = true })
-    searchInput.addEventListener('compositionend', () => { composing = false })
-    searchInput.addEventListener('blur', () => { composing = false })
-    searchInput.addEventListener('keydown', (ev) => {
-      if (composing || ev.isComposing || ev.keyCode === 229) {
-        ev.stopPropagation()
-        return
-      }
+    bindPrismSearchKeys(searchInput, (ev) => {
       if (ev.key === 'Escape') {
         if (searchQuery) {
           ev.preventDefault()
@@ -14756,11 +14772,7 @@ function createTurnOutline(store, reading) {
       if (!list.childElementCount) list.textContent = t('outlineEmpty')
     }
     search.addEventListener('input', renderList)
-    search.addEventListener('keydown', ev => {
-      if (ev.isComposing || ev.key !== 'Enter') return
-      ev.preventDefault()
-      list.querySelector('button')?.click()
-    })
+    bindFirstSearchResult(search, list)
     dialog.append(head, search, list)
     dialog.addEventListener('cancel', close)
     dialog.addEventListener('click', ev => { if (ev.target === dialog) close() })
@@ -15067,12 +15079,7 @@ function createArtifactPicker({ read, scan, activate, resolve, store, nativeActi
       if (!count) list.textContent = t('artifactEmpty')
     }
     input.oninput = refresh
-    input.onkeydown = e => {
-      if (!e.isComposing && e.key === 'Enter') {
-        e.preventDefault()
-        list.querySelector('button')?.click()
-      }
-    }
+    bindFirstSearchResult(input, list)
     dialog.append(head,input,notice,list)
     dialog.addEventListener('cancel', close)
     dialog.addEventListener('click',e=>{ if(e.target===dialog)close() })

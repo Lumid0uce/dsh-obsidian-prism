@@ -1,4 +1,5 @@
 import { createTranslator } from '../../shared/i18n.js'
+import { bindFirstSearchResult } from './search-keys.js'
 import { OUTLINE_QUESTION, prismScrollContainer } from './turn-outline.js'
 
 export function prismSessionId(ctx) {
@@ -268,12 +269,7 @@ export function createArtifactPicker({ read, scan, activate, resolve, store, nat
       if (!count) list.textContent = t('artifactEmpty')
     }
     input.oninput = refresh
-    input.onkeydown = e => {
-      if (!e.isComposing && e.key === 'Enter') {
-        e.preventDefault()
-        list.querySelector('button')?.click()
-      }
-    }
+    bindFirstSearchResult(input, list)
     dialog.append(head,input,notice,list)
     dialog.addEventListener('cancel', close)
     dialog.addEventListener('click',e=>{ if(e.target===dialog)close() })

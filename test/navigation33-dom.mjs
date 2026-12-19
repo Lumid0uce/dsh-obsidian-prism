@@ -87,6 +87,33 @@ for (const count of [0,8,10,100]) {
       console.log('Return offsets',JSON.stringify(offsets))
       if(!observe)assert.deepEqual(offsets,{original:40,recycled:0,hidden:0,aria:0,inert:0,collapsed:0})
     }
+    if(count===8){
+      for(const [name,open,selector,target] of [
+        ['outline',()=>q('.op-ov-outline').click(),'#op-prism-outline input',first],
+        ['artifacts',pick,dialog+' input',files[0]],
+      ]){
+        scrolled=null
+        open()
+        let input=q(selector)
+        const enter=flags=>{
+          const event=new w.KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true,...flags})
+          input.dispatchEvent(event)
+          return event.defaultPrevented
+        }
+        const ime=enter({isComposing:true})
+        input.dispatchEvent(new w.CompositionEvent('compositionstart'))
+        const composing=enter()
+        input.dispatchEvent(new w.CompositionEvent('compositionend'))
+        const stayed=input.isConnected && scrolled===null
+        if(!input.isConnected){ scrolled=null; open(); input=q(selector) }
+        const legacy=enter({keyCode:229})
+        const retained=stayed && input.isConnected && scrolled===null
+        const normal=retained && enter() && scrolled===target
+        console.log('Search keys',name,JSON.stringify({ime,composing,legacy,retained,normal}))
+        if(!observe)assert.deepEqual({ime,composing,legacy,retained,normal},
+          {ime:false,composing:false,legacy:false,retained:true,normal:true})
+      }
+    }
     first.textContent='reused'
     if(count){
       assert.equal(all('.op-ov-sec-count').at(-1).textContent,String(count))

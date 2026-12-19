@@ -24,6 +24,7 @@
  *     and coalesced via rAF with GPU-only `transform` / `clip-path` / `opacity`)
  */
 import { createTranslator } from '../../shared/i18n.js'
+import { bindPrismSearchKeys } from './search-keys.js'
 import {
   resolveSliderTheme,
   usesCanvasFxTheme,
@@ -1988,17 +1989,7 @@ export function createSessionModelPickerBridge({
       view.populateModelList()
     })
 
-    // Candidate navigation and confirmation belong to the IME, not the
-    // picker or DSH's parent menu. Some engines only report keyCode 229.
-    let composing = false
-    searchInput.addEventListener('compositionstart', () => { composing = true })
-    searchInput.addEventListener('compositionend', () => { composing = false })
-    searchInput.addEventListener('blur', () => { composing = false })
-    searchInput.addEventListener('keydown', (ev) => {
-      if (composing || ev.isComposing || ev.keyCode === 229) {
-        ev.stopPropagation()
-        return
-      }
+    bindPrismSearchKeys(searchInput, (ev) => {
       if (ev.key === 'Escape') {
         if (searchQuery) {
           ev.preventDefault()

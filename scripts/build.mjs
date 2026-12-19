@@ -62,6 +62,7 @@ function buildClient() {
     'src/client/features/vial-core.js',
     'src/client/features/workbench-enhancer.js',
     'src/client/features/slider-themes.js',
+    'src/client/features/search-keys.js',
     'src/client/features/model-picker.js',
     'src/client/features/native-artifacts.js',
     'src/client/features/overview-card.js',

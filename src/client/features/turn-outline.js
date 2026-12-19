@@ -1,4 +1,5 @@
 import { createTranslator } from '../../shared/i18n.js'
+import { bindFirstSearchResult } from './search-keys.js'
 
 // Resolve on demand: a virtual list can reuse a wrapper for another turn.
 const OUTLINE_SKIP = '[hidden],[inert],[aria-hidden="true"],[data-tool],[data-turn-process],[data-step-process],[data-composer-card],aside,[role="dialog"]'
@@ -96,11 +97,7 @@ export function createTurnOutline(store, reading) {
       if (!list.childElementCount) list.textContent = t('outlineEmpty')
     }
     search.addEventListener('input', renderList)
-    search.addEventListener('keydown', ev => {
-      if (ev.isComposing || ev.key !== 'Enter') return
-      ev.preventDefault()
-      list.querySelector('button')?.click()
-    })
+    bindFirstSearchResult(search, list)
     dialog.append(head, search, list)
     dialog.addEventListener('cancel', close)
     dialog.addEventListener('click', ev => { if (ev.target === dialog) close() })
