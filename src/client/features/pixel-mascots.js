@@ -213,9 +213,11 @@ export function createPixelMascotsController(store, hostCtx = null) {
 
   const isDshPetPresent = () => detectDshPetService(hostCtx)
 
+  const batterySaverActive = () => document.documentElement?.getAttribute('data-dsh-prism-battery-saver') === '1'
+
   const isEnabled = () => {
     const cfg = store.get()
-    if (!cfg.enabled || cfg.mascot === 'off') return false
+    if (!cfg.enabled || cfg.mascot === 'off' || batterySaverActive()) return false
     if (isDshPetPresent()) return false
     return getMascotRoster(cfg.mascot).length > 0
   }
@@ -390,12 +392,14 @@ export function createPixelMascotsController(store, hostCtx = null) {
   const onVis = () => { if (document.hidden) clearTimers(); else sync() }
   const onBlur = () => { blurred = true; clearTimers() }
   const onFocus = () => { blurred = false; sync() }
+  const onBatterySaver = () => { if (blurred) clearTimers(); else sync() }
 
   document.addEventListener('input', onInput, true)
   document.addEventListener('visibilitychange', onVis)
   window.addEventListener('blur', onBlur)
   window.addEventListener('focus', onFocus)
   window.addEventListener('resize', onResize, { passive: true })
+  window.addEventListener('dsh-prism-battery-saver-change', onBatterySaver)
 
   const unsub = store.subscribe(sync)
   sync()
@@ -411,6 +415,7 @@ export function createPixelMascotsController(store, hostCtx = null) {
       window.removeEventListener('blur', onBlur)
       window.removeEventListener('focus', onFocus)
       window.removeEventListener('resize', onResize)
+      window.removeEventListener('dsh-prism-battery-saver-change', onBatterySaver)
       if (stage && stage.parentNode) stage.parentNode.removeChild(stage)
       stage = null
       canvas = null

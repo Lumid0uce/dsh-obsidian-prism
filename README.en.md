@@ -21,7 +21,7 @@
 - **Full-Height WebGL2 `#version 300 es` Physical Water Vial**: `94×204` borosilicate/obsidian glass cylinder with 3D meniscus, 3-octave FBM ionized plasma, 24-node damped shallow-water waves + gravity pendulum, rising bubbles/droplets, dynamic laser token scale ruler, interactive click-splash & drag-to-slosh, `0fps` idle sleep, and automatic Canvas 2D fallback.
 - **Compact Swiss Dashboard**:
   - Single-row header (`Context Window` + Vial/Bar icon toggle + one-click `✦ Compact` `/compact` action).
-  - Active model indicator + 3-segment context breakdown bar (`System / Messages / Tools`) with 85% threshold marker & hover layer highlight inside the vial.
+  - Active model indicator + 3-segment context breakdown bar (`System / Messages / Tools`) with separate fixed 85% capacity and user reminder markers & hover layer highlight inside the vial.
   - **3-Column Horizontal Metric Strip**: **Speed** (`tok/s` + turns/steps), **Latency** (live DSH `0.3.0` `sessionStats` TTFT + LLM/Tool wall times), and **Cache** (clickable `Avg / Latest` toggle).
   - Bottom **Session Usage** dual gradient progress bars (`Cache Hit` / `Window`) + inline **`[ Session | All ]`** switch for cross-session analytics (`All / 30d / 7d / Today`) and one-click session jump.
 
@@ -42,7 +42,7 @@
 
 ### 7. Velvet Stream Choreography, Session Guards & Universal Conflict Guard
 - **Velvet Stream & Reading**: 52ms coalesced `CSS.highlights` 5-level ink feathering strictly scoped inside active `[data-streaming]` / `[data-chat-running]` regions, smooth `[data-step-process-body]` reveal, and collapsible long code blocks (`>= 48` lines).
-- **Guards & Comfort**: Cross-restart per-session composer drafts, `>= 85%` context high-water `/compact` reminder, middle-click smooth autoscroll, strict input focus guard, low-battery saver, and `dsh-pet` (`petApi7340`) auto-yielding pixel mascots (default off).
+- **Guards & Comfort**: Cross-restart per-session composer drafts, configurable (default 85%) context `/compact` reminder, middle-click smooth autoscroll, strict input focus guard, low-battery saver (wallpaper video, ripple and mascots pause together and resume on charge), and `dsh-pet` (`petApi7340`) auto-yielding pixel mascots (default off).
 - **Universal Plugin Coexistence**: Zero top-level global script declarations (DSH `0.3.0` `MainScriptRealm` & `dsh-unlag` reload safe); automatic detection and smart coexistence with `dsh-theme-cyrene` (preserving Cyrene's splash, brand mark, watermark, `♪` note & pink thinking shimmer, with non-colliding `Ctrl+Alt+Shift+X`), `@michengai/dsh-codex-ui`, `dsh-codex-effort-slider`, `dsh-pet`, `dsh-better-sidebar`, `dsh-motion`, `dsh-unlag`, `dsh-context`, and unknown third-party themes.
 
 > **Scope & Restraint Notes**: The Periodic Model Picker is intentionally excluded by design, and the legacy bottom rainbow horizon glow has been permanently removed. Zero external runtime dependencies, zero `:has()`, zero raw HTML injection, and 100% lossless teardown under `html[data-dsh-prism="on"]`.
@@ -52,7 +52,7 @@
 ## Build, Test & Install
 
 ```bash
-# Requires Node.js >= 20 — builds host/client bundles and runs all 68 automated tests
+# Requires Node.js >= 20 — builds host/client bundles and runs the unit suite
 npm run verify
 
 # Install directly from GitHub into your DSH desktop profile

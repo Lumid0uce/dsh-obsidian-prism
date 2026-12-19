@@ -6,19 +6,18 @@
  *      - Clears immediately when the message is submitted or manually cleared
  *   2. Context Auto-Compact Guard (inspired by Obsidian Prism v1.0.9 Ch24)
  *      - Watches live DSH session `contextPressure`
- *      - Shows a sleek smoked-glass non-intrusive reminder pill at >= 85% fill with one-click `/compact`
- *      - Remembers per-session dismissal until context drops below 70% after compaction
+ *      - Shows a sleek smoked-glass non-intrusive reminder pill at the chosen fill (default 85%) with one-click `/compact`
+ *      - Remembers per-session dismissal until confirmed usage drops 15 points below the reminder (floor 55%)
  *
  * Pure DOM creation (zero raw HTML injection), lossless teardown on dispose.
  */
 import { createTranslator } from '../../shared/i18n.js'
-import { extractSessionMetrics, insertCompactIntoComposer } from './session-telemetry.js'
+import { contextReminderPercent, extractSessionMetrics, insertCompactIntoComposer } from './session-telemetry.js'
 
 const SG_DRAFTS_KEY = 'dsh.obsidianPrism.drafts.v1'
 const SG_GUARD_ID = 'dsh-prism-context-guard'
 const SG_MAX_SESSIONS = 32
 const SG_MAX_DRAFT_CHARS = 32768
-const SG_HIGH_WATERMARK = 0.85
 
 function sgReadDraftStore(storage) {
   try {
@@ -91,10 +90,7 @@ export function evaluateContextGuard({
   const sid = String(sessionId || '').trim()
   if (!sid) return false
   const frac = Number(usedFraction)
-  const configured = Number(threshold)
-  const watermark = Number.isFinite(configured) && configured > 1
-    ? Math.min(.95, Math.max(.60, configured / 100))
-    : SG_HIGH_WATERMARK
+  const watermark = contextReminderPercent(threshold) / 100
   if (!Number.isFinite(frac) || frac < watermark) return false
   if (dismissedSessions && typeof dismissedSessions.has === 'function' && dismissedSessions.has(sid)) {
     return false
@@ -164,6 +160,7 @@ export function createSessionGuardsController(store, ctx) {
   let lastSessionId = null
   const restoredForSession = new Set()
   const dismissedSessions = new Set()
+  let dismissalThreshold = null
   let guardNode = null
   let guardLabel = null
   let guardCompactBtn = null
@@ -289,9 +286,15 @@ export function createSessionGuardsController(store, ctx) {
       return
     }
     const metrics = extractSessionMetrics(row, cfg.vialCeilingK)
-    const threshold = Number.isFinite(Number(cfg.contextGuardThreshold)) ? Number(cfg.contextGuardThreshold) : 85
-    const resetWatermark = Math.max(.55, threshold / 100 - .15)
-    if (metrics.usedFraction < resetWatermark && dismissedSessions.has(sid)) {
+    const threshold = contextReminderPercent(cfg.contextGuardThreshold)
+    // Dismissals belong to the previous limit, not to a newly requested one.
+    if (threshold !== dismissalThreshold) {
+      dismissedSessions.clear()
+      dismissalThreshold = threshold
+    }
+    const resetWatermark = Math.max(55, threshold - 15) / 100
+    // A temporarily missing projection is not evidence of compaction.
+    if (metrics.exact && metrics.usedFraction < resetWatermark && dismissedSessions.has(sid)) {
       dismissedSessions.delete(sid)
     }
     const show = evaluateContextGuard({

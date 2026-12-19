@@ -2,6 +2,17 @@
 
 All notable changes to dsh-obsidian-prism will be documented in this file.
 
+## [1.0.0-preview.35] - 2026-12-20 (Low-power ambient coordination)
+
+- Propagate the existing low-battery saver to wallpaper video, Matrix Ripple, and Prism pixel mascots.
+- Pause only transient animation; saved media, themes, mascot selection, and user settings remain unchanged.
+- Restore each effect when charging resumes, with visibility and blur guards still taking precedence.
+
+## [1.0.0-preview.34] - 2026-12-20 (Capacity vs. personal reminders)
+
+- Distinguish the fixed 85% capacity warning and the selected reminder in the telemetry bar. Merge matching marks, show reminder-off explicitly, and reflect imported thresholds in Studio.
+- Keep dismissals per session; missing pressure data no longer re-arms a dismissed reminder. Changing the threshold starts a new reminder cycle. No automated /compact.
+
 ## [1.0.0-preview.33] - 2026-12-20 (Conversation and artifact navigation)
 
 - Open the loaded-question outline from Overview. Return to the last reading position once, without a persistent scroll lock.

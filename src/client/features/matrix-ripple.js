@@ -118,9 +118,11 @@ export function createMatrixRippleController(store) {
     return 'default'
   }
 
+  const batterySaverActive = () => document.documentElement?.getAttribute('data-dsh-prism-battery-saver') === '1'
+
   const isEnabled = () => {
     const cfg = store.get()
-    if (!cfg.enabled) return false
+    if (!cfg.enabled || batterySaverActive()) return false
     if (cfg.motionLevel === 'off' || cfg.rippleMode === 'off') return false
     if (cfg.ambientIntensity === '0') return false
     if (document.documentElement && document.documentElement.getAttribute('data-dsh-prism-wallpaper') === 'on') return false
@@ -349,12 +351,14 @@ export function createMatrixRippleController(store) {
   }
   const onBlur = () => { blurred = true; cancelFrame() }
   const onFocus = () => { blurred = false; if (hasEnergy) scheduleFrame() }
+  const onBatterySaver = () => syncState()
 
   document.addEventListener('pointerdown', onPointerDown, { passive: true })
   window.addEventListener('resize', onResize, { passive: true })
   document.addEventListener('visibilitychange', onVis)
   window.addEventListener('blur', onBlur)
   window.addEventListener('focus', onFocus)
+  window.addEventListener('dsh-prism-battery-saver-change', onBatterySaver)
 
   const unsub = store.subscribe(syncState)
   syncState()
@@ -371,6 +375,7 @@ export function createMatrixRippleController(store) {
       document.removeEventListener('visibilitychange', onVis)
       window.removeEventListener('blur', onBlur)
       window.removeEventListener('focus', onFocus)
+      window.removeEventListener('dsh-prism-battery-saver-change', onBatterySaver)
       if (canvas && canvas.parentNode) canvas.parentNode.removeChild(canvas)
       canvas = null
       ctx = null

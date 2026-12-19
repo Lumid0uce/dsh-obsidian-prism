@@ -405,11 +405,19 @@ export function createUxEnhancementsController(store) {
       charging: batteryCharging,
       level: batteryLevel,
     })
+    const changed = batterySaving !== nextSaving
     batterySaving = nextSaving
     const root = document.documentElement
     if (!root) return
     if (nextSaving) root.setAttribute(UX_BATTERY_ATTR, '1')
     else root.removeAttribute(UX_BATTERY_ATTR)
+    if (changed) {
+      try {
+        window.dispatchEvent(new CustomEvent('dsh-prism-battery-saver-change', {
+          detail: { active: nextSaving },
+        }))
+      } catch { /* optional host event */ }
+    }
   }
 
   const onBatteryChange = () => {

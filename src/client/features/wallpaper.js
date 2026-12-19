@@ -252,10 +252,12 @@ export function createWallpaperController(store) {
     else enterAdmire()
   }
 
+  const batterySaverActive = () => document.documentElement?.getAttribute('data-dsh-prism-battery-saver') === '1'
+
   const syncPlayback = () => {
     if (!mediaEl || mediaEl.tagName !== 'VIDEO') return
     const cfg = store.get()
-    const shouldPlay = cfg.enabled && cfg.wallpaperEnabled && !document.hidden && !blurred && !reducedMotion()
+    const shouldPlay = cfg.enabled && cfg.wallpaperEnabled && !document.hidden && !blurred && !reducedMotion() && !batterySaverActive()
     try {
       if (shouldPlay) {
         const p = mediaEl.play()
@@ -490,6 +492,7 @@ export function createWallpaperController(store) {
   const onVis = () => syncPlayback()
   const onBlur = () => { blurred = true; syncPlayback() }
   const onFocus = () => { blurred = false; syncPlayback() }
+  const onBatterySaver = () => syncPlayback()
   const onAdmireKey = (ev) => {
     if (admiring && ev.key === 'Escape') {
       ev.preventDefault()
@@ -510,6 +513,7 @@ export function createWallpaperController(store) {
   document.addEventListener('click', onAdmireClick)
   window.addEventListener('blur', onBlur)
   window.addEventListener('focus', onFocus)
+  window.addEventListener('dsh-prism-battery-saver-change', onBatterySaver)
 
   const unsub = store.subscribe(() => {
     const cfg = store.get()
@@ -543,6 +547,7 @@ export function createWallpaperController(store) {
       document.removeEventListener('click', onAdmireClick)
       window.removeEventListener('blur', onBlur)
       window.removeEventListener('focus', onFocus)
+      window.removeEventListener('dsh-prism-battery-saver-change', onBatterySaver)
       revokeUrl()
       if (layer && layer.parentNode) layer.parentNode.removeChild(layer)
       layer = null

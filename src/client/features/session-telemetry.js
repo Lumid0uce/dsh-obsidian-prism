@@ -9,7 +9,7 @@
  *         • 24-node physical shallow-water glass vial canvas (toggleable `实体试管` / `极简长条`,
  *           click/drag-to-slosh, rising micro-bubbles, 0fps idle sleep)
  *         • Real DSH `contextPressure` & `contextBreakdown` 3-segment stacked bar
- *           (System & Rules / Messages / Tool Output) with 85% auto-compact threshold
+ *           (System & Rules / Messages / Tool Output) with separate capacity and reminder marks
  *         • One-click `/compact` insert/copy action
  *         • 4 real-data KPI tiles (Billed Tokens, Cache Hit Rate, Turns/Speed, Free Window)
  *         • Literary book token equivalent (`《道德经》`/`《三体》`/`《红楼梦》`…)
@@ -26,6 +26,40 @@
 import { createTranslator } from '../../shared/i18n.js'
 import { estimateDshContextTokens } from './liquid-vial.js'
 import { mountPhysicalWaterVial } from './vial-core.js'
+
+// The color scale is about capacity; it is not the user's /compact reminder.
+const PULSE_CAPACITY_PCT = 85
+
+export function contextReminderPercent(value) {
+  const n = Number(value)
+  return Number.isFinite(n) && n > 1 ? Math.max(60, Math.min(95, Math.round(n))) : 85
+}
+
+export function contextCapacityBand(fraction) {
+  return fraction >= PULSE_CAPACITY_PCT / 100 ? 'crit' : fraction >= 0.70 ? 'warn' : 'ok'
+}
+
+function paintContextLimits(track, legend, cfg) {
+  const { t } = createTranslator(cfg.language)
+  const reminder = cfg.contextGuard ? contextReminderPercent(cfg.contextGuardThreshold) : null
+  const together = reminder === PULSE_CAPACITY_PCT
+  const capacity = t(together ? 'pulseSharedLimit' : 'pulseCapacityLimit') + ' ' + PULSE_CAPACITY_PCT + '%'
+  const notice = reminder === null ? t('pulseReminderOff') : t('pulseReminder') + ' ' + reminder + '%'
+  const text = together ? capacity : capacity + ' · ' + notice
+  if (legend.textContent === text) return
+  legend.textContent = text
+  for (const old of track.querySelectorAll('.op-pulse-thresh')) old.remove()
+  const mark = (value, kind) => {
+    const tick = track.ownerDocument.createElement('i')
+    tick.className = 'op-pulse-thresh'
+    tick.dataset.kind = kind
+    tick.style.left = value + '%'
+    tick.setAttribute('aria-hidden', 'true')
+    track.appendChild(tick)
+  }
+  mark(PULSE_CAPACITY_PCT, 'capacity')
+  if (!together && reminder !== null) mark(reminder, 'reminder')
+}
 
 const VIAL_MODE_STORAGE_KEY = 'dsh.obsidianPrism.vialMode.v1'
 const CACHE_MODE_STORAGE_KEY = 'dsh.obsidianPrism.cacheMode.v1'
@@ -795,7 +829,7 @@ export function attachSessionTelemetryController(ctx, React, store) {
             ? `${(m.usedFraction * 100).toFixed(1)}%`
             : `${pctInt}%`
           const remInt = Math.max(0, 100 - pctInt)
-          const warnLevel = m.usedFraction >= 0.85 ? 'crit' : m.usedFraction >= 0.70 ? 'warn' : 'ok'
+          const warnLevel = contextCapacityBand(m.usedFraction)
 
           if (currentTabRefs.ctxPct) {
             currentTabRefs.ctxPct.setAttribute('data-warn', warnLevel)
@@ -917,7 +951,7 @@ export function attachSessionTelemetryController(ctx, React, store) {
             ? `${(m.usedFraction * 100).toFixed(1)}%`
             : `${pctInt}%`
           const remInt = Math.max(0, 100 - pctInt)
-          const warnLevel = m.usedFraction >= 0.85 ? 'crit' : m.usedFraction >= 0.70 ? 'warn' : 'ok'
+          const warnLevel = contextCapacityBand(m.usedFraction)
 
           const grid = doc.createElement('div')
           grid.className = vialMode === 'vial' ? 'op-pulse-grid has-vial' : 'op-pulse-grid'
@@ -978,7 +1012,7 @@ export function attachSessionTelemetryController(ctx, React, store) {
                   accentTone: cfgNow.accentTone || 'follow',
                   palette: cfgNow.palette || 'obsidian',
                   camp: campNow,
-                  critical: latestMetrics.usedFraction >= 0.85,
+                  critical: contextCapacityBand(latestMetrics.usedFraction) === 'crit',
                   fill: fNow,
                   maxTokens: latestMetrics.contextWindow || 512000,
                   hoveredSlice,
@@ -1149,11 +1183,11 @@ export function attachSessionTelemetryController(ctx, React, store) {
             trk.appendChild(segEl)
             segEls.push(segEl)
           }
-          const thresh = doc.createElement('i')
-          thresh.className = 'op-pulse-thresh'
-          thresh.title = '85%'
-          trk.appendChild(thresh)
+          const limits = doc.createElement('div')
+          limits.className = 'op-pulse-limits'
+          paintContextLimits(trk, limits, curCfg)
           segWrap.appendChild(trk)
+          segWrap.appendChild(limits)
 
           const legendRow = doc.createElement('div')
           legendRow.className = 'op-pulse-legend'
@@ -1493,6 +1527,7 @@ export function attachSessionTelemetryController(ctx, React, store) {
             heroSub,
             capLine,
             segEls,
+            trk, limits,
             updateModelLine,
             speedNum,
             speedUnit,
@@ -1567,10 +1602,17 @@ export function attachSessionTelemetryController(ctx, React, store) {
         doc.addEventListener('pointerdown', onOutsideDown, true)
         doc.addEventListener('keydown', onKey, true)
 
+        // Preserve the canvas, hover targets and open tab when only the reminder changes.
+        const stopLimits = store.subscribe(next => {
+          if (!disposed && currentTabRefs && activeTab === 'current') {
+            paintContextLimits(currentTabRefs.trk, currentTabRefs.limits, next)
+          }
+        })
         const refreshTimer = setInterval(() => {
           if (!disposed && !doc.hidden && !dragSlosh && activeTab === 'current') {
             const live = readLive()
             if (Math.abs(live.metrics.usedFraction - latestMetrics.usedFraction) > 0.004
+              || contextCapacityBand(live.metrics.usedFraction) !== contextCapacityBand(latestMetrics.usedFraction)
               || live.metrics.billedTotal !== latestMetrics.billedTotal
               || live.metrics.running !== latestMetrics.running
               || live.metrics.turns !== latestMetrics.turns
@@ -1592,6 +1634,7 @@ export function attachSessionTelemetryController(ctx, React, store) {
         return () => {
           disposed = true
           disposeVial()
+          stopLimits()
           clearInterval(refreshTimer)
           if (compactResetTimer) clearTimeout(compactResetTimer)
           window.removeEventListener('pointermove', onWindowMove, true)

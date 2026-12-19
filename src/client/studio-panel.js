@@ -1383,11 +1383,9 @@ export function createStudioPanel(store, services = {}) {
         renderToggle(t('lblStudioComposer'), t('descStudioComposer'), cfg.studioComposer, (v) => store.update({ studioComposer: v })),
         renderToggle(t('lblComposerDrafts'), t('descComposerDrafts'), cfg.composerDrafts, (v) => store.update({ composerDrafts: v })),
         renderToggle(t('lblContextGuard'), t('descContextGuard'), cfg.contextGuard, (v) => store.update({ contextGuard: v })),
-        renderSegmented(t('lblContextGuardThreshold'), '', String(cfg.contextGuardThreshold || 85), [
-          ['75', '75%'],
-          ['85', '85%'],
-          ['90', '90%'],
-        ], (v) => store.update({ contextGuardThreshold: Number(v) })),
+        renderSegmented(t('lblContextGuardThreshold'), t('descContextGuardThreshold'), String(cfg.contextGuardThreshold),
+          [...new Set([75, 85, 90, cfg.contextGuardThreshold])].sort((a, b) => a - b).map(v => [String(v), v + '%']),
+          (v) => store.update({ contextGuardThreshold: Number(v) })),
         renderSegmented(t('lblTelemetryOrder'), '', String(cfg.telemetryCardOrder || 'speed,latency,cache'), [
           ['speed,latency,cache', t('optTelemetryOrderSpeed')],
           ['cache,speed,latency', t('optTelemetryOrderCache')],

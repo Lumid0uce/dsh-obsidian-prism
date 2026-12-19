@@ -546,12 +546,24 @@ body:not([data-ds-dark-theme]) .op-pulse-bar-trk {
 
 .op-pulse-thresh {
   position: absolute;
-  left: 85%;
   top: 0;
   bottom: 0;
   width: 1.5px;
   background: rgba(245, 158, 11, 0.72);
   pointer-events: none;
+}
+
+.op-pulse-thresh[data-kind="reminder"] {
+  width: 2px;
+  background: var(--op-ink-1, currentColor);
+  box-shadow: 0 0 0 1px #80808080;
+}
+
+.op-pulse-limits {
+  font-size: 10.5px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  color: var(--op-ink-2, var(--dsw-alias-label-secondary));
 }
 
 .op-pulse-legend {
