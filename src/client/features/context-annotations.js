@@ -264,6 +264,25 @@ function caInsertIntoComposer(doc, text) {
   return false
 }
 
+function caExtractCleanTurnText(turnEl) {
+  if (!turnEl) return ''
+  try {
+    if (typeof turnEl.querySelectorAll === 'function') {
+      const cleanBodies = turnEl.querySelectorAll('.markdown-body, [data-message-bubble]')
+      if (cleanBodies.length > 0) {
+        const parts = []
+        for (let i = 0; i < cleanBodies.length; i += 1) {
+          if (cleanBodies[i].closest && cleanBodies[i].closest('[data-step-process], [data-turn-process], [data-tool]')) continue
+          const txt = String(cleanBodies[i].innerText || cleanBodies[i].textContent || '').trim()
+          if (txt) parts.push(txt)
+        }
+        if (parts.length > 0) return parts.join('\n\n')
+      }
+    }
+  } catch { /* ignore */ }
+  return String(turnEl.innerText || turnEl.textContent || '').trim()
+}
+
 async function caCopyText(text) {
   if (!text) return false
   try {
@@ -392,10 +411,24 @@ export function createContextAnnotationsController(store) {
     fillBtn.addEventListener('click', (ev) => {
       ev.stopPropagation()
       const prompt = formatAnnotationBasketPrompt(items, t('annPromptHeader'))
-      if (prompt) caInsertIntoComposer(document, prompt)
-      items.length = 0
-      basketExpanded = false
-      renderBasket()
+      if (!prompt) return
+      const inserted = caInsertIntoComposer(document, prompt)
+      if (inserted) {
+        items.length = 0
+        basketExpanded = false
+        renderBasket()
+      } else {
+        // Fallback: copy to clipboard and give clear feedback without silently losing notes
+        void caCopyText(prompt)
+        fillBtn.textContent = `✓ ${t('pulseCopied')}`
+        setTimeout(() => {
+          if (!disposed) {
+            items.length = 0
+            basketExpanded = false
+            renderBasket()
+          }
+        }, 900)
+      }
     })
 
     const clearBtn = document.createElement('button')
@@ -605,6 +638,13 @@ export function createContextAnnotationsController(store) {
       form.appendChild(inp)
       form.appendChild(okBtn)
       pill.appendChild(form)
+      // Re-clamp horizontally after expanding into inline note input so it never clips off-screen
+      try {
+        const vwNow = window.innerWidth || 1280
+        const curLeft = parseInt(pill.style.left, 10) || 12
+        const estW = Math.max(276, pill.offsetWidth || 276)
+        pill.style.left = `${Math.max(12, Math.min(vwNow - estW - 12, curLeft))}px`
+      } catch { /* ignore */ }
       inp.focus()
     }
 
@@ -659,7 +699,7 @@ export function createContextAnnotationsController(store) {
     if (codeEl) {
       addEntry(t('annCopyCode'), () => { void caCopyText(String(codeEl.textContent || '').trim()) })
     }
-    const turnText = String(turnEl?.innerText || turnEl?.textContent || '').trim()
+    const turnText = caExtractCleanTurnText(turnEl)
     if (turnText) {
       addEntry(t('annCopyTurn'), () => { void caCopyText(turnText) })
       addEntry(t('annShareCard'), () => openShareModal(selectedText || turnText))
@@ -718,7 +758,12 @@ export function createContextAnnotationsController(store) {
     if (disposed || !isEnabled() || ev.shiftKey) return
     const target = ev.target
     if (!target || typeof target.closest !== 'function') return
-    if (target.closest('[data-composer-card], textarea, input, a[href], #dsh-prism-studio-host, [role="dialog"], [role="menu"]')) return
+    // Preserve DSH native context menus on composer, interactive controls, tool/thinking cards, and native menu triggers
+    if (target.closest(
+      '[data-composer-card], textarea, input, a[href], img, video, button, [role="button"], '
+      + '[data-context-menu-trigger], [data-tool], [data-step-process], [data-turn-process], [data-approval-key], '
+      + '#dsh-prism-studio-host, [role="dialog"], [role="menu"]'
+    )) return
     const turnEl = target.closest(CA_TURN_SEL)
     if (!turnEl) return
     const codeEl = target.closest('pre')

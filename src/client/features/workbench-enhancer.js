@@ -38,6 +38,7 @@ export function createWorkbenchEnhancer(store) {
   }
 
   let observer = null
+  const streamObservers = new Map()
   let fadeTimer = 0
   let batchTimer = 0
   let scanTimer = 0
@@ -182,6 +183,10 @@ export function createWorkbenchEnhancer(store) {
 
   const cleanupCodeFold = () => {
     try {
+      const bars = document.querySelectorAll('.op-code-fold-bar')
+      for (let i = 0; i < bars.length; i++) {
+        if (bars[i].parentNode) bars[i].parentNode.removeChild(bars[i])
+      }
       const btns = document.querySelectorAll(`.${CODE_FOLD_BTN_CLASS}`)
       for (let i = 0; i < btns.length; i++) {
         if (btns[i].parentNode) btns[i].parentNode.removeChild(btns[i])
@@ -209,7 +214,7 @@ export function createWorkbenchEnhancer(store) {
     for (let i = 0; i < pres.length; i++) {
       const pre = pres[i]
       if (!pre || pre.hasAttribute('data-dsh-prism-long-code')) continue
-      if (pre.closest('#dsh-prism-studio-host')) continue
+      if (pre.closest('#dsh-prism-studio-host, [data-diff-code], [data-streaming], [data-composer-card]')) continue
       const lines = countCodeLines(pre.textContent || '')
       if (lines < LONG_CODE_LINE_THRESHOLD) continue
 
@@ -228,7 +233,23 @@ export function createWorkbenchEnhancer(store) {
         const tr = createTranslator(store.get().language).t
         btn.textContent = `${nextCollapsed ? tr('btnCodeExpand') : tr('btnCodeCollapse')} (${lines})`
       })
-      pre.appendChild(btn)
+
+      // NEVER append inside `<pre>` — keep `pre.textContent` 100% pure for DSH's Copy button
+      // and avoid clipping the expand button under the collapsed fade mask!
+      const parent = pre.parentElement
+      const banner = parent && typeof parent.querySelector === 'function'
+        ? parent.querySelector('[data-code-block-banner]')
+        : null
+      if (banner && !banner.contains(pre)) {
+        btn.classList.add('is-inline')
+        banner.appendChild(btn)
+      } else if (parent) {
+        const bar = document.createElement('div')
+        bar.className = 'op-code-fold-bar'
+        bar.appendChild(btn)
+        if (pre.nextSibling) parent.insertBefore(bar, pre.nextSibling)
+        else parent.appendChild(bar)
+      }
     }
   }
 
@@ -237,28 +258,63 @@ export function createWorkbenchEnhancer(store) {
     scanTimer = setTimeout(decorateCodeBlocks, 260)
   }
 
+  const detachAllStreamObservers = () => {
+    for (const obs of streamObservers.values()) {
+      try { obs.disconnect() } catch { /* ignore */ }
+    }
+    streamObservers.clear()
+  }
+
+  const syncStreamObservers = () => {
+    if (destroyed || !canStreamFade() || typeof MutationObserver !== 'function') {
+      detachAllStreamObservers()
+      return
+    }
+    const activeNodes = new Set()
+    try {
+      const found = document.querySelectorAll('[data-streaming], [data-chat-running]')
+      for (let i = 0; i < found.length; i += 1) activeNodes.add(found[i])
+    } catch { /* ignore */ }
+
+    for (const [node, obs] of streamObservers.entries()) {
+      if (!node.isConnected || !activeNodes.has(node)) {
+        try { obs.disconnect() } catch { /* ignore */ }
+        streamObservers.delete(node)
+      }
+    }
+    for (const node of activeNodes) {
+      if (streamObservers.has(node)) continue
+      const subObs = new MutationObserver((records) => {
+        if (destroyed || !canStreamFade()) return
+        for (let i = 0; i < records.length; i += 1) {
+          const rec = records[i]
+          if (rec.type === 'characterData') {
+            const tNode = rec.target
+            const prevLen = knownTextLengths.get(tNode) ?? (typeof rec.oldValue === 'string' ? rec.oldValue.length : 0)
+            const curLen = tNode && tNode.data ? tNode.data.length : 0
+            if (curLen > prevLen) queueTextSlice(tNode, prevLen)
+            else if (tNode) knownTextLengths.set(tNode, curLen)
+          }
+        }
+      })
+      try {
+        subObs.observe(node, { characterData: true, characterDataOldValue: true, subtree: true })
+        streamObservers.set(node, subObs)
+      } catch { /* ignore */ }
+    }
+  }
+
   const startObserver = () => {
     if (observer || typeof MutationObserver !== 'function') return
     observer = new MutationObserver((records) => {
       if (destroyed) return
       let sawCode = false
+      let sawStreamAttr = false
       const fadeActive = canStreamFade()
       for (let i = 0; i < records.length; i++) {
         const rec = records[i]
-        if (rec.type === 'characterData') {
-          if (!fadeActive) continue
-          const tNode = rec.target
-          const parent = tNode && tNode.parentElement
-          // Strictly process characterData ONLY inside active streaming containers (zero idle overhead)
-          if (parent && typeof parent.closest === 'function' && parent.closest('[data-streaming], [data-chat-running]')) {
-            const prevLen = knownTextLengths.get(tNode) ?? (typeof rec.oldValue === 'string' ? rec.oldValue.length : 0)
-            const curLen = tNode.data ? tNode.data.length : 0
-            if (curLen > prevLen) {
-              queueTextSlice(tNode, prevLen)
-            } else {
-              knownTextLengths.set(tNode, curLen)
-            }
-          }
+        if (rec.type === 'attributes') {
+          sawStreamAttr = true
           continue
         }
         const added = rec.addedNodes
@@ -268,6 +324,9 @@ export function createWorkbenchEnhancer(store) {
           if (n.nodeType === 3) {
             if (fadeActive) queueTextSlice(n, 0)
           } else if (n.nodeType === 1) {
+            if (n.hasAttribute && (n.hasAttribute('data-streaming') || n.hasAttribute('data-chat-running'))) {
+              sawStreamAttr = true
+            }
             if (n.tagName === 'PRE' || (typeof n.querySelector === 'function' && n.querySelector('pre'))) {
               sawCode = true
             }
@@ -275,14 +334,17 @@ export function createWorkbenchEnhancer(store) {
           }
         }
       }
+      if (sawStreamAttr) syncStreamObservers()
       if (sawCode) scheduleCodeScan()
     })
+    // NEVER observe `characterData` on `document.body` — zero overhead on typing, timers, or terminals!
     observer.observe(document.body, {
       childList: true,
       subtree: true,
-      characterData: true,
-      characterDataOldValue: true,
+      attributes: true,
+      attributeFilter: ['data-streaming', 'data-chat-running'],
     })
+    syncStreamObservers()
   }
 
   const onVis = () => {
@@ -293,11 +355,17 @@ export function createWorkbenchEnhancer(store) {
   const sync = () => {
     const cfg = store.get()
     if (!cfg.enabled) {
+      detachAllStreamObservers()
       clearHighlights()
       cleanupCodeFold()
       return
     }
-    if (!cfg.streamFade) clearHighlights()
+    if (!cfg.streamFade) {
+      detachAllStreamObservers()
+      clearHighlights()
+    } else {
+      syncStreamObservers()
+    }
     if (!cfg.codeFold) cleanupCodeFold()
     else scheduleCodeScan()
   }
@@ -311,6 +379,7 @@ export function createWorkbenchEnhancer(store) {
       destroyed = true
       unsub()
       document.removeEventListener('visibilitychange', onVis)
+      detachAllStreamObservers()
       if (observer) {
         observer.disconnect()
         observer = null

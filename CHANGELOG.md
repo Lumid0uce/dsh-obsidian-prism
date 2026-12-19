@@ -2,6 +2,23 @@
 
 All notable changes to `dsh-obsidian-prism` will be documented in this file.
 
+## [1.0.0-preview.28] - 2026-12-19 (Overview Card Exploded SVG Fix + Deep Polish & Performance Sweep)
+
+### Fixed
+- **Overview Card Exploded Artifact SVG Icons & Noise (`src/client/features/overview-card.js`, `src/client/styles/overview-card.css`)**:
+  - Fixed artifact row `<svg class="op-ov-ico">` inside `.op-ov-item` missing explicit `width`/`height` attributes and CSS sizing (which previously only matched `.op-ov-row > svg.op-ov-ico`), causing artifact icons to explode to `300×150px` white blobs covering the entire `产物文档` list.
+  - Filtered `[data-changed-files]` edit-count summary bars (`已编辑 N 个文件`) out of `scanArtifacts` so `产物文档` strictly lists genuine artifact/plan/presented document cards.
+- **Workbench Code Fold & Streaming Observer (`src/client/features/workbench-enhancer.js`, `src/client/styles/workbench.css`)**:
+  - Stopped appending `.op-code-fold-btn` directly inside React-owned `<pre>` nodes (which polluted copied code and got clipped under the collapsed fade mask); now mounts cleanly in `[data-code-block-banner]` or an external sibling bar, skipping diffs & active streaming blocks.
+  - Eliminated global `characterData: true` observation on `document.body`; now scopes `characterData` observers strictly to live `[data-streaming]` / `[data-chat-running]` nodes for true 0% idle overhead.
+  - Removed jittery `op-panel-unfold` animation on `[data-step-process-body]` that re-triggered during virtualized scrolling.
+- **Ch29 Optical Surfaces (`src/client/styles/surfaces.css`)**:
+  - Removed nested box-inside-box double borders on `[data-step-process]` and `[data-tool]` inside `[data-turn-process]`, keeping single-layer optical restraint.
+  - Added DSH `0.3.0`'s real `[data-row-key][class*="_selected_"]` selector so the sidebar active accent blade renders reliably.
+- **Conversation Context Menu & Annotation Basket (`src/client/features/context-annotations.js`)**:
+  - Stopped intercepting right-clicks on DSH native context triggers, tool/thinking/approval cards, buttons, and media.
+  - Prevented silent loss of annotation basket items when composer insertion falls back to clipboard, re-clamped inline note input to viewport bounds, and extracted clean message bodies (`.markdown-body` / `[data-message-bubble]`) for Copy Full Message & Share Cards.
+
 ## [1.0.0-preview.27] - 2026-12-17 (Cyrene Pink Thinking Shimmer Preservation)
 
 ### Fixed

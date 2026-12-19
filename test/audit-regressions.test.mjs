@@ -258,3 +258,18 @@ test('CSS contracts enforce DSH 0.3.0 z-index, superellipse round safety, elevat
   assert.match(motionCss, /#dsh-prism-caret\s*\{[^}]*corner-shape:\s*round\s*!important/s)
   assert.match(tokensCss, /--dsw-elevation-panel:\s*0 0 0 0\.5px var\(--dsw-elevation-stroke-color\)/)
 })
+
+test('preview.28 regressions: overview artifact SVG sizing, external code-fold mount, and zero body characterData observer', () => {
+  const ovJs = fs.readFileSync(path.join(ROOT, 'src/client/features/overview-card.js'), 'utf8')
+  const ovCss = fs.readFileSync(path.join(ROOT, 'src/client/styles/overview-card.css'), 'utf8')
+  const wbJs = fs.readFileSync(path.join(ROOT, 'src/client/features/workbench-enhancer.js'), 'utf8')
+  const surfCss = fs.readFileSync(path.join(ROOT, 'src/client/styles/surfaces.css'), 'utf8')
+
+  assert.match(ovJs, /svg\.setAttribute\('width',\s*String\(size\)\)/)
+  assert.match(ovJs, /svg\.setAttribute\('height',\s*String\(size\)\)/)
+  assert.equal(ovJs.includes('[data-changed-files]'), false, 'Edit summary bars must not pollute artifact list')
+  assert.match(ovCss, /\.op-ov-item\s*>\s*svg\.op-ov-ico/)
+  assert.equal(/pre\.appendChild\(btn\)/.test(wbJs), false, 'Code fold button must never be appended inside <pre>')
+  assert.equal(/observer\.observe\(document\.body,\s*\{[^}]*characterData:\s*true/s.test(wbJs), false, 'Must not observe characterData on document.body')
+  assert.match(surfCss, /\[data-row-key\]\[class\*="_selected_"\]/)
+})

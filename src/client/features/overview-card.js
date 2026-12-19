@@ -122,12 +122,14 @@ export function shouldShowOverviewCard({
   return (Number(subagentCount) || 0) > 0 || (Number(taskCount) || 0) > 0 || (Number(artifactCount) || 0) > 0
 }
 
-function ovCreateSvgIcon(paths, className = 'op-ov-ico') {
+function ovCreateSvgIcon(paths, className = 'op-ov-ico', size = 14) {
   const mk = (tag) => (typeof document.createElementNS === 'function'
     ? document.createElementNS(OV_SVG_NS, tag)
     : document.createElement(tag))
   const svg = mk('svg')
   svg.setAttribute('viewBox', '0 0 16 16')
+  svg.setAttribute('width', String(size))
+  svg.setAttribute('height', String(size))
   svg.setAttribute('fill', 'none')
   svg.setAttribute('stroke', 'currentColor')
   svg.setAttribute('stroke-width', '1.4')
@@ -619,14 +621,16 @@ export function createOverviewCardController(store, ctx, deps = {}) {
     const seenKeys = new Set()
 
     // 1. Live DSH plan / artifact / deliverable DOM cards in current conversation
+    // Exclude `[data-changed-files]` edit-count summary bars (`已编辑 N 个文件`) so only
+    // genuine artifact/plan/presented document cards appear in Artifacts.
     try {
-      const nodes = document.querySelectorAll('[data-plan-card], [data-plan-artifacts] button, [data-presented-file], [data-changed-files], [data-testid*="artifact-card"], [class*="planCard"]')
+      const nodes = document.querySelectorAll('[data-plan-card], [data-plan-artifacts] button, [data-presented-file], [data-testid*="artifact-card"], [class*="planCard"]')
       for (const node of nodes) {
         if (!ovIsElementVisible(node)) continue
         const heading = node.querySelector('h1, h2, h3, h4, strong, [class*="title"]')
         const rawLabel = String(heading?.textContent || node.getAttribute('aria-label') || node.textContent || '').trim()
         const label = rawLabel.split('\n')[0].trim().slice(0, 48)
-        if (!label) continue
+        if (!label || /^(?:已编辑|edited)\s*\d+/i.test(label)) continue
         const key = `dom:${label}`
         if (seenKeys.has(key)) continue
         seenKeys.add(key)
