@@ -2,6 +2,10 @@
 
 All notable changes to dsh-obsidian-prism will be documented in this file.
 
+## [1.0.0-preview.40] - Unreleased (IME composer guard)
+
+- Preserve a saved composer draft when an IME reports candidate confirmation as Enter with legacy keyCode 229; ordinary Enter submission remains unchanged.
+
 ## [1.0.0-preview.39] - Unreleased (Annotation input)
 
 - Keep inline annotation notes open while an IME confirms a candidate; Enter commits only after composition ends.

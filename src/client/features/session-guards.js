@@ -394,7 +394,8 @@ export function createSessionGuardsController(store, ctx) {
   const onKeyDown = (ev) => {
     const cfg = store.get()
     if (!cfg.enabled || !cfg.composerDrafts || !storage) return
-    if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing && !ev.ctrlKey && !ev.altKey && !ev.metaKey) {
+    if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing && ev.keyCode !== 229
+        && !ev.ctrlKey && !ev.altKey && !ev.metaKey) {
       const editor = sgFindComposerInput(document)
       if (editor && (ev.target === editor || (typeof editor.contains === 'function' && editor.contains(ev.target)))) {
         confirmSubmit(editor)
