@@ -482,6 +482,9 @@ export function createSessionModelPickerBridge({
   let dragRaf = 0
   let activeMenu = null
   let activeTrigger = null
+  // A fallback belongs to one opening of one portal. A directory update or
+  // our own DOM cleanup must not immediately take it back from DSH.
+  let nativeMenu = null
   let savedMenuStyle = null
   let panelRoot = null
   let panelView = null
@@ -581,6 +584,14 @@ export function createSessionModelPickerBridge({
     setMenuOpenFlag(false)
   }
 
+  const yieldToNative = (menu) => {
+    nativeMenu = menu
+    pendingModelKey = null
+    pendingEffortId = null
+    if (panelView) panelView.pendingCommit = null
+    detachMenu()
+  }
+
   const isCssAnchoredModelMenu = (menu) => {
     if (!menu || typeof menu.getAttribute !== 'function') return false
     if (menu.getAttribute('data-model-menu') === null) return false
@@ -629,6 +640,18 @@ export function createSessionModelPickerBridge({
       posRaf = 0
       if (disposed || activeMenu !== menu) return
       clampMenuAboveTrigger(menu, trigger)
+      // Check only on the layout pass, never on pointermove. A mounted but
+      // clipped panel is not a usable substitute for the native choices.
+      if (win && trigger?.getClientRects?.().length && panelRoot && panelView?.list) {
+        const bounds = menu.getBoundingClientRect()
+        const root = panelRoot.getBoundingClientRect()
+        const list = panelView.list.getBoundingClientRect()
+        if (Math.min(bounds.bottom, root.bottom, list.bottom, win.innerHeight) <= Math.max(bounds.top, root.top, list.top, 0) ||
+            Math.min(bounds.right, root.right, list.right, win.innerWidth) <= Math.max(bounds.left, root.left, list.left, 0)) {
+          yieldToNative(menu)
+          return
+        }
+      }
       if (!dragState && panelView && typeof panelView.syncTrackMetrics === 'function') {
         panelView.syncTrackMetrics()
       }
@@ -2105,10 +2128,10 @@ export function createSessionModelPickerBridge({
     }
   }
 
-  const scan = () => {
+  const scanMenu = () => {
     if (disposed) return
     // Zero main-thread scan overhead while user is actively dragging or auto-snapping the slider!
-    if (activeMenu && (dragState || (panelView && panelView.snapping))) {
+    if (activeMenu && isEnabled() && (dragState || (panelView && panelView.snapping))) {
       if (activeMenu.isConnected === false) detachMenu()
       return
     }
@@ -2119,14 +2142,8 @@ export function createSessionModelPickerBridge({
       syncTriggerDecoration(composer, snapshot)
     } catch { /* non-fatal */ }
 
-    if (!isEnabled() || !composer || !snapshot) {
-      detachMenu()
-      return
-    }
-
-    const flat = flattenModelSnapshot(snapshot)
-    if (!flat.length) {
-      dirAccess.load()
+    if (!isEnabled() || !composer) {
+      nativeMenu = null
       detachMenu()
       return
     }
@@ -2140,6 +2157,7 @@ export function createSessionModelPickerBridge({
       }
     }
     if (!openSeat) {
+      nativeMenu = null
       detachMenu()
       return
     }
@@ -2147,7 +2165,26 @@ export function createSessionModelPickerBridge({
     const menuId = openSeat.getAttribute('aria-controls')
     const menu = menuId ? doc.getElementById(menuId) : null
     if (!menu) {
+      nativeMenu = null
       detachMenu()
+      return
+    }
+    if (menu === nativeMenu) return
+    nativeMenu = null
+
+    const flat = flattenModelSnapshot(snapshot)
+    // DSH opens the model list directly for an unset/removed model. Hiding
+    // the already-focused native search can blur and dismiss the entire popup.
+    // Also yield if a late directory resolves after the user started searching.
+    const focused = doc.activeElement
+    const editingNative = focused && menu.contains?.(focused) && !panelRoot?.contains(focused) &&
+      focused.matches?.('input, [role="searchbox"]')
+    const placeholder = /^(?:请?选择模型|(?:select|choose) (?:a )?model)(?:…|\.{3})?$/i
+    const unassigned = placeholder.test((openSeat.textContent || '').trim()) ||
+      placeholder.test((openSeat.getAttribute('aria-label') || '').trim())
+    if (!flat.some(model => model.selected) || unassigned || editingNative) {
+      yieldToNative(menu)
+      if (!flat.length) dirAccess.load()
       return
     }
 
@@ -2205,6 +2242,16 @@ export function createSessionModelPickerBridge({
 
     if (!dragState && !(panelView && panelView.snapping)) {
       renderPanel(menu, snapshot, useExternalSlider, false)
+    }
+  }
+
+  const scan = () => {
+    try {
+      scanMenu()
+    } catch {
+      // Menu construction can fail after native rows were hidden. Restore
+      // their display, the host's original placement and the open-state flag.
+      if (activeMenu) yieldToNative(activeMenu)
     }
   }
 
@@ -2288,6 +2335,7 @@ export function createSessionModelPickerBridge({
         try { observer.disconnect() } catch { /* ignore */ }
         observer = null
       }
+      nativeMenu = null
       detachMenu()
       restoreTrigger()
     },

@@ -6,7 +6,7 @@
  * ========================================================================== */
 
 /* Enhanced DSH model popover container — covers `role="menu"` (model selected),
-   `role="group"` (no model selected yet, DSH opens `pane="model"` directly),
+   `role="group"` (direct list with a valid selection; initial selection stays native),
    and DSH 0.3.0+ `[data-model-menu]` */
 html[data-dsh-prism="on"][data-dsh-prism-model-picker="1"] [data-model-menu][data-op-mp-enhanced="1"],
 html[data-dsh-prism="on"][data-dsh-prism-model-picker="1"] [role="menu"][data-op-mp-enhanced="1"],

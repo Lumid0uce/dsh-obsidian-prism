@@ -2,6 +2,11 @@
 
 All notable changes to dsh-obsidian-prism will be documented in this file.
 
+## [1.0.0-preview.37] - 2026-12-20 (Model picker recovery)
+
+- Leave DSH's model search and choices visible when no model is selected, the current provider/model is missing or the native search already has focus.
+- If the Prism panel fails to mount or its list is clipped out of view, restore the original menu for this opening. Retry the unified picker only on a subsequent opening with a valid selection.
+
 ## [1.0.0-preview.36] - 2026-12-20 (Native artifact preview and Diff)
 
 - Open explicit file paths and same-session DSH file resources through Better Sidebar from Overview → Artifacts → View all.

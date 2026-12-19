@@ -844,7 +844,7 @@ test('provider pills bar translates vertical wheel into horizontal scroll and up
   bridge.dispose()
 })
 
-test('enhances direct role="group" model pane identically when no model is selected yet', () => {
+test('no model: keep DSH search intact until the next opening with a valid selection', () => {
   const doc = createMockDoc()
   const composer = doc.createElement('div')
   composer.setAttribute('data-composer-card', '')
@@ -915,20 +915,34 @@ test('enhances direct role="group" model pane identically when no model is selec
   const bridge = createSessionModelPickerBridge({ doc, win: {}, anchorEl: anchor, store, dirAccess })
   bridge.scan()
 
-  // Direct `role="group"` pane is enhanced identically, native children hidden, no fake selection yet
+  // DSH focuses this search on first selection. Never hide it, even briefly.
+  assert.equal(menu.getAttribute('data-op-mp-enhanced'), null)
+  assert.equal(searchRow.style.display || '', '')
+  assert.equal(nativeGroups.style.display || '', '')
+  assert.equal(trigger.getAttribute('data-op-mp-trigger'), null)
+  assert.equal(menu.firstChild, material)
+  snapshot.current = { provider: 'deepseek', model: 'ds-v4', reasoningEffort: 'high' }
+  bridge.scan()
+  assert.equal(menu.firstChild, material, 'a late model directory must not replace an open native picker')
+  assert.equal(selections.length, 0)
+
+  trigger.setAttribute('aria-expanded', 'false')
+  bridge.scan()
+  triggerSpan.textContent = 'DeepSeek-V4'
+  trigger.setAttribute('aria-expanded', 'true')
+  bridge.scan()
   assert.equal(menu.getAttribute('data-op-mp-enhanced'), '1')
   assert.equal(searchRow.style.display, 'none')
   assert.equal(nativeGroups.style.display, 'none')
-  assert.equal(trigger.getAttribute('data-op-mp-trigger'), null, 'Trigger must stay undecorated when no model is selected')
 
   const panelRoot = menu.firstChild
   assert.equal(panelRoot.getAttribute('data-op-mp-root'), '1')
   const listEl = panelRoot.children[3]
   const rows = listEl.children.filter((c) => c.className === 'op-mp-row')
   assert.equal(rows.length, 2)
-  assert.equal(rows[0].getAttribute('data-selected'), 'false')
+  assert.equal(rows[0].getAttribute('data-selected'), 'true')
   assert.equal(rows[1].getAttribute('data-selected'), 'false')
-  assert.equal(panelRoot.children[5].style.display, 'none', 'Effort slider stays hidden until a model is picked')
+  assert.equal(panelRoot.children[5].style.display, '')
 
   // Selecting Claude Opus activates selection + Claude effort slider immediately
   rows[1].dispatchEvent({ type: 'click', preventDefault() {}, stopPropagation() {} })
@@ -937,11 +951,73 @@ test('enhances direct role="group" model pane identically when no model is selec
   assert.equal(panelRoot.children[5].style.display, '')
   assert.equal(panelRoot.children[5].getAttribute('data-theme'), 'claude')
 
-  // Lossless teardown restores native searchRow & groups
+  // A provider can disappear while the menu remains open.
+  snapshot.current = { provider: 'gone', model: 'gone' }
+  bridge.scan()
+  assert.equal(menu.firstChild, material)
+  assert.equal(selections.length, 1)
+  assert.equal(searchRow.style.display, '')
+  assert.equal(nativeGroups.style.display, '')
   bridge.dispose()
   assert.equal(menu.getAttribute('data-op-mp-enhanced'), null)
   assert.equal(searchRow.style.display, '')
   assert.equal(nativeGroups.style.display, '')
+})
+
+test('a stale directory, focused host search or thrown panel mount keeps the native model list usable', () => {
+  const doc = createMockDoc()
+  const composer = doc.createElement('div')
+  composer.setAttribute('data-composer-card', '')
+  const trigger = doc.createElement('button')
+  trigger.setAttribute('aria-haspopup', 'menu')
+  trigger.setAttribute('aria-expanded', 'true')
+  trigger.setAttribute('aria-controls', 'popup')
+  trigger.textContent = '请选择模型'
+  const anchor = doc.createElement('span')
+  composer.appendChild(trigger)
+  composer.appendChild(anchor)
+  doc.body.appendChild(composer)
+  const popup = doc.createElement('div')
+  popup.setAttribute('id', 'popup')
+  popup.setAttribute('role', 'group')
+  const search = doc.createElement('input')
+  search.setAttribute('role', 'searchbox')
+  search.style.display = 'block'
+  search.matches = selector => selector.includes('input')
+  popup.appendChild(search)
+  doc.body.appendChild(popup)
+  const snapshot = { current: { provider: 'p', model: 'm' }, groups: [{id:'p',models:[{id:'m',name:'Model'}]}] }
+  const store = {get:()=>DEFAULT_CONFIG, subscribe:()=>()=>{}}
+  const dirAccess = {getSnapshot:()=>snapshot, subscribe:()=>()=>{}, load(){}}
+  const win = {}
+  let attempts = 0
+  const insert = popup.insertBefore
+  popup.insertBefore = () => { attempts++; throw new Error('mount failed') }
+  const bridge = createSessionModelPickerBridge({doc,win,anchorEl:anchor,store,dirAccess})
+  const reopen = () => {
+    trigger.setAttribute('aria-expanded','false')
+    bridge.scan()
+    trigger.setAttribute('aria-expanded','true')
+    bridge.scan()
+  }
+  assert.equal(attempts,0)
+  trigger.textContent = 'Model'
+  doc.activeElement = search
+  reopen()
+  assert.equal(attempts,0)
+  doc.activeElement = trigger
+  reopen()
+  bridge.scan()
+  assert.equal(attempts,1, 'must not retry after its own cleanup mutations')
+  assert.equal(popup.getAttribute('data-op-mp-enhanced'),null)
+  assert.equal(search.getAttribute('data-op-mp-hidden'),null)
+  assert.equal(search.style.display,'block')
+  assert.equal(win.__dshPrismModelMenuOpen,false)
+  popup.insertBefore = insert
+  reopen()
+  assert.equal(popup.getAttribute('data-op-mp-enhanced'),'1')
+  bridge.dispose()
+  assert.equal(search.style.display,'block')
 })
 
 test('slider drag uses direct 1:1 GPU opposing-translate clip and decouples Canvas2D cadence', () => {

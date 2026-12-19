@@ -11,7 +11,9 @@
 
 **.36 Native preview and inline Diff**: In Overview → Artifacts → View all, open files with known paths through Better Sidebar. Only clicking Open native Diff requests Git status. A matching change opens in the native Diff tab, preferring unstaged edits and supporting staged-only and untracked files. Without a match the list stays open; unavailable actions are hidden.
 
-## Complete Feature Suite (`v1.0.0-preview.36` · Preview Channel)
+**.37 Model menu**: DSH handles the initial selection and missing models. The unified picker can return on the next opening after a valid selection. A failed mount or fully clipped list falls back to the native menu without changing preferences.
+
+## Complete Feature Suite (`v1.0.0-preview.37` · Preview Channel)
 
 ### 1. Four Optical Themes, Full-Site Ch29 Skin & Prism Dock v3
 - **Four Auto-Adaptive Optical Themes**: **Obsidian Dark**, **Alabaster Warm Dark**, **Daylight Crystal Light**, and **Warm Alabaster Light**, plus a **Follow Host (`host`)** palette mode for effortless coexistence with other themes.
