@@ -1203,6 +1203,14 @@ export function createStudioPanel(store, services = {}) {
           ['85', '85%'],
           ['90', '90%'],
         ], (v) => store.update({ contextGuardThreshold: Number(v) })),
+        renderSegmented(t('lblTelemetryOrder'), '', String(cfg.telemetryCardOrder || 'speed,latency,cache'), [
+          ['speed,latency,cache', t('optTelemetryOrderSpeed')],
+          ['cache,speed,latency', t('optTelemetryOrderCache')],
+          ['latency,cache,speed', t('optTelemetryOrderLatency')],
+        ], (v) => store.update({ telemetryCardOrder: v })),
+        renderToggle(t('lblHideTelemetrySpeed'), t('descHideTelemetry'), cfg.hideTelemetrySpeed, (v) => store.update({ hideTelemetrySpeed: v })),
+        renderToggle(t('lblHideTelemetryLatency'), t('descHideTelemetry'), cfg.hideTelemetryLatency, (v) => store.update({ hideTelemetryLatency: v })),
+        renderToggle(t('lblHideTelemetryCache'), t('descHideTelemetry'), cfg.hideTelemetryCache, (v) => store.update({ hideTelemetryCache: v })),
         renderToggle(t('lblMiddleAutoscroll'), t('descMiddleAutoscroll'), cfg.middleAutoscroll, (v) => store.update({ middleAutoscroll: v })),
         renderToggle(t('lblStrictInputFocus'), t('descStrictInputFocus'), cfg.strictInputFocus, (v) => store.update({ strictInputFocus: v })),
       ]))

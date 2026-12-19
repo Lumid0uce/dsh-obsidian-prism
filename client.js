@@ -1,5 +1,5 @@
 /**
- * dsh-obsidian-prism v1.0.0-preview.30 — Built Browser Entry (do not edit directly; run `npm run build`)
+ * dsh-obsidian-prism v1.0.0-preview.31 — Built Browser Entry (do not edit directly; run `npm run build`)
  * Community DeepSeek Harness (DSH) port inspired by Obsidian Prism (RMvdesi/obsidian-prism).
  * License: GPL-3.0-only — see LICENSE, NOTICE, and THIRD_PARTY_NOTICES.md.
  */
@@ -10,7 +10,7 @@ window.__ModuleLoader__.load({
     'use strict'
 
     const MODULE_ID = "dsh-obsidian-prism"
-    const VERSION = "1.0.0-preview.30"
+    const VERSION = "1.0.0-preview.31"
 
     let React = null
     try {
@@ -72,6 +72,10 @@ const CONFIG_SCHEMA = Object.freeze({
   composerDrafts: Object.freeze({ type: 'boolean', default: true }),
   contextGuard: Object.freeze({ type: 'boolean', default: true }),
   contextGuardThreshold: Object.freeze({ type: 'integer', min: 60, max: 95, default: 85 }),
+  telemetryCardOrder: Object.freeze({ type: 'string', default: 'speed,latency,cache', maxLength: 64 }),
+  hideTelemetrySpeed: Object.freeze({ type: 'boolean', default: false }),
+  hideTelemetryLatency: Object.freeze({ type: 'boolean', default: false }),
+  hideTelemetryCache: Object.freeze({ type: 'boolean', default: false }),
   middleAutoscroll: Object.freeze({ type: 'boolean', default: true }),
   strictInputFocus: Object.freeze({ type: 'boolean', default: false }),
   batterySaver: Object.freeze({ type: 'boolean', default: true }),
@@ -323,6 +327,14 @@ const MESSAGES = Object.freeze({
     lblContextGuard: '上下文高水位 /compact 自动提醒',
     descContextGuard: '达到所选上下文占比时在输入框上方轻提示，并支持一键填入 /compact 压缩',
     lblContextGuardThreshold: '上下文提醒阈值',
+    lblTelemetryOrder: '统计卡片顺序',
+    optTelemetryOrderSpeed: '速度优先',
+    optTelemetryOrderCache: '缓存优先',
+    optTelemetryOrderLatency: '延迟优先',
+    lblHideTelemetrySpeed: '隐藏速度卡',
+    lblHideTelemetryLatency: '隐藏延迟卡',
+    lblHideTelemetryCache: '隐藏缓存卡',
+    descHideTelemetry: '只隐藏视觉卡片，不影响原始统计数据',
     cgWarnPrefix: '上下文已达',
     cgWarnHint: '建议压缩',
     cgActionCompact: '填入 /compact',
@@ -650,6 +662,14 @@ const MESSAGES = Object.freeze({
     lblContextGuard: 'Context High-Water /compact Guard',
     descContextGuard: 'Shows a subtle reminder pill at the selected context fill with one-click /compact insertion',
     lblContextGuardThreshold: 'Context reminder threshold',
+    lblTelemetryOrder: 'Telemetry card order',
+    optTelemetryOrderSpeed: 'Speed first',
+    optTelemetryOrderCache: 'Cache first',
+    optTelemetryOrderLatency: 'Latency first',
+    lblHideTelemetrySpeed: 'Hide speed card',
+    lblHideTelemetryLatency: 'Hide latency card',
+    lblHideTelemetryCache: 'Hide cache card',
+    descHideTelemetry: 'Hides only the visual card; raw session metrics remain intact',
     cgWarnPrefix: 'Context at',
     cgWarnHint: 'Compact recommended',
     cgActionCompact: 'Insert /compact',
@@ -11548,7 +11568,6 @@ function attachSessionTelemetryController(ctx, React, store) {
           mSpeed.appendChild(mSpeedLbl)
           mSpeed.appendChild(mSpeedVal)
           mSpeed.appendChild(speedSub)
-          strip.appendChild(mSpeed)
 
           // Metric 2: Latency (TTFT + LLM/Tool wall time)
           const mLat = doc.createElement('div')
@@ -11575,7 +11594,6 @@ function attachSessionTelemetryController(ctx, React, store) {
           mLat.appendChild(mLatLbl)
           mLat.appendChild(mLatVal)
           mLat.appendChild(latSub)
-          strip.appendChild(mLat)
 
           // Metric 3: Cache Hit (clickable toggle Avg / Latest)
           const cacheMode = readCacheMode()
@@ -11620,7 +11638,26 @@ function attachSessionTelemetryController(ctx, React, store) {
             } catch { /* ignore */ }
             updateCurrentTabInPlace(latestMetrics || m)
           })
-          strip.appendChild(mCache)
+          const curTelemetryCfg = store.get()
+          const metricCards = { speed: mSpeed, latency: mLat, cache: mCache }
+          const hiddenMetrics = new Set([
+            curTelemetryCfg.hideTelemetrySpeed ? 'speed' : '',
+            curTelemetryCfg.hideTelemetryLatency ? 'latency' : '',
+            curTelemetryCfg.hideTelemetryCache ? 'cache' : '',
+          ])
+          const metricOrder = String(curTelemetryCfg.telemetryCardOrder || 'speed,latency,cache')
+            .split(',')
+            .map((x) => x.trim())
+            .filter((x, i, all) => metricCards[x] && all.indexOf(x) === i)
+          for (const id of ['speed', 'latency', 'cache']) {
+            if (!metricOrder.includes(id)) metricOrder.push(id)
+          }
+          for (const id of metricOrder) {
+            if (!hiddenMetrics.has(id)) {
+              metricCards[id].setAttribute('data-op-metric', id)
+              strip.appendChild(metricCards[id])
+            }
+          }
           col.appendChild(strip)
 
           // Row 5: Bottom Compact Usage / All-Sessions Section (mirrors Antigravity bottom Quota block!)
@@ -15597,6 +15634,14 @@ function createStudioPanel(store, services = {}) {
           ['85', '85%'],
           ['90', '90%'],
         ], (v) => store.update({ contextGuardThreshold: Number(v) })),
+        renderSegmented(t('lblTelemetryOrder'), '', String(cfg.telemetryCardOrder || 'speed,latency,cache'), [
+          ['speed,latency,cache', t('optTelemetryOrderSpeed')],
+          ['cache,speed,latency', t('optTelemetryOrderCache')],
+          ['latency,cache,speed', t('optTelemetryOrderLatency')],
+        ], (v) => store.update({ telemetryCardOrder: v })),
+        renderToggle(t('lblHideTelemetrySpeed'), t('descHideTelemetry'), cfg.hideTelemetrySpeed, (v) => store.update({ hideTelemetrySpeed: v })),
+        renderToggle(t('lblHideTelemetryLatency'), t('descHideTelemetry'), cfg.hideTelemetryLatency, (v) => store.update({ hideTelemetryLatency: v })),
+        renderToggle(t('lblHideTelemetryCache'), t('descHideTelemetry'), cfg.hideTelemetryCache, (v) => store.update({ hideTelemetryCache: v })),
         renderToggle(t('lblMiddleAutoscroll'), t('descMiddleAutoscroll'), cfg.middleAutoscroll, (v) => store.update({ middleAutoscroll: v })),
         renderToggle(t('lblStrictInputFocus'), t('descStrictInputFocus'), cfg.strictInputFocus, (v) => store.update({ strictInputFocus: v })),
       ]))

@@ -1209,7 +1209,6 @@ export function attachSessionTelemetryController(ctx, React, store) {
           mSpeed.appendChild(mSpeedLbl)
           mSpeed.appendChild(mSpeedVal)
           mSpeed.appendChild(speedSub)
-          strip.appendChild(mSpeed)
 
           // Metric 2: Latency (TTFT + LLM/Tool wall time)
           const mLat = doc.createElement('div')
@@ -1236,7 +1235,6 @@ export function attachSessionTelemetryController(ctx, React, store) {
           mLat.appendChild(mLatLbl)
           mLat.appendChild(mLatVal)
           mLat.appendChild(latSub)
-          strip.appendChild(mLat)
 
           // Metric 3: Cache Hit (clickable toggle Avg / Latest)
           const cacheMode = readCacheMode()
@@ -1281,7 +1279,26 @@ export function attachSessionTelemetryController(ctx, React, store) {
             } catch { /* ignore */ }
             updateCurrentTabInPlace(latestMetrics || m)
           })
-          strip.appendChild(mCache)
+          const curTelemetryCfg = store.get()
+          const metricCards = { speed: mSpeed, latency: mLat, cache: mCache }
+          const hiddenMetrics = new Set([
+            curTelemetryCfg.hideTelemetrySpeed ? 'speed' : '',
+            curTelemetryCfg.hideTelemetryLatency ? 'latency' : '',
+            curTelemetryCfg.hideTelemetryCache ? 'cache' : '',
+          ])
+          const metricOrder = String(curTelemetryCfg.telemetryCardOrder || 'speed,latency,cache')
+            .split(',')
+            .map((x) => x.trim())
+            .filter((x, i, all) => metricCards[x] && all.indexOf(x) === i)
+          for (const id of ['speed', 'latency', 'cache']) {
+            if (!metricOrder.includes(id)) metricOrder.push(id)
+          }
+          for (const id of metricOrder) {
+            if (!hiddenMetrics.has(id)) {
+              metricCards[id].setAttribute('data-op-metric', id)
+              strip.appendChild(metricCards[id])
+            }
+          }
           col.appendChild(strip)
 
           // Row 5: Bottom Compact Usage / All-Sessions Section (mirrors Antigravity bottom Quota block!)

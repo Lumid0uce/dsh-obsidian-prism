@@ -31,6 +31,8 @@ test('preview.30 paginates long share cards without dropping the tail', () => {
 
 test('preview.31 context reminder accepts a configured threshold', () => {
   assert.equal(DEFAULT_CONFIG.contextGuardThreshold, 85)
+  assert.equal(DEFAULT_CONFIG.telemetryCardOrder, 'speed,latency,cache')
+  assert.equal(DEFAULT_CONFIG.hideTelemetryCache, false)
   assert.equal(evaluateContextGuard({ enabled: true, contextGuard: true, sessionId: 'a', usedFraction: .749, threshold: 75 }), false)
   assert.equal(evaluateContextGuard({ enabled: true, contextGuard: true, sessionId: 'a', usedFraction: .75, threshold: 75 }), true)
 })
@@ -59,4 +61,7 @@ test('preview.30/31 build and wire the new runtime modules', () => {
   assert.match(main, /createTurnOutline/)
   assert.match(main, /turnOutline\.dispose/)
   assert.match(css, /\.op-code-block-banner-sticky[\s\S]*position: sticky/)
+  const telemetry = fs.readFileSync(new URL('../src/client/features/session-telemetry.js', import.meta.url), 'utf8')
+  assert.match(telemetry, /telemetryCardOrder/)
+  assert.match(telemetry, /hideTelemetryCache/)
 })

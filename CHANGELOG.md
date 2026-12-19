@@ -2,6 +2,16 @@
 
 All notable changes to dsh-obsidian-prism will be documented in this file.
 
+## [1.0.0-preview.31] - 2026-12-20 (Shortcut & Telemetry Controls)
+
+### Added
+- Added click-to-record Prism Studio shortcuts with conflict detection, Escape cancellation, and default restoration.
+- Added a configurable context reminder threshold (75%, 85%, or 90%).
+- Added telemetry card ordering and per-card hide switches; these affect presentation only and never alter DSH session metrics.
+
+### Verified
+- Full Node suite and DOM compatibility checks pass after the preview.31 changes.
+
 ## [1.0.0-preview.30] - 2026-12-20 (Reading Flow & Lossless Share Export)
 
 ### Added
