@@ -2,6 +2,12 @@
 
 All notable changes to dsh-obsidian-prism will be documented in this file.
 
+## [1.0.0-preview.32] - 2026-12-20 (Find and control Prism Studio)
+
+- Search settings by English or Chinese terms. With focus on the panel outside an editor, use / to search or 1–6 to switch tabs.
+- Cancel recording on close, navigation, blur, timeout or Escape; ignore key repeats and composition, check conflicts and undo the last shortcut change.
+- Opt into an adjustable right dock under System & Compatibility. The centered layout remains the default and fallback for a busy sidebar or limited space.
+
 ## [1.0.0-preview.31] - 2026-12-20 (Shortcut & Telemetry Controls)
 
 ### Added

@@ -11,6 +11,7 @@
  */
 import { DEFAULT_CONFIG, exportConfigJson, importConfigJson } from '../shared/config-schema.js'
 import { createTranslator } from '../shared/i18n.js'
+import { dockPlacement, effectivePrismKey, prismBindingProblem, prismSettingIndex, prismSettingsSearch } from './dock-tools.js'
 
 const PANEL_HOST_ID = 'dsh-prism-studio-host'
 const DOCK_SVG_NS = 'http://www.w3.org/2000/svg'
@@ -652,6 +653,29 @@ const SHADOW_CSS = `
 .backdrop[data-light="1"] .cg-row[data-sev="warn"] .cg-badge { color: #B45309; }
 .notice { font-size: 11.5px; line-height: 1.55; opacity: 0.72; }
 
+.search-wrap { position:relative; padding:9px 16px; flex:none; border-bottom:1px solid #8793a326; z-index:3; }
+.op-settings-search { width:100%; font:inherit; font-size:12px; padding:8px 11px; border:1px solid #8793a350; border-radius:9px; color:inherit; background:#909bb312; }
+.op-settings-search:focus { outline:2px solid #6097f5; outline-offset:1px; }
+.search-hits { position:absolute; inset:calc(100% - 3px) 16px auto; overflow:auto; max-height:min(305px,40vh); padding:5px; border:1px solid #8793a340; border-radius:10px; background:#1b1d23; box-shadow:0 12px 32px #0004; font-size:12px; }
+[data-light="1"] .search-hits { background:#fff; }
+.search-hits button { display:flex; justify-content:space-between; gap:12px; padding:9px; width:100%; text-align:left; background:none; border:none; color:inherit; border-radius:6px; font:inherit; cursor:pointer; }
+.search-hits small { opacity:.68; white-space:nowrap; }
+.search-hits button:hover,.search-hits button[aria-selected="true"] { background:#6399f532; }
+.search-mark { outline:2px solid #6097f5; outline-offset:3px; border-radius:6px; scroll-margin:12px; }
+.stage-meta { flex-wrap:wrap; justify-content:flex-end; }
+.stage-title,.close-btn { flex-shrink:0; }
+.stage-head { flex:none; }
+.backdrop[data-side="1"][data-open="1"] { justify-content:flex-end; align-items:flex-start; background:none; backdrop-filter:none; pointer-events:none; padding:12px; }
+[data-side="1"] .dock { width:var(--panel-w); height:var(--panel-h); grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr); pointer-events:auto; }
+[data-side="1"] .rail { padding:6px 9px; overflow:auto; flex-direction:row; }
+[data-side="1"] .nav { flex-direction:row; gap:3px; }
+[data-side="1"] .nav-btn { width:auto; padding:7px; flex:none; white-space:nowrap; }
+[data-side="1"] .brand,[data-side="1"] .rail-foot,[data-side="1"] .nav-icon { display:none; }
+[data-side="1"] .row-inline,[data-side="1"] .actions,[data-side="1"] .seg { flex-wrap:wrap; }
+[data-side="1"] .body { padding:12px; }
+.dock-resize { display:none; position:absolute; z-index:5; inset:10px auto 10px 0; width:8px; cursor:ew-resize; touch-action:none; }
+[data-side="1"] .dock-resize { display:block; }
+.dock-resize:hover,.dock-resize:focus { background:#6097f54d; }
 @media (max-width: 620px) {
   .dock { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
   .rail { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid rgba(255,255,255,0.08); padding: 8px; }
@@ -712,16 +736,149 @@ export function createStudioPanel(store, services = {}) {
   let isDraggingSlider = false
   let pendingRenderAfterDrag = false
   let savedScrollByTab = {}
-  let shortcutCaptureCleanup = null
+  let captureCancel = null
+  let undoKey = null
+  let returnFocus = null
+  let cssDraft = null
+  let stopPlacement = null
+  let currentTab = activeTab
+  const index = prismSettingIndex(DOCK_TABS)
 
   const setToast = (msg) => {
     statusText = msg
-    if (statusTimer) clearTimeout(statusTimer)
+    const show = () => {
+      const pill = shadow?.querySelector('.toast-pill')
+      if (pill) pill.textContent = statusText
+    }
+    show()
+    clearTimeout(statusTimer)
+    statusTimer = setTimeout(() => { statusText = ''; show() }, 4000)
+  }
+
+  const switchTab = (id) => {
+    captureCancel?.()
+    activeTab = id
     render()
-    statusTimer = setTimeout(() => {
-      statusText = ''
-      render()
-    }, 3200)
+    shadow.querySelector('.nav-btn[data-active="1"]')?.focus({ preventScroll: true })
+  }
+
+  const searchBar = (t) => {
+    const input = dockEl('input', {
+      className: 'op-settings-search', type: 'search', placeholder: t('dockFind'),
+      'aria-label': t('dockSearch'), autocomplete: 'off', role: 'combobox',
+      'aria-expanded': 'false', 'aria-controls': 'op-search-list', 'aria-autocomplete': 'list',
+    })
+    const list = dockEl('div', { id: 'op-search-list', role: 'listbox', className: 'search-hits', hidden: '' })
+    let selected = 0
+    const hide = () => {
+      list.hidden = true
+      input.setAttribute('aria-expanded', 'false')
+      input.removeAttribute('aria-activedescendant')
+    }
+    const select = (pos) => {
+      const all = list.querySelectorAll('button')
+      if (!all.length) return
+      selected = (pos + all.length) % all.length
+      all.forEach((btn, i) => btn.setAttribute('aria-selected', String(i === selected)))
+      input.setAttribute('aria-activedescendant', all[selected].id)
+      all[selected].scrollIntoView?.({ block: 'nearest' })
+    }
+    const refresh = () => {
+      list.replaceChildren()
+      hide()
+      if (!input.value.trim()) return
+      for (const item of prismSettingsSearch(index, input.value)) {
+        const btn = dockEl('button', {
+          type: 'button', role: 'option', tabindex: '-1', id: 'opt-' + item.key,
+          onClick: () => {
+            switchTab(item.tab)
+            const el = shadow.querySelector('[data-setting="' + item.key + '"]')
+            if (!el) return
+            el.classList.add('search-mark')
+            el.tabIndex = -1
+            el.focus({ preventScroll: true })
+            el.scrollIntoView?.({ block: 'center' })
+          },
+        }, [dockEl('span', { text: t(item.key) }), dockEl('small', { text: t(item.labelKey) })])
+        list.appendChild(btn)
+      }
+      if (!list.childElementCount) list.textContent = t('dockNoHits')
+      list.hidden = false
+      input.setAttribute('aria-expanded', 'true')
+      select(0)
+    }
+    input.addEventListener('input', refresh)
+    input.addEventListener('focus', refresh)
+    input.addEventListener('keydown', e => {
+      if (e.isComposing || e.keyCode === 229) return
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        e.stopPropagation()
+        input.value = ''
+        hide()
+        shadow.querySelector('.nav-btn[data-active="1"]')?.focus({ preventScroll: true })
+      } else if (!list.hidden && ['ArrowUp', 'ArrowDown', 'Enter'].includes(e.key)) {
+        e.preventDefault()
+        e.stopPropagation()
+        if (e.key === 'Enter') list.querySelectorAll('button')[selected]?.click()
+        else select(selected + (e.key === 'ArrowDown' ? 1 : -1))
+      }
+    })
+    const bar = dockEl('div', { className: 'search-wrap' }, [input, list])
+    bar.addEventListener('focusout', e => { if (!bar.contains(e.relatedTarget)) hide() })
+    return bar
+  }
+
+  const bindPlacement = (dock, grip, cfg, t) => {
+    backdrop.removeAttribute('data-side')
+    if (cfg.studioPlacement !== 'right') return
+    let width = cfg.studioWidth || 480
+    const update = () => {
+      const sidebar = document.querySelector('[data-sidebar-right-open]:not([data-sidebar-right-open="false"]):not([data-sidebar-right-open="0"])')
+      const composer = document.querySelector('[data-composer-card]')?.getBoundingClientRect()
+      const height = Math.min(window.innerHeight - 24, composer?.top > 0 ? composer.top - 24 : Infinity)
+      const size = dockPlacement(width, window.innerWidth, height, !!sidebar)
+      backdrop.setAttribute('data-side', size ? '1' : '0')
+      dock.style.setProperty('--panel-w', size + 'px')
+      dock.style.setProperty('--panel-h', height + 'px')
+      grip.setAttribute('aria-valuenow', String(size || width))
+      const hint = dock.querySelector('.placement-notice')
+      if (hint) hint.textContent = size ? '' : t('dockFallback')
+    }
+    let drag = null
+    const resize = value => { width = Math.max(400, Math.min(560, Math.round(value))); update() }
+    grip.onpointerdown = e => {
+      if (e.button !== 0) return
+      drag = e.clientX + dock.getBoundingClientRect().width
+      grip.setPointerCapture(e.pointerId)
+    }
+    grip.onpointermove = e => { if (drag != null) resize(drag - e.clientX) }
+    grip.onpointerup = () => {
+      if (drag == null) return
+      drag = null
+      store.update({ studioWidth: width })
+    }
+    grip.onlostpointercapture = grip.onpointercancel = () => { drag = null }
+    grip.onkeydown = e => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+      e.preventDefault()
+      resize(width + (e.key === 'ArrowLeft' ? 10 : -10))
+      store.update({ studioWidth: width })
+      shadow.querySelector('.dock-resize')?.focus()
+    }
+    const observer = new MutationObserver(update)
+    observer.observe(document.body, { attributes: true, attributeFilter: ['data-sidebar-right-open'], subtree: true })
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update)
+    const composer = document.querySelector('[data-composer-card]')
+    if (composer) ro?.observe(composer)
+    window.addEventListener('resize', update)
+    update()
+    stopPlacement = () => {
+      window.removeEventListener('resize', update)
+      observer.disconnect()
+      ro?.disconnect()
+      stopPlacement = null
+    }
   }
 
   const comboFromEvent = (ev) => {
@@ -739,7 +896,7 @@ export function createStudioPanel(store, services = {}) {
   }
 
   const renderShortcutRecorder = (label, key, current, t) => {
-    const value = String(current || '').toUpperCase().replaceAll('+', ' + ')
+    const value = effectivePrismKey(key, current).toUpperCase().replaceAll('+', ' + ')
     const row = dockEl('div', { className: 'row-inline op-shortcut-row' }, [
       dockEl('div', null, [
         dockEl('div', { className: 'lbl', text: label }),
@@ -749,42 +906,69 @@ export function createStudioPanel(store, services = {}) {
     const actions = dockEl('div', { className: 'actions' })
     const record = dockEl('button', { type: 'button', className: 'btn', text: value || t('shortcutUnset') })
     const reset = dockEl('button', { type: 'button', className: 'btn', text: t('shortcutReset') })
+    const save = (combo, message) => {
+      const cfg = store.get()
+      const issue = prismBindingProblem(key, combo, cfg)
+      if (issue) { setToast(t(issue)); return }
+      if (cfg[key] !== combo) {
+        undoKey = { key, prior: cfg[key], next: combo }
+        store.update({ [key]: combo })
+      }
+      setToast(t(message))
+    }
     record.addEventListener('click', () => {
-      if (shortcutCaptureCleanup) shortcutCaptureCleanup()
+      captureCancel?.()
       record.textContent = t('shortcutPress')
+      const cancel = () => {
+        clearTimeout(timeout)
+        document.removeEventListener('keydown', onKey, true)
+        window.removeEventListener('blur', cancel)
+        record.textContent = value || t('shortcutUnset')
+        captureCancel = null
+      }
       const onKey = (ev) => {
+        if (ev.defaultPrevented || ev.isComposing || ev.keyCode === 229) return
         if (ev.key === 'Escape') {
           ev.preventDefault()
-          shortcutCaptureCleanup?.()
+          ev.stopPropagation()
+          cancel()
           setToast(t('shortcutCancelled'))
           return
         }
+        if (ev.key === 'Tab') { cancel(); return }
         const combo = comboFromEvent(ev)
-        if (!combo) return
+        if (!combo || ev.repeat) return
         ev.preventDefault()
         ev.stopPropagation()
-        const otherKey = key === 'panelShortcut' ? 'toggleShortcut' : 'panelShortcut'
-        if (combo === String(store.get()[otherKey] || '').toLowerCase()) {
-          shortcutCaptureCleanup?.()
-          setToast(t('shortcutConflict'))
+        cancel()
+        if (['+', ' ', 'Dead', 'Process', 'Unidentified'].includes(ev.key)) {
+          setToast(t('shortcutInvalid'))
           return
         }
-        shortcutCaptureCleanup?.()
-        store.update({ [key]: combo })
-        setToast(t('shortcutSaved'))
+        save(combo, 'shortcutSaved')
       }
+      const timeout = setTimeout(() => { cancel(); setToast(t('shortcutTimeout')) }, 10000)
+      captureCancel = cancel
       document.addEventListener('keydown', onKey, true)
-      shortcutCaptureCleanup = () => {
-        document.removeEventListener('keydown', onKey, true)
-        shortcutCaptureCleanup = null
-      }
+      window.addEventListener('blur', cancel)
     })
     reset.addEventListener('click', () => {
-      shortcutCaptureCleanup?.()
-      store.update({ [key]: DEFAULT_CONFIG[key] })
-      setToast(t('shortcutResetDone'))
+      captureCancel?.()
+      save(DEFAULT_CONFIG[key], 'shortcutResetDone')
     })
     actions.append(record, reset)
+    if (undoKey?.key === key && undoKey.next === current) {
+      actions.appendChild(dockEl('button', {
+        type: 'button', className: 'btn undo-shortcut', text: t('dockUndo'),
+        onClick: () => {
+          const prior = undoKey.prior
+          const issue = prismBindingProblem(key, prior, store.get())
+          if (issue) { setToast(t(issue)); return }
+          undoKey = null
+          store.update({ [key]: prior })
+        },
+      }))
+    }
     row.appendChild(actions)
     return row
   }
@@ -917,8 +1101,12 @@ export function createStudioPanel(store, services = {}) {
 
   const render = () => {
     if (!backdrop) return
-    const prevBody = backdrop.querySelector ? backdrop.querySelector('.body') : null
-    if (prevBody) savedScrollByTab[activeTab] = prevBody.scrollTop || 0
+    captureCancel?.()
+    stopPlacement?.()
+    const prevBody = backdrop.querySelector('.body')
+    if (prevBody) savedScrollByTab[currentTab] = prevBody.scrollTop || 0
+    currentTab = activeTab
+    host.setAttribute('data-open', isOpen ? '1' : '0')
 
     const cfg = store.get()
     const { t } = createTranslator(cfg.language)
@@ -939,11 +1127,7 @@ export function createStudioPanel(store, services = {}) {
         type: 'button',
         className: 'nav-btn',
         'data-active': activeTab === tab.id ? '1' : '0',
-        onClick: () => {
-          if (activeTab === tab.id) return
-          activeTab = tab.id
-          render()
-        },
+        onClick: () => switchTab(tab.id),
       }, [
         dockSvg(tab.paths, 'nav-icon'),
         dockEl('span', { text: t(tab.labelKey) }),
@@ -980,7 +1164,7 @@ export function createStudioPanel(store, services = {}) {
     const stageHead = dockEl('div', { className: 'stage-head' }, [
       dockEl('div', { className: 'stage-title', text: t(tabSpec.labelKey) }),
       dockEl('div', { className: 'stage-meta' }, [
-        statusText ? dockEl('span', { className: 'toast-pill', text: statusText }) : null,
+        dockEl('span', { className: 'toast-pill', role: 'status', text: statusText }),
         dockEl('button', { type: 'button', className: 'close-btn', text: t('btnClose'), onClick: close }),
       ]),
     ])
@@ -1301,10 +1485,15 @@ export function createStudioPanel(store, services = {}) {
         spellcheck: 'false',
         placeholder: t('phCustomCss'),
       })
-      customCssInput.value = uxSvc && typeof uxSvc.getCustomCss === 'function' ? uxSvc.getCustomCss() : ''
+      customCssInput.value = cssDraft ?? uxSvc?.getCustomCss?.() ?? ''
+      customCssInput.addEventListener('input', () => { cssDraft = customCssInput.value })
 
       sections.push(dockEl('section', { className: 'group' }, [
         dockEl('div', { className: 'group-title', text: t('secConfig') }),
+        renderSegmented(t('dockPlace'), '', cfg.studioPlacement || 'center', [
+          ['center', t('dockCenter')], ['right', t('dockRight')],
+        ], value => store.update({ studioPlacement: value })),
+        dockEl('div', { className: 'desc placement-notice' }),
         dockEl('div', { className: 'row' }, [
           dockEl('div', { className: 'lbl', text: t('lblCustomCss') }),
           dockEl('div', { className: 'desc', text: t('descCustomCss') }),
@@ -1317,6 +1506,7 @@ export function createStudioPanel(store, services = {}) {
               onClick: () => {
                 if (uxSvc && typeof uxSvc.setCustomCss === 'function') {
                   uxSvc.setCustomCss(customCssInput.value)
+                  cssDraft = null
                   setToast(t('msgCustomCssSaved'))
                 }
               },
@@ -1327,6 +1517,7 @@ export function createStudioPanel(store, services = {}) {
               text: t('btnClearCustomCss'),
               onClick: () => {
                 customCssInput.value = ''
+                cssDraft = null
                 if (uxSvc && typeof uxSvc.clearCustomCss === 'function') {
                   uxSvc.clearCustomCss()
                   setToast(t('msgCustomCssCleared'))
@@ -1336,6 +1527,8 @@ export function createStudioPanel(store, services = {}) {
           ]),
         ]),
         dockEl('div', { className: 'desc', text: t('shortcutHint') }),
+        [cfg.panelShortcut, cfg.toggleShortcut].includes('ctrl+alt+o')
+          ? dockEl('div', { className: 'notice', text: t('shortcutHost') }) : null,
         renderShortcutRecorder(t('shortcutPanelLabel'), 'panelShortcut', cfg.panelShortcut, t),
         renderShortcutRecorder(t('shortcutToggleLabel'), 'toggleShortcut', cfg.toggleShortcut, t),
         dockEl('div', { className: 'actions' }, [
@@ -1362,6 +1555,11 @@ export function createStudioPanel(store, services = {}) {
               if (raw === null) return
               try {
                 const next = importConfigJson(raw)
+                if (prismBindingProblem('panelShortcut', next.panelShortcut, next)) {
+                  setToast(t('shortcutConflict'))
+                  return
+                }
+                undoKey = null
                 store.replace(next)
                 setToast(t('msgImportOk'))
               } catch {
@@ -1374,6 +1572,7 @@ export function createStudioPanel(store, services = {}) {
             className: 'btn',
             text: t('btnReset'),
             onClick: () => {
+              undoKey = null
               store.reset()
               setToast(t('msgResetOk'))
             },
@@ -1389,14 +1588,24 @@ export function createStudioPanel(store, services = {}) {
     }
 
     const bodyEl = dockEl('div', { className: 'body' }, sections)
-    const stage = dockEl('div', { className: 'stage' }, [stageHead, bodyEl])
-    const dock = dockEl('div', { className: 'dock', role: 'dialog', 'aria-label': t('brandTitle') }, [rail, stage])
+    const stage = dockEl('div', { className: 'stage' }, [stageHead, searchBar(t), bodyEl])
+    const grip = dockEl('div', { className: 'dock-resize', role: 'separator', tabindex: '0', 'aria-label': t('dockSize'),
+      'aria-orientation': 'vertical', 'aria-valuemin': '400', 'aria-valuemax': '560' })
+    const dock = dockEl('div', { className: 'dock', role: 'dialog', 'aria-label': t('brandTitle'), tabindex: '-1' }, [rail, stage, grip])
+    const labels = new Map(index.filter(x => x.tab === activeTab).map(x => [t(x.key), x.key]))
+    for (const label of bodyEl.querySelectorAll('.lbl, .group-title')) {
+      const id = labels.get(label.textContent)
+      if (id) (label.closest('.row, .row-inline, .group') || label).setAttribute('data-setting', id)
+    }
     backdrop.appendChild(dock)
+    bindPlacement(dock, grip, cfg, t)
+    if (!shadow.activeElement) dock.focus({ preventScroll: true })
     const saved = savedScrollByTab[activeTab] || 0
     if (saved > 0) bodyEl.scrollTop = saved
   }
 
   const open = (tab) => {
+    if (!isOpen) returnFocus = document.activeElement
     ensureHost()
     if (tab && DOCK_TABS.some((x) => x.id === tab)) activeTab = tab
     isOpen = true
@@ -1404,8 +1613,13 @@ export function createStudioPanel(store, services = {}) {
   }
 
   const close = () => {
+    const restore = isOpen && document.activeElement === host
     isOpen = false
+    cssDraft = null
+    statusText = ''
     render()
+    if (restore && returnFocus?.isConnected) returnFocus.focus?.({ preventScroll: true })
+    returnFocus = null
   }
 
   const toggle = () => {
@@ -1414,10 +1628,22 @@ export function createStudioPanel(store, services = {}) {
   }
 
   const onKeyDown = (ev) => {
-    if (isOpen && ev.key === 'Escape') {
+    if (!isOpen || ev.defaultPrevented || ev.isComposing || ev.keyCode === 229 || ev.repeat || captureCancel) return
+    const target = ev.composedPath?.()[0] || ev.target
+    if (ev.key === 'Escape') {
+      if (backdrop.dataset.side === '1' && !shadow.contains(target)) return
       ev.preventDefault()
+      ev.stopPropagation()
       close()
+      return
     }
+    if (!shadow.contains(target) || ev.altKey || ev.ctrlKey || ev.shiftKey || ev.metaKey ||
+        target.closest?.('input,textarea,select,[contenteditable],[role="textbox"]')) return
+    if (ev.key !== '/' && !/^[1-6]$/.test(ev.key)) return
+    ev.preventDefault()
+    ev.stopPropagation()
+    if (ev.key === '/') shadow.querySelector('.op-settings-search')?.focus()
+    else switchTab(DOCK_TABS[Number(ev.key) - 1].id)
   }
 
   document.addEventListener('keydown', onKeyDown)
@@ -1431,7 +1657,8 @@ export function createStudioPanel(store, services = {}) {
   })
 
   const dispose = () => {
-    shortcutCaptureCleanup?.()
+    captureCancel?.()
+    stopPlacement?.()
     unsub()
     document.removeEventListener('keydown', onKeyDown)
     if (statusTimer) clearTimeout(statusTimer)

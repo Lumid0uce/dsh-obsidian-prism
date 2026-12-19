@@ -3,6 +3,7 @@
  * Uses `React.createElement` resolved once during client factory execution.
  */
 import { createTranslator } from '../shared/i18n.js'
+import { effectivePrismKey } from './dock-tools.js'
 
 export function attachSettingsRows(ctx, React, store, studio) {
   if (!React || typeof React.createElement !== 'function') return () => {}
@@ -20,7 +21,7 @@ export function attachSettingsRows(ctx, React, store, studio) {
     return h('div', { className: 'op-settings-row' },
       h('div', { className: 'op-settings-text' },
         h('div', { className: 'op-settings-title' }, t('brandTitle')),
-        h('div', { className: 'op-settings-desc' }, t('descEnabled')),
+        h('div', { className: 'op-settings-desc' }, t('descEnabled').replace('{key}', effectivePrismKey('toggleShortcut', cfg.toggleShortcut).toUpperCase())),
       ),
       h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px' } },
         h('div', { className: 'op-segmented', role: 'group', 'aria-label': t('lblEnabled') },

@@ -5,6 +5,7 @@
  */
 import { clearHtmlAttributes, createPrismStore, syncHtmlAttributes } from './state.js'
 import { createStudioPanel } from './studio-panel.js'
+import { effectivePrismKey } from './dock-tools.js'
 import { attachSettingsRows } from './settings-rows.js'
 import { createMatrixRippleController } from './features/matrix-ripple.js'
 import { createPrismRimController } from './features/prism-rim.js'
@@ -99,13 +100,9 @@ export function createClientPlugin(React, bundledCss, version) {
           const stopSettings = attachSettingsRows(ctx, React, store, studio)
 
           const onGlobalKey = (ev) => {
-            if (ev.defaultPrevented) return
+            if (ev.defaultPrevented || ev.repeat || ev.isComposing || ev.keyCode === 229) return
             const cfg = store.get()
-            const extThemeActive = document.documentElement?.getAttribute('data-cyrene') === 'on'
-              || document.documentElement?.getAttribute('data-dsh-prism-ext-theme') === '1'
-            const effectiveToggle = (extThemeActive && String(cfg.toggleShortcut || '').toLowerCase() === 'ctrl+alt+x')
-              ? 'ctrl+alt+shift+x'
-              : cfg.toggleShortcut
+            const effectiveToggle = effectivePrismKey('toggleShortcut', cfg.toggleShortcut)
             if (matchCombo(ev, cfg.panelShortcut)) {
               ev.preventDefault()
               studio.toggle()
