@@ -14821,10 +14821,21 @@ function prismOwnsNode(node, sid) {
   return !tagged || tagged === sid
 }
 
+const READING_ANCHORS = '[data-chat-turn],[data-presented-file],' + OUTLINE_QUESTION
+
+function eligibleReadingAnchor(el, session) {
+  return !el.closest('[hidden],[inert],[aria-hidden="true"],aside,[role="dialog"]') && prismOwnsNode(el, session)
+}
+
 function readingIdentity(el) {
-  const id = el.getAttribute('data-turn-id') || el.getAttribute('data-message-id') || el.getAttribute('data-chat-turn')
-  const prompt = el.querySelector('[data-user-message],[data-message-role="user"],[data-message-bubble]')
-  return JSON.stringify([id, (prompt || el).textContent.trim().slice(0,160)])
+  // Virtualized turns may reuse a node for two long prompts with a common
+  // prefix. Compare the complete prompt only when saving or using the mark.
+  const prompt = el.matches(OUTLINE_QUESTION) ? el : el.querySelector(OUTLINE_QUESTION) || el
+  return {
+    id: el.getAttribute('data-turn-id') || el.getAttribute('data-message-id') || el.getAttribute('data-chat-turn'),
+    message: prompt.getAttribute('data-message-id'),
+    text: prompt.textContent.trim(),
+  }
 }
 
 // A single explicit return, never a scroll listener or continuous scroll lock.
@@ -14844,8 +14855,8 @@ function createReadingNav(store, ctx) {
     const edges = () => isPage ? { top:0, bottom:window.innerHeight } : container.getBoundingClientRect()
     const bounds = edges()
     let anchor = null
-    for (const el of container.querySelectorAll('[data-chat-turn],[data-user-message],[data-message-bubble],[data-presented-file]')) {
-      if (el.closest('[hidden],[aria-hidden="true"],aside,[role="dialog"]') || !prismOwnsNode(el,session)) continue
+    for (const el of container.querySelectorAll(READING_ANCHORS)) {
+      if (!eligibleReadingAnchor(el, session)) continue
       const rect = el.getBoundingClientRect()
       if (rect.height > 0 && rect.bottom > bounds.top + 4 && rect.top < bounds.bottom) { anchor = el; break }
     }
@@ -14860,10 +14871,13 @@ function createReadingNav(store, ctx) {
     back.textContent = '↩ ' + t('navReturn')
     back.onclick = () => {
       if (mark?.box !== box) return
-      const valid = session === sid() && anchor.isConnected && container.contains(anchor)
-        && prismOwnsNode(anchor,session) && readingIdentity(anchor) === identity
       clear()
-      if (valid) container.scrollTop += anchor.getBoundingClientRect().top - edges().top - offset
+      if (session !== sid() || !anchor.isConnected || !container.contains(anchor)
+        || !anchor.matches(READING_ANCHORS) || !eligibleReadingAnchor(anchor, session)) return
+      const current = readingIdentity(anchor)
+      if (current.id !== identity.id || current.message !== identity.message || current.text !== identity.text) return
+      const rect = anchor.getBoundingClientRect()
+      if (rect.height > 0) container.scrollTop += rect.top - edges().top - offset
     }
     const dismiss = document.createElement('button')
     dismiss.type = 'button'

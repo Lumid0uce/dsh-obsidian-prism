@@ -2,7 +2,8 @@ import {createRequire} from 'node:module'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 const {JSDOM}=createRequire(import.meta.url)('jsdom')
-const code=fs.readFileSync(new URL('../client.js',import.meta.url),'utf8')
+const observe=process.argv[3]==='observe'
+const code=fs.readFileSync(process.argv[2] || new URL('../client.js',import.meta.url),'utf8')
 for (const count of [0,8,10,100]) {
   const {window:w}=new JSDOM('<!doctype html><body><main></main><div data-composer-card><textarea>draft</textarea></div></body>',{runScripts:'outside-only',pretendToBeVisual:true,url:'https://example.invalid/'})
   const d=w.document
@@ -60,6 +61,32 @@ for (const count of [0,8,10,100]) {
     q('#op-reading-return button').click()
     assert.equal(d.documentElement.scrollTop,40)
     assert.equal(q('#op-reading-return'),null)
+    if(count===0){
+      const prefix='shared prompt '.repeat(20)
+      const offsets={}
+      for(const mode of ['original','recycled','hidden','aria','inert','collapsed']){
+        y=8
+        d.documentElement.scrollTop=0
+        first.textContent=prefix+'one'
+        q('.op-ov-outline').click()
+        all('.op-question-list button')[1].click()
+        y=48
+        if(mode==='recycled')first.textContent=prefix+'two'
+        if(mode==='hidden')first.hidden=true
+        if(mode==='aria')main.setAttribute('aria-hidden','true')
+        if(mode==='inert')first.setAttribute('inert','')
+        if(mode==='collapsed')first.getBoundingClientRect=()=>({top:y,height:0})
+        q('#op-reading-return button').click()
+        offsets[mode]=d.documentElement.scrollTop
+        assert.equal(q('#op-reading-return'),null)
+        first.hidden=false
+        main.removeAttribute('aria-hidden')
+        first.removeAttribute('inert')
+        delete first.getBoundingClientRect
+      }
+      console.log('Return offsets',JSON.stringify(offsets))
+      if(!observe)assert.deepEqual(offsets,{original:40,recycled:0,hidden:0,aria:0,inert:0,collapsed:0})
+    }
     first.textContent='reused'
     if(count){
       assert.equal(all('.op-ov-sec-count').at(-1).textContent,String(count))

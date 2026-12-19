@@ -2,7 +2,7 @@ import { createTranslator } from '../../shared/i18n.js'
 
 // Resolve on demand: a virtual list can reuse a wrapper for another turn.
 const OUTLINE_SKIP = '[hidden],[inert],[aria-hidden="true"],[data-tool],[data-turn-process],[data-step-process],[data-composer-card],aside,[role="dialog"]'
-const OUTLINE_QUESTION = '[data-user-message],[data-message-role="user"],[data-role="user"],[data-message-bubble]'
+export const OUTLINE_QUESTION = '[data-user-message],[data-message-role="user"],[data-role="user"],[data-message-bubble]'
 
 export function loadedQuestions(doc, accepts = () => true) {
   const result = []
