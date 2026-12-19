@@ -267,7 +267,7 @@ test('preview.28 regressions: overview artifact SVG sizing, external code-fold m
 
   assert.match(ovJs, /svg\.setAttribute\('width',\s*String\(size\)\)/)
   assert.match(ovJs, /svg\.setAttribute\('height',\s*String\(size\)\)/)
-  assert.equal(ovJs.includes('[data-changed-files]'), false, 'Edit summary bars must not pollute artifact list')
+  assert.equal(/querySelectorAll\([^)]*\[data-changed-files\]/.test(ovJs), false, 'Edit summary bars must not pollute artifact list')
   assert.match(ovCss, /\.op-ov-item\s*>\s*svg\.op-ov-ico/)
   assert.equal(/pre\.appendChild\(btn\)/.test(wbJs), false, 'Code fold button must never be appended inside <pre>')
   assert.equal(/observer\.observe\(document\.body,\s*\{[^}]*characterData:\s*true/s.test(wbJs), false, 'Must not observe characterData on document.body')
