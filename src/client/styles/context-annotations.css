@@ -412,8 +412,9 @@ body:not([data-ds-dark-theme]) .op-share-dialog {
 }
 
 .op-question-list button { overflow-wrap:anywhere; }
-#op-prism-artifacts .op-artifact-row { display:flex; align-items:center; gap:8px; }
-#op-prism-artifacts .op-artifact-row > button:first-child { min-width:0; flex:1; }
+#op-prism-artifacts .op-artifact-row { display:flex; align-items:center; flex-wrap:wrap; gap:4px; }
+#op-prism-artifacts .op-artifact-row > button:first-child { min-width:0; flex:1 1 180px; }
+#op-prism-artifacts .op-artifact-row > button:not(:first-child) { padding:6px 8px; font-size:12px; }
 #op-prism-artifacts small { display:block; opacity:.7; margin-top:4px; }
 #op-prism-artifacts [role="status"]:not(:empty) { padding:0 16px 8px; font-size:12px; }
 #op-reading-return {

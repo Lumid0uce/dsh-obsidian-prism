@@ -2,6 +2,12 @@
 
 All notable changes to dsh-obsidian-prism will be documented in this file.
 
+## [1.0.0-preview.36] - 2026-12-20 (Native artifact preview and Diff)
+
+- Open explicit file paths and same-session DSH file resources through Better Sidebar from Overview → Artifacts → View all.
+- Check Git status only on request, match the repository and actual changed path, then use the native Diff tab and its inline renderer. Handle unstaged, staged-only and untracked changes.
+- Cancel pending work on dismissal. Keep copy, insertion and navigation available without a sidebar or a matching change.
+
 ## [1.0.0-preview.35] - 2026-12-20 (Low-power ambient coordination)
 
 - Propagate the existing low-battery saver to wallpaper video, Matrix Ripple, and Prism pixel mascots.

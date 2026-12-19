@@ -15,6 +15,7 @@
  */
 import { createTranslator } from '../../shared/i18n.js'
 import { prismSessionId, prismOwnsNode, explicitPrismPath, createArtifactPicker } from './reading-nav.js'
+import { nativeArtifactActions, nativeTabPath, nativeSessionScope } from './native-artifacts.js'
 
 const OV_CARD_ID = 'dsh-prism-overview-card'
 const OV_HEADER_SLOT_NAME = 'conversation.session.header.utilities'
@@ -643,15 +644,16 @@ export function createOverviewCardController(store, ctx, deps = {}) {
       const sr = getService('sidebarRight')
       const openTabs = typeof sr?.openTabs?.getSnapshot === 'function' ? sr.openTabs.getSnapshot() : null
       if (Array.isArray(openTabs)) {
+        const scope = nativeSessionScope(getService, activeSessionId)
         for (const tab of openTabs) {
           if (!tab?.tabId || (tab.sessionId && tab.sessionId !== activeSessionId)) continue
           if (tab.kind === 'subagent' || tab.kind === 'terminal') continue
-          const label = String(tab.title || tab.contentId || tab.kind || '').trim()
+          const path = nativeTabPath(tab, scope)
+          const label = String(tab.title || path.split(/[\\/]/).pop() || tab.contentId || tab.kind || '').trim()
           if (!label) continue
           const key = JSON.stringify([activeSessionId, 'tab', tab.tabId, tab.contentId || ''])
           if (seenKeys.has(key)) continue
           seenKeys.add(key)
-          const path = activeSessionId && tab.sessionId === activeSessionId ? explicitPrismPath(tab.filePath) : ''
           results.push({ key, label, kind: 'tab', tabId: tab.tabId, path })
         }
       }
@@ -676,6 +678,7 @@ export function createOverviewCardController(store, ctx, deps = {}) {
   }
   const picker = createArtifactPicker({
     read: readActiveSessionId, scan: scanArtifacts, resolve: resolveArtifact, activate: activateArtifact, store,
+    nativeActions: (art, session) => nativeArtifactActions(getService, art, session),
   })
   let outlineOnly = false
 

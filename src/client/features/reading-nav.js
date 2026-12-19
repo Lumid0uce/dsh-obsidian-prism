@@ -79,7 +79,7 @@ export function createReadingNav(store, ctx) {
   return { remember, sync, sid, owns: prismOwnsNode, dispose(){ clear(); unsub() } }
 }
 
-// Never infer a path from a title, a rendered message, a URL or a content ID.
+// Plain local paths only. DSH's typed session-file address has a separate decoder.
 export function explicitPrismPath(value) {
   if (typeof value !== 'string' || /[\x00-\x1f\x7f]/.test(value)) return ''
   return /^(?:[A-Za-z]:[\\/]|\/(?!\/))/.test(value) ? value : ''
@@ -110,10 +110,11 @@ function capturePathInsertion(session) {
   }
 }
 
-export function createArtifactPicker({ read, scan, activate, resolve, store }) {
+export function createArtifactPicker({ read, scan, activate, resolve, store, nativeActions }) {
   let state = null
   function close() {
     const dialog = state?.dialog
+    state?.pending?.abort()
     state = null
     if (dialog?.open) dialog.close?.()
     dialog?.remove()
@@ -186,6 +187,35 @@ export function createArtifactPicker({ read, scan, activate, resolve, store }) {
           activate(fresh,session)
         }
         row.appendChild(go)
+        for (const key of Object.keys(nativeActions?.(art,session) || {})) {
+          const button = document.createElement('button')
+          button.type = 'button'
+          button.textContent = t(key)
+          button.onclick = async () => {
+            const fresh = current()
+            if (!fresh || state.pending) return
+            const action = nativeActions(fresh,session)[key]
+            if (!action) { notice.textContent = t('nativeOpenFailed'); return }
+            const pending = new AbortController()
+            state.pending = pending
+            const timeout = setTimeout(() => pending.abort(), 15000)
+            button.disabled = true
+            notice.textContent = key === 'openNativeDiff' ? t('nativeChecking') : ''
+            try {
+              const error = await action(pending.signal, current)
+              if (state?.dialog !== dialog) return
+              if (error) notice.textContent = t(error)
+              else close()
+            } catch {
+              if (state?.dialog === dialog) notice.textContent = t('nativeOpenFailed')
+            } finally {
+              clearTimeout(timeout)
+              if (state?.pending === pending) state.pending = null
+              button.disabled = false
+            }
+          }
+          row.appendChild(button)
+        }
         if (art.path && navigator.clipboard?.writeText) {
           const copy = document.createElement('button')
           copy.type = 'button'
