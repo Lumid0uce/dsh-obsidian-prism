@@ -7512,6 +7512,7 @@ function createSessionModelPickerBridge({
   let pendingModelKey = null
   let pendingEffortId = null
   let pendingSetAt = 0
+  let selectionRevision = 0
   let activeProviderFilter = '__all__'
   let searchQuery = ''
   const effortsCacheByModel = new Map()
@@ -7600,8 +7601,10 @@ function createSessionModelPickerBridge({
 
   const yieldToNative = (menu) => {
     nativeMenu = menu
+    selectionRevision++
     pendingModelKey = null
     pendingEffortId = null
+    pendingSetAt = 0
     if (panelView) panelView.pendingCommit = null
     detachMenu()
   }
@@ -7795,6 +7798,28 @@ function createSessionModelPickerBridge({
       }
       matchedSpan.style.color = vis.textColor || triggerEffortPrevColor
     }
+  }
+
+  const submitSelection = async (payload) => {
+    // A late rejection must not undo a newer request, even for A → B → A.
+    const revision = ++selectionRevision
+    let failed
+    try {
+      // The directory adapter returns false on unavailable/throwing hosts;
+      // a successful fire-and-forget implementation may return undefined.
+      failed = (await dirAccess.select(payload)) === false
+    } catch {
+      failed = true
+    }
+    if (disposed || revision !== selectionRevision) return
+    if (failed) {
+      pendingModelKey = null
+      pendingEffortId = null
+      pendingSetAt = 0
+      // A slider can already be moving even if the snapshot never changed.
+      lastRenderSig = ''
+    }
+    scheduleScan()
   }
 
   const reconcilePendingWithSnapshot = (snapshot) => {
@@ -8233,18 +8258,10 @@ function createSessionModelPickerBridge({
       const { providerId, modelId, effortId } = pending
       pendingEffortId = effortId
       pendingSetAt = Date.now()
-      const committedModelKey = `${providerId}\0${modelId}`
-      Promise.resolve(dirAccess.select({
+      void submitSelection({
         provider: providerId,
         model: modelId,
         reasoningEffort: effortId,
-      })).catch(() => {
-        if (pendingEffortId === effortId && (!pendingModelKey || pendingModelKey === committedModelKey)) {
-          pendingEffortId = null
-          pendingSetAt = 0
-        }
-      }).finally(() => {
-        scheduleScan()
       })
     }
     view.flushPendingCommit = flushPendingCommit
@@ -8776,15 +8793,7 @@ function createSessionModelPickerBridge({
         model: item.modelId,
       }
       if (nextEffortId !== undefined) payload.reasoningEffort = nextEffortId
-      Promise.resolve(dirAccess.select(payload)).catch(() => {
-        if (pendingModelKey === nextKey) {
-          pendingModelKey = null
-          pendingEffortId = null
-          pendingSetAt = 0
-        }
-      }).finally(() => {
-        scheduleScan()
-      })
+      void submitSelection(payload)
     }
 
     view.populateModelList = () => {

@@ -146,3 +146,37 @@ await exercise(async ({ q, snap, calls, refresh }) => {
   q('[data-model="a"]').click()
   report('labels and defaults', { label, effort: calls[0]?.reasoningEffort }, { label: 'Gentle', effort: 'max' })
 })
+
+for (const [mode, select] of [
+  ['false', () => false],
+  ['throw', () => { throw Error('fixture: unavailable') }],
+  ['reject', () => Promise.reject(Error('fixture: refused'))],
+]) {
+  await exercise(async ({ q, settle, calls }) => {
+    q('[data-model="a"]').click()
+    await settle()
+    const active = q('.op-mp-row[aria-checked="true"]')?.dataset.model
+    q('[data-model="a"]').click()
+    await settle()
+    report('model ' + mode, { active, attempts: calls.length }, { active: 'b', attempts: 2 })
+  }, select)
+  await exercise(async ({ q, key, settle, calls }) => {
+    key('ArrowRight', {}, q('.op-mp-track'))
+    await settle()
+    report('effort ' + mode, { badge: q('.op-mp-row-effort')?.textContent,
+      track: q('.op-mp-track').getAttribute('aria-valuetext'), attempts: calls.length },
+    { badge: 'Low', track: 'Low', attempts: 1 })
+  }, select)
+}
+
+let rejectFirst
+await exercise(async ({ q, settle, calls }) => {
+  for (const id of ['a', 'b', 'a']) q('[data-model="' + id + '"]').click()
+  rejectFirst(Error('fixture: first request failed late'))
+  await settle()
+  report('late failure', { active: q('.op-mp-row[aria-checked="true"]')?.dataset.model, attempts: calls.length },
+    { active: 'a', attempts: 3 })
+}, () => {
+  if (!rejectFirst) return new Promise((_, reject) => { rejectFirst = reject })
+  // Successful async host commands may return no value before the directory updates.
+})

@@ -6,6 +6,7 @@ All notable changes to dsh-obsidian-prism will be documented in this file.
 
 - Let the input method handle Enter, ArrowDown and Escape while composing a search, without selecting a model, moving focus or clearing the query.
 - Refresh filtered results, provider tabs and model actions after directory renames or effort changes, including same-size replacements. Keep the search field and slider mounted.
+- Restore the host selection when model or effort changes fail, so the same choice can be retried. Ignore late failures from superseded requests.
 
 ## [1.0.0-preview.37] - 2026-12-20 (Model picker recovery)
 
