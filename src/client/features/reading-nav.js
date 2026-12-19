@@ -1,0 +1,243 @@
+import { createTranslator } from '../../shared/i18n.js'
+import { prismScrollContainer } from './turn-outline.js'
+
+export function prismSessionId(ctx) {
+  try {
+    const sidebar = typeof ctx?.get === 'function' ? ctx.get('sidebarRight') : ctx?.sidebarRight
+    const mounted = sidebar?.mounted?.getSnapshot?.()
+    if (typeof mounted === 'string' && mounted) return mounted
+  } catch { /* optional desktop service */ }
+  try {
+    const sid = document.querySelector('[data-op-pulse-anchor][data-op-session-id]')?.getAttribute('data-op-session-id')
+    if (sid) return sid
+    const match = /\/sessions?\/([^/?#]+)/i.exec(window.location.pathname + window.location.hash)
+    if (match) return decodeURIComponent(match[1])
+  } catch { /* unknown session: no persistent return target */ }
+  return null
+}
+
+export function prismOwnsNode(node, sid) {
+  const owner = node.closest?.('[data-session-id],[data-op-session-id]')
+  const tagged = owner?.getAttribute('data-session-id') || owner?.getAttribute('data-op-session-id')
+  return !tagged || tagged === sid
+}
+
+function readingIdentity(el) {
+  const id = el.getAttribute('data-turn-id') || el.getAttribute('data-message-id') || el.getAttribute('data-chat-turn')
+  const prompt = el.querySelector('[data-user-message],[data-message-role="user"],[data-message-bubble]')
+  return JSON.stringify([id, (prompt || el).textContent.trim().slice(0,160)])
+}
+
+// A single explicit return, never a scroll listener or continuous scroll lock.
+export function createReadingNav(store, ctx) {
+  let mark = null
+  const sid = () => prismSessionId(ctx)
+  const clear = () => { mark?.box.remove(); mark = null }
+  const sync = () => {
+    if (mark && (mark.sid !== sid() || !mark.anchor.isConnected || !store.get().enabled || !store.get().readingReturn)) clear()
+  }
+  const remember = target => {
+    clear()
+    const session = sid()
+    if (!session || !target?.isConnected || !store.get().readingReturn) return
+    const container = prismScrollContainer(target)
+    const isPage = container === document.scrollingElement || container === document.documentElement
+    const edges = () => isPage ? { top:0, bottom:window.innerHeight } : container.getBoundingClientRect()
+    const bounds = edges()
+    let anchor = null
+    for (const el of container.querySelectorAll('[data-chat-turn],[data-user-message],[data-message-bubble],[data-presented-file]')) {
+      if (el.closest('[hidden],[aria-hidden="true"],aside,[role="dialog"]') || !prismOwnsNode(el,session)) continue
+      const rect = el.getBoundingClientRect()
+      if (rect.height > 0 && rect.bottom > bounds.top + 4 && rect.top < bounds.bottom) { anchor = el; break }
+    }
+    if (!anchor) return
+    const offset = anchor.getBoundingClientRect().top - bounds.top
+    const identity = readingIdentity(anchor)
+    const {t} = createTranslator(store.get().language)
+    const box = document.createElement('div')
+    box.id = 'op-reading-return'
+    const back = document.createElement('button')
+    back.type = 'button'
+    back.textContent = '↩ ' + t('navReturn')
+    back.onclick = () => {
+      if (mark?.box !== box) return
+      const valid = session === sid() && anchor.isConnected && container.contains(anchor)
+        && prismOwnsNode(anchor,session) && readingIdentity(anchor) === identity
+      clear()
+      if (valid) container.scrollTop += anchor.getBoundingClientRect().top - edges().top - offset
+    }
+    const dismiss = document.createElement('button')
+    dismiss.type = 'button'
+    dismiss.setAttribute('aria-label', t('btnClose'))
+    dismiss.textContent = '×'
+    dismiss.onclick = clear
+    box.append(back,dismiss)
+    document.body.appendChild(box)
+    mark = { sid:session, box, anchor }
+  }
+  const unsub = store.subscribe(sync)
+  return { remember, sync, sid, owns: prismOwnsNode, dispose(){ clear(); unsub() } }
+}
+
+// Never infer a path from a title, a rendered message, a URL or a content ID.
+export function explicitPrismPath(value) {
+  if (typeof value !== 'string' || /[\x00-\x1f\x7f]/.test(value)) return ''
+  return /^(?:[A-Za-z]:[\\/]|\/(?!\/))/.test(value) ? value : ''
+}
+
+// Plain-text only; prefer the browser's undo-aware insertion. Never simulate Enter or replace a selection.
+function capturePathInsertion(session) {
+  if (!session || !document.queryCommandSupported?.('insertText')) return null
+  const editors = Array.from(document.querySelectorAll(
+    '[data-composer-card] textarea:not(:disabled):not([readonly]),[data-composer-card] [contenteditable="true"][data-composer-input],[data-composer-card] [contenteditable="true"][data-lexical-editor]'
+  )).filter(el => prismOwnsNode(el, session) && el.getClientRects().length && !el.closest('[hidden],[inert],aside,[role="dialog"]'))
+  if (editors.length !== 1) return null
+  const editor = editors[0]
+  const text = () => editor.value ?? editor.textContent
+  const previous = text()
+  const pos = editor.selectionStart
+  const selection = document.getSelection()
+  const range = selection?.rangeCount ? selection.getRangeAt(0).cloneRange() : null
+  if (pos != null ? pos !== editor.selectionEnd : !range?.collapsed || !editor.contains(range.startContainer)) return null
+  return (path, read) => {
+    if (!editor.isConnected || text() !== previous || !prismOwnsNode(editor,session) || read() !== session) return false
+    if (pos == null && !editor.contains(range.startContainer)) return false
+    editor.focus({preventScroll:true})
+    if (document.activeElement !== editor || text() !== previous || read() !== session) return false
+    if (pos != null) editor.setSelectionRange(pos,pos)
+    else { selection.removeAllRanges(); selection.addRange(range) }
+    return document.execCommand('insertText',false,path)
+  }
+}
+
+export function createArtifactPicker({ read, scan, activate, resolve, store }) {
+  let state = null
+  function close() {
+    const dialog = state?.dialog
+    state = null
+    if (dialog?.open) dialog.close?.()
+    dialog?.remove()
+  }
+  function sync() {
+    if (state && (state.session !== read() || !store.get().enabled || store.get().overviewCardMode === 'off')) close()
+  }
+  function open() {
+    if (state) return
+    const session = read()
+    const {t} = createTranslator(store.get().language)
+    let insert = null
+    try { insert = capturePathInsertion(session) } catch { /* unsupported editor */ }
+    const dialog = document.createElement('dialog')
+    state = {session,dialog}
+    dialog.id = 'op-prism-artifacts'
+    dialog.setAttribute('aria-label',t('ovArtifacts'))
+    const head = document.createElement('header')
+    const title = document.createElement('strong')
+    const dismiss = document.createElement('button')
+    dismiss.type = 'button'
+    dismiss.textContent = t('btnClose')
+    dismiss.onclick = close
+    head.append(title,dismiss)
+    const input = document.createElement('input')
+    input.type = 'search'
+    input.placeholder = t('artifactSearch')
+    input.setAttribute('aria-label',input.placeholder)
+    const list = document.createElement('div')
+    list.className = 'op-question-list'
+    const notice = document.createElement('div')
+    notice.setAttribute('role','status')
+    let snapshot = scan(session)
+    function refresh() {
+      sync()
+      if (!state) return
+      const terms = input.value.toLowerCase().trim().split(/\s+/)
+      const fragment = document.createDocumentFragment()
+      let count = 0
+      snapshot.forEach((art,i) => {
+        const source = art.kind === 'tab' ? t('artifactTab') : t('artifactCard')
+        const detail = [source,art.path].filter(Boolean).join(' · ')
+        const label = (i+1) + ' · ' + art.label
+        const hay = (label + ' ' + detail).toLowerCase()
+        if (!terms.every(s => hay.includes(s))) return
+        count++
+        const row = document.createElement('div')
+        row.className = 'op-artifact-row'
+        const go = document.createElement('button')
+        go.type = 'button'
+        go.textContent = label
+        const meta = document.createElement('small')
+        meta.textContent = detail
+        go.appendChild(meta)
+        const current = () => {
+          sync()
+          if (state?.dialog !== dialog) return null
+          const fresh = resolve(art,session)
+          if (!fresh) {
+            notice.textContent = t('artifactStale')
+            snapshot = scan(session)
+            refresh()
+          }
+          return fresh
+        }
+        go.onclick = () => {
+          const fresh = current()
+          if (!fresh) return
+          close()
+          activate(fresh,session)
+        }
+        row.appendChild(go)
+        if (art.path && navigator.clipboard?.writeText) {
+          const copy = document.createElement('button')
+          copy.type = 'button'
+          copy.textContent = t('copyArtifactPath')
+          copy.onclick = async () => {
+            const fresh = current()
+            if (!fresh?.path) return
+            try {
+              await navigator.clipboard.writeText(fresh.path)
+              notice.textContent = t('artifactCopied')
+            } catch { notice.textContent = t('annCopyFailed') }
+          }
+          row.appendChild(copy)
+        }
+        if (art.path && insert) {
+          const add = document.createElement('button')
+          add.type = 'button'
+          add.textContent = t('insertArtifactPath')
+          add.onclick = () => {
+            const fresh = current()
+            if (!fresh?.path) return
+            close()
+            try { if (insert(fresh.path, read)) return } catch { /* detached selection */ }
+            if (session === read()) {
+              open()
+              const status = state?.dialog.querySelector('[role="status"]')
+              if (status) status.textContent = t('insertPathFailed')
+            }
+          }
+          row.appendChild(add)
+        }
+        fragment.appendChild(row)
+      })
+      title.textContent = t('ovArtifacts') + ' · ' + count + ' / ' + snapshot.length
+      list.replaceChildren(fragment)
+      if (!count) list.textContent = t('artifactEmpty')
+    }
+    input.oninput = refresh
+    input.onkeydown = e => {
+      if (!e.isComposing && e.key === 'Enter') {
+        e.preventDefault()
+        list.querySelector('button')?.click()
+      }
+    }
+    dialog.append(head,input,notice,list)
+    dialog.addEventListener('cancel', close)
+    dialog.addEventListener('click',e=>{ if(e.target===dialog)close() })
+    document.body.appendChild(dialog)
+    refresh()
+    if (typeof dialog.showModal === 'function') dialog.showModal()
+    else dialog.setAttribute('open','')
+    input.focus({preventScroll:true})
+  }
+  return {open,close,sync}
+}

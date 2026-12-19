@@ -5,7 +5,7 @@ const DOCK_INDEX = {
   appearance: 'lblPalette lblLightPreset lblAccentTone lblNativeSkin lblGlassSurfaces lblBubbleStyle lblCornerStyle lblChatFont lblCodeFont lblCodeLigatures lblCjkReading lblLanguage',
   wallpaper: 'secWallpaper lblWallpaperEnabled lblWallpaperMica lblWallpaperOpacity lblWallpaperBlur lblWallpaperScrim lblWallpaperConvOverlay',
   motion: 'lblMotionLevel lblStreamFade lblRippleMode lblPrismRim lblSmoothCaret lblSpringMotion lblBatterySaver',
-  workbench: 'lblUnifiedModelPicker lblOverviewCardMode lblContextTools turnOutline lblCodeFold lblStudioComposer lblComposerDrafts lblContextGuard lblContextGuardThreshold lblTelemetryOrder lblHideTelemetrySpeed lblHideTelemetryLatency lblHideTelemetryCache lblMiddleAutoscroll lblStrictInputFocus',
+  workbench: 'lblUnifiedModelPicker lblOverviewCardMode lblContextTools turnOutline readingReturn lblCodeFold lblStudioComposer lblComposerDrafts lblContextGuard lblContextGuardThreshold lblTelemetryOrder lblHideTelemetrySpeed lblHideTelemetryLatency lblHideTelemetryCache lblMiddleAutoscroll lblStrictInputFocus',
   companions: 'lblVialEnabled lblCapsuleSkin lblVialCeiling lblMascot',
   system: 'dockPlace lblConflictMode lblCustomCss shortcutPanelLabel shortcutToggleLabel secConfig secAbout',
 }

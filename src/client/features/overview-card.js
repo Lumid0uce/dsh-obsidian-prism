@@ -14,6 +14,7 @@
  *   - Pure DOM creation (zero raw HTML injection) and lossless teardown on dispose.
  */
 import { createTranslator } from '../../shared/i18n.js'
+import { prismSessionId, prismOwnsNode, explicitPrismPath, createArtifactPicker } from './reading-nav.js'
 
 const OV_CARD_ID = 'dsh-prism-overview-card'
 const OV_HEADER_SLOT_NAME = 'conversation.session.header.utilities'
@@ -340,6 +341,9 @@ export function createOverviewCardController(store, ctx, deps = {}) {
   const rowFiles = mkActionRow('files', () => openSidebarTab('editor', 'Files', ['files', 'editor']))
   const rowTerminal = mkActionRow('terminal', () => openSidebarTab('terminal', 'Terminal', ['terminal']))
   const rowPlugins = mkActionRow('plugins', openPluginsView)
+  const rowOutline = mkActionRow('artifact', () => deps.turnOutline?.open())
+  rowOutline.btn.className += ' op-ov-outline'
+  actionsGroup.appendChild(rowOutline.btn)
   actionsGroup.appendChild(rowReview.btn)
   actionsGroup.appendChild(rowFiles.btn)
   actionsGroup.appendChild(rowTerminal.btn)
@@ -579,23 +583,7 @@ export function createOverviewCardController(store, ctx, deps = {}) {
     return false
   }
 
-  const readActiveSessionId = () => {
-    try {
-      const sr = getService('sidebarRight')
-      const mountedId = typeof sr?.mounted?.getSnapshot === 'function' ? sr.mounted.getSnapshot() : null
-      if (mountedId) return mountedId
-    } catch { /* ignore */ }
-    try {
-      const anchor = document.querySelector('[data-op-pulse-anchor][data-op-session-id]')
-      const anchoredId = anchor?.getAttribute('data-op-session-id')
-      if (anchoredId) return anchoredId
-    } catch { /* ignore */ }
-    try {
-      const match = /\/sessions?\/([^/?#]+)/i.exec(String(window.location?.pathname || '') + String(window.location?.hash || ''))
-      if (match && match[1]) return decodeURIComponent(match[1])
-    } catch { /* ignore */ }
-    return null
-  }
+  const readActiveSessionId = () => prismSessionId(ctx)
 
   const detectInConversation = (activeSessionId) => {
     if (activeSessionId) return true
@@ -621,6 +609,8 @@ export function createOverviewCardController(store, ctx, deps = {}) {
     return 0
   }
 
+  const nodeIds = new WeakMap()
+  let nextId = 0
   const scanArtifacts = (activeSessionId) => {
     const results = []
     const seenKeys = new Set()
@@ -631,15 +621,20 @@ export function createOverviewCardController(store, ctx, deps = {}) {
     try {
       const nodes = document.querySelectorAll('[data-plan-card], [data-plan-artifacts] button, [data-presented-file], [data-testid*="artifact-card"], [class*="planCard"]')
       for (const node of nodes) {
-        if (!ovIsElementVisible(node)) continue
+        if (!ovIsElementVisible(node) || !prismOwnsNode(node, activeSessionId) ||
+          node.closest('[hidden],[inert],[aria-hidden="true"],[role="dialog"],[data-changed-files]')) continue
         const heading = node.querySelector('h1, h2, h3, h4, strong, [class*="title"]')
         const rawLabel = String(heading?.textContent || node.getAttribute('aria-label') || node.textContent || '').trim()
-        const label = rawLabel.split('\n')[0].trim().slice(0, 48)
-        if (!label || node.closest?.('[data-changed-files]') || isEditSummaryLabel(label)) continue
-        const key = `dom:${label}`
+        const label = rawLabel.split('\n')[0].trim()
+        if (!label || isEditSummaryLabel(label)) continue
+        // Titles are display text only. Never collapse unnamed nodes by text.
+        const id = node.getAttribute('data-artifact-id') || node.getAttribute('data-document-id')
+        if (!id && !nodeIds.has(node)) nodeIds.set(node, ++nextId)
+        const key = JSON.stringify([activeSessionId, id ? 'doc' : 'node', id || nodeIds.get(node)])
         if (seenKeys.has(key)) continue
         seenKeys.add(key)
-        results.push({ key, label, kind: 'dom', node })
+        const path = activeSessionId ? explicitPrismPath(node.getAttribute('data-file-path')) : ''
+        results.push({ key, label, kind: 'dom', node, path })
       }
     } catch { /* ignore */ }
 
@@ -649,20 +644,40 @@ export function createOverviewCardController(store, ctx, deps = {}) {
       const openTabs = typeof sr?.openTabs?.getSnapshot === 'function' ? sr.openTabs.getSnapshot() : null
       if (Array.isArray(openTabs)) {
         for (const tab of openTabs) {
-          if (!tab || (activeSessionId && tab.sessionId && tab.sessionId !== activeSessionId)) continue
+          if (!tab?.tabId || (tab.sessionId && tab.sessionId !== activeSessionId)) continue
           if (tab.kind === 'subagent' || tab.kind === 'terminal') continue
-          const label = String(tab.title || tab.contentId || tab.kind || '').trim().slice(0, 48)
+          const label = String(tab.title || tab.contentId || tab.kind || '').trim()
           if (!label) continue
-          const key = `tab:${tab.tabId || label}`
+          const key = JSON.stringify([activeSessionId, 'tab', tab.tabId, tab.contentId || ''])
           if (seenKeys.has(key)) continue
           seenKeys.add(key)
-          results.push({ key, label, kind: 'tab', tabId: tab.tabId })
+          const path = activeSessionId && tab.sessionId === activeSessionId ? explicitPrismPath(tab.filePath) : ''
+          results.push({ key, label, kind: 'tab', tabId: tab.tabId, path })
         }
       }
     } catch { /* ignore */ }
 
     return results
   }
+
+  const resolveArtifact = (art, session) => {
+    if (disposed || session !== readActiveSessionId()) return null
+    return scanArtifacts(session).find(x => x.key === art.key && x.label === art.label && x.path === art.path)
+  }
+  const activateArtifact = (art, session) => {
+    const current = resolveArtifact(art, session)
+    if (!current) { render(); return }
+    if (current.kind === 'dom') {
+      deps.reading?.remember(current.node)
+      current.node.scrollIntoView?.({ behavior: 'instant', block: 'center' })
+    } else {
+      try { getService('sidebarRight')?.focus?.(current.tabId) } catch { /* tab just closed */ }
+    }
+  }
+  const picker = createArtifactPicker({
+    read: readActiveSessionId, scan: scanArtifacts, resolve: resolveArtifact, activate: activateArtifact, store,
+  })
+  let outlineOnly = false
 
   const syncJobWatcher = (activeSessionId, visible) => {
     const targetId = visible && activeSessionId ? activeSessionId : null
@@ -708,6 +723,9 @@ export function createOverviewCardController(store, ctx, deps = {}) {
 
   const render = () => {
     if (disposed) return
+    picker.sync()
+    deps.turnOutline?.sync()
+    deps.reading?.sync()
     const cfg = store.get()
     const { t } = createTranslator(cfg.language)
 
@@ -750,9 +768,22 @@ export function createOverviewCardController(store, ctx, deps = {}) {
       headBtn.setAttribute('aria-expanded', 'true')
     }
 
+    // Keep plain chats quiet, but let the user explicitly open the overview via its native header toggle.
+    const quiet = cfg.overviewCardMode === 'auto' && !!deps.turnOutline && cfg.turnOutline &&
+      !artifactCount && !subagentCount && !taskCount && !!document.querySelector('[data-user-message],[data-message-bubble],[data-message-role="user"]')
+    if (quiet && (!outlineOnly || sessionChanged)) {
+      collapsed = true
+      card.setAttribute('data-collapsed', '1')
+      headBtn.setAttribute('aria-expanded', 'false')
+    } else if (outlineOnly && !quiet) {
+      collapsed = false
+      card.setAttribute('data-collapsed', '0')
+      headBtn.setAttribute('aria-expanded', 'true')
+    }
+    outlineOnly = quiet
     const eligible = shouldShowOverviewCard({
       enabled: cfg.enabled,
-      mode: cfg.overviewCardMode || 'auto',
+      mode: quiet ? 'always' : cfg.overviewCardMode || 'auto',
       rightSidebarOpen: rightOpen,
       nativeSessionPanelOpen: nativePanelOpen,
       viewportWidth: typeof window !== 'undefined' ? window.innerWidth : 1280,
@@ -797,6 +828,7 @@ export function createOverviewCardController(store, ctx, deps = {}) {
       setCardVisible(true, sessionChanged)
     }
     const sig = [
+      cfg.turnOutline,
       cfg.language,
       isRunning ? 1 : 0,
       subagentCount,
@@ -807,7 +839,7 @@ export function createOverviewCardController(store, ctx, deps = {}) {
       activeSessionId,
       subData.items.slice(0, 8).map((x) => `${x.id}:${x.running ? 1 : 0}:${x.title}`).join('|'),
       jobData.items.slice(0, 8).map((x) => `${x.id}:${x.status}:${x.label}`).join('|'),
-      artifacts.slice(0, 8).map((x) => x.key + ':' + x.label).join('|'),
+      JSON.stringify(artifacts.slice(0, 8).map(x => [x.key, x.label, x.path])),
     ].join('::')
 
     // Virtualized cards may be replaced in place without a change to their labels.
@@ -824,6 +856,9 @@ export function createOverviewCardController(store, ctx, deps = {}) {
     rowFiles.lbl.textContent = t('ovFiles')
     rowTerminal.lbl.textContent = t('ovTerminal')
     rowPlugins.lbl.textContent = t('ovPlugins')
+    rowOutline.lbl.textContent = t('turnOutline')
+    rowOutline.btn.hidden = !deps.turnOutline || !cfg.turnOutline
+    rowOutline.btn.title = t('outlineDesc')
 
     secSubagents.lbl.textContent = t('ovSubagents')
     secSubagents.count.textContent = String(subagentCount)
@@ -925,25 +960,25 @@ export function createOverviewCardController(store, ctx, deps = {}) {
         const rowBtn = document.createElement('button')
         rowBtn.type = 'button'
         rowBtn.className = 'op-ov-item'
-        rowBtn.title = art.label
+        rowBtn.title = art.path || art.label
         const ico = ovCreateSvgIcon(OV_ICONS.artifact)
         const txt = document.createElement('span')
         txt.className = 'op-ov-item-text'
         txt.textContent = art.label
         rowBtn.appendChild(ico)
         rowBtn.appendChild(txt)
-        rowBtn.addEventListener('click', () => {
-          if (art.kind === 'dom' && art.node && typeof art.node.scrollIntoView === 'function') {
-            art.node.scrollIntoView({ behavior: 'smooth', block: 'center' })
-          } else if (art.kind === 'tab' && art.tabId) {
-            try {
-              const sr = getService('sidebarRight')
-              if (sr && typeof sr.focus === 'function') sr.focus(art.tabId)
-            } catch { /* ignore */ }
-          }
-        })
+        rowBtn.addEventListener('click', () => activateArtifact(art,activeSessionId))
         secArtifacts.list.appendChild(rowBtn)
       }
+      const more = document.createElement('button')
+      more.type = 'button'
+      more.className = 'op-ov-row op-ov-all'
+      more.textContent = t('artifactAll') + ' · ' + artifactCount
+      more.addEventListener('click', () => {
+        if (activeSessionId === readActiveSessionId()) picker.open()
+        else render()
+      })
+      secArtifacts.list.appendChild(more)
     }
   }
 
@@ -991,6 +1026,7 @@ export function createOverviewCardController(store, ctx, deps = {}) {
     getHeaderState: () => headerSnap,
     dispose() {
       disposed = true
+      picker.close()
       if (pollTimer) clearInterval(pollTimer)
       if (revealRafId && typeof cancelAnimationFrame === 'function') {
         cancelAnimationFrame(revealRafId)

@@ -2,6 +2,12 @@
 
 All notable changes to dsh-obsidian-prism will be documented in this file.
 
+## [1.0.0-preview.33] - 2026-12-20 (Conversation and artifact navigation)
+
+- Open the loaded-question outline from Overview. Return to the last reading position once, without a persistent scroll lock.
+- Keep the eight-row preview, and search all loaded documents and native tabs, including same-name and long-title entries. Resolve the active session and target again before jumping.
+- Only explicit host paths can be copied or inserted as plain text into a supported editor. Existing tabs use the native focus API. No automatic sends.
+
 ## [1.0.0-preview.32] - 2026-12-20 (Find and control Prism Studio)
 
 - Search settings by English or Chinese terms. With focus on the panel outside an editor, use / to search or 1–6 to switch tabs.

@@ -4,12 +4,13 @@ import { createTranslator } from '../../shared/i18n.js'
 const OUTLINE_SKIP = '[hidden],[inert],[aria-hidden="true"],[data-tool],[data-turn-process],[data-step-process],[data-composer-card],aside,[role="dialog"]'
 const OUTLINE_QUESTION = '[data-user-message],[data-message-role="user"],[data-role="user"],[data-message-bubble]'
 
-export function loadedQuestions(doc) {
+export function loadedQuestions(doc, accepts = () => true) {
   const result = []
   const seen = new Set()
   const candidates = doc.querySelectorAll(OUTLINE_QUESTION)
   for (const node of candidates) {
     if (node.closest(OUTLINE_SKIP + ',[data-message-role="assistant"],[data-role="assistant"],[data-assistant-message]')) continue
+    if (!accepts(node)) continue
     const target = node.closest('[data-chat-turn]') || node
     if (seen.has(target) || node.parentElement?.closest(OUTLINE_QUESTION)) continue
     const prompt = String(node.innerText ?? node.textContent ?? '').replace(/\s+/g, ' ').trim()
@@ -27,8 +28,14 @@ export function prismScrollContainer(node) {
   return document.scrollingElement || document.documentElement
 }
 
-export function createTurnOutline(store) {
+export function createTurnOutline(store, reading) {
   let dialog = null
+  let session = null
+  const sid = () => reading?.sid() ?? null
+  const questions = () => {
+    const active = sid()
+    return loadedQuestions(document, node => !reading || reading.owns(node, active))
+  }
   const enabled = () => store.get().enabled && store.get().turnOutline
   const close = () => {
     const current = dialog
@@ -38,11 +45,14 @@ export function createTurnOutline(store) {
   }
   const jump = (entry) => {
     if (!entry?.target.isConnected) return
+    if (dialog && session !== sid()) { close(); return }
     close()
+    reading?.remember(entry.target)
     entry.target.scrollIntoView?.({ block: 'start', behavior: 'instant', inline: 'nearest' })
   }
   const open = () => {
-    if (!enabled() || dialog) return
+    if (!enabled() || dialog || document.querySelector('#dsh-prism-studio-host[data-open="1"]')) return
+    session = sid()
     const { t } = createTranslator(store.get().language)
     dialog = document.createElement('dialog')
     dialog.id = 'op-prism-outline'
@@ -64,7 +74,10 @@ export function createTurnOutline(store) {
     const renderList = () => {
       const terms = search.value.trim().toLowerCase().split(/\s+/)
       const fragment = document.createDocumentFragment()
-      loadedQuestions(document).forEach(({ prompt, target }, i) => {
+      if (!dialog || sid() !== session) { close(); return }
+      const items = questions()
+      title.textContent = t('turnOutline') + ' · ' + t('outlineLoaded') + ' ' + items.length
+      items.forEach(({ prompt, target }, i) => {
         const label = (i + 1) + ' · ' + prompt
         const lower = label.toLowerCase()
         if (!terms.every(term => lower.includes(term))) return
@@ -72,7 +85,8 @@ export function createTurnOutline(store) {
         item.type = 'button'
         item.textContent = label
         item.addEventListener('click', () => {
-          const current = loadedQuestions(document).find(q => q.target === target && q.prompt === prompt)
+          if (!dialog?.contains(item) || session !== sid()) { close(); return }
+          const current = questions().find(q => q.target === target && q.prompt === prompt)
           if (current) jump(current)
           else renderList()
         })
@@ -107,19 +121,20 @@ export function createTurnOutline(store) {
       return
     }
     if (ev.shiftKey || !['ArrowUp','ArrowDown'].includes(ev.key)) return
-    const questions = loadedQuestions(document)
-    if (!questions.length) return
-    const scroller = prismScrollContainer(questions[0].target)
+    const rows = questions()
+    if (!rows.length) return
+    const scroller = prismScrollContainer(rows[0].target)
     const top = scroller.getBoundingClientRect().top
     const edge = (scroller === document.scrollingElement ? 0 : top) + 8
     const next = ev.key === 'ArrowDown'
-      ? questions.find(q => q.target.getBoundingClientRect().top > edge)
-      : questions.reverse().find(q => q.target.getBoundingClientRect().top < edge - 10)
+      ? rows.find(q => q.target.getBoundingClientRect().top > edge)
+      : rows.reverse().find(q => q.target.getBoundingClientRect().top < edge - 10)
     if (!next) return
     ev.preventDefault()
     jump(next)
   }
   const unsub = store.subscribe(() => { if (!enabled()) close() })
   document.addEventListener('keydown', keydown)
-  return { open, close, dispose() { close(); unsub(); document.removeEventListener('keydown', keydown) } }
+  return { open, close, sync() { if (dialog && session !== sid()) close() },
+    dispose() { close(); unsub(); document.removeEventListener('keydown', keydown) } }
 }

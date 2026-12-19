@@ -40,6 +40,7 @@ export const CONFIG_SCHEMA = Object.freeze({
   vialCeilingK: Object.freeze({ type: 'enum', values: Object.freeze(['128', '200', '512']), default: '200' }),
   streamFade: Object.freeze({ type: 'boolean', default: true }),
   turnOutline: Object.freeze({ type: 'boolean', default: true }),
+  readingReturn: Object.freeze({ type: 'boolean', default: true }),
   codeFold: Object.freeze({ type: 'boolean', default: true }),
   studioComposer: Object.freeze({ type: 'boolean', default: true }),
   contextTools: Object.freeze({ type: 'boolean', default: true }),

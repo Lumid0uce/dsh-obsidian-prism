@@ -354,6 +354,7 @@ body:not([data-ds-dark-theme]) .op-share-dialog {
   color: var(--op-accent, #8AB4F8);
 }
 
+#op-prism-artifacts,
 #op-prism-outline {
   width: min(680px, 90vw);
   max-height: min(620px, 80vh);
@@ -364,7 +365,9 @@ body:not([data-ds-dark-theme]) .op-share-dialog {
   color: var(--op-ink-1, #eef3ff);
   box-shadow: 0 24px 72px rgba(0, 0, 0, .58);
 }
+#op-prism-artifacts::backdrop,
 #op-prism-outline::backdrop { background: rgba(2, 4, 10, .58); }
+#op-prism-artifacts > header,
 #op-prism-outline > header {
   display: flex;
   align-items: center;
@@ -373,6 +376,7 @@ body:not([data-ds-dark-theme]) .op-share-dialog {
   padding: 14px 16px;
   border-bottom: 1px solid var(--op-line-1, rgba(220, 230, 255, .1));
 }
+#op-prism-artifacts > input,
 #op-prism-outline > input {
   box-sizing: border-box;
   width: calc(100% - 24px);
@@ -405,6 +409,27 @@ body:not([data-ds-dark-theme]) .op-share-dialog {
 .op-question-list button:focus-visible {
   border-color: var(--op-accent, #669DF6);
   background: rgba(102,157,246,.12);
+}
+
+.op-question-list button { overflow-wrap:anywhere; }
+#op-prism-artifacts .op-artifact-row { display:flex; align-items:center; gap:8px; }
+#op-prism-artifacts .op-artifact-row > button:first-child { min-width:0; flex:1; }
+#op-prism-artifacts small { display:block; opacity:.7; margin-top:4px; }
+#op-prism-artifacts [role="status"]:not(:empty) { padding:0 16px 8px; font-size:12px; }
+#op-reading-return {
+  position:fixed; bottom:22px; right:18px; z-index:1100; display:flex;
+  overflow:hidden; border-radius:18px; border:1px solid var(--op-line-2,#697585);
+  background:var(--op-popover,#161922); color:var(--op-ink-1,#eef3ff);
+  box-shadow:0 4px 16px #0003;
+}
+#op-reading-return button {
+  border:0; font:inherit; font-size:12px; background:transparent; color:inherit;
+  padding:8px 12px; cursor:pointer;
+}
+#op-reading-return button:hover { background:#669df623; }
+#dsh-prism-overview-card .op-ov-outline[hidden] { display:none; }
+#dsh-prism-overview-card .op-ov-all {
+  color:var(--op-accent,#80b0ff); padding:7px 10px; justify-content:center; font-size:12px;
 }
 
 .op-share-pages {

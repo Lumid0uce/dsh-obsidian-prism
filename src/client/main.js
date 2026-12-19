@@ -22,6 +22,7 @@ import { createUxEnhancementsController } from './features/ux-enhancements.js'
 import { createConflictGuardController } from './features/conflict-guard.js'
 import { createContextAnnotationsController } from './features/context-annotations.js'
 import { createTurnOutline } from './features/turn-outline.js'
+import { createReadingNav } from './features/reading-nav.js'
 
 const STYLE_ELEMENT_ID = 'dsh-obsidian-prism-styles'
 
@@ -94,9 +95,10 @@ export function createClientPlugin(React, bundledCss, version) {
           const uxEnhancements = createUxEnhancementsController(store)
           const conflictGuard = createConflictGuardController(store, ctx, version)
           const contextAnnotations = createContextAnnotationsController(store)
-          const turnOutline = createTurnOutline(store)
+          const reading = createReadingNav(store, ctx)
+          const turnOutline = createTurnOutline(store, reading)
           const studio = createStudioPanel(store, { wallpaper, mascots, uxEnhancements, conflictGuard, version })
-          const overviewCard = createOverviewCardController(store, ctx, { studio, React })
+          const overviewCard = createOverviewCardController(store, ctx, { studio, React, turnOutline, reading })
           const stopSettings = attachSettingsRows(ctx, React, store, studio)
 
           const onGlobalKey = (ev) => {
@@ -149,6 +151,7 @@ export function createClientPlugin(React, bundledCss, version) {
             try { studio.dispose() } catch { /* ignore */ }
             try { contextAnnotations.dispose() } catch { /* ignore */ }
             try { turnOutline.dispose() } catch { /* ignore */ }
+            try { reading.dispose() } catch { /* ignore */ }
             try { conflictGuard.dispose() } catch { /* ignore */ }
             try { uxEnhancements.dispose() } catch { /* ignore */ }
             try { sessionGuards.dispose() } catch { /* ignore */ }
