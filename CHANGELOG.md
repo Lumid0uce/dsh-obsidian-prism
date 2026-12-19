@@ -5,6 +5,7 @@ All notable changes to dsh-obsidian-prism will be documented in this file.
 ## [1.0.0-preview.38] - Unreleased (Unified picker)
 
 - Let the input method handle Enter, ArrowDown and Escape while composing a search, without selecting a model, moving focus or clearing the query.
+- Refresh filtered results, provider tabs and model actions after directory renames or effort changes, including same-size replacements. Keep the search field and slider mounted.
 
 ## [1.0.0-preview.37] - 2026-12-20 (Model picker recovery)
 

@@ -111,3 +111,38 @@ await exercise(async ({ d, w, calls, input, key, search }) => {
   key('Escape')
   report('Escape propagated', leaked, 1)
 })
+
+await exercise(async ({ q, snap, input, search, calls, refresh }) => {
+  const group = snap.groups[0], model = group.models[0]
+  const row = q('[data-model="a"]')
+  const track = q('.op-mp-track')
+  snap.current.reasoningEffort = 'max'
+  await refresh()
+  assert.equal(q('[data-model="a"]'), row, 'changing active effort preserves list nodes')
+  snap.current.reasoningEffort = 'low'
+  await refresh()
+  search('Vega')
+  assert.equal(q('[data-model="a"]'), null)
+  group.name = 'Updated'
+  model.name = 'Vega'
+  await refresh()
+  report('directory rename', {
+    provider: q('[data-provider-tab="p"]')?.textContent,
+    filtered: q('[data-model="a"] .op-mp-row-name')?.textContent ?? null,
+    query: input.value, sameInput: input === q('.op-mp-search-input'), sameTrack: track === q('.op-mp-track'),
+  }, { provider: 'Updated', filtered: 'Vega', query: 'Vega', sameInput: true, sameTrack: true })
+  search('')
+  model.reasoning = reasoning('new', 'New')
+  await refresh()
+  q('[data-model="a"]').click()
+  report('effort IDs', calls[0]?.reasoningEffort, 'new')
+})
+
+await exercise(async ({ q, snap, calls, refresh }) => {
+  snap.groups[0].models[0].reasoning.defaultEffort = 'max'
+  snap.groups[1].models[0].reasoning.efforts[0].name = 'Gentle'
+  await refresh()
+  const label = q('.op-mp-row-effort')?.textContent
+  q('[data-model="a"]').click()
+  report('labels and defaults', { label, effort: calls[0]?.reasoningEffort }, { label: 'Gentle', effort: 'max' })
+})

@@ -219,11 +219,21 @@ export function filterModels(flat, providerFilter, query) {
   })
 }
 
-function buildRenderSignature(cfg, flat, snapshot, useExternalSlider, pendingModelKey, pendingEffortId) {
+// Rows capture their model and its effort choices in click handlers. A host
+// refresh may change these fields without changing any model ID or counts.
+function buildRosterKey(flat) {
+  return JSON.stringify(flat.map(m => [
+    m.providerId, m.providerName, m.modelId, m.modelName, m.brand, m.defaultEffort,
+    m.efforts.map(e => [e.id, String(e.name || '')]),
+  ]))
+}
+
+function buildRenderSignature(cfg, rosterKey, snapshot, useExternalSlider, pendingModelKey, pendingEffortId) {
   const cur = snapshot?.current
-  const curKey = `${cur?.provider || ''}|${cur?.model || ''}|${cur?.reasoningEffort || ''}`
-  const listKey = flat.map((m) => `${m.providerId}/${m.modelId}:${m.efforts.length}`).join(',')
-  return `${cfg.language}|${useExternalSlider ? 1 : 0}|${pendingModelKey || ''}|${pendingEffortId || ''}|${curKey}|${listKey}`
+  return JSON.stringify([
+    cfg.language, useExternalSlider, pendingModelKey, pendingEffortId,
+    cur?.provider, cur?.model, cur?.reasoningEffort,
+  ]) + rosterKey
 }
 
 function createBrandSvgElement(doc, brand, size = 15) {
@@ -2022,9 +2032,10 @@ export function createSessionModelPickerBridge({
     const flat = normalizeFlatWithCache(snapshot)
     if (!flat.length) return
 
+    const rosterKey = buildRosterKey(flat)
     const nextSig = buildRenderSignature(
       cfg,
-      flat,
+      rosterKey,
       snapshot,
       useExternalSlider,
       pendingModelKey,
@@ -2070,7 +2081,7 @@ export function createSessionModelPickerBridge({
     view.track.setAttribute('aria-label', t('mpSectionEffort'))
 
     // Sync provider pills only when provider list or language changes
-    const nextProvSig = `${cfg.language}|${providers.map((p) => `${p.id}:${p.name}`).join(',')}`
+    const nextProvSig = JSON.stringify([cfg.language, providers])
     if (nextProvSig !== view.providerSig) {
       view.providerSig = nextProvSig
       while (view.tabs.firstChild) view.tabs.removeChild(view.tabs.firstChild)
@@ -2111,7 +2122,7 @@ export function createSessionModelPickerBridge({
 
     // Rebuild model list ONLY when model roster / active model / language changes
     // (effort-only changes update `activeRowBadge` directly with ZERO list DOM churn or reflow!)
-    const nextListSig = `${cfg.language}|${activeModel ? `${activeModel.providerId}/${activeModel.modelId}` : ''}|${flat.map((m) => `${m.providerId}/${m.modelId}`).join(',')}`
+    const nextListSig = JSON.stringify([cfg.language, activeModel?.providerId, activeModel?.modelId]) + rosterKey
     const listChanged = nextListSig !== view.listModelSig
     if (listChanged) {
       view.listModelSig = nextListSig
