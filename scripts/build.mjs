@@ -69,6 +69,7 @@ function buildClient() {
     'src/client/features/ux-enhancements.js',
     'src/client/features/conflict-guard.js',
     'src/client/features/context-annotations.js',
+    'src/client/features/turn-outline.js',
     'src/client/studio-panel.js',
     'src/client/settings-rows.js',
     'src/client/main.js',

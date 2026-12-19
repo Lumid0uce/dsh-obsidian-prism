@@ -19,7 +19,6 @@ const SG_GUARD_ID = 'dsh-prism-context-guard'
 const SG_MAX_SESSIONS = 32
 const SG_MAX_DRAFT_CHARS = 32768
 const SG_HIGH_WATERMARK = 0.85
-const SG_RESET_WATERMARK = 0.70
 
 function sgReadDraftStore(storage) {
   try {
@@ -85,13 +84,18 @@ export function evaluateContextGuard({
   contextGuard,
   sessionId,
   usedFraction,
+  threshold = 85,
   dismissedSessions,
 }) {
   if (!enabled || !contextGuard) return false
   const sid = String(sessionId || '').trim()
   if (!sid) return false
   const frac = Number(usedFraction)
-  if (!Number.isFinite(frac) || frac < SG_HIGH_WATERMARK) return false
+  const configured = Number(threshold)
+  const watermark = Number.isFinite(configured) && configured > 1
+    ? Math.min(.95, Math.max(.60, configured / 100))
+    : SG_HIGH_WATERMARK
+  if (!Number.isFinite(frac) || frac < watermark) return false
   if (dismissedSessions && typeof dismissedSessions.has === 'function' && dismissedSessions.has(sid)) {
     return false
   }
@@ -285,7 +289,9 @@ export function createSessionGuardsController(store, ctx) {
       return
     }
     const metrics = extractSessionMetrics(row, cfg.vialCeilingK)
-    if (metrics.usedFraction < SG_RESET_WATERMARK && dismissedSessions.has(sid)) {
+    const threshold = Number.isFinite(Number(cfg.contextGuardThreshold)) ? Number(cfg.contextGuardThreshold) : 85
+    const resetWatermark = Math.max(.55, threshold / 100 - .15)
+    if (metrics.usedFraction < resetWatermark && dismissedSessions.has(sid)) {
       dismissedSessions.delete(sid)
     }
     const show = evaluateContextGuard({
@@ -293,6 +299,7 @@ export function createSessionGuardsController(store, ctx) {
       contextGuard: cfg.contextGuard,
       sessionId: sid,
       usedFraction: metrics.usedFraction,
+      threshold,
       dismissedSessions,
     })
     if (!show) {

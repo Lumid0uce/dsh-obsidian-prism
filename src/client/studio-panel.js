@@ -9,7 +9,7 @@
  *   - Live Conflict Guard environment matrix, Custom CSS hot-editor & JSON config portability
  *   - 100% pure DOM creation (zero raw HTML injection), preserves scroll position & smooth slider drag.
  */
-import { exportConfigJson, importConfigJson } from '../shared/config-schema.js'
+import { DEFAULT_CONFIG, exportConfigJson, importConfigJson } from '../shared/config-schema.js'
 import { createTranslator } from '../shared/i18n.js'
 
 const PANEL_HOST_ID = 'dsh-prism-studio-host'
@@ -712,6 +712,7 @@ export function createStudioPanel(store, services = {}) {
   let isDraggingSlider = false
   let pendingRenderAfterDrag = false
   let savedScrollByTab = {}
+  let shortcutCaptureCleanup = null
 
   const setToast = (msg) => {
     statusText = msg
@@ -721,6 +722,71 @@ export function createStudioPanel(store, services = {}) {
       statusText = ''
       render()
     }, 3200)
+  }
+
+  const comboFromEvent = (ev) => {
+    const raw = String(ev.key || '')
+    if (!raw || ['Control', 'Alt', 'Shift', 'Meta'].includes(raw)) return ''
+    const key = raw.length === 1 ? raw.toLowerCase() : raw.toLowerCase()
+    const parts = []
+    if (ev.ctrlKey) parts.push('ctrl')
+    if (ev.altKey) parts.push('alt')
+    if (ev.shiftKey) parts.push('shift')
+    if (ev.metaKey) parts.push('meta')
+    if (!parts.length) return ''
+    parts.push(key)
+    return parts.join('+')
+  }
+
+  const renderShortcutRecorder = (label, key, current, t) => {
+    const value = String(current || '').toUpperCase().replaceAll('+', ' + ')
+    const row = dockEl('div', { className: 'row-inline op-shortcut-row' }, [
+      dockEl('div', null, [
+        dockEl('div', { className: 'lbl', text: label }),
+        dockEl('div', { className: 'desc', text: t('shortcutRecorderHint') }),
+      ]),
+    ])
+    const actions = dockEl('div', { className: 'actions' })
+    const record = dockEl('button', { type: 'button', className: 'btn', text: value || t('shortcutUnset') })
+    const reset = dockEl('button', { type: 'button', className: 'btn', text: t('shortcutReset') })
+    record.addEventListener('click', () => {
+      if (shortcutCaptureCleanup) shortcutCaptureCleanup()
+      record.textContent = t('shortcutPress')
+      const onKey = (ev) => {
+        if (ev.key === 'Escape') {
+          ev.preventDefault()
+          shortcutCaptureCleanup?.()
+          setToast(t('shortcutCancelled'))
+          return
+        }
+        const combo = comboFromEvent(ev)
+        if (!combo) return
+        ev.preventDefault()
+        ev.stopPropagation()
+        const otherKey = key === 'panelShortcut' ? 'toggleShortcut' : 'panelShortcut'
+        if (combo === String(store.get()[otherKey] || '').toLowerCase()) {
+          shortcutCaptureCleanup?.()
+          setToast(t('shortcutConflict'))
+          return
+        }
+        shortcutCaptureCleanup?.()
+        store.update({ [key]: combo })
+        setToast(t('shortcutSaved'))
+      }
+      document.addEventListener('keydown', onKey, true)
+      shortcutCaptureCleanup = () => {
+        document.removeEventListener('keydown', onKey, true)
+        shortcutCaptureCleanup = null
+      }
+    })
+    reset.addEventListener('click', () => {
+      shortcutCaptureCleanup?.()
+      store.update({ [key]: DEFAULT_CONFIG[key] })
+      setToast(t('shortcutResetDone'))
+    })
+    actions.append(record, reset)
+    row.appendChild(actions)
+    return row
   }
 
   const ensureHost = () => {
@@ -1127,10 +1193,16 @@ export function createStudioPanel(store, services = {}) {
           ['off', t('optOverviewOff')],
         ], (v) => store.update({ overviewCardMode: v })),
         renderToggle(t('lblContextTools'), t('descContextTools'), cfg.contextTools !== false, (v) => store.update({ contextTools: v })),
+        renderToggle(t('turnOutline'), t('outlineDesc'), cfg.turnOutline, (v) => store.update({ turnOutline: v })),
         renderToggle(t('lblCodeFold'), t('descCodeFold'), cfg.codeFold, (v) => store.update({ codeFold: v })),
         renderToggle(t('lblStudioComposer'), t('descStudioComposer'), cfg.studioComposer, (v) => store.update({ studioComposer: v })),
         renderToggle(t('lblComposerDrafts'), t('descComposerDrafts'), cfg.composerDrafts, (v) => store.update({ composerDrafts: v })),
         renderToggle(t('lblContextGuard'), t('descContextGuard'), cfg.contextGuard, (v) => store.update({ contextGuard: v })),
+        renderSegmented(t('lblContextGuardThreshold'), '', String(cfg.contextGuardThreshold || 85), [
+          ['75', '75%'],
+          ['85', '85%'],
+          ['90', '90%'],
+        ], (v) => store.update({ contextGuardThreshold: Number(v) })),
         renderToggle(t('lblMiddleAutoscroll'), t('descMiddleAutoscroll'), cfg.middleAutoscroll, (v) => store.update({ middleAutoscroll: v })),
         renderToggle(t('lblStrictInputFocus'), t('descStrictInputFocus'), cfg.strictInputFocus, (v) => store.update({ strictInputFocus: v })),
       ]))
@@ -1256,6 +1328,8 @@ export function createStudioPanel(store, services = {}) {
           ]),
         ]),
         dockEl('div', { className: 'desc', text: t('shortcutHint') }),
+        renderShortcutRecorder(t('shortcutPanelLabel'), 'panelShortcut', cfg.panelShortcut, t),
+        renderShortcutRecorder(t('shortcutToggleLabel'), 'toggleShortcut', cfg.toggleShortcut, t),
         dockEl('div', { className: 'actions' }, [
           dockEl('button', {
             type: 'button',
@@ -1349,6 +1423,7 @@ export function createStudioPanel(store, services = {}) {
   })
 
   const dispose = () => {
+    shortcutCaptureCleanup?.()
     unsub()
     document.removeEventListener('keydown', onKeyDown)
     if (statusTimer) clearTimeout(statusTimer)

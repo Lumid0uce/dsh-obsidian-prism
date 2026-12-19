@@ -2,6 +2,20 @@
 
 All notable changes to dsh-obsidian-prism will be documented in this file.
 
+## [1.0.0-preview.30] - 2026-12-20 (Reading Flow & Lossless Share Export)
+
+### Added
+- Added a searchable loaded-conversation outline with guarded Alt+Shift+L opening and Alt+Up/Down navigation that never captures text fields, menus, or the Prism Studio.
+- Added sticky DSH code banners and scroll-anchor compensation for long-code folding.
+- Added real multi-page PNG share-card export with page controls and page numbers.
+
+### Fixed
+- Annotation source text now keeps line breaks and is no longer silently shortened before insertion.
+- Share-card wrapping is grapheme-aware and handles CRLF/CR input consistently.
+
+### Verified
+- 77 automated Node tests, 5 preview.30/31 boundary tests, and 29 DOM regression checks pass.
+
 ## [1.0.0-preview.29] - 2026-12-19 (Runtime Hardening & Lifecycle Cleanup)
 
 ### Fixed

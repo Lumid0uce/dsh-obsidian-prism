@@ -148,6 +148,15 @@ html[data-dsh-prism="on"][data-dsh-prism-code-fold="1"] pre[data-dsh-prism-long-
   border-color: var(--op-accent, var(--dsw-alias-brand-primary));
 }
 
+/* Keep the host code toolbar visible while reading a long block. The class is
+ * added only to a real DSH banner; Prism never creates a second sticky header. */
+.op-code-block-banner-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  isolation: isolate;
+}
+
 /* --- Phase 5: Targeted DSH Studio Composer Polish (`[data-composer-card]` on 0.3.0+, `_seat` legacy) --- */
 html[data-dsh-prism="on"][data-dsh-prism-studio-composer="1"] [data-composer-card],
 html[data-dsh-prism="on"][data-dsh-prism-studio-composer="1"] [class*="_seat"] {

@@ -73,7 +73,7 @@ export function formatAnnotationBasketPrompt(items, headerTemplate = '请按以�
     const it = items[i]
     if (!it) continue
     const badge = i < CA_CIRCLED.length ? CA_CIRCLED.charAt(i) : `${i + 1}.`
-    const quote = String(it.quote || '').replace(/\s+/g, ' ').trim().slice(0, 180)
+    const quote = String(it.quote || '')
     const note = String(it.note || '').trim()
     if (quote && note) {
       lines.push(`${badge} 原文：「${quote}」\n   意见：${note}`)
@@ -88,7 +88,8 @@ export function formatAnnotationBasketPrompt(items, headerTemplate = '请按以�
 
 function caWrapLines(ctx, text, maxWidth) {
   const out = []
-  const paragraphs = String(text || '').replace(/\r\n/g, '\n').split('\n')
+  const paragraphs = String(text || '').replace(/\r\n?/g, '\n').split('\n')
+  const segmenter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : null
   for (let p = 0; p < paragraphs.length; p += 1) {
     const para = paragraphs[p]
     if (!para) {
@@ -96,8 +97,8 @@ function caWrapLines(ctx, text, maxWidth) {
       continue
     }
     let line = ''
-    for (let i = 0; i < para.length; i += 1) {
-      const ch = para[i]
+    for (const part of segmenter ? segmenter.segment(para) : para) {
+      const ch = segmenter ? part.segment : part
       const next = line + ch
       if (ctx.measureText(next).width > maxWidth && line.length > 0) {
         out.push(line)
@@ -145,8 +146,10 @@ export function renderShareCardToCanvas(canvas, payload, themeKey = 'obsidian') 
   const measureCtx = canvas.getContext('2d')
   if (!measureCtx) return { width: 0, height: 0 }
   measureCtx.font = bodyFont
-  const rawBody = String(payload?.text || '').trim().slice(0, 3200)
-  const bodyLines = caWrapLines(measureCtx, rawBody, contentW).slice(0, 64)
+  const lines = payload?.layout || caWrapLines(measureCtx, payload?.text, contentW)
+  const pages = Math.max(1, Math.ceil(lines.length / 64))
+  const page = Math.min(pages, Math.max(1, Math.floor(payload?.page) || 1))
+  const bodyLines = lines.slice((page - 1) * 64, page * 64)
   const lineH = 24
   const headerH = 54
   const footerH = 44
@@ -223,13 +226,13 @@ export function renderShareCardToCanvas(canvas, payload, themeKey = 'obsidian') 
   ctx.fillRect(leftX, footY - 12, contentW, 1)
   ctx.font = metaFont
   ctx.fillStyle = theme.mutedText
-  ctx.fillText('DeepSeek Harness · Prism Optical', leftX, footY)
+  ctx.fillText('DeepSeek Harness · Prism Optical' + (pages > 1 ? '   ·   ' + page + ' / ' + pages : ''), leftX, footY)
   const dateStr = new Date().toLocaleDateString()
   const dateW = ctx.measureText(dateStr).width
   ctx.fillText(dateStr, leftX + contentW - dateW, footY)
 
   ctx.restore()
-  return { width: logicalW, height: logicalH }
+  return { width: logicalW, height: logicalH, page, pages, layout: lines }
 }
 
 function caInsertIntoComposer(doc, text) {
@@ -373,7 +376,7 @@ export function createContextAnnotationsController(store) {
         body.className = 'op-ann-body'
         const q = document.createElement('div')
         q.className = 'op-ann-quote'
-        q.textContent = it.quote.slice(0, 96)
+        q.textContent = it.quote.length > 96 ? it.quote.slice(0, 96) + '…' : it.quote
         const n = document.createElement('div')
         n.className = 'op-ann-note'
         n.textContent = it.note
@@ -469,10 +472,10 @@ export function createContextAnnotationsController(store) {
   }
 
   const addItem = (quote, note = '') => {
-    const cleanQ = String(quote || '').trim()
-    if (!cleanQ) return
+    const cleanQ = String(quote || '')
+    if (!cleanQ.trim()) return
     feedback = ''
-    items.push({ quote: cleanQ.slice(0, 600), note: String(note || '').trim().slice(0, 600) })
+    items.push({ quote: cleanQ, note: String(note || '').trim() })
     renderBasket()
   }
 
@@ -535,7 +538,7 @@ export function createContextAnnotationsController(store) {
     copyBtn.addEventListener('click', () => {
       try {
         cv.toBlob(async (blob) => {
-          if (!blob) return
+          if (!blob) { msgEl.textContent = t('shareCopyErr'); return }
           try {
             if (typeof ClipboardItem === 'function' && navigator.clipboard && navigator.clipboard.write) {
               await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
@@ -559,12 +562,12 @@ export function createContextAnnotationsController(store) {
         const url = cv.toDataURL('image/png')
         const a = document.createElement('a')
         a.href = url
-        a.download = `dsh-prism-share-${Date.now()}.png`
+        a.download = `dsh-prism-share-${Date.now()}-${page}.png`
         document.body.appendChild(a)
         a.click()
         document.body.removeChild(a)
         msgEl.textContent = t('shareDownloaded')
-      } catch { /* ignore */ }
+      } catch { msgEl.textContent = t('shareSaveErr') }
     })
 
     foot.appendChild(msgEl)
@@ -572,8 +575,37 @@ export function createContextAnnotationsController(store) {
     foot.appendChild(copyBtn)
 
     const sessionTitle = String(title || document.title || 'DeepSeek Harness').replace(/\s*[—-]\s*DeepSeek Harness.*$/i, '').trim() || 'DeepSeek Harness'
+    let page = 1
+    let layout
+    const pager = document.createElement('div')
+    pager.className = 'op-share-pages'
+    const counter = document.createElement('span')
+    counter.setAttribute('aria-live', 'polite')
+    const pageBtn = (key, step) => {
+      const b = document.createElement('button')
+      b.type = 'button'
+      b.className = 'op-share-btn'
+      b.textContent = t(key)
+      b.addEventListener('click', () => { page += step; repaint() })
+      return b
+    }
+    const prev = pageBtn('prevPage', -1)
+    const next = pageBtn('nextPage', 1)
+    pager.append(prev, counter, next)
     const repaint = () => {
-      renderShareCardToCanvas(cv, { title: sessionTitle, text }, themeKey)
+      const result = renderShareCardToCanvas(cv, { title: sessionTitle, text, page, layout }, themeKey)
+      msgEl.textContent = ''
+      previewWrap.scrollTop = 0
+      layout = result.layout
+      if (result.pages > 1) {
+        page = result.page
+        counter.textContent = page + ' / ' + result.pages
+        prev.disabled = page === 1
+        next.disabled = page === result.pages
+        copyBtn.textContent = t('copyPage')
+        dlBtn.textContent = t('savePage')
+        if (!pager.isConnected) dialog.insertBefore(pager, foot)
+      }
     }
 
     const themeSpecs = [
@@ -745,7 +777,7 @@ export function createContextAnnotationsController(store) {
       selTimer = 0
       if (disposed || !isEnabled()) return
       const sel = typeof window !== 'undefined' && window.getSelection ? window.getSelection() : null
-      const txt = sel ? String(sel.toString() || '').trim() : ''
+      const txt = sel ? String(sel.toString() || '').replace(/^\s+$/, '') : ''
       if (txt.length < 2 || !sel || sel.rangeCount === 0) {
         closeSelPill()
         return
@@ -787,7 +819,7 @@ export function createContextAnnotationsController(store) {
     if (!turnEl) return
     const codeEl = target.closest('pre')
     const sel = typeof window !== 'undefined' && window.getSelection ? window.getSelection() : null
-    const selectedText = sel ? String(sel.toString() || '').trim() : ''
+    const selectedText = sel ? String(sel.toString() || '').replace(/^\s+$/, '') : ''
     if (showContextMenu(ev, turnEl, codeEl, selectedText)) {
       ev.preventDefault()
       ev.stopPropagation()

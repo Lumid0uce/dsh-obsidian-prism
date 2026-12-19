@@ -190,6 +190,41 @@ export function createWorkbenchEnhancer(store) {
     pre.removeAttribute('data-dsh-prism-collapsed')
   }
 
+  const findScrollContainer = (node) => {
+    for (let p = node?.parentElement; p && p !== document.body; p = p.parentElement) {
+      try {
+        if (p.scrollHeight > p.clientHeight && /^(auto|scroll|overlay)$/.test(getComputedStyle(p).overflowY)) return p
+      } catch { /* ignore */ }
+    }
+    return document.scrollingElement || document.documentElement
+  }
+
+  const captureScrollAnchor = (pre) => {
+    try {
+      const container = findScrollContainer(pre)
+      return { container, top: pre.getBoundingClientRect().top }
+    } catch {
+      return null
+    }
+  }
+
+  const restoreScrollAnchor = (anchor, pre) => {
+    if (!anchor || !pre?.isConnected) return
+    const apply = () => {
+      try {
+        const delta = pre.getBoundingClientRect().top - anchor.top
+        if (!delta) return
+        if (anchor.container === document.scrollingElement || anchor.container === document.documentElement) {
+          window.scrollBy?.(0, delta)
+        } else {
+          anchor.container.scrollTop += delta
+        }
+      } catch { /* ignore */ }
+    }
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(apply)
+    else setTimeout(apply, 0)
+  }
+
   const cleanupCodeFold = () => {
     clearTimeout(scanTimer)
     scanTimer = 0
@@ -246,10 +281,12 @@ export function createWorkbenchEnhancer(store) {
       btn.textContent = `${t(collapsedBefore ? 'btnCodeExpand' : 'btnCodeCollapse')} (${lines})`
       btn.addEventListener('click', (ev) => {
         ev.stopPropagation()
+        const anchor = captureScrollAnchor(pre)
         const collapsed = pre.getAttribute('data-dsh-prism-collapsed') === '1'
         const nextCollapsed = !collapsed
         pre.setAttribute('data-dsh-prism-collapsed', nextCollapsed ? '1' : '0')
         btn.setAttribute('aria-expanded', String(!nextCollapsed))
+        restoreScrollAnchor(anchor, pre)
         const tr = createTranslator(store.get().language).t
         btn.textContent = `${nextCollapsed ? tr('btnCodeExpand') : tr('btnCodeCollapse')} (${lines})`
       })
@@ -263,6 +300,7 @@ export function createWorkbenchEnhancer(store) {
       let control = btn
       if (banner && !banner.closest('pre') && !banner.contains(pre) && parent.querySelectorAll('pre').length === 1) {
         btn.classList.add('is-inline')
+        banner.classList.add('op-code-block-banner-sticky')
         banner.appendChild(btn)
       } else if (parent) {
         const bar = document.createElement('div')
