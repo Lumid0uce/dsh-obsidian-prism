@@ -1,5 +1,5 @@
 /**
- * dsh-obsidian-prism v1.0.0-preview.40 — Built Browser Entry (do not edit directly; run `npm run build`)
+ * dsh-obsidian-prism v1.0.0-preview.41 — Built Browser Entry (do not edit directly; run `npm run build`)
  * Community DeepSeek Harness (DSH) port inspired by Obsidian Prism (RMvdesi/obsidian-prism).
  * License: GPL-3.0-only — see LICENSE, NOTICE, and THIRD_PARTY_NOTICES.md.
  */
@@ -10,7 +10,7 @@ window.__ModuleLoader__.load({
     'use strict'
 
     const MODULE_ID = "dsh-obsidian-prism"
-    const VERSION = "1.0.0-preview.40"
+    const VERSION = "1.0.0-preview.41"
 
     let React = null
     try {
@@ -13217,7 +13217,7 @@ function createUxEnhancementsController(store) {
       postSendBlockUntil = 0
     } else if (ev.key === 'Tab') {
       focusAuthUntil = now + 350
-    } else if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing && uxIsComposerInput(ev.target)) {
+    } else if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing && ev.keyCode !== 229 && uxIsComposerInput(ev.target)) {
       focusAuthUntil = 0
       postSendBlockUntil = now + 1200
     }

@@ -365,7 +365,7 @@ export function createUxEnhancementsController(store) {
       postSendBlockUntil = 0
     } else if (ev.key === 'Tab') {
       focusAuthUntil = now + 350
-    } else if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing && uxIsComposerInput(ev.target)) {
+    } else if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing && ev.keyCode !== 229 && uxIsComposerInput(ev.target)) {
       focusAuthUntil = 0
       postSendBlockUntil = now + 1200
     }

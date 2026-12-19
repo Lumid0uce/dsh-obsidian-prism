@@ -2,6 +2,10 @@
 
 All notable changes to dsh-obsidian-prism will be documented in this file.
 
+## [1.0.0-preview.41] - Unreleased (IME focus guard)
+
+- Keep strict input focus from blurring the composer when an IME reports candidate confirmation as legacy keyCode 229.
+
 ## [1.0.0-preview.40] - Unreleased (IME composer guard)
 
 - Preserve a saved composer draft when an IME reports candidate confirmation as Enter with legacy keyCode 229; ordinary Enter submission remains unchanged.
