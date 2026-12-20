@@ -1,5 +1,5 @@
 /**
- * dsh-obsidian-prism v1.0.0-preview.52 — Built Browser Entry (do not edit directly; run `npm run build`)
+ * dsh-obsidian-prism v1.0.0-preview.53 — Built Browser Entry (do not edit directly; run `npm run build`)
  * Community DeepSeek Harness (DSH) port inspired by Obsidian Prism (RMvdesi/obsidian-prism).
  * License: GPL-3.0-only — see LICENSE, NOTICE, and THIRD_PARTY_NOTICES.md.
  */
@@ -10,7 +10,7 @@ window.__ModuleLoader__.load({
     'use strict'
 
     const MODULE_ID = "dsh-obsidian-prism"
-    const VERSION = "1.0.0-preview.52"
+    const VERSION = "1.0.0-preview.53"
 
     let React = null
     try {
@@ -9690,7 +9690,8 @@ function collectSessionSubagents(byId, activeSessionId) {
   if (!byId || typeof byId !== 'object' || !activeSessionId) {
     return { items: [], runningCount: 0, treeIds: new Set(activeSessionId ? [activeSessionId] : []) }
   }
-  const treeIds = new Set([activeSessionId])
+  const activeId = String(activeSessionId)
+  const treeIds = new Set([activeId])
   // Iteratively expand uninterrupted subagent lineage under activeSessionId
   let grew = true
   // `treeIds` is the termination guard: every successful pass adds at least
@@ -9698,7 +9699,8 @@ function collectSessionSubagents(byId, activeSessionId) {
   // Do not cap depth; long-running plans can legitimately nest beyond 16.
   while (grew) {
     grew = false
-    for (const [id, row] of Object.entries(byId)) {
+    for (const [rawId, row] of Object.entries(byId)) {
+      const id = String(rawId)
       if (!row || treeIds.has(id)) continue
       const parentId = row.parentId === undefined || row.parentId === null
         ? ''
@@ -9713,7 +9715,7 @@ function collectSessionSubagents(byId, activeSessionId) {
   const items = []
   let runningCount = 0
   for (const id of treeIds) {
-    if (id === activeSessionId) continue
+    if (id === activeId) continue
     const row = byId[id]
     if (!row) continue
     const running = Boolean(row.running)

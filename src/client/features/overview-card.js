@@ -32,7 +32,8 @@ export function collectSessionSubagents(byId, activeSessionId) {
   if (!byId || typeof byId !== 'object' || !activeSessionId) {
     return { items: [], runningCount: 0, treeIds: new Set(activeSessionId ? [activeSessionId] : []) }
   }
-  const treeIds = new Set([activeSessionId])
+  const activeId = String(activeSessionId)
+  const treeIds = new Set([activeId])
   // Iteratively expand uninterrupted subagent lineage under activeSessionId
   let grew = true
   // `treeIds` is the termination guard: every successful pass adds at least
@@ -40,7 +41,8 @@ export function collectSessionSubagents(byId, activeSessionId) {
   // Do not cap depth; long-running plans can legitimately nest beyond 16.
   while (grew) {
     grew = false
-    for (const [id, row] of Object.entries(byId)) {
+    for (const [rawId, row] of Object.entries(byId)) {
+      const id = String(rawId)
       if (!row || treeIds.has(id)) continue
       const parentId = row.parentId === undefined || row.parentId === null
         ? ''
@@ -55,7 +57,7 @@ export function collectSessionSubagents(byId, activeSessionId) {
   const items = []
   let runningCount = 0
   for (const id of treeIds) {
-    if (id === activeSessionId) continue
+    if (id === activeId) continue
     const row = byId[id]
     if (!row) continue
     const running = Boolean(row.running)
