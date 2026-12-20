@@ -142,3 +142,39 @@ for (const end of ['pointerup', 'lostpointercapture']) {
     return [held, q('.slider').value]
   }, [true, '77'])
 }
+
+for (const mode of ['finish', 'cancel', 'lostCapture', 'secondMove', 'secondRelease', 'secondDown', 'secondCancel', 'detached', 'keyboard']) {
+  exercise('width: ' + mode, ({ q, key, config, tab }) => {
+    const grip = q('.dock-resize')
+    grip.setPointerCapture = () => {}
+    q('.dock').getBoundingClientRect = () => ({ width: 480 })
+    if (mode === 'keyboard') key(grip, 'ArrowLeft')
+    else {
+      grip.onpointerdown({ button: 0, clientX: 600, pointerId: 7 })
+      grip.onpointermove({ clientX: 560, pointerId: 7 })
+      assert.equal(grip.getAttribute('aria-valuenow'), '520')
+      if (mode === 'detached') tab(2)
+      if (mode === 'secondDown') {
+        grip.onpointerdown({ button: 0, clientX: 800, pointerId: 8 })
+        grip.onpointermove({ clientX: 820, pointerId: 8 })
+      }
+      if (mode === 'secondCancel') grip.onpointercancel({ pointerId: 8 })
+      if (mode === 'secondMove') grip.onpointermove({ clientX: 700, pointerId: 8 })
+      if (mode === 'secondRelease') grip.onpointerup({ pointerId: 8 })
+      if (mode === 'cancel' || mode === 'secondRelease') grip.onpointercancel({ pointerId: 7 })
+      else if (mode === 'lostCapture') grip.onlostpointercapture({ pointerId: 7 })
+      else grip.onpointerup({ pointerId: 7 })
+    }
+    return [config().studioWidth, q('.dock-resize').getAttribute('aria-valuenow')]
+  }, mode === 'keyboard' ? [490, '490'] : ['finish', 'secondMove', 'secondDown', 'secondCancel'].includes(mode) ? [520, '520'] : [480, '480'])
+}
+
+exercise('width: capture refused', ({ q, config }) => {
+  const grip = q('.dock-resize')
+  grip.setPointerCapture = () => { throw new Error('no active pointer') }
+  q('.dock').getBoundingClientRect = () => ({ width: 480 })
+  try { grip.onpointerdown({ button: 0, clientX: 600, pointerId: 5 }) } catch { return 'threw' }
+  grip.onpointermove({ clientX: 560, pointerId: 5 })
+  grip.onpointerup({ pointerId: 5 })
+  return config().studioWidth
+}, 480)

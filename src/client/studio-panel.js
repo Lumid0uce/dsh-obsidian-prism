@@ -849,19 +849,26 @@ export function createStudioPanel(store, services = {}) {
     let drag = null
     const resize = value => { width = Math.max(400, Math.min(560, Math.round(value))); update() }
     grip.onpointerdown = e => {
-      if (e.button !== 0) return
-      drag = e.clientX + dock.getBoundingClientRect().width
-      grip.setPointerCapture(e.pointerId)
+      if (e.button !== 0 || drag || !grip.isConnected) return
+      try { grip.setPointerCapture(e.pointerId) } catch { return }
+      drag = { id: e.pointerId, startWidth: width, edge: e.clientX + dock.getBoundingClientRect().width }
     }
-    grip.onpointermove = e => { if (drag != null) resize(drag - e.clientX) }
-    grip.onpointerup = () => {
-      if (drag == null) return
+    grip.onpointermove = e => {
+      if (drag && drag.id === e.pointerId) resize(drag.edge - e.clientX)
+    }
+    grip.onpointerup = e => {
+      if (!drag || drag.id !== e.pointerId) return
       drag = null
       store.update({ studioWidth: width })
     }
-    grip.onlostpointercapture = grip.onpointercancel = () => { drag = null }
+    grip.onlostpointercapture = grip.onpointercancel = e => {
+      if (!drag || drag.id !== e.pointerId) return
+      width = drag.startWidth
+      drag = null
+      update()
+    }
     grip.onkeydown = e => {
-      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+      if (!grip.isConnected || drag || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return
       e.preventDefault()
       resize(width + (e.key === 'ArrowLeft' ? 10 : -10))
       store.update({ studioWidth: width })
@@ -875,6 +882,7 @@ export function createStudioPanel(store, services = {}) {
     window.addEventListener('resize', update)
     update()
     stopPlacement = () => {
+      drag = null
       window.removeEventListener('resize', update)
       observer.disconnect()
       ro?.disconnect()
