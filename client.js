@@ -1,5 +1,5 @@
 /**
- * dsh-obsidian-prism v1.0.0-preview.70 — Built Browser Entry (do not edit directly; run `npm run build`)
+ * dsh-obsidian-prism v1.0.0-preview.71 — Built Browser Entry (do not edit directly; run `npm run build`)
  * Community DeepSeek Harness (DSH) port inspired by Obsidian Prism (RMvdesi/obsidian-prism).
  * License: GPL-3.0-only — see LICENSE, NOTICE, and THIRD_PARTY_NOTICES.md.
  */
@@ -10,7 +10,7 @@ window.__ModuleLoader__.load({
     'use strict'
 
     const MODULE_ID = "dsh-obsidian-prism"
-    const VERSION = "1.0.0-preview.70"
+    const VERSION = "1.0.0-preview.71"
 
     let React = null
     try {
@@ -7402,31 +7402,39 @@ function modelPanelIsUsable(root, list, viewport = null) {
 }
 
 function flattenModelSnapshot(snapshot) {
-  const groups = Array.isArray(snapshot?.groups) ? snapshot.groups : []
-  const current = snapshot?.current || null
+  const groups = Array.isArray(snapshot?.groups)
+    ? snapshot.groups
+    : (Array.isArray(snapshot?.providers) ? snapshot.providers : [])
+  const current = snapshot?.current || snapshot?.selection || snapshot?.selected || null
   const currentProvider = current?.provider ?? current?.providerId ?? current?.providerID
   const currentModel = current?.model ?? current?.modelId ?? current?.modelID
   const flat = []
   for (const group of groups) {
     if (!group || typeof group !== 'object') continue
-    const models = Array.isArray(group.models) ? group.models : []
+    const groupId = group.id ?? group.providerId ?? group.providerID ?? group.key
+    const groupName = group.name ?? group.providerName ?? group.label ?? groupId
+    const models = Array.isArray(group.models)
+      ? group.models
+      : (Array.isArray(group.items) ? group.items : [])
     for (const model of models) {
-      if (!model || typeof model !== 'object' || !model.id) continue
+      if (!model || typeof model !== 'object') continue
+      const modelId = model.id ?? model.modelId ?? model.modelID ?? model.key
+      if (!modelId) continue
       const efforts = Array.isArray(model.reasoning?.efforts)
         ? model.reasoning.efforts.filter((e) => e && typeof e.id === 'string')
         : []
       const selected = Boolean(
-        current && normalizeModelIdentity(currentProvider) === normalizeModelIdentity(group.id) && normalizeModelIdentity(currentModel) === normalizeModelIdentity(model.id)
+        current && normalizeModelIdentity(currentProvider) === normalizeModelIdentity(groupId) && normalizeModelIdentity(currentModel) === normalizeModelIdentity(modelId)
       )
       const defaultEffort = typeof model.reasoning?.defaultEffort === 'string'
         ? model.reasoning.defaultEffort
         : (efforts[0]?.id || null)
       flat.push({
-        providerId: String(group.id || ''),
-        providerName: String(group.name || group.id || ''),
-        modelId: String(model.id),
-        modelName: String(model.name || model.id),
-        brand: detectModelBrand(`${model.name || ''} ${model.id || ''}`, `${group.id || ''} ${group.name || ''}`),
+        providerId: String(groupId || ''),
+        providerName: String(groupName || groupId || ''),
+        modelId: String(modelId),
+        modelName: String(model.name || model.label || modelId),
+        brand: detectModelBrand(`${model.name || model.label || ''} ${modelId || ''}`, `${groupId || ''} ${groupName || ''}`),
         efforts,
         defaultEffort,
         selected,
