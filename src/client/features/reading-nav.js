@@ -24,6 +24,7 @@ export function prismOwnsNode(node, sid) {
 }
 
 const READING_ANCHORS = '[data-chat-turn],[data-presented-file],' + OUTLINE_QUESTION
+const PATH_EDITOR_SEL = '[data-composer-card] textarea:not(:disabled):not([readonly]),[data-composer-card] [contenteditable="true"][data-composer-input],[data-composer-card] [contenteditable="true"][data-lexical-editor]'
 
 function eligibleReadingAnchor(el, session) {
   return !el.closest('[hidden],[inert],[aria-hidden="true"],aside,[role="dialog"]') && prismOwnsNode(el, session)
@@ -100,29 +101,30 @@ export function explicitPrismPath(value) {
   return /^(?:[A-Za-z]:[\\/]|\/(?!\/))/.test(value) ? value : ''
 }
 
-export function pickPathEditor(editors, activeElement = null) {
+export function pickPathEditor(editors, activeElement = null, rememberedEditor = null) {
   const list = Array.isArray(editors) ? editors.filter(Boolean) : []
   if (activeElement && list.includes(activeElement)) return activeElement
+  if (rememberedEditor && list.includes(rememberedEditor)) return rememberedEditor
   return list.length === 1 ? list[0] : null
 }
 
 function findPathEditors(session) {
   return Array.from(document.querySelectorAll(
-    '[data-composer-card] textarea:not(:disabled):not([readonly]),[data-composer-card] [contenteditable="true"][data-composer-input],[data-composer-card] [contenteditable="true"][data-lexical-editor]'
+    PATH_EDITOR_SEL
   )).filter(el => prismOwnsNode(el, session)
     && !el.closest('[hidden],[inert],[aria-hidden="true"],[aria-disabled="true"],[aria-readonly="true"],aside,[role="dialog"],[role="menu"]')
     && el.getClientRects().length && el.checkVisibility?.({ visibilityProperty: true }) !== false)
 }
 
-function pathEditor(session) {
+function pathEditor(session, rememberedEditor = null) {
   const editors = findPathEditors(session)
-  return pickPathEditor(editors, document.activeElement)
+  return pickPathEditor(editors, document.activeElement, rememberedEditor)
 }
 
 // Plain-text only; prefer the browser's undo-aware insertion. Never simulate Enter or replace a selection.
-function capturePathInsertion(session) {
+function capturePathInsertion(session, rememberedEditor = null) {
   if (!session || !document.queryCommandSupported?.('insertText')) return null
-  const editor = pathEditor(session)
+  const editor = pathEditor(session, rememberedEditor)
   if (!editor) return null
   const text = () => editor.value ?? editor.textContent
   const previous = text()
@@ -139,7 +141,7 @@ function capturePathInsertion(session) {
   if (!samePoint()) return null
   return (path, read) => {
     const valid = () => read() === session && findPathEditors(session).length === initialEditorCount
-      && pathEditor(session) === editor && text() === previous && samePoint()
+      && pathEditor(session, editor) === editor && text() === previous && samePoint()
     if (!valid()) return false
     editor.focus({preventScroll:true})
     if (document.activeElement !== editor || !valid()) return false
@@ -155,6 +157,12 @@ function capturePathInsertion(session) {
 
 export function createArtifactPicker({ read, scan, activate, resolve, store, nativeActions }) {
   let state = null
+  let lastFocusedEditor = null
+  const rememberFocusedEditor = (ev) => {
+    const target = ev?.target
+    if (target?.matches?.(PATH_EDITOR_SEL)) lastFocusedEditor = target
+  }
+  document.addEventListener('focusin', rememberFocusedEditor, true)
   function close() {
     const dialog = state?.dialog
     state?.pending?.abort()
@@ -171,7 +179,7 @@ export function createArtifactPicker({ read, scan, activate, resolve, store, nat
     const session = read()
     const {t} = createTranslator(store.get().language)
     let insert = null
-    try { insert = capturePathInsertion(session) } catch { /* unsupported editor */ }
+    try { insert = capturePathInsertion(session, lastFocusedEditor) } catch { /* unsupported editor */ }
     const dialog = document.createElement('dialog')
     state = {session,dialog}
     const dismissDialog = () => { if (state?.dialog === dialog) close() }
@@ -322,5 +330,14 @@ export function createArtifactPicker({ read, scan, activate, resolve, store, nat
     else dialog.setAttribute('open','')
     input.focus({preventScroll:true})
   }
-  return {open,close,sync}
+  return {
+    open,
+    close,
+    sync,
+    dispose() {
+      close()
+      document.removeEventListener('focusin', rememberFocusedEditor, true)
+      lastFocusedEditor = null
+    },
+  }
 }

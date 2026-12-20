@@ -1054,7 +1054,8 @@ export function createOverviewCardController(store, ctx, deps = {}) {
     getHeaderState: () => headerSnap,
     dispose() {
       disposed = true
-      picker.close()
+      if (typeof picker.dispose === 'function') picker.dispose()
+      else picker.close()
       if (pollTimer) clearInterval(pollTimer)
       if (revealRafId && typeof cancelAnimationFrame === 'function') {
         cancelAnimationFrame(revealRafId)
