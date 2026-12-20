@@ -16004,7 +16004,8 @@ function createStudioPanel(store, services = {}) {
   let activeTab = 'appearance'
   let statusText = ''
   let statusTimer = null
-  let isDraggingSlider = false
+  let activeSlider = null
+  let writingSlider = false
   let pendingRenderAfterDrag = false
   let savedScrollByTab = {}
   let captureCancel = null
@@ -16309,8 +16310,8 @@ function createStudioPanel(store, services = {}) {
   const renderSlider = (label, value, min, max, unit, onInput) => {
     const valNode = dockEl('div', { className: 'slider-val', text: `${value}${unit}` })
     const endDrag = () => {
-      if (!isDraggingSlider) return
-      isDraggingSlider = false
+      if (activeSlider !== input) return
+      activeSlider = null
       if (pendingRenderAfterDrag) {
         pendingRenderAfterDrag = false
         if (isOpen) render()
@@ -16322,15 +16323,20 @@ function createStudioPanel(store, services = {}) {
       min,
       max,
       value,
-      onPointerdown: () => { isDraggingSlider = true },
+      onPointerdown: () => { if (input.isConnected) activeSlider = input },
       onPointerup: endDrag,
       onPointercancel: endDrag,
+      onLostPointerCapture: endDrag,
+      onBlur: endDrag,
       onChange: endDrag,
       onInput: (ev) => {
+        if (!input.isConnected) return
         const nextVal = Number(ev.target.value)
         valNode.textContent = `${nextVal}${unit}`
-        isDraggingSlider = true
-        onInput(nextVal)
+        // The range and its value are already current. Replacing the whole
+        // panel on this synchronous store notification loses keyboard focus.
+        writingSlider = true
+        try { onInput(nextVal) } finally { writingSlider = false }
       },
     })
     return dockEl('div', { className: 'row' }, [
@@ -16380,6 +16386,9 @@ function createStudioPanel(store, services = {}) {
 
   const render = () => {
     if (!backdrop) return
+    // Closing or switching tabs can detach a slider without pointerup.
+    activeSlider = null
+    pendingRenderAfterDrag = false
     captureCancel?.()
     stopPlacement?.()
     const prevBody = backdrop.querySelector('.body')
@@ -16926,8 +16935,8 @@ function createStudioPanel(store, services = {}) {
 
   document.addEventListener('keydown', onKeyDown)
   const unsub = store.subscribe(() => {
-    if (!isOpen) return
-    if (isDraggingSlider) {
+    if (!isOpen || writingSlider) return
+    if (activeSlider) {
       pendingRenderAfterDrag = true
       return
     }

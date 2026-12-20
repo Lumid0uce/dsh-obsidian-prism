@@ -106,3 +106,39 @@ exercise('recorder: obsolete undo', ({ q, tab, config, key }) => {
   oldUndo.click()
   return config().panelShortcut
 }, 'ctrl+j')
+
+for (const mode of ['pointerup', 'cancel', 'lostCapture', 'blur', 'tab', 'close', 'oldInput', 'keyboard']) {
+  exercise('slider: ' + mode, ({ api, q, root, tab, emit, config }) => {
+    tab(2)
+    const slider = q('.slider')
+    slider.focus()
+    if (mode !== 'keyboard') emit(slider, 'pointerdown')
+    slider.value = '63'
+    emit(slider, 'input')
+    assert.equal(config().wallpaperOpacity, 63)
+    if (mode === 'pointerup') emit(slider, 'pointerup')
+    if (mode === 'cancel') emit(slider, 'pointercancel')
+    if (mode === 'lostCapture') emit(slider, 'lostpointercapture')
+    if (mode === 'blur') slider.blur()
+    if (mode === 'keyboard') emit(slider, 'change')
+    if (mode === 'tab' || mode === 'oldInput') { tab(1); tab(2) }
+    if (mode === 'close') { api.closeStudio(); api.openStudio() }
+    if (mode === 'oldInput') { slider.value = '88'; emit(slider, 'input') }
+    const focusOk = mode !== 'keyboard' || root.activeElement === q('.slider')
+    const value = config().wallpaperOpacity
+    api.updateConfig({ wallpaperOpacity: 71 })
+    return [value, q('.slider').value, focusOk]
+  }, [63, '71', true])
+}
+
+for (const end of ['pointerup', 'lostpointercapture']) {
+  exercise('defer external update: ' + end, ({ api, q, tab, emit }) => {
+    tab(2)
+    const slider = q('.slider')
+    emit(slider, 'pointerdown')
+    api.updateConfig({ wallpaperOpacity: 77 })
+    const held = slider.isConnected && slider.value === '50'
+    emit(slider, end)
+    return [held, q('.slider').value]
+  }, [true, '77'])
+}
