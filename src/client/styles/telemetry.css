@@ -808,6 +808,17 @@ body:not([data-ds-dark-theme]) .op-pulse-qrow-trk {
   color: var(--op-ink-3, var(--dsw-alias-label-tertiary));
 }
 
+.op-pulse-filter-select {
+  max-width: 132px;
+  padding: 2px 5px;
+  border: 1px solid var(--op-line-1, rgba(220, 230, 255, 0.10));
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--op-ink-3, var(--dsw-alias-label-tertiary));
+  font: inherit;
+  font-size: 10px;
+}
+
 .op-pulse-sessions {
   display: flex;
   flex-direction: column;

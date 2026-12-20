@@ -261,10 +261,25 @@ export function extractSessionMetrics(row, fallbackCeilingK = 200) {
     llmMs,
     toolMs,
     model: typeof tl?.model === 'string' ? tl.model : '',
+    provider: String(tl?.provider || tl?.providerId || row?.provider || row?.providerId || '').trim(),
+    status: String(row?.status || (pulseBooleanFlag(row?.running) ? 'running' : 'idle')).trim().toLowerCase(),
   }
 }
 
-export function aggregateAllSessions(byId, rangeDays = 0, nowMs = Date.now()) {
+export function filterSessionStatsRows(rows, filters = {}) {
+  const list = Array.isArray(rows) ? rows : []
+  const model = String(filters.model || '').trim().toLowerCase()
+  const provider = String(filters.provider || '').trim().toLowerCase()
+  const status = String(filters.status || '').trim().toLowerCase()
+  return list.filter((row) => {
+    const rowModel = String(row?.model || '').trim().toLowerCase()
+    const rowProvider = String(row?.provider || '').trim().toLowerCase()
+    const rowStatus = String(row?.status || (row?.running ? 'running' : 'idle')).trim().toLowerCase()
+    return (!model || rowModel === model) && (!provider || rowProvider === provider) && (!status || rowStatus === status)
+  })
+}
+
+export function aggregateAllSessions(byId, rangeDays = 0, nowMs = Date.now(), filters = {}) {
   const rows = []
   const cutoff = rangeDays > 0 ? nowMs - rangeDays * 86400000 : 0
   if (byId && typeof byId === 'object') {
@@ -279,14 +294,20 @@ export function aggregateAllSessions(byId, rangeDays = 0, nowMs = Date.now()) {
     }
   }
 
+  const facets = {
+    models: [...new Set(rows.map((row) => row.model).filter(Boolean))].sort((a, b) => a.localeCompare(b)),
+    providers: [...new Set(rows.map((row) => row.provider).filter(Boolean))].sort((a, b) => a.localeCompare(b)),
+    statuses: [...new Set(rows.map((row) => row.status || (row.running ? 'running' : 'idle')).filter(Boolean))].sort(),
+  }
+  const selectedRows = filterSessionStatsRows(rows, filters)
   let totalBilled = 0
   let totalInput = 0
   let totalOutput = 0
   let totalCacheRead = 0
   let activeCount = 0
 
-  for (let i = 0; i < rows.length; i += 1) {
-    const r = rows[i]
+  for (let i = 0; i < selectedRows.length; i += 1) {
+    const r = selectedRows[i]
     totalBilled += r.billedTotal
     totalInput += r.inputTotal
     totalOutput += r.outputTokens
@@ -294,17 +315,19 @@ export function aggregateAllSessions(byId, rangeDays = 0, nowMs = Date.now()) {
     if (r.running) activeCount += 1
   }
 
-  rows.sort((a, b) => (b.billedTotal - a.billedTotal) || (b.updatedAt - a.updatedAt))
+  selectedRows.sort((a, b) => (b.billedTotal - a.billedTotal) || (b.updatedAt - a.updatedAt))
 
   return {
-    sessionCount: rows.length,
+    sessionCount: selectedRows.length,
     activeCount,
     totalBilled,
     totalInput,
     totalOutput,
     totalCacheRead,
     cacheHitRate: totalInput > 0 ? totalCacheRead / totalInput : null,
-    topSessions: rows.slice(0, 12),
+    sessions: selectedRows,
+    topSessions: selectedRows.slice(0, 12),
+    facets,
   }
 }
 
@@ -313,11 +336,13 @@ export function serializeSessionStatsJson(aggregate) {
 }
 
 export function serializeSessionStatsCsv(aggregate) {
-  const rows = Array.isArray(aggregate?.topSessions) ? aggregate.topSessions : []
+  const rows = Array.isArray(aggregate?.sessions)
+    ? aggregate.sessions
+    : (Array.isArray(aggregate?.topSessions) ? aggregate.topSessions : [])
   const esc = (value) => `"${String(value ?? '').replace(/"/g, '""')}"`
-  const lines = ['id,title,billedTotal,usedFraction,running,updatedAt']
+  const lines = ['id,title,model,provider,status,billedTotal,usedFraction,running,updatedAt']
   for (const row of rows) {
-    lines.push([row.id, row.title || '', row.billedTotal, row.usedFraction, row.running, row.updatedAt].map(esc).join(','))
+    lines.push([row.id, row.title || '', row.model || '', row.provider || '', row.status || (row.running ? 'running' : 'idle'), row.billedTotal, row.usedFraction, row.running, row.updatedAt].map(esc).join(','))
   }
   return lines.join('\n')
 }
@@ -753,6 +778,9 @@ export function attachSessionTelemetryController(ctx, React, store) {
         let activeTab = 'current'
         let vialMode = loadSavedVialMode()
         let rangeDays = 0
+        let statsModelFilter = ''
+        let statsProviderFilter = ''
+        let statsStatusFilter = ''
         let hoveredSlice = -1
         let compactResetTimer = 0
         let rafId = 0
@@ -1475,7 +1503,11 @@ export function attachSessionTelemetryController(ctx, React, store) {
             barWinFill = r2.fill
             barWinVal = r2.vEl
           } else {
-            const agg = aggregateAllSessions(live.byId, rangeDays)
+            const agg = aggregateAllSessions(live.byId, rangeDays, Date.now(), {
+              model: statsModelFilter,
+              provider: statsProviderFilter,
+              status: statsStatusFilter,
+            })
             usageBadge.textContent = agg.totalBilled > 0
               ? `${formatCompactTokens(agg.totalBilled)} · ${agg.sessionCount}`
               : String(agg.sessionCount)
@@ -1509,6 +1541,37 @@ export function attachSessionTelemetryController(ctx, React, store) {
               gCache.textContent = `${t('pulseChipCache')} ${Math.round(agg.cacheHitRate * 100)}%`
               rangeBar.appendChild(gCache)
             }
+            const filterSelect = (label, value, values, onChange, display = x => x) => {
+              const select = doc.createElement('select')
+              select.className = 'op-pulse-filter-select'
+              select.setAttribute('aria-label', label)
+              const all = doc.createElement('option')
+              all.value = ''
+              all.textContent = `${label}: ${t('pulseFilterAll')}`
+              select.appendChild(all)
+              for (const optionValue of values) {
+                const option = doc.createElement('option')
+                option.value = optionValue
+                option.textContent = display(optionValue)
+                select.appendChild(option)
+              }
+              select.value = values.includes(value) ? value : ''
+              select.addEventListener('change', (ev) => {
+                ev.stopPropagation()
+                onChange(select.value)
+                renderPopoverBody()
+              })
+              return select
+            }
+            rangeBar.appendChild(filterSelect(t('pulseFilterModel'), statsModelFilter, agg.facets.models, value => { statsModelFilter = value }))
+            rangeBar.appendChild(filterSelect(t('pulseFilterProvider'), statsProviderFilter, agg.facets.providers, value => { statsProviderFilter = value }))
+            rangeBar.appendChild(filterSelect(
+              t('pulseFilterStatus'),
+              statsStatusFilter,
+              agg.facets.statuses,
+              value => { statsStatusFilter = value },
+              value => value === 'running' ? t('pulseStatusRunning') : value === 'idle' ? t('pulseStatusIdle') : value
+            ))
             const exportStats = async (format) => {
               const text = format === 'csv' ? serializeSessionStatsCsv(agg) : serializeSessionStatsJson(agg)
               try {

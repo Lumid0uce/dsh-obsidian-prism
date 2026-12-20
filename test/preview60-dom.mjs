@@ -22,5 +22,5 @@ assert.deepEqual(reorderWallpaperItems([{ id: 'a' }, { id: 'b' }, { id: 'c' }], 
 
 const aggregate = aggregateAllSessions({ one: { title: 'One', projectionValues: { sessionStats: { billedTotal: 11 } } } })
 assert.equal(typeof serializeSessionStatsJson(aggregate), 'string')
-assert.match(serializeSessionStatsCsv(aggregate), /^id,title,billedTotal/)
+assert.match(serializeSessionStatsCsv(aggregate), /^id,title,model,provider,status,billedTotal/)
 console.log('preview.60 regressions passed (model IDs, native fallback, stream fallback, editor choice, wallpaper order, stats export)')
