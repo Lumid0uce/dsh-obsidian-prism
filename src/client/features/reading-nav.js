@@ -100,13 +100,23 @@ export function explicitPrismPath(value) {
   return /^(?:[A-Za-z]:[\\/]|\/(?!\/))/.test(value) ? value : ''
 }
 
-function pathEditor(session) {
-  const editors = Array.from(document.querySelectorAll(
+export function pickPathEditor(editors, activeElement = null) {
+  const list = Array.isArray(editors) ? editors.filter(Boolean) : []
+  if (activeElement && list.includes(activeElement)) return activeElement
+  return list.length === 1 ? list[0] : null
+}
+
+function findPathEditors(session) {
+  return Array.from(document.querySelectorAll(
     '[data-composer-card] textarea:not(:disabled):not([readonly]),[data-composer-card] [contenteditable="true"][data-composer-input],[data-composer-card] [contenteditable="true"][data-lexical-editor]'
   )).filter(el => prismOwnsNode(el, session)
     && !el.closest('[hidden],[inert],[aria-hidden="true"],[aria-disabled="true"],[aria-readonly="true"],aside,[role="dialog"],[role="menu"]')
     && el.getClientRects().length && el.checkVisibility?.({ visibilityProperty: true }) !== false)
-  return editors.length === 1 ? editors[0] : null
+}
+
+function pathEditor(session) {
+  const editors = findPathEditors(session)
+  return pickPathEditor(editors, document.activeElement)
 }
 
 // Plain-text only; prefer the browser's undo-aware insertion. Never simulate Enter or replace a selection.
@@ -116,6 +126,7 @@ function capturePathInsertion(session) {
   if (!editor) return null
   const text = () => editor.value ?? editor.textContent
   const previous = text()
+  const initialEditorCount = findPathEditors(session).length
   const pos = editor.selectionStart
   const selection = pos == null ? document.getSelection() : null
   const range = selection?.rangeCount ? selection.getRangeAt(0).cloneRange() : null
@@ -127,7 +138,8 @@ function capturePathInsertion(session) {
     : range?.collapsed && editor.contains(node) && range.startContainer === node && range.startOffset === offset
   if (!samePoint()) return null
   return (path, read) => {
-    const valid = () => read() === session && pathEditor(session) === editor && text() === previous && samePoint()
+    const valid = () => read() === session && findPathEditors(session).length === initialEditorCount
+      && pathEditor(session) === editor && text() === previous && samePoint()
     if (!valid()) return false
     editor.focus({preventScroll:true})
     if (document.activeElement !== editor || !valid()) return false

@@ -24,6 +24,17 @@ const WP_MAX_LIBRARY = 12
 const WP_ALLOWED_EXT_RE = /\.(?:jpe?g|png|webp|gif|avif|mp4|webm)$/i
 const WP_VIDEO_EXT_RE = /\.(?:mp4|webm)$/i
 
+export function reorderWallpaperItems(items, id, delta) {
+  const list = Array.isArray(items) ? items.slice() : []
+  const from = list.findIndex((item) => item && item.id === id)
+  if (from < 0) return list
+  const to = Math.max(0, Math.min(list.length - 1, from + (Number(delta) || 0)))
+  if (to === from) return list
+  const [item] = list.splice(from, 1)
+  list.splice(to, 0, item)
+  return list
+}
+
 function wpClampByte(v) {
   return Math.max(0, Math.min(255, Math.round(v)))
 }
@@ -147,6 +158,7 @@ export function createWallpaperController(store) {
       async clearMedia() {},
       async selectFromLibrary() { return false },
       async removeFromLibrary() {},
+      async moveInLibrary() { return false },
       getMeta() { return null },
       getLibrary() { return [] },
       toggleAdmire() {},
@@ -469,6 +481,14 @@ export function createWallpaperController(store) {
     await persistLibraryIndex()
   }
 
+  const moveInLibrary = async (id, delta) => {
+    const next = reorderWallpaperItems(libraryItems, id, delta)
+    if (next.every((item, index) => item === libraryItems[index])) return false
+    libraryItems = next
+    await persistLibraryIndex()
+    return true
+  }
+
   const clearMedia = async () => {
     try { await idbDeleteKey(WP_RECORD_KEY) } catch { /* ignore */ }
     if (destroyed) return
@@ -533,6 +553,7 @@ export function createWallpaperController(store) {
     clearMedia,
     selectFromLibrary,
     removeFromLibrary,
+    moveInLibrary,
     toggleAdmire,
     isAdmiring: () => admiring,
     getMeta: () => currentMeta,

@@ -172,4 +172,27 @@ html[data-dsh-prism="on"][data-dsh-prism-studio-composer="1"] [class*="_seat"]:f
     var(--op-shadow-2, none);
 }
 
+/* CSS.highlights fallback: keep a lightweight, accessible fade on the active
+ * stream surface when the browser lacks the Highlights API. */
+[data-dsh-prism-stream-fallback="1"] {
+  animation: op-stream-fallback-fade 360ms ease-out;
+}
+@keyframes op-stream-fallback-fade {
+  from { opacity: .78; }
+  to { opacity: 1; }
+}
+
+.op-mp-periodic-toggle,
+.op-pulse-export-btn {
+  border: 1px solid var(--op-line, rgba(255,255,255,.12));
+  background: transparent;
+  color: inherit;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.op-mp-periodic-toggle[aria-pressed="true"] { color: var(--op-accent, #8ab4ff); }
+.op-mp-list[data-periodic="1"] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+.op-mp-list[data-periodic="1"] .op-mp-provider-tag { grid-column: 1 / -1; }
+.op-pulse-export-btn { margin-left: 4px; padding: 2px 6px; font-size: 10px; }
+
 /* Cleanly keep expanded step process bodies steady during virtualized scrolling */

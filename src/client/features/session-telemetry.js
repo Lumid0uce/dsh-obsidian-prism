@@ -308,6 +308,20 @@ export function aggregateAllSessions(byId, rangeDays = 0, nowMs = Date.now()) {
   }
 }
 
+export function serializeSessionStatsJson(aggregate) {
+  return JSON.stringify(aggregate && typeof aggregate === 'object' ? aggregate : {}, null, 2)
+}
+
+export function serializeSessionStatsCsv(aggregate) {
+  const rows = Array.isArray(aggregate?.topSessions) ? aggregate.topSessions : []
+  const esc = (value) => `"${String(value ?? '').replace(/"/g, '""')}"`
+  const lines = ['id,title,billedTotal,usedFraction,running,updatedAt']
+  for (const row of rows) {
+    lines.push([row.id, row.title || '', row.billedTotal, row.usedFraction, row.running, row.updatedAt].map(esc).join(','))
+  }
+  return lines.join('\n')
+}
+
 export function findNativeFooterStrip(composerEl) {
   if (!composerEl || composerEl.nodeType !== 1) return null
   // A percentage alone can be a warning or upload progress, not the DSH dock.
@@ -1494,6 +1508,24 @@ export function attachSessionTelemetryController(ctx, React, store) {
               gCache.className = 'op-pulse-range-meta'
               gCache.textContent = `${t('pulseChipCache')} ${Math.round(agg.cacheHitRate * 100)}%`
               rangeBar.appendChild(gCache)
+            }
+            const exportStats = async (format) => {
+              const text = format === 'csv' ? serializeSessionStatsCsv(agg) : serializeSessionStatsJson(agg)
+              try {
+                if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(text)
+                else throw new Error('clipboard unavailable')
+              } catch {
+                try { window.prompt('Copy session statistics', text) } catch { /* ignore */ }
+              }
+            }
+            for (const format of ['json', 'csv']) {
+              const btn = doc.createElement('button')
+              btn.type = 'button'
+              btn.className = 'op-pulse-export-btn'
+              btn.textContent = format.toUpperCase()
+              btn.setAttribute('aria-label', `Copy ${format.toUpperCase()} session statistics`)
+              btn.onclick = (ev) => { ev.stopPropagation(); void exportStats(format) }
+              rangeBar.appendChild(btn)
             }
             usageWrap.appendChild(rangeBar)
 

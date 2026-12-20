@@ -169,6 +169,26 @@ export function detectExternalEffortSlider(doc) {
   return false
 }
 
+export function normalizeModelIdentity(value) {
+  return value == null ? '' : String(value)
+}
+
+export function periodicModelLayout(models) {
+  const list = Array.isArray(models) ? models.slice() : []
+  return list.sort((a, b) => `${a.providerName || a.providerId || ''}\0${a.modelName || a.modelId || ''}`.localeCompare(`${b.providerName || b.providerId || ''}\0${b.modelName || b.modelId || ''}`))
+}
+
+export function modelPanelIsUsable(root, list) {
+  if (!root || !list || root.isConnected === false || list.isConnected === false) return false
+  if (root.getAttribute?.('aria-hidden') === 'true' || root.hidden) return false
+  const rows = list.querySelectorAll?.('.op-mp-row')
+  if (!rows || rows.length === 0) return false
+  for (const row of rows) {
+    if (row.getAttribute?.('aria-hidden') !== 'true' && row.hidden !== true) return true
+  }
+  return false
+}
+
 export function flattenModelSnapshot(snapshot) {
   const groups = Array.isArray(snapshot?.groups) ? snapshot.groups : []
   const current = snapshot?.current || null
@@ -182,7 +202,7 @@ export function flattenModelSnapshot(snapshot) {
         ? model.reasoning.efforts.filter((e) => e && typeof e.id === 'string')
         : []
       const selected = Boolean(
-        current && current.provider === group.id && current.model === model.id
+        current && normalizeModelIdentity(current.provider) === normalizeModelIdentity(group.id) && normalizeModelIdentity(current.model) === normalizeModelIdentity(model.id)
       )
       const defaultEffort = typeof model.reasoning?.defaultEffort === 'string'
         ? model.reasoning.defaultEffort
@@ -512,6 +532,7 @@ export function createSessionModelPickerBridge({
   let selectionRevision = 0
   let activeProviderFilter = '__all__'
   let searchQuery = ''
+  let periodicMode = false
   const effortsCacheByModel = new Map()
   const PENDING_DEADLINE_MS = 3000
 
@@ -689,7 +710,7 @@ export function createSessionModelPickerBridge({
     if (sel) return sel
     const cur = snapshot?.current
     if (cur) {
-      return flat.find((m) => m.providerId === cur.provider && m.modelId === cur.model) || null
+      return flat.find((m) => normalizeModelIdentity(m.providerId) === normalizeModelIdentity(cur.provider) && normalizeModelIdentity(m.modelId) === normalizeModelIdentity(cur.model)) || null
     }
     return null
   }
@@ -938,12 +959,28 @@ export function createSessionModelPickerBridge({
     searchInput.value = searchQuery
     searchWrap.appendChild(searchInput)
 
+    const periodicToggle = doc.createElement('button')
+    periodicToggle.type = 'button'
+    periodicToggle.className = 'op-mp-periodic-toggle'
+    periodicToggle.textContent = '▦'
+    periodicToggle.setAttribute('aria-label', 'Periodic model grid')
+    periodicToggle.setAttribute('aria-pressed', 'false')
+    searchWrap.appendChild(periodicToggle)
+
     const searchClear = doc.createElement('button')
     searchClear.type = 'button'
     searchClear.className = 'op-mp-search-clear'
     searchClear.style.display = searchQuery ? '' : 'none'
     searchClear.appendChild(createClearSvgElement(doc))
     searchWrap.appendChild(searchClear)
+    periodicToggle.addEventListener('click', (ev) => {
+      ev.preventDefault()
+      ev.stopPropagation()
+      periodicMode = !periodicMode
+      periodicToggle.setAttribute('aria-pressed', periodicMode ? 'true' : 'false')
+      list.setAttribute('data-periodic', periodicMode ? '1' : '0')
+      view.populateModelList?.()
+    })
 
     searchWrap.addEventListener('click', (ev) => {
       ev.stopPropagation()
@@ -1112,6 +1149,7 @@ export function createSessionModelPickerBridge({
       header,
       searchInput,
       searchClear,
+      periodicToggle,
       tabs,
       syncProviderScrollEdges,
       list,
@@ -1803,9 +1841,10 @@ export function createSessionModelPickerBridge({
       view.activeRowBadge = null
 
       const visibleModels = filterModels(view.flat, activeProviderFilter, searchQuery)
-      view.currentVisibleModels = visibleModels
+      const arrangedModels = periodicMode ? periodicModelLayout(visibleModels) : visibleModels
+      view.currentVisibleModels = arrangedModels
 
-      if (!visibleModels.length) {
+      if (!arrangedModels.length) {
         const empty = doc.createElement('div')
         empty.className = 'op-mp-empty'
         const emptyText = doc.createElement('div')
@@ -1837,8 +1876,8 @@ export function createSessionModelPickerBridge({
       let lastProvider = ''
       let groupCount = 0
 
-      for (let i = 0; i < visibleModels.length; i += 1) {
-        const item = visibleModels[i]
+      for (let i = 0; i < arrangedModels.length; i += 1) {
+        const item = arrangedModels[i]
         if (showGroupTags && item.providerId !== lastProvider) {
           lastProvider = item.providerId
           const groupHdr = doc.createElement('div')
@@ -2087,6 +2126,8 @@ export function createSessionModelPickerBridge({
     view.searchInput.setAttribute('aria-label', t('mpSearchPlaceholder'))
     view.searchClear.setAttribute('aria-label', t('mpSearchClear'))
     view.list.setAttribute('aria-label', t('mpSectionModels'))
+    view.list.setAttribute('data-periodic', periodicMode ? '1' : '0')
+    view.periodicToggle.setAttribute('aria-pressed', periodicMode ? 'true' : 'false')
     view.effTitle.textContent = t('mpSectionEffort')
     view.track.setAttribute('aria-label', t('mpSectionEffort'))
 

@@ -23,6 +23,11 @@ const CODE_FOLD_BTN_CLASS = 'op-code-fold-btn'
 const STREAM_SKIP_SEL = 'textarea, input, script, style, pre, code, table, #dsh-prism-studio-host, #dsh-prism-pulse-popover, #dsh-prism-overview-card'
 const STREAM_SCOPE_SEL = '[data-streaming]:not([data-streaming="false"]), [data-chat-running]:not([data-chat-running="false"])'
 
+export function streamFadeCapability({ enabled = true, streamFade = true, motionLevel = 'full', reducedMotion = false, highlights = true } = {}) {
+  const active = Boolean(enabled && streamFade && motionLevel !== 'off' && !reducedMotion)
+  return { active, nativeHighlights: active && Boolean(highlights), fallback: active && !highlights }
+}
+
 export function countCodeLines(text) {
   if (typeof text !== 'string' || text.length === 0) return 0
   let count = 1
@@ -49,6 +54,8 @@ export function createWorkbenchEnhancer(store) {
   const activeRanges = []
   const pendingTextSlices = new Map()
   const knownTextLengths = new WeakMap()
+  const fallbackScopes = new Set()
+  let fallbackTimer = 0
 
   const supportsHighlights = () => {
     try {
@@ -68,12 +75,23 @@ export function createWorkbenchEnhancer(store) {
 
   const canStreamFade = () => {
     const cfg = store.get()
-    return Boolean(cfg.enabled && cfg.streamFade && cfg.motionLevel !== 'off' && !reducedMotion() && supportsHighlights())
+    return streamFadeCapability({
+      enabled: cfg.enabled,
+      streamFade: cfg.streamFade,
+      motionLevel: cfg.motionLevel,
+      reducedMotion: reducedMotion(),
+      highlights: supportsHighlights(),
+    }).active
   }
 
   const clearHighlights = () => {
     activeRanges.length = 0
     pendingTextSlices.clear()
+    for (const scope of fallbackScopes) {
+      try { scope.removeAttribute('data-dsh-prism-stream-fallback') } catch { /* ignore */ }
+    }
+    fallbackScopes.clear()
+    if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = 0 }
     if (batchTimer) {
       clearTimeout(batchTimer)
       batchTimer = 0
@@ -158,7 +176,21 @@ export function createWorkbenchEnhancer(store) {
     const parent = textNode.parentElement
     if (!parent || typeof parent.closest !== 'function') return
     if (parent.closest(STREAM_SKIP_SEL)) return
-    if (!parent.closest(STREAM_SCOPE_SEL)) return
+    const scope = parent.closest(STREAM_SCOPE_SEL)
+    if (!scope) return
+    if (!supportsHighlights()) {
+      try { scope.setAttribute('data-dsh-prism-stream-fallback', '1') } catch { /* ignore */ }
+      fallbackScopes.add(scope)
+      if (fallbackTimer) clearTimeout(fallbackTimer)
+      fallbackTimer = setTimeout(() => {
+        fallbackTimer = 0
+        for (const item of fallbackScopes) {
+          try { item.removeAttribute('data-dsh-prism-stream-fallback') } catch { /* ignore */ }
+        }
+        fallbackScopes.clear()
+      }, 360)
+      return
+    }
     const prev = pendingTextSlices.has(textNode) ? pendingTextSlices.get(textNode) : startOffset
     pendingTextSlices.set(textNode, Math.min(prev, startOffset))
     if (!batchTimer) {
