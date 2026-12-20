@@ -1,5 +1,5 @@
 /**
- * dsh-obsidian-prism v1.0.0-preview.47 — Built Browser Entry (do not edit directly; run `npm run build`)
+ * dsh-obsidian-prism v1.0.0-preview.48 — Built Browser Entry (do not edit directly; run `npm run build`)
  * Community DeepSeek Harness (DSH) port inspired by Obsidian Prism (RMvdesi/obsidian-prism).
  * License: GPL-3.0-only — see LICENSE, NOTICE, and THIRD_PARTY_NOTICES.md.
  */
@@ -10,7 +10,7 @@ window.__ModuleLoader__.load({
     'use strict'
 
     const MODULE_ID = "dsh-obsidian-prism"
-    const VERSION = "1.0.0-preview.47"
+    const VERSION = "1.0.0-preview.48"
 
     let React = null
     try {
@@ -8804,6 +8804,10 @@ function createSessionModelPickerBridge({
         const active = view.providerPillEls[i].id === activeProviderFilter
         view.providerPillEls[i].btn.setAttribute('aria-selected', active ? 'true' : 'false')
         view.providerPillEls[i].btn.setAttribute('data-active', active ? '1' : '0')
+        // Keep provider tabs keyboard-navigable without adding every provider
+        // to the page tab order.  This mirrors native tablist roving focus and
+        // prevents Arrow navigation from falling through to the host menu.
+        view.providerPillEls[i].btn.setAttribute('tabindex', active ? '0' : '-1')
       }
     }
 
@@ -9148,6 +9152,28 @@ function createSessionModelPickerBridge({
             activeProviderFilter = id
             view.syncProviderPills()
             view.populateModelList()
+          })
+          btn.addEventListener('keydown', (ev) => {
+            const key = ev.key
+            if (key !== 'ArrowLeft' && key !== 'ArrowRight' && key !== 'Home' && key !== 'End') return
+            ev.preventDefault()
+            ev.stopPropagation()
+            const current = view.providerPillEls.findIndex((entry) => entry.btn === btn)
+            if (current < 0 || view.providerPillEls.length === 0) return
+            let next = current
+            if (key === 'Home') next = 0
+            else if (key === 'End') next = view.providerPillEls.length - 1
+            else {
+              const delta = key === 'ArrowRight' ? 1 : -1
+              next = (current + delta + view.providerPillEls.length) % view.providerPillEls.length
+            }
+            const target = view.providerPillEls[next]
+            activeProviderFilter = target.id
+            view.syncProviderPills()
+            view.populateModelList()
+            if (target.btn && typeof target.btn.focus === 'function') {
+              try { target.btn.focus({ preventScroll: true }) } catch { target.btn.focus() }
+            }
           })
           view.tabs.appendChild(btn)
           view.providerPillEls.push({ id, btn })
