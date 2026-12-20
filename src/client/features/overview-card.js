@@ -108,8 +108,10 @@ export function collectSessionJobs(jobsSnapshot, treeIds, byId = {}) {
         : String(job.owner)
       if (!treeIds.has(owner)) continue
       seen.add(jobKey)
-      const status = String(job.status || 'running')
-      const running = status === 'running' || status === 'stopping'
+      const status = String(job.status || 'running').trim()
+      const statusKey = status.toLowerCase()
+      const running = statusKey === 'running' || statusKey === 'stopping'
+        || statusKey === 'active' || statusKey === 'queued' || statusKey === 'pending'
       if (running) runningCount += 1
       const label = String(job.command || job.title || job.description || job.id).trim()
       const ownerLabel = String(byId[owner]?.displayTitle || '').trim()

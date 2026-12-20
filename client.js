@@ -1,5 +1,5 @@
 /**
- * dsh-obsidian-prism v1.0.0-preview.58 — Built Browser Entry (do not edit directly; run `npm run build`)
+ * dsh-obsidian-prism v1.0.0-preview.59 — Built Browser Entry (do not edit directly; run `npm run build`)
  * Community DeepSeek Harness (DSH) port inspired by Obsidian Prism (RMvdesi/obsidian-prism).
  * License: GPL-3.0-only — see LICENSE, NOTICE, and THIRD_PARTY_NOTICES.md.
  */
@@ -10,7 +10,7 @@ window.__ModuleLoader__.load({
     'use strict'
 
     const MODULE_ID = "dsh-obsidian-prism"
-    const VERSION = "1.0.0-preview.58"
+    const VERSION = "1.0.0-preview.59"
 
     let React = null
     try {
@@ -9767,8 +9767,10 @@ function collectSessionJobs(jobsSnapshot, treeIds, byId = {}) {
         : String(job.owner)
       if (!treeIds.has(owner)) continue
       seen.add(jobKey)
-      const status = String(job.status || 'running')
-      const running = status === 'running' || status === 'stopping'
+      const status = String(job.status || 'running').trim()
+      const statusKey = status.toLowerCase()
+      const running = statusKey === 'running' || statusKey === 'stopping'
+        || statusKey === 'active' || statusKey === 'queued' || statusKey === 'pending'
       if (running) runningCount += 1
       const label = String(job.command || job.title || job.description || job.id).trim()
       const ownerLabel = String(byId[owner]?.displayTitle || '').trim()

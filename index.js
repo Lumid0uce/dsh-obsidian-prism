@@ -1,5 +1,5 @@
 /**
- * dsh-obsidian-prism v1.0.0-preview.58 — Built Host Entry (do not edit directly; edit src/host/index.js)
+ * dsh-obsidian-prism v1.0.0-preview.59 — Built Host Entry (do not edit directly; edit src/host/index.js)
  * License: GPL-3.0-only — see LICENSE, NOTICE, and THIRD_PARTY_NOTICES.md
  */
 /**
@@ -72,7 +72,12 @@ export function resolveWallpaperDir(customRoot) {
 
 export function safeResolveWallpaperFile(dir, rawName) {
   if (typeof rawName !== 'string' || !rawName) return null
-  const decoded = decodeURIComponent(rawName).replace(/^\/+/, '')
+  let decoded = ''
+  try {
+    decoded = decodeURIComponent(rawName).replace(/^\/+/, '')
+  } catch {
+    return null
+  }
   if (!/^[a-zA-Z0-9._-]+$/.test(decoded) || decoded.includes('..')) return null
   const ext = path.extname(decoded).toLowerCase()
   const mime = ALLOWED_MEDIA_MIME[ext]
@@ -87,6 +92,30 @@ export function safeResolveWallpaperFile(dir, rawName) {
   } catch {
     return null
   }
+}
+
+// Parse one RFC 7233 byte range. Invalid or multi-range requests are rejected
+// instead of being coerced through parseInt into a partial/NaN stream.
+export function parseWallpaperRange(header, size) {
+  if (typeof header !== 'string' || !header.startsWith('bytes=') || !Number.isSafeInteger(size) || size <= 0) return null
+  const match = /^bytes=(\d*)-(\d*)$/.exec(header.trim())
+  if (!match || (!match[1] && !match[2])) return null
+  let start = 0
+  let end = size - 1
+  if (!match[1]) {
+    const suffix = Number(match[2])
+    if (!Number.isSafeInteger(suffix) || suffix <= 0) return null
+    start = Math.max(0, size - suffix)
+  } else {
+    start = Number(match[1])
+    if (!Number.isSafeInteger(start) || start < 0 || start >= size) return null
+    if (match[2]) {
+      end = Number(match[2])
+      if (!Number.isSafeInteger(end) || end < start) return null
+      end = Math.min(end, size - 1)
+    }
+  }
+  return { start, end }
 }
 
 export function listWallpaperFiles(dir) {
@@ -136,15 +165,14 @@ function createWallpaperHandler(wallpaperDir) {
 
     const rangeHeader = req.headers && typeof req.headers.range === 'string' ? req.headers.range : ''
     if (rangeHeader && rangeHeader.startsWith('bytes=')) {
-      const [startStr, endStr] = rangeHeader.slice(6).split('-')
-      const start = Math.max(0, parseInt(startStr, 10) || 0)
-      const end = endStr ? Math.min(resolved.size - 1, parseInt(endStr, 10)) : resolved.size - 1
-      if (start >= resolved.size || end < start) {
+      const range = parseWallpaperRange(rangeHeader, resolved.size)
+      if (!range) {
         res.statusCode = 416
         res.setHeader('Content-Range', `bytes */${resolved.size}`)
         res.end()
         return
       }
+      const { start, end } = range
       res.statusCode = 206
       res.setHeader('Content-Range', `bytes ${start}-${end}/${resolved.size}`)
       res.setHeader('Content-Length', String(end - start + 1))
