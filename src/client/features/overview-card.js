@@ -28,6 +28,14 @@ function ovIsSideThread(summary) {
   return title.startsWith('Side: ')
 }
 
+function ovIsRunning(value) {
+  if (typeof value === 'string') {
+    const normalized = value.trim().toLowerCase()
+    return normalized === 'true' || normalized === '1' || normalized === 'running' || normalized === 'stopping' || normalized === 'active'
+  }
+  return value === true || value === 1
+}
+
 export function collectSessionSubagents(byId, activeSessionId) {
   if (!byId || typeof byId !== 'object' || !activeSessionId) {
     return { items: [], runningCount: 0, treeIds: new Set(activeSessionId ? [activeSessionId] : []) }
@@ -60,7 +68,7 @@ export function collectSessionSubagents(byId, activeSessionId) {
     if (id === activeId) continue
     const row = byId[id]
     if (!row) continue
-    const running = Boolean(row.running)
+    const running = ovIsRunning(row.running)
     if (running) runningCount += 1
     items.push({
       id,
