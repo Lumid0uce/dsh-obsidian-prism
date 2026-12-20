@@ -14129,7 +14129,13 @@ function createContextAnnotationsController(store) {
     } catch { /* ignore */ }
   }
 
+  const cancelSelectionTimer = () => {
+    if (selTimer) clearTimeout(selTimer)
+    selTimer = 0
+  }
+
   const closeSelPill = () => {
+    cancelSelectionTimer()
     removeEl(selPill)
     selPill = null
   }
@@ -14569,10 +14575,9 @@ function createContextAnnotationsController(store) {
 
   const onMouseUp = (ev) => {
     if (disposed || !isEnabled()) return
+    cancelSelectionTimer()
+    if (ev.button !== 0 || ctxMenuEl || shareModalEl) return
     if (selPill && selPill.contains(ev.target)) return
-    if (ctxMenuEl && ctxMenuEl.contains(ev.target)) return
-    if (shareModalEl && shareModalEl.contains(ev.target)) return
-    if (selTimer) clearTimeout(selTimer)
     selTimer = setTimeout(() => {
       selTimer = 0
       if (disposed || !isEnabled()) return
@@ -14606,6 +14611,8 @@ function createContextAnnotationsController(store) {
   }
 
   const onContextMenu = (ev) => {
+    // This includes Shift+right-click and native menus we leave to DSH.
+    cancelSelectionTimer()
     if (disposed || !isEnabled() || ev.shiftKey) return
     const target = ev.target
     if (!target || typeof target.closest !== 'function') return
@@ -14635,6 +14642,7 @@ function createContextAnnotationsController(store) {
   }
 
   const onPointerDown = (ev) => {
+    cancelSelectionTimer()
     if (ctxMenuEl && !ctxMenuEl.contains(ev.target)) closeCtxMenu()
     if (selPill && !selPill.contains(ev.target)) closeSelPill()
   }
@@ -14645,6 +14653,7 @@ function createContextAnnotationsController(store) {
       // that handler decide, including when only compositionstart was sent.
       if (ev.defaultPrevented || ev.isComposing || ev.keyCode === 229) return
       if (selPill?.contains(ev.target) && ev.target.matches?.('.op-sel-note-input')) return
+      cancelSelectionTimer()
       if (shareModalEl) { ev.preventDefault(); closeShareModal() }
       else if (ctxMenuEl) { ev.preventDefault(); closeCtxMenu() }
       else if (selPill) { ev.preventDefault(); closeSelPill() }
@@ -14680,7 +14689,6 @@ function createContextAnnotationsController(store) {
     dispose() {
       disposed = true
       clearTimeout(feedbackTimer)
-      if (selTimer) clearTimeout(selTimer)
       unsub()
       document.removeEventListener('mouseup', onMouseUp, true)
       document.removeEventListener('contextmenu', onContextMenu, true)

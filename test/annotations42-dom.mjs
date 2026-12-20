@@ -95,3 +95,15 @@ for (const [source, end, target, expected] of [
     return writes
   }, [expected])
 }
+
+for (const mode of ['right', 'menu', 'outside', 'escape', 'left']) {
+  exercise('selection ' + mode, ({ q, select, mouse, key, advance }) => {
+    select('#one')
+    mouse(q('#one'), 'mouseup', mode === 'right' ? 2 : 0)
+    if (mode === 'menu') mouse(q('#one'), 'contextmenu', 2)
+    if (mode === 'outside') mouse(q('aside'), 'pointerdown')
+    if (mode === 'escape') key(q('#one'), 'Escape')
+    advance()
+    return { pill: !!q('#dsh-prism-sel-pill'), menu: !!q('#dsh-prism-ctx-menu') }
+  }, { pill: mode === 'left', menu: mode === 'menu' })
+}

@@ -6,6 +6,7 @@ All notable changes to dsh-obsidian-prism will be documented in this file.
 
 - Keep a draft note open when Escape cancels IME candidates. Ignore repeated confirmation from a closed note.
 - Scope context menu actions to the clicked message instead of using leftover selections from another turn or the sidebar.
+- Cancel the delayed selection toolbar on Escape, a new pointer press or a context menu. Only primary-button selection can open it.
 
 ## [1.0.0-preview.41] - Unreleased (IME focus guard)
 
