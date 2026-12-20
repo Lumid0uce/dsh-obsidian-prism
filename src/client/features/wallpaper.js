@@ -42,6 +42,20 @@ export function reorderWallpaperItems(items, id, delta) {
   return list
 }
 
+export function prioritizePinnedWallpaperItems(items) {
+  return (Array.isArray(items) ? items : []).map((item, index) => ({ item, index }))
+    .sort((a, b) => Number(Boolean(b.item?.pinned)) - Number(Boolean(a.item?.pinned)) || a.index - b.index)
+    .map(({ item }) => item)
+}
+
+export function pinWallpaperItem(items, id, pinned = true) {
+  const list = Array.isArray(items) ? items.map((item) => ({ ...item })) : []
+  const target = list.find((item) => item && item.id === id)
+  if (!target) return list
+  target.pinned = Boolean(pinned)
+  return prioritizePinnedWallpaperItems(list)
+}
+
 function wpClampByte(v) {
   return Math.max(0, Math.min(255, Math.round(v)))
 }
@@ -166,6 +180,7 @@ export function createWallpaperController(store) {
       async selectFromLibrary() { return false },
       async removeFromLibrary() {},
       async moveInLibrary() { return false },
+      async togglePinInLibrary() { return false },
       getMeta() { return null },
       getLibrary() { return [] },
       toggleAdmire() {},
@@ -385,7 +400,7 @@ export function createWallpaperController(store) {
       const lib = await idbGetKey(WP_LIBRARY_KEY)
       if (destroyed) return
       if (lib && Array.isArray(lib.items)) {
-        libraryItems = lib.items.slice(0, WP_MAX_LIBRARY)
+        libraryItems = prioritizePinnedWallpaperItems(lib.items.slice(0, WP_MAX_LIBRARY))
         const targetId = lib.activeId || (libraryItems[0] && libraryItems[0].id)
         if (targetId) {
           const rec = await idbGetKey(`item:${targetId}`)
@@ -439,6 +454,7 @@ export function createWallpaperController(store) {
     if (!isAllowed) return false
     const kind = isVideo ? 'video' : 'image'
     const id = `wp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
+    const previous = libraryItems.find((item) => item.name === file.name)
     const record = { blob: file, kind, name: file.name, savedAt: Date.now() }
     try {
       // Replacing a same-named wallpaper should not leave its old blob orphaned
@@ -448,7 +464,7 @@ export function createWallpaperController(store) {
       }
       await idbPutKey(`item:${id}`, record)
       await idbPutKey(WP_RECORD_KEY, record)
-      libraryItems = [{ id, name: file.name, kind, thumb: '', savedAt: record.savedAt }, ...libraryItems.filter((x) => x.name !== file.name)].slice(0, WP_MAX_LIBRARY)
+      libraryItems = prioritizePinnedWallpaperItems([{ id, name: file.name, kind, thumb: '', pinned: Boolean(previous?.pinned), savedAt: record.savedAt }, ...libraryItems.filter((x) => x.name !== file.name)]).slice(0, WP_MAX_LIBRARY)
       await idbPutKey(WP_LIBRARY_KEY, { activeId: id, items: libraryItems })
     } catch {
       // Still allow session-only preview even if IndexedDB is blocked
@@ -497,6 +513,14 @@ export function createWallpaperController(store) {
     const next = reorderWallpaperItems(libraryItems, id, delta)
     if (next.every((item, index) => item === libraryItems[index])) return false
     libraryItems = next
+    await persistLibraryIndex()
+    return true
+  }
+
+  const togglePinInLibrary = async (id, pinned) => {
+    const current = libraryItems.find((item) => item && item.id === id)
+    if (!current) return false
+    libraryItems = pinWallpaperItem(libraryItems, id, pinned == null ? !current.pinned : pinned)
     await persistLibraryIndex()
     return true
   }
@@ -566,6 +590,7 @@ export function createWallpaperController(store) {
     selectFromLibrary,
     removeFromLibrary,
     moveInLibrary,
+    togglePinInLibrary,
     toggleAdmire,
     isAdmiring: () => admiring,
     getMeta: () => currentMeta,

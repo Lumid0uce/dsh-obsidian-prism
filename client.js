@@ -1,5 +1,5 @@
 /**
- * dsh-obsidian-prism v1.0.0-preview.64 — Built Browser Entry (do not edit directly; run `npm run build`)
+ * dsh-obsidian-prism v1.0.0-preview.65 — Built Browser Entry (do not edit directly; run `npm run build`)
  * Community DeepSeek Harness (DSH) port inspired by Obsidian Prism (RMvdesi/obsidian-prism).
  * License: GPL-3.0-only — see LICENSE, NOTICE, and THIRD_PARTY_NOTICES.md.
  */
@@ -10,7 +10,7 @@ window.__ModuleLoader__.load({
     'use strict'
 
     const MODULE_ID = "dsh-obsidian-prism"
-    const VERSION = "1.0.0-preview.64"
+    const VERSION = "1.0.0-preview.65"
 
     let React = null
     try {
@@ -472,6 +472,8 @@ const MESSAGES = Object.freeze({
     btnWallpaperExitAdmire: '退出欣赏模式',
     wpGalleryTitle: '本地壁纸库（点击即切）',
     wpGalleryEmpty: '尚未保存壁纸，点击上方按钮选择本地图片或视频即可入库',
+    wpPin: '置顶壁纸',
+    wpUnpin: '取消置顶',
     wpAdmireHint: '按 ESC 或点击画面任意处退出纯享欣赏',
     lblCapsuleSkin: '底栏遥测胶囊皮肤与速度曲线',
     descCapsuleSkin: '为输入框底部状态条应用磨砂光学胶囊框，并在试管弹窗内显示实时生成速度曲线与 TTFT 耗时明细',
@@ -830,6 +832,8 @@ const MESSAGES = Object.freeze({
     btnWallpaperExitAdmire: 'Exit Admire',
     wpGalleryTitle: 'Saved Wallpaper Library',
     wpGalleryEmpty: 'No saved wallpapers yet — choose an image or video above to add to your library',
+    wpPin: 'Pin wallpaper',
+    wpUnpin: 'Unpin wallpaper',
     wpAdmireHint: 'Press ESC or click anywhere to exit Wallpaper Admire Mode',
     lblCapsuleSkin: 'Bottom Telemetry Capsule & Speed Curve',
     descCapsuleSkin: 'Styles the bottom composer dock as a smoked-glass optical capsule and adds a live TPS sparkline + TTFT breakdown inside the Vial popover',
@@ -2456,6 +2460,20 @@ function reorderWallpaperItems(items, id, delta) {
   return list
 }
 
+function prioritizePinnedWallpaperItems(items) {
+  return (Array.isArray(items) ? items : []).map((item, index) => ({ item, index }))
+    .sort((a, b) => Number(Boolean(b.item?.pinned)) - Number(Boolean(a.item?.pinned)) || a.index - b.index)
+    .map(({ item }) => item)
+}
+
+function pinWallpaperItem(items, id, pinned = true) {
+  const list = Array.isArray(items) ? items.map((item) => ({ ...item })) : []
+  const target = list.find((item) => item && item.id === id)
+  if (!target) return list
+  target.pinned = Boolean(pinned)
+  return prioritizePinnedWallpaperItems(list)
+}
+
 function wpClampByte(v) {
   return Math.max(0, Math.min(255, Math.round(v)))
 }
@@ -2580,6 +2598,7 @@ function createWallpaperController(store) {
       async selectFromLibrary() { return false },
       async removeFromLibrary() {},
       async moveInLibrary() { return false },
+      async togglePinInLibrary() { return false },
       getMeta() { return null },
       getLibrary() { return [] },
       toggleAdmire() {},
@@ -2799,7 +2818,7 @@ function createWallpaperController(store) {
       const lib = await idbGetKey(WP_LIBRARY_KEY)
       if (destroyed) return
       if (lib && Array.isArray(lib.items)) {
-        libraryItems = lib.items.slice(0, WP_MAX_LIBRARY)
+        libraryItems = prioritizePinnedWallpaperItems(lib.items.slice(0, WP_MAX_LIBRARY))
         const targetId = lib.activeId || (libraryItems[0] && libraryItems[0].id)
         if (targetId) {
           const rec = await idbGetKey(`item:${targetId}`)
@@ -2853,6 +2872,7 @@ function createWallpaperController(store) {
     if (!isAllowed) return false
     const kind = isVideo ? 'video' : 'image'
     const id = `wp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
+    const previous = libraryItems.find((item) => item.name === file.name)
     const record = { blob: file, kind, name: file.name, savedAt: Date.now() }
     try {
       // Replacing a same-named wallpaper should not leave its old blob orphaned
@@ -2862,7 +2882,7 @@ function createWallpaperController(store) {
       }
       await idbPutKey(`item:${id}`, record)
       await idbPutKey(WP_RECORD_KEY, record)
-      libraryItems = [{ id, name: file.name, kind, thumb: '', savedAt: record.savedAt }, ...libraryItems.filter((x) => x.name !== file.name)].slice(0, WP_MAX_LIBRARY)
+      libraryItems = prioritizePinnedWallpaperItems([{ id, name: file.name, kind, thumb: '', pinned: Boolean(previous?.pinned), savedAt: record.savedAt }, ...libraryItems.filter((x) => x.name !== file.name)]).slice(0, WP_MAX_LIBRARY)
       await idbPutKey(WP_LIBRARY_KEY, { activeId: id, items: libraryItems })
     } catch {
       // Still allow session-only preview even if IndexedDB is blocked
@@ -2911,6 +2931,14 @@ function createWallpaperController(store) {
     const next = reorderWallpaperItems(libraryItems, id, delta)
     if (next.every((item, index) => item === libraryItems[index])) return false
     libraryItems = next
+    await persistLibraryIndex()
+    return true
+  }
+
+  const togglePinInLibrary = async (id, pinned) => {
+    const current = libraryItems.find((item) => item && item.id === id)
+    if (!current) return false
+    libraryItems = pinWallpaperItem(libraryItems, id, pinned == null ? !current.pinned : pinned)
     await persistLibraryIndex()
     return true
   }
@@ -2980,6 +3008,7 @@ function createWallpaperController(store) {
     selectFromLibrary,
     removeFromLibrary,
     moveInLibrary,
+    togglePinInLibrary,
     toggleAdmire,
     isAdmiring: () => admiring,
     getMeta: () => currentMeta,
@@ -16274,6 +16303,7 @@ const SHADOW_CSS = `
 }
 .wp-move-up { left: 4px; }
 .wp-move-down { left: 25px; }
+.wp-pin { left: 46px; }
 .wp-del:hover { background: #EF4444; }
 
 .css-editor {
@@ -17044,6 +17074,19 @@ function createStudioPanel(store, services = {}) {
               ev.stopPropagation()
               if (wallpaperSvc && typeof wallpaperSvc.moveInLibrary === 'function') {
                 await wallpaperSvc.moveInLibrary(item.id, 1)
+                render()
+              }
+            },
+          }),
+          dockEl('button', {
+            type: 'button',
+            className: 'wp-move wp-pin',
+            text: item.pinned ? '★' : '☆',
+            'aria-label': t(item.pinned ? 'wpUnpin' : 'wpPin'),
+            onClick: async (ev) => {
+              ev.stopPropagation()
+              if (wallpaperSvc && typeof wallpaperSvc.togglePinInLibrary === 'function') {
+                await wallpaperSvc.togglePinInLibrary(item.id)
                 render()
               }
             },

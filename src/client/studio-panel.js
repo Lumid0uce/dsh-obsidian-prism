@@ -620,6 +620,7 @@ const SHADOW_CSS = `
 }
 .wp-move-up { left: 4px; }
 .wp-move-down { left: 25px; }
+.wp-pin { left: 46px; }
 .wp-del:hover { background: #EF4444; }
 
 .css-editor {
@@ -1390,6 +1391,19 @@ export function createStudioPanel(store, services = {}) {
               ev.stopPropagation()
               if (wallpaperSvc && typeof wallpaperSvc.moveInLibrary === 'function') {
                 await wallpaperSvc.moveInLibrary(item.id, 1)
+                render()
+              }
+            },
+          }),
+          dockEl('button', {
+            type: 'button',
+            className: 'wp-move wp-pin',
+            text: item.pinned ? '★' : '☆',
+            'aria-label': t(item.pinned ? 'wpUnpin' : 'wpPin'),
+            onClick: async (ev) => {
+              ev.stopPropagation()
+              if (wallpaperSvc && typeof wallpaperSvc.togglePinInLibrary === 'function') {
+                await wallpaperSvc.togglePinInLibrary(item.id)
                 render()
               }
             },
