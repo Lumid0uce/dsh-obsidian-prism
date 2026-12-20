@@ -1,5 +1,5 @@
 /**
- * dsh-obsidian-prism v1.0.0-preview.51 — Built Browser Entry (do not edit directly; run `npm run build`)
+ * dsh-obsidian-prism v1.0.0-preview.52 — Built Browser Entry (do not edit directly; run `npm run build`)
  * Community DeepSeek Harness (DSH) port inspired by Obsidian Prism (RMvdesi/obsidian-prism).
  * License: GPL-3.0-only — see LICENSE, NOTICE, and THIRD_PARTY_NOTICES.md.
  */
@@ -10,7 +10,7 @@ window.__ModuleLoader__.load({
     'use strict'
 
     const MODULE_ID = "dsh-obsidian-prism"
-    const VERSION = "1.0.0-preview.51"
+    const VERSION = "1.0.0-preview.52"
 
     let React = null
     try {
@@ -9700,7 +9700,10 @@ function collectSessionSubagents(byId, activeSessionId) {
     grew = false
     for (const [id, row] of Object.entries(byId)) {
       if (!row || treeIds.has(id)) continue
-      if (row.origin === 'subagent' && row.parentId && treeIds.has(row.parentId) && !ovIsSideThread(row)) {
+      const parentId = row.parentId === undefined || row.parentId === null
+        ? ''
+        : String(row.parentId)
+      if (row.origin === 'subagent' && parentId && treeIds.has(parentId) && !ovIsSideThread(row)) {
         treeIds.add(id)
         grew = true
       }

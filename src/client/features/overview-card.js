@@ -42,7 +42,10 @@ export function collectSessionSubagents(byId, activeSessionId) {
     grew = false
     for (const [id, row] of Object.entries(byId)) {
       if (!row || treeIds.has(id)) continue
-      if (row.origin === 'subagent' && row.parentId && treeIds.has(row.parentId) && !ovIsSideThread(row)) {
+      const parentId = row.parentId === undefined || row.parentId === null
+        ? ''
+        : String(row.parentId)
+      if (row.origin === 'subagent' && parentId && treeIds.has(parentId) && !ovIsSideThread(row)) {
         treeIds.add(id)
         grew = true
       }
