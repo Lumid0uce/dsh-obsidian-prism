@@ -11149,23 +11149,19 @@ function detectComposerModelName(composerEl) {
 }
 
 function formatWallMs(ms) {
-  if (!Number.isFinite(ms) || ms <= 0) return '—'
-  if (ms < 1000) return `${Math.round(ms)}ms`
-  const sec = ms / 1000
-  if (sec < 60) return `${sec.toFixed(1)}s`
-  const m = Math.floor(sec / 60)
-  const r = Math.round(sec % 60)
-  return `${m}m${r}s`
+  const { num, unit } = formatLatencySplit(ms)
+  return num + unit
 }
 
 function formatLatencySplit(ms) {
   if (!Number.isFinite(ms) || ms <= 0) return { num: '—', unit: '' }
-  if (ms < 1000) return { num: String(Math.round(ms)), unit: 'ms' }
-  const sec = ms / 1000
-  if (sec < 60) return { num: sec.toFixed(1), unit: 's' }
-  const m = Math.floor(sec / 60)
-  const r = Math.round(sec % 60)
-  return { num: `${m}m${r}`, unit: 's' }
+  const millis = Math.round(ms)
+  if (millis < 1000) return { num: String(millis), unit: 'ms' }
+  const tenths = Math.round(ms / 100)
+  if (tenths < 600) return { num: (tenths / 10).toFixed(1), unit: 's' }
+  // Round the whole duration first so seconds carry into the next minute.
+  const seconds = Math.round(ms / 1000)
+  return { num: `${Math.floor(seconds / 60)}m${seconds % 60}`, unit: 's' }
 }
 
 function renderSpeedSparklinePoints(samples, w = 220, h = 28) {

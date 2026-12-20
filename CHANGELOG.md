@@ -8,6 +8,7 @@ All notable changes to dsh-obsidian-prism will be documented in this file.
 - Check the active session and empty composer again after focus for both /compact buttons. Preserve existing drafts and never insert into a foreign editor or selection.
 - Keep pending clipboard operations local to one context reminder. Switching sessions no longer disables or dismisses the next reminder, and detached buttons are inert.
 - Refresh speed, latency, cache, model and context details in place even when total usage and turn counts have not changed.
+- Round latency and model/tool time consistently at minute boundaries (for example, 119999 ms now displays as 2m0s instead of 1m60s).
 
 ## [1.0.0-preview.42] - Unreleased (Annotation interactions)
 

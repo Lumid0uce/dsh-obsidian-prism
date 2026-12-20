@@ -229,3 +229,15 @@ await exercise('context detail refresh', ({ q, w, pressure, row, stats, tick }) 
   spy.disconnect()
   return [percent, system.style.width, writes]
 }, ['91%', '20%', 0])
+
+await exercise('minute boundary', ({ d, stats, tick }) => {
+  // Changing steps forces a refresh even on older versions.
+  stats.steps = 2
+  stats.ttftMs = 119999
+  stats.llmMs = 59999
+  stats.toolMs = 179750
+  tick()
+  const latency = d.querySelectorAll('.op-pulse-mcard')[1]
+  return [latency.querySelector('.op-pulse-mcard-val').textContent,
+    latency.querySelector('.op-pulse-mcard-sub').textContent]
+}, ['2m0s', 'LLM 1m0s · Tool 3m0s'])
