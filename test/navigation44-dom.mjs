@@ -225,3 +225,28 @@ for (const key of ['ArrowDown', 'L']) {
     }, mode === 'normal' ? [true, key === 'L' ? 0 : 1, key === 'L'] : [false, 0, false])
   }
 }
+
+for (const mode of ['oldDismiss', 'oldCancel', 'currentDismiss']) {
+  exercise('artifact picker: ' + mode, ({ w, q, open, search }) => {
+    open()
+    const previous = q(picker)
+    const close = previous.querySelector('header button')
+    close.click()
+    open()
+    const field = search('docs')
+    if (mode === 'oldDismiss') close.click()
+    if (mode === 'oldCancel') previous.dispatchEvent(new w.Event('cancel'))
+    if (mode === 'currentDismiss') q(picker + ' header button').click()
+    return [field.isConnected, q(picker + ' input')?.value || '']
+  }, mode === 'currentDismiss' ? [false, ''] : [true, 'docs'])
+}
+
+exercise('return mark: old dismiss', ({ q }) => {
+  const jump = () => q('.op-ov-item').click()
+  jump()
+  const dismiss = q('#op-reading-return button:last-child')
+  jump()
+  const current = q('#op-reading-return')
+  dismiss.click()
+  return current.isConnected
+}, true)

@@ -85,7 +85,7 @@ export function createReadingNav(store, ctx) {
     dismiss.type = 'button'
     dismiss.setAttribute('aria-label', t('btnClose'))
     dismiss.textContent = '×'
-    dismiss.onclick = clear
+    dismiss.onclick = () => { if (mark?.box === box) clear() }
     box.append(back,dismiss)
     document.body.appendChild(box)
     mark = { sid:session, box, anchor }
@@ -162,6 +162,7 @@ export function createArtifactPicker({ read, scan, activate, resolve, store, nat
     try { insert = capturePathInsertion(session) } catch { /* unsupported editor */ }
     const dialog = document.createElement('dialog')
     state = {session,dialog}
+    const dismissDialog = () => { if (state?.dialog === dialog) close() }
     dialog.id = 'op-prism-artifacts'
     dialog.setAttribute('aria-label',t('ovArtifacts'))
     const head = document.createElement('header')
@@ -169,7 +170,7 @@ export function createArtifactPicker({ read, scan, activate, resolve, store, nat
     const dismiss = document.createElement('button')
     dismiss.type = 'button'
     dismiss.textContent = t('btnClose')
-    dismiss.onclick = close
+    dismiss.onclick = dismissDialog
     head.append(title,dismiss)
     const input = document.createElement('input')
     input.type = 'search'
@@ -300,10 +301,11 @@ export function createArtifactPicker({ read, scan, activate, resolve, store, nat
     input.oninput = refresh
     bindFirstSearchResult(input, list)
     dialog.append(head,input,notice,list)
-    dialog.addEventListener('cancel', close)
-    dialog.addEventListener('click',e=>{ if(e.target===dialog)close() })
+    dialog.addEventListener('cancel', dismissDialog)
+    dialog.addEventListener('click',e=>{ if(e.target===dialog)dismissDialog() })
     document.body.appendChild(dialog)
     refresh()
+    if (state?.dialog !== dialog) return
     if (typeof dialog.showModal === 'function') dialog.showModal()
     else dialog.setAttribute('open','')
     input.focus({preventScroll:true})

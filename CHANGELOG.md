@@ -9,6 +9,7 @@ All notable changes to dsh-obsidian-prism will be documented in this file.
 - Keep the open artifact search in sync with added, renamed and removed tabs and changing file paths, including entries outside the eight-card preview.
 - Recheck turn and message IDs before navigating to repeated prompts. Ignore stale outline buttons after reopening the dialog.
 - Leave legacy IME events (key code 229) alone in Alt+Arrow navigation and the Alt+Shift+L outline shortcut.
+- Scope dismiss and cancel events to the artifact picker or return mark that created them, so late events cannot close a replacement.
 
 ## [1.0.0-preview.43] - Unreleased (Context actions and telemetry)
 
