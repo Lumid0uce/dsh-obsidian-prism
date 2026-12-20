@@ -12371,6 +12371,26 @@ function attachSessionTelemetryController(ctx, React, store) {
   }
 }
 
+    // === src/client/features/composer-target.js ===
+// DSH can keep a previous composer mounted during a session change. Never
+// guess between editors or use a background editor for a foreground draft.
+function findPrismComposer(doc, session) {
+  const editors = Array.from(doc.querySelectorAll(
+    '[data-composer-input][contenteditable="true"],' +
+    '[data-composer-card] [data-lexical-editor="true"][contenteditable="true"],' +
+    '[data-composer-card] [contenteditable="true"][role="textbox"],' +
+    '[data-composer-card] textarea:not([readonly]):not(:disabled)'
+  )).filter(el => prismOwnsNode(el, session)
+    && !el.closest('[hidden],[inert],[aria-hidden="true"],[aria-disabled="true"],[aria-readonly="true"],[role="dialog"],[role="menu"]')
+    && el.checkVisibility?.({ visibilityProperty: true }) !== false)
+  return editors.length === 1 ? editors[0] : null
+}
+
+function prismComposerHasCaret(doc, editor) {
+  const selection = doc.getSelection()
+  return doc.activeElement === editor && selection?.isCollapsed && editor.contains(selection.anchorNode)
+}
+
     // === src/client/features/session-guards.js ===
 /**
  * Practical Session Guards for DSH (`dsh-obsidian-prism`):
@@ -12385,6 +12405,7 @@ function attachSessionTelemetryController(ctx, React, store) {
  *
  * Pure DOM creation (zero raw HTML injection), lossless teardown on dispose.
  */
+
 
 
 const SG_DRAFTS_KEY = 'dsh.obsidianPrism.drafts.v1'
@@ -12471,16 +12492,6 @@ function evaluateContextGuard({
   return true
 }
 
-function sgFindComposerInput(doc) {
-  if (!doc || typeof doc.querySelector !== 'function') return null
-  return doc.querySelector('[data-composer-card] [data-composer-input][contenteditable="true"]')
-    || doc.querySelector('[data-composer-input][contenteditable="true"]')
-    || doc.querySelector('[data-composer-card] [data-lexical-editor="true"][contenteditable="true"]')
-    || doc.querySelector('[data-composer-card] [contenteditable="true"][role="textbox"]')
-    || doc.querySelector('[data-composer-card] textarea')
-    || null
-}
-
 function sgReadEditorText(el) {
   if (!el) return ''
   if (String(el.tagName || '').toUpperCase() === 'TEXTAREA') {
@@ -12489,9 +12500,8 @@ function sgReadEditorText(el) {
   return String(el.innerText ?? el.textContent ?? '').replace(/\u200b/g, '')
 }
 
-function sgWriteEditorText(doc, el, text, opts = {}) {
+function sgWriteEditorText(doc, el, text, { preserveFocus, stillCurrent }) {
   if (!el || !text) return false
-  const preserveFocus = opts && opts.preserveFocus === true
   const prevActive = preserveFocus && doc ? doc.activeElement : null
   try {
     const isTextarea = String(el.tagName || '').toUpperCase() === 'TEXTAREA'
@@ -12506,8 +12516,9 @@ function sgWriteEditorText(doc, el, text, opts = {}) {
     }
     // Lexical contenteditable: NEVER directly assign `el.textContent`, which corrupts Lexical's managed DOM!
     if (typeof doc.execCommand === 'function') {
-      if (typeof el.focus === 'function') el.focus()
-      const ok = doc.execCommand('insertText', false, text)
+      el.focus({ preventScroll: true })
+      const ok = stillCurrent() && prismComposerHasCaret(doc, el) && !sgReadEditorText(el).trim()
+        && doc.execCommand('insertText', false, text)
       if (preserveFocus && prevActive && prevActive !== el && typeof prevActive.focus === 'function') {
         try { prevActive.focus() } catch { /* ignore */ }
       }
@@ -12702,7 +12713,7 @@ function createSessionGuardsController(store, ctx) {
       const current = store.get()
       if (disposed || !current.enabled || !current.composerDrafts ||
           readActiveSessionId() !== sid || restoredForSession.has(sid)) return
-      const editor = sgFindComposerInput(document)
+      const editor = findPrismComposer(document, sid)
       if (!editor) return
       restoredForSession.add(sid)
       const currentText = sgReadEditorText(editor).trim()
@@ -12710,7 +12721,10 @@ function createSessionGuardsController(store, ctx) {
       const active = document.activeElement
       const userBusyElsewhere = active && active !== document.body && active !== document.documentElement && active !== editor
       if (userBusyElsewhere) return
-      sgWriteEditorText(document, editor, saved, { preserveFocus: true })
+      sgWriteEditorText(document, editor, saved, {
+        preserveFocus: true,
+        stillCurrent: () => !disposed && readActiveSessionId() === sid && findPrismComposer(document, sid) === editor,
+      })
     }, 280)
   }
 
@@ -12724,10 +12738,8 @@ function createSessionGuardsController(store, ctx) {
     else clearComposerDraft(storage, draft.sid)
   }
 
-  const scheduleDraftSave = (editor) => {
-    if (disposed || !storage) return
-    const sid = readActiveSessionId()
-    if (!sid) return
+  const scheduleDraftSave = (editor, sid) => {
+    if (disposed || !storage || !sid) return
     if (pendingDraft && pendingDraft.sid !== sid) flushDraft()
     clearTimeout(saveTimer)
     // Never read the next session's editor from a previous session's timer.
@@ -12736,14 +12748,13 @@ function createSessionGuardsController(store, ctx) {
     saveTimer = setTimeout(flushDraft, 260)
   }
 
-  const confirmSubmit = (editor) => {
-    const sid = readActiveSessionId()
+  const confirmSubmit = (editor, sid) => {
     if (!sid || !editor) return
     clearTimeout(submitTimer)
     submitTimer = setTimeout(() => {
       submitTimer = null
       if (disposed || readActiveSessionId() !== sid || !store.get().composerDrafts ||
-          !store.get().enabled || sgFindComposerInput(document) !== editor) return
+          !store.get().enabled || findPrismComposer(document, sid) !== editor) return
       if (sgReadEditorText(editor).trim()) return
       if (pendingDraft?.sid === sid) {
         pendingDraft = null
@@ -12758,9 +12769,10 @@ function createSessionGuardsController(store, ctx) {
     if (!cfg.enabled || !cfg.composerDrafts) return
     const t = ev.target
     if (!t) return
-    const editor = sgFindComposerInput(document)
+    const sid = readActiveSessionId()
+    const editor = sid && findPrismComposer(document, sid)
     if (editor && (t === editor || (typeof editor.contains === 'function' && editor.contains(t)))) {
-      scheduleDraftSave(editor)
+      scheduleDraftSave(editor, sid)
     }
   }
 
@@ -12769,9 +12781,10 @@ function createSessionGuardsController(store, ctx) {
     if (!cfg.enabled || !cfg.composerDrafts || !storage) return
     if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing && ev.keyCode !== 229
         && !ev.ctrlKey && !ev.altKey && !ev.metaKey) {
-      const editor = sgFindComposerInput(document)
+      const sid = readActiveSessionId()
+      const editor = sid && findPrismComposer(document, sid)
       if (editor && (ev.target === editor || (typeof editor.contains === 'function' && editor.contains(ev.target)))) {
-        confirmSubmit(editor)
+        confirmSubmit(editor, sid)
       }
     }
   }
@@ -12780,10 +12793,15 @@ function createSessionGuardsController(store, ctx) {
     const cfg = store.get()
     if (!cfg.enabled || !cfg.composerDrafts || !storage) return
     const btn = ev.target && typeof ev.target.closest === 'function' ? ev.target.closest('button') : null
-    if (!btn || !btn.closest('[data-composer-card], [data-composer-dock]')) return
+    const card = btn?.closest('[data-composer-card]') || btn?.closest('[data-composer-dock]')
+    if (!card) return
     const aria = String(btn.getAttribute('aria-label') || '')
     const isSubmit = btn.type === 'submit' || /\b(?:send|submit)\b|发送/i.test(aria)
-    if (isSubmit) confirmSubmit(sgFindComposerInput(document))
+    if (isSubmit) {
+      const sid = readActiveSessionId()
+      const editor = sid && findPrismComposer(document, sid)
+      if (editor && card.contains(editor)) confirmSubmit(editor, sid)
+    }
   }
 
   const syncAll = () => {
@@ -13811,6 +13829,7 @@ function createConflictGuardController(store, ctx, version = '1.0.0') {
 
 
 
+
 const CA_CIRCLED = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳'
 const CA_SEL_PILL_ID = 'dsh-prism-sel-pill'
 const CA_BASKET_ID = 'dsh-prism-ann-basket'
@@ -14030,26 +14049,15 @@ function renderShareCardToCanvas(canvas, payload, themeKey = 'obsidian') {
   return { width: logicalW, height: logicalH, page, pages, layout: lines }
 }
 
-function caFindComposer(doc, session) {
-  const editors = Array.from(doc.querySelectorAll(
-    '[data-composer-input][contenteditable="true"],' +
-    '[data-composer-card] [data-lexical-editor="true"][contenteditable="true"],' +
-    '[data-composer-card] textarea:not([readonly]):not(:disabled)'
-  )).filter(el => prismOwnsNode(el, session)
-    && !el.closest('[hidden],[inert],[aria-hidden="true"],[aria-disabled="true"],[aria-readonly="true"],[role="dialog"],[role="menu"]')
-    && el.checkVisibility?.({ visibilityProperty: true }) !== false)
-  return editors.length === 1 ? editors[0] : null
-}
-
 function caInsertIntoComposer(doc, text, ctx) {
   if (!doc || !text) return false
   try {
     const session = prismSessionId(ctx)
-    const editor = caFindComposer(doc, session)
+    const editor = findPrismComposer(doc, session)
     if (editor) {
       editor.focus({ preventScroll: true })
       // Focusing can synchronously switch a session or replace its editor.
-      if (prismSessionId(ctx) !== session || caFindComposer(doc, session) !== editor) return false
+      if (prismSessionId(ctx) !== session || findPrismComposer(doc, session) !== editor) return false
       if (String(editor.tagName || '').toUpperCase() === 'TEXTAREA') {
         const cur = String(editor.value || '')
         const next = cur ? `${cur}\n\n${text}` : text
@@ -14062,9 +14070,7 @@ function caInsertIntoComposer(doc, text, ctx) {
       }
       if (typeof doc.execCommand === 'function') {
         // insertText uses the document selection, not the element we found.
-        const selection = doc.getSelection()
-        if (doc.activeElement !== editor || !selection?.isCollapsed
-            || !editor.contains(selection.anchorNode)) return false
+        if (!prismComposerHasCaret(doc, editor)) return false
         const ok = doc.execCommand('insertText', false, text)
         if (ok) return true
       }

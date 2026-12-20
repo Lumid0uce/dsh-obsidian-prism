@@ -67,6 +67,7 @@ function buildClient() {
     'src/client/features/native-artifacts.js',
     'src/client/features/overview-card.js',
     'src/client/features/session-telemetry.js',
+    'src/client/features/composer-target.js',
     'src/client/features/session-guards.js',
     'src/client/features/ux-enhancements.js',
     'src/client/features/conflict-guard.js',

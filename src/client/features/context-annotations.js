@@ -16,7 +16,8 @@
  */
 import { createTranslator } from '../../shared/i18n.js'
 import { bindPrismSearchKeys } from './search-keys.js'
-import { prismOwnsNode, prismSessionId } from './reading-nav.js'
+import { prismSessionId } from './reading-nav.js'
+import { findPrismComposer, prismComposerHasCaret } from './composer-target.js'
 
 const CA_CIRCLED = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳'
 const CA_SEL_PILL_ID = 'dsh-prism-sel-pill'
@@ -237,26 +238,15 @@ export function renderShareCardToCanvas(canvas, payload, themeKey = 'obsidian') 
   return { width: logicalW, height: logicalH, page, pages, layout: lines }
 }
 
-function caFindComposer(doc, session) {
-  const editors = Array.from(doc.querySelectorAll(
-    '[data-composer-input][contenteditable="true"],' +
-    '[data-composer-card] [data-lexical-editor="true"][contenteditable="true"],' +
-    '[data-composer-card] textarea:not([readonly]):not(:disabled)'
-  )).filter(el => prismOwnsNode(el, session)
-    && !el.closest('[hidden],[inert],[aria-hidden="true"],[aria-disabled="true"],[aria-readonly="true"],[role="dialog"],[role="menu"]')
-    && el.checkVisibility?.({ visibilityProperty: true }) !== false)
-  return editors.length === 1 ? editors[0] : null
-}
-
 function caInsertIntoComposer(doc, text, ctx) {
   if (!doc || !text) return false
   try {
     const session = prismSessionId(ctx)
-    const editor = caFindComposer(doc, session)
+    const editor = findPrismComposer(doc, session)
     if (editor) {
       editor.focus({ preventScroll: true })
       // Focusing can synchronously switch a session or replace its editor.
-      if (prismSessionId(ctx) !== session || caFindComposer(doc, session) !== editor) return false
+      if (prismSessionId(ctx) !== session || findPrismComposer(doc, session) !== editor) return false
       if (String(editor.tagName || '').toUpperCase() === 'TEXTAREA') {
         const cur = String(editor.value || '')
         const next = cur ? `${cur}\n\n${text}` : text
@@ -269,9 +259,7 @@ function caInsertIntoComposer(doc, text, ctx) {
       }
       if (typeof doc.execCommand === 'function') {
         // insertText uses the document selection, not the element we found.
-        const selection = doc.getSelection()
-        if (doc.activeElement !== editor || !selection?.isCollapsed
-            || !editor.contains(selection.anchorNode)) return false
+        if (!prismComposerHasCaret(doc, editor)) return false
         const ok = doc.execCommand('insertText', false, text)
         if (ok) return true
       }
