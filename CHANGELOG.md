@@ -7,6 +7,7 @@ All notable changes to dsh-obsidian-prism will be documented in this file.
 - A second middle click now stops cruise scrolling instead of restarting it. Preserve clicks on links, buttons and other controls, including controls inside open shadow roots.
 - Stop autoscroll on pointer cancellation or when the page becomes hidden. Ignore unrelated touch movement and cancellation.
 - Remove Prism's sticky code header on teardown, streaming or block removal. Ignore obsolete fold buttons and preserve unrelated controls and pre-existing header styles.
+- Re-scan code blocks after text, diff-state, banner, movement or button changes. Fold controls now update line counts and remount beside the live block without duplicates.
 
 ## [1.0.0-preview.45] - Unreleased (Studio interactions)
 

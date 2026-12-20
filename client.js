@@ -5787,6 +5787,15 @@ function createWorkbenchEnhancer(store) {
     pre.removeAttribute('data-dsh-prism-collapsed')
   }
 
+  const foldMountIsLive = (pre, mount) => {
+    if (!mount?.control?.isConnected || !mount.button?.isConnected
+      || !mount.control.contains(mount.button) || mount.control.parentElement !== pre.parentElement) return false
+    if (mount.ownedBanner) {
+      return mount.ownedBanner.isConnected && mount.ownedBanner.contains(mount.button)
+    }
+    return mount.control.previousSibling === pre
+  }
+
   const findScrollContainer = (node) => {
     for (let p = node?.parentElement; p && p !== document.body; p = p.parentElement) {
       try {
@@ -5847,8 +5856,10 @@ function createWorkbenchEnhancer(store) {
         continue
       }
       const lines = countCodeLines(pre.textContent || '')
-      const prev = foldControls.get(pre)?.control
-      if (prev?.isConnected && prev.dataset.lines === String(lines) && prev.dataset.lang === (cfg.language || '')) continue
+      const mount = foldControls.get(pre)
+      const prev = mount?.control
+      if (foldMountIsLive(pre, mount) && prev.dataset.lines === String(lines)
+        && prev.dataset.lang === (cfg.language || '')) continue
       const collapsedBefore = pre.getAttribute('data-dsh-prism-collapsed') === '1'
       removeFold(pre)
       if (lines < LONG_CODE_LINE_THRESHOLD) continue
@@ -5976,6 +5987,15 @@ function createWorkbenchEnhancer(store) {
           if (fold) scheduleCodeScan(rec.target)
           continue
         }
+        if (fold && rec.target?.nodeType === 1) {
+          const insidePre = rec.target.closest?.('pre')
+          if (insidePre) scheduleCodeScan(insidePre)
+          else if (rec.target.querySelector?.('pre')) scheduleCodeScan(rec.target)
+          else {
+            const codeMount = rec.target.closest?.('[data-code-block-banner], .op-code-fold-bar')
+            if (codeMount?.parentElement?.querySelector?.('pre')) scheduleCodeScan(codeMount.parentElement)
+          }
+        }
         for (const n of rec.removedNodes) {
           if (n.nodeType !== 1) continue
           if (streamObservers.size && !syncStreams) {
@@ -6009,7 +6029,7 @@ function createWorkbenchEnhancer(store) {
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ['data-streaming', 'data-chat-running'],
+      attributeFilter: ['data-streaming', 'data-chat-running', 'data-diff-code'],
     })
   }
 

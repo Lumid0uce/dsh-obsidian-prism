@@ -150,3 +150,31 @@ await exercise('fold cleanup: preserve host controls', async ({ d, q, update, sc
   update({ codeFold: false })
   return [q('header').classList.contains(sticky), other.isConnected]
 }, [true, true])
+
+for (const mode of ['shorten', 'grow', 'recount', 'diff', 'newBanner', 'noBanner', 'moved', 'buttonRemoved']) {
+  await exercise('live block: ' + mode, async ({ d, q, article, pre, banner, scan }) => {
+    let parent = article
+    if (mode === 'shorten') q('code').textContent = lines(47)
+    if (mode === 'grow') {
+      pre.textContent = lines(12)
+      await scan()
+      pre.textContent = lines(48)
+    }
+    if (mode === 'recount') pre.replaceChildren(d.createTextNode(lines(66)))
+    if (mode === 'diff') article.setAttribute('data-diff-code', '')
+    if (mode === 'newBanner') banner.replaceWith(banner.cloneNode(false))
+    if (mode === 'noBanner') banner.remove()
+    if (mode === 'buttonRemoved') q(fold).remove()
+    if (mode === 'moved') {
+      parent = d.createElement('article')
+      article.after(parent)
+      parent.appendChild(pre)
+    }
+    await scan()
+    const btn = parent.querySelector(fold)
+    return [d.querySelectorAll(fold).length, btn?.textContent.match(/\d+/)?.[0] || '',
+      !!btn?.closest('[data-code-block-banner]'), !pre.querySelector(fold), btn === parent.querySelector(fold)]
+  }, ['shorten', 'diff'].includes(mode) ? [0, '', false, true, true]
+    : [1, mode === 'grow' ? '48' : mode === 'recount' ? '66' : '55',
+      !['noBanner', 'moved'].includes(mode), true, true])
+}
