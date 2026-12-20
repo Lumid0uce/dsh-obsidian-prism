@@ -2,6 +2,10 @@
 
 All notable changes to dsh-obsidian-prism will be documented in this file.
 
+## [1.0.0-preview.47] - Unreleased (Session-scoped annotations)
+
+- Clear the annotation basket, selection pill and context menu when DSH switches sessions. A new session never inherits quotes or notes from the previous conversation.
+
 ## [1.0.0-preview.46] - Unreleased (Workbench scrolling and code folding)
 
 - A second middle click now stops cruise scrolling instead of restarting it. Preserve clicks on links, buttons and other controls, including controls inside open shadow roots.

@@ -323,6 +323,7 @@ export function createContextAnnotationsController(store, ctx) {
   let feedback = ''
   let feedbackTimer = 0
   const items = []
+  let basketSession = null
   let selPill = null
   let basketEl = null
   let ctxMenuEl = null
@@ -332,6 +333,27 @@ export function createContextAnnotationsController(store, ctx) {
   const isEnabled = () => {
     const cfg = store.get()
     return Boolean(cfg.enabled && cfg.contextTools !== false)
+  }
+
+  const readBasketSession = () => prismSessionId(ctx) || ''
+
+  const syncBasketSession = () => {
+    const next = readBasketSession()
+    if (basketSession === null) {
+      basketSession = next
+      return false
+    }
+    if (next === basketSession) return false
+    basketSession = next
+    items.length = 0
+    basketExpanded = false
+    feedback = ''
+    closeSelPill()
+    closeCtxMenu()
+    closeShareModal()
+    removeEl(basketEl)
+    basketEl = null
+    return true
   }
 
   const removeEl = (node) => {
@@ -362,6 +384,7 @@ export function createContextAnnotationsController(store, ctx) {
   }
 
   const renderBasket = () => {
+    syncBasketSession()
     removeEl(basketEl)
     basketEl = null
     if (disposed || !isEnabled() || (!items.length && !feedback)) return
@@ -483,6 +506,7 @@ export function createContextAnnotationsController(store, ctx) {
   }
 
   const addItem = (quote, note = '') => {
+    syncBasketSession()
     const cleanQ = String(quote || '')
     if (!cleanQ.trim()) return
     feedback = ''
@@ -876,7 +900,18 @@ export function createContextAnnotationsController(store, ctx) {
   document.addEventListener('pointerdown', onPointerDown, true)
   document.addEventListener('keydown', onKeyDown, true)
 
+  let unsubSession = null
+  try {
+    const mounted = ctx?.sidebarRight?.mounted
+    if (typeof mounted?.subscribe === 'function') {
+      unsubSession = mounted.subscribe(() => {
+        if (syncBasketSession()) renderBasket()
+      })
+    }
+  } catch { /* optional host service */ }
+
   const unsub = store.subscribe(() => {
+    syncBasketSession()
     if (!isEnabled()) {
       closeSelPill()
       closeCtxMenu()
@@ -889,7 +924,7 @@ export function createContextAnnotationsController(store, ctx) {
   })
 
   return {
-    getItems: () => items.slice(),
+    getItems: () => { syncBasketSession(); return items.slice() },
     addItem,
     clearItems() {
       items.length = 0
@@ -901,6 +936,7 @@ export function createContextAnnotationsController(store, ctx) {
       disposed = true
       clearTimeout(feedbackTimer)
       unsub()
+      try { unsubSession?.() } catch { /* optional host service */ }
       document.removeEventListener('mouseup', onMouseUp, true)
       document.removeEventListener('contextmenu', onContextMenu, true)
       document.removeEventListener('pointerdown', onPointerDown, true)

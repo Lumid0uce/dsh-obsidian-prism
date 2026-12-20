@@ -69,6 +69,7 @@ async function run(mode) {
     if (!observe) {
       // foreign change, intended change, insertText calls, copy attempts, retained notes
       if (mode === 'caret') assert.deepEqual(result, [false, false, 1, 0, 0])
+      else if (mode === 'switch') assert.deepEqual(result, [false, false, 0, 1, 0])
       else if (['normal', 'hidden', 'aria-hidden', 'inert', 'foreign'].includes(mode))
         assert.deepEqual(result, [false, true, 0, 0, 0])
       else assert.deepEqual(result, [false, false, 0, 1, 1])
