@@ -126,3 +126,14 @@ for (const mode of ['stable', 'textReplaced', 'selected']) {
     return inserted
   }, mode === 'stable' ? [['insertText', '/src/docs.md']] : [])
 }
+
+exercise('retain filtered results on refused insertion', ({ q, open, search, insert, editor, copies }) => {
+  open()
+  search('docs')
+  editor.value = 'restored'
+  insert().click()
+  const buttons = [...q(picker).querySelectorAll('button')]
+  buttons.find(b => b.textContent === 'Copy path')?.click()
+  return [editor.value, q(picker + ' input').value, q(picker).querySelectorAll('.op-artifact-row').length,
+    !!q(picker + ' [role="status"]').textContent, copies]
+}, ['restored', 'docs', 1, true, ['/src/docs.md']])

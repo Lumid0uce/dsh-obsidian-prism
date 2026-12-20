@@ -153,8 +153,8 @@ export function createArtifactPicker({ read, scan, activate, resolve, store, nat
   function sync() {
     if (state && (state.session !== read() || !store.get().enabled || store.get().overviewCardMode === 'off')) close()
   }
-  function open() {
-    if (state) return
+  function open(query = '') {
+    if (state || !store.get().enabled || store.get().overviewCardMode === 'off') return
     const session = read()
     const {t} = createTranslator(store.get().language)
     let insert = null
@@ -172,6 +172,7 @@ export function createArtifactPicker({ read, scan, activate, resolve, store, nat
     head.append(title,dismiss)
     const input = document.createElement('input')
     input.type = 'search'
+    input.value = query
     input.placeholder = t('artifactSearch')
     input.setAttribute('aria-label',input.placeholder)
     const list = document.createElement('div')
@@ -268,10 +269,11 @@ export function createArtifactPicker({ read, scan, activate, resolve, store, nat
           add.onclick = () => {
             const fresh = current()
             if (!fresh?.path) return
+            const query = input.value
             close()
             try { if (insert(fresh.path, read)) return } catch { /* detached selection */ }
-            if (session === read()) {
-              open()
+            if (!state && session === read()) {
+              open(query)
               const status = state?.dialog.querySelector('[role="status"]')
               if (status) status.textContent = t('insertPathFailed')
             }
