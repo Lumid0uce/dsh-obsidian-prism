@@ -238,7 +238,6 @@ export function createUxEnhancementsController(store) {
       midBound = false
       window.removeEventListener('pointermove', onMidMove, true)
       window.removeEventListener('pointerup', onMidUp, true)
-      window.removeEventListener('mousedown', onMidCancelDown, true)
       window.removeEventListener('wheel', onMidCancel, true)
       window.removeEventListener('keydown', onMidKey, true)
       window.removeEventListener('blur', stopAutoscroll)
@@ -283,28 +282,23 @@ export function createUxEnhancementsController(store) {
     }
   }
 
-  const onMidCancelDown = (ev) => {
-    if (!midActive) return
-    if (ev.button === 1 && midMode === 'pending') return
-    ev.preventDefault()
-    stopAutoscroll()
-  }
-
   const onMidCancel = () => stopAutoscroll()
   const onMidKey = (ev) => {
     if (ev.key === 'Escape') stopAutoscroll()
   }
 
   const onMidDown = (ev) => {
-    if (disposed || ev.button !== 1) return
-    const cfg = store.get()
-    if (!cfg.enabled || !cfg.middleAutoscroll) return
+    if (disposed || (!midActive && ev.button !== 1)) return
+    const target = ev.composedPath?.()[0] || ev.target
+    // One handler must own both transitions. A window capture listener used
+    // to stop cruise before this handler restarted it from the very same event.
     if (midActive) {
-      ev.preventDefault()
+      if (ev.button === 1 && !uxIsInteractive(target)) ev.preventDefault()
       stopAutoscroll()
       return
     }
-    if (uxIsInteractive(ev.target)) return
+    const cfg = store.get()
+    if (!cfg.enabled || !cfg.middleAutoscroll || ev.defaultPrevented || uxIsInteractive(target)) return
     const scroller = uxFindScrollContainer(ev.target, document, window)
     if (!scroller) return
     ev.preventDefault()
@@ -319,7 +313,6 @@ export function createUxEnhancementsController(store) {
       midBound = true
       window.addEventListener('pointermove', onMidMove, true)
       window.addEventListener('pointerup', onMidUp, true)
-      window.addEventListener('mousedown', onMidCancelDown, true)
       window.addEventListener('wheel', onMidCancel, true)
       window.addEventListener('keydown', onMidKey, true)
       window.addEventListener('blur', stopAutoscroll)
