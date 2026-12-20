@@ -85,14 +85,19 @@ export function collectSessionJobs(jobsSnapshot, treeIds, byId = {}) {
     if (!Array.isArray(list)) continue
     for (const job of list) {
       if (!job || !job.id || seen.has(job.id)) continue
-      if (job.owner !== undefined && !treeIds.has(job.owner)) continue
-      if (job.owner === undefined && !treeIds.has(watchedId)) continue
+      // DSH snapshots may omit owner, use null/empty owner, or serialize IDs
+      // as numbers. The row key is the authoritative owner for unowned jobs;
+      // normalize all accepted identities before checking the active tree.
+      const owner = (job.owner === undefined || job.owner === null || String(job.owner).trim() === '')
+        ? String(watchedId)
+        : String(job.owner)
+      if (!treeIds.has(owner)) continue
       seen.add(job.id)
       const status = String(job.status || 'running')
       const running = status === 'running' || status === 'stopping'
       if (running) runningCount += 1
       const label = String(job.command || job.title || job.description || job.id).trim()
-      const ownerLabel = String(byId[job.owner ?? watchedId]?.displayTitle || '').trim()
+      const ownerLabel = String(byId[owner]?.displayTitle || '').trim()
       items.push({
         id: job.id,
         label,

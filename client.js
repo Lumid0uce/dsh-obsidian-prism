@@ -1,5 +1,5 @@
 /**
- * dsh-obsidian-prism v1.0.0-preview.50 — Built Browser Entry (do not edit directly; run `npm run build`)
+ * dsh-obsidian-prism v1.0.0-preview.51 — Built Browser Entry (do not edit directly; run `npm run build`)
  * Community DeepSeek Harness (DSH) port inspired by Obsidian Prism (RMvdesi/obsidian-prism).
  * License: GPL-3.0-only — see LICENSE, NOTICE, and THIRD_PARTY_NOTICES.md.
  */
@@ -10,7 +10,7 @@ window.__ModuleLoader__.load({
     'use strict'
 
     const MODULE_ID = "dsh-obsidian-prism"
-    const VERSION = "1.0.0-preview.50"
+    const VERSION = "1.0.0-preview.51"
 
     let React = null
     try {
@@ -9743,14 +9743,19 @@ function collectSessionJobs(jobsSnapshot, treeIds, byId = {}) {
     if (!Array.isArray(list)) continue
     for (const job of list) {
       if (!job || !job.id || seen.has(job.id)) continue
-      if (job.owner !== undefined && !treeIds.has(job.owner)) continue
-      if (job.owner === undefined && !treeIds.has(watchedId)) continue
+      // DSH snapshots may omit owner, use null/empty owner, or serialize IDs
+      // as numbers. The row key is the authoritative owner for unowned jobs;
+      // normalize all accepted identities before checking the active tree.
+      const owner = (job.owner === undefined || job.owner === null || String(job.owner).trim() === '')
+        ? String(watchedId)
+        : String(job.owner)
+      if (!treeIds.has(owner)) continue
       seen.add(job.id)
       const status = String(job.status || 'running')
       const running = status === 'running' || status === 'stopping'
       if (running) runningCount += 1
       const label = String(job.command || job.title || job.description || job.id).trim()
-      const ownerLabel = String(byId[job.owner ?? watchedId]?.displayTitle || '').trim()
+      const ownerLabel = String(byId[owner]?.displayTitle || '').trim()
       items.push({
         id: job.id,
         label,
