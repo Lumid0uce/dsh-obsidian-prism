@@ -1,5 +1,5 @@
 /**
- * dsh-obsidian-prism v1.0.0-preview.63 — Built Browser Entry (do not edit directly; run `npm run build`)
+ * dsh-obsidian-prism v1.0.0-preview.64 — Built Browser Entry (do not edit directly; run `npm run build`)
  * Community DeepSeek Harness (DSH) port inspired by Obsidian Prism (RMvdesi/obsidian-prism).
  * License: GPL-3.0-only — see LICENSE, NOTICE, and THIRD_PARTY_NOTICES.md.
  */
@@ -10,7 +10,7 @@ window.__ModuleLoader__.load({
     'use strict'
 
     const MODULE_ID = "dsh-obsidian-prism"
-    const VERSION = "1.0.0-preview.63"
+    const VERSION = "1.0.0-preview.64"
 
     let React = null
     try {
@@ -5666,6 +5666,21 @@ function streamFadeCapability({ enabled = true, streamFade = true, motionLevel =
   return { active, nativeHighlights: active && Boolean(highlights), fallback: active && !highlights }
 }
 
+// Re-trigger the CSS fallback when another token batch lands before the prior
+// animation has finished. Setting the same attribute value is not enough to
+// restart a CSS animation in Chromium/WebKit.
+function restartStreamFallback(scope) {
+  if (!scope || typeof scope.setAttribute !== 'function' || typeof scope.removeAttribute !== 'function') return false
+  try {
+    scope.removeAttribute('data-dsh-prism-stream-fallback')
+    void scope.offsetWidth
+    scope.setAttribute('data-dsh-prism-stream-fallback', '1')
+    return true
+  } catch {
+    return false
+  }
+}
+
 function countCodeLines(text) {
   if (typeof text !== 'string' || text.length === 0) return 0
   let count = 1
@@ -5817,7 +5832,7 @@ function createWorkbenchEnhancer(store) {
     const scope = parent.closest(STREAM_SCOPE_SEL)
     if (!scope) return
     if (!supportsHighlights()) {
-      try { scope.setAttribute('data-dsh-prism-stream-fallback', '1') } catch { /* ignore */ }
+      restartStreamFallback(scope)
       fallbackScopes.add(scope)
       if (fallbackTimer) clearTimeout(fallbackTimer)
       fallbackTimer = setTimeout(() => {
