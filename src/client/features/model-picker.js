@@ -170,6 +170,9 @@ export function detectExternalEffortSlider(doc) {
 }
 
 export function normalizeModelIdentity(value) {
+  if (value && typeof value === 'object') {
+    return normalizeModelIdentity(value.id ?? value.value ?? value.key ?? '')
+  }
   return value == null ? '' : String(value)
 }
 
@@ -208,6 +211,8 @@ export function modelPanelIsUsable(root, list, viewport = null) {
 export function flattenModelSnapshot(snapshot) {
   const groups = Array.isArray(snapshot?.groups) ? snapshot.groups : []
   const current = snapshot?.current || null
+  const currentProvider = current?.provider ?? current?.providerId ?? current?.providerID
+  const currentModel = current?.model ?? current?.modelId ?? current?.modelID
   const flat = []
   for (const group of groups) {
     if (!group || typeof group !== 'object') continue
@@ -218,7 +223,7 @@ export function flattenModelSnapshot(snapshot) {
         ? model.reasoning.efforts.filter((e) => e && typeof e.id === 'string')
         : []
       const selected = Boolean(
-        current && normalizeModelIdentity(current.provider) === normalizeModelIdentity(group.id) && normalizeModelIdentity(current.model) === normalizeModelIdentity(model.id)
+        current && normalizeModelIdentity(currentProvider) === normalizeModelIdentity(group.id) && normalizeModelIdentity(currentModel) === normalizeModelIdentity(model.id)
       )
       const defaultEffort = typeof model.reasoning?.defaultEffort === 'string'
         ? model.reasoning.defaultEffort

@@ -1,5 +1,5 @@
 /**
- * dsh-obsidian-prism v1.0.0-preview.67 — Built Browser Entry (do not edit directly; run `npm run build`)
+ * dsh-obsidian-prism v1.0.0-preview.68 — Built Browser Entry (do not edit directly; run `npm run build`)
  * Community DeepSeek Harness (DSH) port inspired by Obsidian Prism (RMvdesi/obsidian-prism).
  * License: GPL-3.0-only — see LICENSE, NOTICE, and THIRD_PARTY_NOTICES.md.
  */
@@ -10,7 +10,7 @@ window.__ModuleLoader__.load({
     'use strict'
 
     const MODULE_ID = "dsh-obsidian-prism"
-    const VERSION = "1.0.0-preview.67"
+    const VERSION = "1.0.0-preview.68"
 
     let React = null
     try {
@@ -7358,6 +7358,9 @@ function detectExternalEffortSlider(doc) {
 }
 
 function normalizeModelIdentity(value) {
+  if (value && typeof value === 'object') {
+    return normalizeModelIdentity(value.id ?? value.value ?? value.key ?? '')
+  }
   return value == null ? '' : String(value)
 }
 
@@ -7396,6 +7399,8 @@ function modelPanelIsUsable(root, list, viewport = null) {
 function flattenModelSnapshot(snapshot) {
   const groups = Array.isArray(snapshot?.groups) ? snapshot.groups : []
   const current = snapshot?.current || null
+  const currentProvider = current?.provider ?? current?.providerId ?? current?.providerID
+  const currentModel = current?.model ?? current?.modelId ?? current?.modelID
   const flat = []
   for (const group of groups) {
     if (!group || typeof group !== 'object') continue
@@ -7406,7 +7411,7 @@ function flattenModelSnapshot(snapshot) {
         ? model.reasoning.efforts.filter((e) => e && typeof e.id === 'string')
         : []
       const selected = Boolean(
-        current && normalizeModelIdentity(current.provider) === normalizeModelIdentity(group.id) && normalizeModelIdentity(current.model) === normalizeModelIdentity(model.id)
+        current && normalizeModelIdentity(currentProvider) === normalizeModelIdentity(group.id) && normalizeModelIdentity(currentModel) === normalizeModelIdentity(model.id)
       )
       const defaultEffort = typeof model.reasoning?.defaultEffort === 'string'
         ? model.reasoning.defaultEffort
