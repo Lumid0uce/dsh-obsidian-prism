@@ -1,5 +1,5 @@
 /**
- * dsh-obsidian-prism v1.0.0-preview.60 — Built Browser Entry (do not edit directly; run `npm run build`)
+ * dsh-obsidian-prism v1.0.0-preview.61 — Built Browser Entry (do not edit directly; run `npm run build`)
  * Community DeepSeek Harness (DSH) port inspired by Obsidian Prism (RMvdesi/obsidian-prism).
  * License: GPL-3.0-only — see LICENSE, NOTICE, and THIRD_PARTY_NOTICES.md.
  */
@@ -10,7 +10,7 @@ window.__ModuleLoader__.load({
     'use strict'
 
     const MODULE_ID = "dsh-obsidian-prism"
-    const VERSION = "1.0.0-preview.60"
+    const VERSION = "1.0.0-preview.61"
 
     let React = null
     try {
@@ -2426,6 +2426,13 @@ const WP_MAX_LIBRARY = 12
 const WP_ALLOWED_EXT_RE = /\.(?:jpe?g|png|webp|gif|avif|mp4|webm)$/i
 const WP_VIDEO_EXT_RE = /\.(?:mp4|webm)$/i
 
+function duplicateWallpaperIds(items, name) {
+  const needle = typeof name === 'string' ? name : ''
+  return (Array.isArray(items) ? items : [])
+    .filter((item) => item && item.name === needle && item.id)
+    .map((item) => item.id)
+}
+
 function reorderWallpaperItems(items, id, delta) {
   const list = Array.isArray(items) ? items.slice() : []
   const from = list.findIndex((item) => item && item.id === id)
@@ -2836,6 +2843,11 @@ function createWallpaperController(store) {
     const id = `wp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
     const record = { blob: file, kind, name: file.name, savedAt: Date.now() }
     try {
+      // Replacing a same-named wallpaper should not leave its old blob orphaned
+      // in IndexedDB after the library index drops it.
+      for (const oldId of duplicateWallpaperIds(libraryItems, file.name)) {
+        if (oldId !== id) await idbDeleteKey(`item:${oldId}`)
+      }
       await idbPutKey(`item:${id}`, record)
       await idbPutKey(WP_RECORD_KEY, record)
       libraryItems = [{ id, name: file.name, kind, thumb: '', savedAt: record.savedAt }, ...libraryItems.filter((x) => x.name !== file.name)].slice(0, WP_MAX_LIBRARY)
