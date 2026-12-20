@@ -305,7 +305,7 @@ const MESSAGES = Object.freeze({
     pulseBarWindow: '窗口余量',
     pulseTabCurrent: '会话总览',
     pulseTabAll: '全部会话',
-    pulseCompactTip: '填入并复制 /compact 压缩上下文',
+    pulseCompactTip: '将 /compact 填入空输入框，无法填入时复制到剪贴板',
     pulseInserted: '已填入',
     pulseCopied: '已复制',
     pulseModeVial: '实体试管',
@@ -657,7 +657,7 @@ const MESSAGES = Object.freeze({
     pulseBarWindow: 'Window',
     pulseTabCurrent: 'Overview',
     pulseTabAll: 'All Sessions',
-    pulseCompactTip: 'Insert & copy /compact',
+    pulseCompactTip: 'Insert /compact into an empty composer, or copy it if unavailable',
     pulseInserted: 'Inserted',
     pulseCopied: 'Copied',
     pulseModeVial: 'Vial',
@@ -10703,6 +10703,8 @@ function createOverviewCardController(store, ctx, deps = {}) {
 
 
 
+
+
 // The color scale is about capacity; it is not the user's /compact reminder.
 const PULSE_CAPACITY_PCT = 85
 
@@ -11079,27 +11081,36 @@ function saveVialMode(mode) {
   } catch { /* ignore */ }
 }
 
-async function insertCompactIntoComposer(doc, composerEl) {
+async function insertCompactIntoComposer(doc, composerEl, sessionId, readSession) {
   const cmd = '/compact'
+  const stale = () => readSession && readSession() !== sessionId
+  if (stale()) return 'stale'
   try {
-    const scope = composerEl || doc.querySelector('[data-composer-card]')
-    const editor = scope?.querySelector('[data-composer-input][contenteditable="true"], [data-lexical-editor="true"][contenteditable="true"], textarea')
-      || doc.querySelector('[data-composer-input][contenteditable="true"]')
-    const textarea = editor?.tagName === 'TEXTAREA'
-    const draft = textarea ? editor.value : (editor?.innerText ?? editor?.textContent)
-    // A slash command must never replace an unsent message or target an unrelated editor.
-    if (editor && !editor.disabled && !editor.readOnly && !String(draft || '').replace(/\u200b/g, '').trim()) {
-      editor.focus?.()
-      if (textarea) {
-        const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set
-        if (setter) setter.call(editor, cmd)
-        else editor.value = cmd
-        editor.dispatchEvent(new Event('input', { bubbles: true }))
-        return 'inserted'
+    const emptyComposer = () => {
+      const el = findPrismComposer(doc, sessionId)
+      if (!el || (composerEl && !composerEl.contains(el))) return null
+      const draft = el.value ?? el.innerText ?? el.textContent ?? ''
+      return String(draft).replace(/\u200b/g, '').trim() ? null : el
+    }
+    const editor = emptyComposer()
+    if (editor) {
+      editor.focus({ preventScroll: true })
+      // DSH may restore an unsent draft, switch sessions or replace the
+      // editor synchronously on focus. Never overwrite that new state.
+      if (stale()) return 'stale'
+      if (emptyComposer() === editor) {
+        if (editor.tagName === 'TEXTAREA') {
+          const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set
+          if (setter) setter.call(editor, cmd)
+          else editor.value = cmd
+          editor.dispatchEvent(new Event('input', { bubbles: true }))
+          return 'inserted'
+        }
+        if (prismComposerHasCaret(doc, editor) && doc.execCommand?.('insertText', false, cmd)) return 'inserted'
       }
-      if (doc.activeElement === editor && doc.execCommand?.('insertText', false, cmd)) return 'inserted'
     }
   } catch { /* fall back to clipboard */ }
+  if (stale()) return 'stale'
   try {
     await navigator.clipboard.writeText(cmd)
     return 'copied'
@@ -11774,10 +11785,13 @@ function attachSessionTelemetryController(ctx, React, store) {
           compactBtn.title = t('pulseCompactTip')
           compactBtn.addEventListener('click', async (ev) => {
             ev.stopPropagation()
+            if (disposed || !compactBtn.isConnected) return
             compactBtn.disabled = true
-            const result = await insertCompactIntoComposer(doc, live.composer)
+            const readSession = () => prismSessionId(scope) || sessionId
+            const result = await insertCompactIntoComposer(doc, live.composer, sessionId, readSession)
             if (disposed || !compactBtn.isConnected) return
             compactBtn.disabled = false
+            if (result === 'stale' || readSession() !== sessionId) return
             compactBtn.textContent = result === 'failed' ? t('annCopyFailed')
               : '✓ ' + t(result === 'inserted' ? 'pulseInserted' : 'pulseCopied')
             if (compactResetTimer) clearTimeout(compactResetTimer)
@@ -12613,10 +12627,10 @@ function createSessionGuardsController(store, ctx) {
         ev.stopPropagation()
         const targetSid = currentGuardSid
         act.disabled = true
-        const result = await insertCompactIntoComposer(document)
+        const result = await insertCompactIntoComposer(document, null, targetSid, readActiveSessionId)
         if (disposed || act !== guardCompactBtn) return
         act.disabled = false
-        if (targetSid !== currentGuardSid) return
+        if (result === 'stale' || targetSid !== currentGuardSid || targetSid !== readActiveSessionId()) return
         if (result === 'failed') {
           act.textContent = t('annCopyFailed')
           return

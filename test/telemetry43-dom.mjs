@@ -119,3 +119,50 @@ await exercise('real dock', ({ w, q }) => {
   const click = shiftKey => stat.dispatchEvent(new w.MouseEvent('click', { shiftKey, bubbles: true, cancelable: true }))
   return [q('[data-op-pulse-footer]') === stat.parentElement, click(false), click(true)]
 }, [true, false, true])
+
+for (const action of ['guard', 'pulse']) {
+  for (const mode of ['normal', 'foreign', 'hidden', 'ambiguous', 'draft', 'focusDraft', 'switch', 'detach']) {
+    const fallback = ['ambiguous', 'draft', 'focusDraft', 'detach'].includes(mode)
+    const expected = mode === 'draft' || mode === 'focusDraft' ? 'draft' : fallback || mode === 'switch' ? '' : '/compact'
+    await exercise(action + ':' + mode, async ({ editor, extra, guard, pulse, activate, copies }) => {
+      const other = ['foreign', 'hidden', 'ambiguous'].includes(mode)
+        ? extra(mode === 'foreign' ? 'b' : 'a', mode === 'hidden' ? 'hidden' : null) : null
+      if (mode === 'draft') editor.value = 'draft'
+      if (mode === 'focusDraft') editor.onfocus = () => { editor.value = 'draft' }
+      if (mode === 'switch') editor.onfocus = () => activate('b', false)
+      if (mode === 'detach') editor.onfocus = () => editor.remove()
+      const button = action === 'guard' ? guard() : pulse()
+      button.click()
+      await settle()
+      return [editor.value, other?.value || '', copies]
+    }, [expected, '', fallback ? ['/compact'] : []])
+  }
+}
+
+await exercise('stale popover', async ({ pulse, editor, activate, copies }) => {
+  activate('b')
+  pulse().click()
+  await settle()
+  return [editor.value, copies]
+}, ['', []])
+
+for (const mode of ['rich', 'refused', 'foreignCaret', 'disabled']) {
+  await exercise('rich:' + mode, async ({ d, editor, guard, copies }) => {
+    const rich = d.createElement('div')
+    rich.setAttribute('contenteditable', 'true')
+    rich.tabIndex = 0
+    rich.dataset.composerInput = ''
+    editor.replaceWith(rich)
+    if (mode === 'disabled') rich.setAttribute('aria-disabled', 'true')
+    if (mode === 'refused') rich.focus = () => {}
+    if (mode === 'foreignCaret') {
+      const focus = rich.focus.bind(rich)
+      rich.focus = () => { focus(); d.getSelection().collapse(d.body, 0) }
+    }
+    const inserted = []
+    d.execCommand = (cmd, _, text) => { inserted.push([cmd, text]); return true }
+    guard().click()
+    await settle()
+    return [inserted, copies]
+  }, mode === 'rich' ? [[['insertText', '/compact']], []] : [[], ['/compact']])
+}

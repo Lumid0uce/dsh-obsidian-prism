@@ -26,6 +26,8 @@
 import { createTranslator } from '../../shared/i18n.js'
 import { estimateDshContextTokens } from './liquid-vial.js'
 import { mountPhysicalWaterVial } from './vial-core.js'
+import { findPrismComposer, prismComposerHasCaret } from './composer-target.js'
+import { prismSessionId } from './reading-nav.js'
 
 // The color scale is about capacity; it is not the user's /compact reminder.
 const PULSE_CAPACITY_PCT = 85
@@ -403,27 +405,36 @@ function saveVialMode(mode) {
   } catch { /* ignore */ }
 }
 
-export async function insertCompactIntoComposer(doc, composerEl) {
+export async function insertCompactIntoComposer(doc, composerEl, sessionId, readSession) {
   const cmd = '/compact'
+  const stale = () => readSession && readSession() !== sessionId
+  if (stale()) return 'stale'
   try {
-    const scope = composerEl || doc.querySelector('[data-composer-card]')
-    const editor = scope?.querySelector('[data-composer-input][contenteditable="true"], [data-lexical-editor="true"][contenteditable="true"], textarea')
-      || doc.querySelector('[data-composer-input][contenteditable="true"]')
-    const textarea = editor?.tagName === 'TEXTAREA'
-    const draft = textarea ? editor.value : (editor?.innerText ?? editor?.textContent)
-    // A slash command must never replace an unsent message or target an unrelated editor.
-    if (editor && !editor.disabled && !editor.readOnly && !String(draft || '').replace(/\u200b/g, '').trim()) {
-      editor.focus?.()
-      if (textarea) {
-        const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set
-        if (setter) setter.call(editor, cmd)
-        else editor.value = cmd
-        editor.dispatchEvent(new Event('input', { bubbles: true }))
-        return 'inserted'
+    const emptyComposer = () => {
+      const el = findPrismComposer(doc, sessionId)
+      if (!el || (composerEl && !composerEl.contains(el))) return null
+      const draft = el.value ?? el.innerText ?? el.textContent ?? ''
+      return String(draft).replace(/\u200b/g, '').trim() ? null : el
+    }
+    const editor = emptyComposer()
+    if (editor) {
+      editor.focus({ preventScroll: true })
+      // DSH may restore an unsent draft, switch sessions or replace the
+      // editor synchronously on focus. Never overwrite that new state.
+      if (stale()) return 'stale'
+      if (emptyComposer() === editor) {
+        if (editor.tagName === 'TEXTAREA') {
+          const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set
+          if (setter) setter.call(editor, cmd)
+          else editor.value = cmd
+          editor.dispatchEvent(new Event('input', { bubbles: true }))
+          return 'inserted'
+        }
+        if (prismComposerHasCaret(doc, editor) && doc.execCommand?.('insertText', false, cmd)) return 'inserted'
       }
-      if (doc.activeElement === editor && doc.execCommand?.('insertText', false, cmd)) return 'inserted'
     }
   } catch { /* fall back to clipboard */ }
+  if (stale()) return 'stale'
   try {
     await navigator.clipboard.writeText(cmd)
     return 'copied'
@@ -1098,10 +1109,13 @@ export function attachSessionTelemetryController(ctx, React, store) {
           compactBtn.title = t('pulseCompactTip')
           compactBtn.addEventListener('click', async (ev) => {
             ev.stopPropagation()
+            if (disposed || !compactBtn.isConnected) return
             compactBtn.disabled = true
-            const result = await insertCompactIntoComposer(doc, live.composer)
+            const readSession = () => prismSessionId(scope) || sessionId
+            const result = await insertCompactIntoComposer(doc, live.composer, sessionId, readSession)
             if (disposed || !compactBtn.isConnected) return
             compactBtn.disabled = false
+            if (result === 'stale' || readSession() !== sessionId) return
             compactBtn.textContent = result === 'failed' ? t('annCopyFailed')
               : '✓ ' + t(result === 'inserted' ? 'pulseInserted' : 'pulseCopied')
             if (compactResetTimer) clearTimeout(compactResetTimer)

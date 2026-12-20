@@ -216,10 +216,10 @@ export function createSessionGuardsController(store, ctx) {
         ev.stopPropagation()
         const targetSid = currentGuardSid
         act.disabled = true
-        const result = await insertCompactIntoComposer(document)
+        const result = await insertCompactIntoComposer(document, null, targetSid, readActiveSessionId)
         if (disposed || act !== guardCompactBtn) return
         act.disabled = false
-        if (targetSid !== currentGuardSid) return
+        if (result === 'stale' || targetSid !== currentGuardSid || targetSid !== readActiveSessionId()) return
         if (result === 'failed') {
           act.textContent = t('annCopyFailed')
           return
