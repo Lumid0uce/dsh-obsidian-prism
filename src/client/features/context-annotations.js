@@ -678,15 +678,19 @@ export function createContextAnnotationsController(store) {
       okBtn.className = 'op-sel-btn is-accent'
       okBtn.textContent = t('annConfirm')
       const commit = () => {
-        addItem(selectedText, inp.value)
+        if (selPill !== pill || !pill.isConnected) return
         closeSelPill()
+        addItem(selectedText, inp.value)
       }
       okBtn.addEventListener('click', (ev) => { ev.stopPropagation(); commit() })
       // Let an active IME consume candidate-confirmation keys. The shared
       // guard also covers engines that report the legacy keyCode 229.
       bindPrismSearchKeys(inp, (ev) => {
-        if (ev.key === 'Enter') { ev.preventDefault(); commit() }
-        else if (ev.key === 'Escape') { ev.preventDefault(); closeSelPill() }
+        if (selPill !== pill || (ev.key !== 'Enter' && ev.key !== 'Escape')) return
+        ev.preventDefault()
+        ev.stopPropagation()
+        if (ev.key === 'Enter') commit()
+        else closeSelPill()
       })
       form.appendChild(inp)
       form.appendChild(okBtn)
@@ -836,6 +840,10 @@ export function createContextAnnotationsController(store) {
 
   const onKeyDown = (ev) => {
     if (ev.key === 'Escape') {
+      // Capture runs before the note's composition-aware key handler. Let
+      // that handler decide, including when only compositionstart was sent.
+      if (ev.defaultPrevented || ev.isComposing || ev.keyCode === 229) return
+      if (selPill?.contains(ev.target) && ev.target.matches?.('.op-sel-note-input')) return
       if (shareModalEl) { ev.preventDefault(); closeShareModal() }
       else if (ctxMenuEl) { ev.preventDefault(); closeCtxMenu() }
       else if (selPill) { ev.preventDefault(); closeSelPill() }

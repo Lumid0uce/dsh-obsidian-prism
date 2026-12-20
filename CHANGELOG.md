@@ -2,6 +2,10 @@
 
 All notable changes to dsh-obsidian-prism will be documented in this file.
 
+## [1.0.0-preview.42] - Unreleased (Annotation interactions)
+
+- Keep a draft note open when Escape cancels IME candidates. Ignore repeated confirmation from a closed note.
+
 ## [1.0.0-preview.41] - Unreleased (IME focus guard)
 
 - Keep strict input focus from blurring the composer when an IME reports candidate confirmation as legacy keyCode 229.
