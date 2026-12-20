@@ -52,7 +52,7 @@ export function contextCapacityBand(fraction) {
   return fraction >= PULSE_CAPACITY_PCT / 100 ? 'crit' : fraction >= 0.70 ? 'warn' : 'ok'
 }
 
-function pulseRunningFlag(value) {
+function pulseBooleanFlag(value) {
   if (typeof value === 'string') {
     const normalized = value.trim().toLowerCase()
     return normalized === 'true' || normalized === '1' || normalized === 'running' || normalized === 'stopping' || normalized === 'active'
@@ -240,7 +240,7 @@ export function extractSessionMetrics(row, fallbackCeilingK = 200) {
   return {
     exact,
     title: String(row?.displayTitle || row?.title || '').trim(),
-    running: pulseRunningFlag(row?.running),
+    running: pulseBooleanFlag(row?.running),
     updatedAt: toFiniteNonNeg(row?.updatedAt) || 0,
     usedTokens,
     contextWindow,
@@ -272,7 +272,7 @@ export function aggregateAllSessions(byId, rangeDays = 0, nowMs = Date.now()) {
     for (let i = 0; i < keys.length; i += 1) {
       const id = keys[i]
       const raw = byId[id]
-      if (!raw || typeof raw !== 'object' || raw.blank === true) continue
+      if (!raw || typeof raw !== 'object' || pulseBooleanFlag(raw.blank)) continue
       const m = extractSessionMetrics(raw)
       if (cutoff > 0 && m.updatedAt > 0 && m.updatedAt < cutoff) continue
       rows.push({ id, ...m })
