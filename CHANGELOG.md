@@ -2,6 +2,10 @@
 
 All notable changes to dsh-obsidian-prism will be documented in this file.
 
+## [1.0.0-preview.45] - Unreleased (Studio interactions)
+
+- Keep Studio search and global shortcuts out of IME composition, including key events without an isComposing flag.
+
 ## [1.0.0-preview.44] - Unreleased (Artifact and outline navigation)
 
 - Revalidate the single writable composer, session and insertion point after the artifact picker closes and again after focus. Do not insert a path into a reused editor, a new selection or a replaced rich-text node.

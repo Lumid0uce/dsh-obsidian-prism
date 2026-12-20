@@ -12,6 +12,7 @@
 import { DEFAULT_CONFIG, exportConfigJson, importConfigJson } from '../shared/config-schema.js'
 import { createTranslator } from '../shared/i18n.js'
 import { dockPlacement, effectivePrismKey, prismBindingProblem, prismSettingIndex, prismSettingsSearch } from './dock-tools.js'
+import { bindPrismSearchKeys } from './features/search-keys.js'
 
 const PANEL_HOST_ID = 'dsh-prism-studio-host'
 const DOCK_SVG_NS = 'http://www.w3.org/2000/svg'
@@ -809,8 +810,7 @@ export function createStudioPanel(store, services = {}) {
     }
     input.addEventListener('input', refresh)
     input.addEventListener('focus', refresh)
-    input.addEventListener('keydown', e => {
-      if (e.isComposing || e.keyCode === 229) return
+    bindPrismSearchKeys(input, e => {
       if (e.key === 'Escape') {
         e.preventDefault()
         e.stopPropagation()
