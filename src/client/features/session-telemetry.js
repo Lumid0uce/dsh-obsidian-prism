@@ -52,6 +52,14 @@ export function contextCapacityBand(fraction) {
   return fraction >= PULSE_CAPACITY_PCT / 100 ? 'crit' : fraction >= 0.70 ? 'warn' : 'ok'
 }
 
+function pulseRunningFlag(value) {
+  if (typeof value === 'string') {
+    const normalized = value.trim().toLowerCase()
+    return normalized === 'true' || normalized === '1' || normalized === 'running' || normalized === 'stopping' || normalized === 'active'
+  }
+  return value === true || value === 1
+}
+
 function paintContextLimits(track, legend, cfg) {
   const { t } = createTranslator(cfg.language)
   const reminder = cfg.contextGuard ? contextReminderPercent(cfg.contextGuardThreshold) : null
@@ -232,7 +240,7 @@ export function extractSessionMetrics(row, fallbackCeilingK = 200) {
   return {
     exact,
     title: String(row?.displayTitle || row?.title || '').trim(),
-    running: Boolean(row?.running),
+    running: pulseRunningFlag(row?.running),
     updatedAt: toFiniteNonNeg(row?.updatedAt) || 0,
     usedTokens,
     contextWindow,

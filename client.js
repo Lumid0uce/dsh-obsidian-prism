@@ -1,5 +1,5 @@
 /**
- * dsh-obsidian-prism v1.0.0-preview.56 — Built Browser Entry (do not edit directly; run `npm run build`)
+ * dsh-obsidian-prism v1.0.0-preview.57 — Built Browser Entry (do not edit directly; run `npm run build`)
  * Community DeepSeek Harness (DSH) port inspired by Obsidian Prism (RMvdesi/obsidian-prism).
  * License: GPL-3.0-only — see LICENSE, NOTICE, and THIRD_PARTY_NOTICES.md.
  */
@@ -10,7 +10,7 @@ window.__ModuleLoader__.load({
     'use strict'
 
     const MODULE_ID = "dsh-obsidian-prism"
-    const VERSION = "1.0.0-preview.56"
+    const VERSION = "1.0.0-preview.57"
 
     let React = null
     try {
@@ -10798,6 +10798,14 @@ function contextCapacityBand(fraction) {
   return fraction >= PULSE_CAPACITY_PCT / 100 ? 'crit' : fraction >= 0.70 ? 'warn' : 'ok'
 }
 
+function pulseRunningFlag(value) {
+  if (typeof value === 'string') {
+    const normalized = value.trim().toLowerCase()
+    return normalized === 'true' || normalized === '1' || normalized === 'running' || normalized === 'stopping' || normalized === 'active'
+  }
+  return value === true || value === 1
+}
+
 function paintContextLimits(track, legend, cfg) {
   const { t } = createTranslator(cfg.language)
   const reminder = cfg.contextGuard ? contextReminderPercent(cfg.contextGuardThreshold) : null
@@ -10978,7 +10986,7 @@ function extractSessionMetrics(row, fallbackCeilingK = 200) {
   return {
     exact,
     title: String(row?.displayTitle || row?.title || '').trim(),
-    running: Boolean(row?.running),
+    running: pulseRunningFlag(row?.running),
     updatedAt: toFiniteNonNeg(row?.updatedAt) || 0,
     usedTokens,
     contextWindow,
