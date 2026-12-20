@@ -1827,6 +1827,9 @@ export function createSessionModelPickerBridge({
           empty.appendChild(allBtn)
         }
         list.appendChild(empty)
+        // Search/provider filtering changes the panel's height; recompute the
+        // popover clamp immediately instead of leaving the old anchor position.
+        if (activeMenu === menu) scheduleReposition(menu, activeTrigger)
         return
       }
 
@@ -1909,6 +1912,9 @@ export function createSessionModelPickerBridge({
       }
 
       if (prevScroll > 0) list.scrollTop = prevScroll
+      // Keep the menu glued to the composer while the visible result count
+      // changes, including live search input (not only directory snapshots).
+      if (activeMenu === menu) scheduleReposition(menu, activeTrigger)
     }
 
     view.syncSliderInPlace = (activeModel, efforts, activeIdx, useExternalSlider) => {

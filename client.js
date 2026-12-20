@@ -1,5 +1,5 @@
 /**
- * dsh-obsidian-prism v1.0.0-preview.48 — Built Browser Entry (do not edit directly; run `npm run build`)
+ * dsh-obsidian-prism v1.0.0-preview.49 — Built Browser Entry (do not edit directly; run `npm run build`)
  * Community DeepSeek Harness (DSH) port inspired by Obsidian Prism (RMvdesi/obsidian-prism).
  * License: GPL-3.0-only — see LICENSE, NOTICE, and THIRD_PARTY_NOTICES.md.
  */
@@ -10,7 +10,7 @@ window.__ModuleLoader__.load({
     'use strict'
 
     const MODULE_ID = "dsh-obsidian-prism"
-    const VERSION = "1.0.0-preview.48"
+    const VERSION = "1.0.0-preview.49"
 
     let React = null
     try {
@@ -8870,6 +8870,9 @@ function createSessionModelPickerBridge({
           empty.appendChild(allBtn)
         }
         list.appendChild(empty)
+        // Search/provider filtering changes the panel's height; recompute the
+        // popover clamp immediately instead of leaving the old anchor position.
+        if (activeMenu === menu) scheduleReposition(menu, activeTrigger)
         return
       }
 
@@ -8952,6 +8955,9 @@ function createSessionModelPickerBridge({
       }
 
       if (prevScroll > 0) list.scrollTop = prevScroll
+      // Keep the menu glued to the composer while the visible result count
+      // changes, including live search input (not only directory snapshots).
+      if (activeMenu === menu) scheduleReposition(menu, activeTrigger)
     }
 
     view.syncSliderInPlace = (activeModel, efforts, activeIdx, useExternalSlider) => {
