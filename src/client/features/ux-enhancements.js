@@ -238,6 +238,8 @@ export function createUxEnhancementsController(store) {
       midBound = false
       window.removeEventListener('pointermove', onMidMove, true)
       window.removeEventListener('pointerup', onMidUp, true)
+      window.removeEventListener('pointercancel', onMidPointerCancel, true)
+      document.removeEventListener('visibilitychange', onMidVisibility)
       window.removeEventListener('wheel', onMidCancel, true)
       window.removeEventListener('keydown', onMidKey, true)
       window.removeEventListener('blur', stopAutoscroll)
@@ -262,7 +264,7 @@ export function createUxEnhancementsController(store) {
   }
 
   const onMidMove = (ev) => {
-    if (!midActive) return
+    if (!midActive || ev.pointerType === 'touch') return
     midCurX = ev.clientX
     midCurY = ev.clientY
     const dist = Math.hypot(midCurX - midAnchorX, midCurY - midAnchorY)
@@ -273,7 +275,7 @@ export function createUxEnhancementsController(store) {
   }
 
   const onMidUp = (ev) => {
-    if (!midActive || ev.button !== 1) return
+    if (!midActive || ev.pointerType === 'touch' || ev.button !== 1) return
     const elapsed = nowMs() - midDownAt
     if (midMode === 'hold' || elapsed > UX_HOLD_MAX_CLICK_MS) {
       stopAutoscroll()
@@ -282,6 +284,8 @@ export function createUxEnhancementsController(store) {
     }
   }
 
+  const onMidPointerCancel = (ev) => { if (ev.pointerType !== 'touch') stopAutoscroll() }
+  const onMidVisibility = () => { if (document.hidden) stopAutoscroll() }
   const onMidCancel = () => stopAutoscroll()
   const onMidKey = (ev) => {
     if (ev.key === 'Escape') stopAutoscroll()
@@ -298,7 +302,7 @@ export function createUxEnhancementsController(store) {
       return
     }
     const cfg = store.get()
-    if (!cfg.enabled || !cfg.middleAutoscroll || ev.defaultPrevented || uxIsInteractive(target)) return
+    if (!cfg.enabled || !cfg.middleAutoscroll || document.hidden || ev.defaultPrevented || uxIsInteractive(target)) return
     const scroller = uxFindScrollContainer(ev.target, document, window)
     if (!scroller) return
     ev.preventDefault()
@@ -313,6 +317,8 @@ export function createUxEnhancementsController(store) {
       midBound = true
       window.addEventListener('pointermove', onMidMove, true)
       window.addEventListener('pointerup', onMidUp, true)
+      window.addEventListener('pointercancel', onMidPointerCancel, true)
+      document.addEventListener('visibilitychange', onMidVisibility)
       window.addEventListener('wheel', onMidCancel, true)
       window.addEventListener('keydown', onMidKey, true)
       window.addEventListener('blur', stopAutoscroll)

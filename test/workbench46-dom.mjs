@@ -104,3 +104,23 @@ await exercise('cruise then hold', ({ q, active, mouse, cruise, frame, main }) =
   mouse('pointerup')
   return [down, main.scrollTop < 205, active()]
 }, [true, true, false])
+
+for (const mode of ['wheel', 'escape', 'blur', 'disable', 'detached', 'hidden', 'cancel', 'touchMove', 'touchCancel']) {
+  await exercise('scroll lifecycle: ' + mode, ({ w, d, q, main, update, active, frame, mouse, cruise }) => {
+    cruise()
+    if (mode === 'wheel') mouse('wheel')
+    if (mode === 'escape') w.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape' }))
+    if (mode === 'blur') w.dispatchEvent(new w.Event('blur'))
+    if (mode === 'disable') update({ middleAutoscroll: false })
+    if (mode === 'detached') main.remove()
+    if (mode === 'hidden') {
+      Object.defineProperty(d, 'hidden', { value: true })
+      d.dispatchEvent(new w.Event('visibilitychange'))
+    }
+    if (mode === 'cancel') mouse('pointercancel')
+    if (mode === 'touchCancel') mouse('pointercancel', q('p'), -1, 200, 'touch')
+    if (mode === 'touchMove') mouse('pointermove', q('p'), -1, 200, 'touch')
+    frame()
+    return [active(), main.scrollTop]
+  }, [mode.startsWith('touch'), 200])
+}

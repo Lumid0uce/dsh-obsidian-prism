@@ -5,6 +5,7 @@ All notable changes to dsh-obsidian-prism will be documented in this file.
 ## [1.0.0-preview.46] - Unreleased (Workbench scrolling and code folding)
 
 - A second middle click now stops cruise scrolling instead of restarting it. Preserve clicks on links, buttons and other controls, including controls inside open shadow roots.
+- Stop autoscroll on pointer cancellation or when the page becomes hidden. Ignore unrelated touch movement and cancellation.
 
 ## [1.0.0-preview.45] - Unreleased (Studio interactions)
 
