@@ -6,6 +6,7 @@ All notable changes to dsh-obsidian-prism will be documented in this file.
 
 - Revalidate the single writable composer, session and insertion point after the artifact picker closes and again after focus. Do not insert a path into a reused editor, a new selection or a replaced rich-text node.
 - Preserve the artifact search when path insertion fails, so Copy path stays available without retyping the filter.
+- Keep the open artifact search in sync with added, renamed and removed tabs and changing file paths, including entries outside the eight-card preview.
 
 ## [1.0.0-preview.43] - Unreleased (Context actions and telemetry)
 

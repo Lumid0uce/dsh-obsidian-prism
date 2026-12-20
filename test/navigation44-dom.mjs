@@ -137,3 +137,59 @@ exercise('retain filtered results on refused insertion', ({ q, open, search, ins
   return [editor.value, q(picker + ' input').value, q(picker).querySelectorAll('.op-artifact-row').length,
     !!q(picker + ' [role="status"]').textContent, copies]
 }, ['restored', 'docs', 1, true, ['/src/docs.md']])
+
+exercise('open picker tracks sidebar changes', ({ q, d, open, search, tabs, redraw }) => {
+  open()
+  const input = search('guide')
+  const count = () => q(picker).querySelectorAll('.op-artifact-row').length
+  const counts = [count()]
+  tabs.push({ tabId: 'doc', kind: 'editor', sessionId: 'a', title: 'guide.txt' })
+  redraw()
+  counts.push(count())
+  const first = q('.op-artifact-row button')
+  redraw()
+  const unchanged = !!first && q('.op-artifact-row button') === first
+  tabs[0].title = 'other.txt'
+  redraw()
+  counts.push(count())
+  tabs[0].title = 'guide.txt'
+  redraw()
+  counts.push(count())
+  tabs.pop()
+  redraw()
+  counts.push(count())
+  return [counts, unchanged, input === d.activeElement, input.value]
+}, [[0, 1, 0, 1, 0], true, true, 'guide'])
+
+exercise('open picker tracks changed paths outside preview', ({ q, d, open, search, redraw, copies }) => {
+  for (let i = 0; i < 9; i++) {
+    const file = d.createElement('section')
+    file.dataset.presentedFile = ''
+    file.textContent = 'extra' + i
+    file.dataset.filePath = '/src/old' + i
+    q('main').append(file)
+  }
+  redraw()
+  open()
+  search('extra8')
+  const row = () => q('.op-artifact-row')
+  const old = row()
+  q('main section:last-child').dataset.filePath = '/src/new'
+  redraw()
+  const updated = row().textContent.includes('/src/new')
+  const copy = node => [...node.querySelectorAll('button')].find(b => b.textContent === 'Copy path').click()
+  copy(old)
+  const current = row()
+  copy(current)
+  return [updated, copies]
+}, [true, ['/src/new']])
+
+exercise('discard obsolete actions on refresh', ({ d, q, tabs, redraw, open, copies }) => {
+  open()
+  const oldCopy = [...q(picker).querySelectorAll('button')].find(b => b.textContent === 'Copy path')
+  oldCopy.focus()
+  tabs.push({ tabId: 'extra', title: 'extra', sessionId: 'a', kind: 'editor' })
+  redraw()
+  oldCopy.click()
+  return [copies, q(picker + ' input') === d.activeElement]
+}, [[], true])

@@ -726,13 +726,13 @@ export function createOverviewCardController(store, ctx, deps = {}) {
 
   const render = () => {
     if (disposed) return
-    picker.sync()
     deps.turnOutline?.sync()
     deps.reading?.sync()
     const cfg = store.get()
     const { t } = createTranslator(cfg.language)
 
     if (!cfg.enabled || cfg.overviewCardMode === 'off' || document.hidden) {
+      picker.sync()
       if (pollTimer) clearInterval(pollTimer)
       pollTimer = null
       syncJobWatcher(null, false)
@@ -761,6 +761,7 @@ export function createOverviewCardController(store, ctx, deps = {}) {
     const taskCount = jobData.items.length
 
     const artifacts = scanArtifacts(activeSessionId)
+    picker.sync(artifacts)
     const artifactCount = artifacts.length
 
     const sessionChanged = activeSessionId !== lastSessionId

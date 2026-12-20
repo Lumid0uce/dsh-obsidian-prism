@@ -150,8 +150,9 @@ export function createArtifactPicker({ read, scan, activate, resolve, store, nat
     if (dialog?.open) dialog.close?.()
     dialog?.remove()
   }
-  function sync() {
+  function sync(artifacts) {
     if (state && (state.session !== read() || !store.get().enabled || store.get().overviewCardMode === 'off')) close()
+    if (state && artifacts && !state.pending) state.update(artifacts)
   }
   function open(query = '') {
     if (state || !store.get().enabled || store.get().overviewCardMode === 'off') return
@@ -180,9 +181,19 @@ export function createArtifactPicker({ read, scan, activate, resolve, store, nat
     const notice = document.createElement('div')
     notice.setAttribute('role','status')
     let snapshot = scan(session)
+    // Reuse Overview's full scan, not just the eight preview cards. Keep the
+    // search field and result nodes intact on unchanged snapshots.
+    state.update = next => {
+      if (next.length === snapshot.length && next.every((art, i) =>
+        art.key === snapshot[i].key && art.label === snapshot[i].label && art.path === snapshot[i].path)) return
+      const wasInList = list.contains(document.activeElement)
+      snapshot = next
+      refresh()
+      if (wasInList && state?.dialog === dialog) input.focus({ preventScroll: true })
+    }
     function refresh() {
       sync()
-      if (!state) return
+      if (state?.dialog !== dialog) return
       const terms = input.value.toLowerCase().trim().split(/\s+/)
       const fragment = document.createDocumentFragment()
       let count = 0
@@ -203,7 +214,7 @@ export function createArtifactPicker({ read, scan, activate, resolve, store, nat
         go.appendChild(meta)
         const current = () => {
           sync()
-          if (state?.dialog !== dialog) return null
+          if (state?.dialog !== dialog || !list.contains(row)) return null
           const fresh = resolve(art,session)
           if (!fresh) {
             notice.textContent = t('artifactStale')
