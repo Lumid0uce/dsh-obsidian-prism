@@ -5,6 +5,7 @@ All notable changes to dsh-obsidian-prism will be documented in this file.
 ## [1.0.0-preview.45] - Unreleased (Studio interactions)
 
 - Keep Studio search and global shortcuts out of IME composition, including key events without an isComposing flag.
+- Record shortcuts only while the recorder button has focus. Leave chat, search and CSS editor shortcuts alone, and ignore obsolete record, reset and undo buttons.
 
 ## [1.0.0-preview.44] - Unreleased (Artifact and outline navigation)
 

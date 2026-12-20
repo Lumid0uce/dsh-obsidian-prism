@@ -66,3 +66,43 @@ for (const mode of ['Enter', 'ArrowDown', 'Escape', 'chord', 'legacy', 'flag', '
       !!q('.op-shortcut-row.search-mark')]
   }, ['ended', 'blur'].includes(mode) ? [true, false, '改键', false, true] : [false, true, '改键', true, false])
 }
+
+for (const mode of ['normal', 'search', 'css', 'outside', 'detached', 'repeated', 'tab', 'escape']) {
+  exercise('recorder: ' + mode, ({ q, d, key, config, tab }) => {
+    tab(6)
+    const record = q('.op-shortcut-row button')
+    record.focus()
+    if (mode === 'detached') tab(1)
+    record.click()
+    const target = mode === 'search' ? q('.op-settings-search') : mode === 'css' ? q('.css-editor')
+      : ['outside', 'detached'].includes(mode) ? d.querySelector('textarea') : record
+    target.focus()
+    if (mode === 'tab') key(target, 'Tab')
+    if (mode === 'escape') key(target, 'Escape')
+    const consumed = key(target, 'i', { ctrlKey: true, repeat: mode === 'repeated' })
+    return [consumed, config().panelShortcut, !!q('.dock')]
+  }, mode === 'normal' ? [true, 'ctrl+i', true] : [false, original, true])
+}
+
+exercise('recorder: obsolete reset', ({ q, tab, config }) => {
+  tab(6)
+  const oldReset = q('.op-shortcut-row button:nth-child(2)')
+  tab(1)
+  oldReset.click()
+  return config().panelShortcut
+}, original)
+
+exercise('recorder: obsolete undo', ({ q, tab, config, key }) => {
+  tab(6)
+  const record = k => {
+    const button = q('.op-shortcut-row button')
+    button.focus()
+    button.click()
+    key(button, k, { ctrlKey: true })
+  }
+  record('i')
+  const oldUndo = q('.undo-shortcut')
+  record('j')
+  oldUndo.click()
+  return config().panelShortcut
+}, 'ctrl+j')

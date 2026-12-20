@@ -917,16 +917,21 @@ export function createStudioPanel(store, services = {}) {
       setToast(t(message))
     }
     record.addEventListener('click', () => {
+      if (!record.isConnected) return
       captureCancel?.()
+      record.focus({ preventScroll: true })
+      if (shadow?.activeElement !== record) return
       record.textContent = t('shortcutPress')
       const cancel = () => {
         clearTimeout(timeout)
-        document.removeEventListener('keydown', onKey, true)
+        record.removeEventListener('keydown', onKey)
+        record.removeEventListener('blur', cancel)
         window.removeEventListener('blur', cancel)
         record.textContent = value || t('shortcutUnset')
         captureCancel = null
       }
       const onKey = (ev) => {
+        if (!record.isConnected || shadow?.activeElement !== record) { cancel(); return }
         if (ev.defaultPrevented || ev.isComposing || ev.keyCode === 229) return
         if (ev.key === 'Escape') {
           ev.preventDefault()
@@ -949,10 +954,13 @@ export function createStudioPanel(store, services = {}) {
       }
       const timeout = setTimeout(() => { cancel(); setToast(t('shortcutTimeout')) }, 10000)
       captureCancel = cancel
-      document.addEventListener('keydown', onKey, true)
+      // A side-docked Studio can stay open while the user edits the chat.
+      record.addEventListener('keydown', onKey)
+      record.addEventListener('blur', cancel)
       window.addEventListener('blur', cancel)
     })
     reset.addEventListener('click', () => {
+      if (!reset.isConnected) return
       captureCancel?.()
       save(DEFAULT_CONFIG[key], 'shortcutResetDone')
     })
@@ -961,6 +969,7 @@ export function createStudioPanel(store, services = {}) {
       actions.appendChild(dockEl('button', {
         type: 'button', className: 'btn undo-shortcut', text: t('dockUndo'),
         onClick: () => {
+          if (!row.isConnected || undoKey?.key !== key || undoKey.next !== store.get()[key]) return
           const prior = undoKey.prior
           const issue = prismBindingProblem(key, prior, store.get())
           if (issue) { setToast(t(issue)); return }
