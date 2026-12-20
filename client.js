@@ -1,5 +1,5 @@
 /**
- * dsh-obsidian-prism v1.0.0-preview.62 — Built Browser Entry (do not edit directly; run `npm run build`)
+ * dsh-obsidian-prism v1.0.0-preview.63 — Built Browser Entry (do not edit directly; run `npm run build`)
  * Community DeepSeek Harness (DSH) port inspired by Obsidian Prism (RMvdesi/obsidian-prism).
  * License: GPL-3.0-only — see LICENSE, NOTICE, and THIRD_PARTY_NOTICES.md.
  */
@@ -10,7 +10,7 @@ window.__ModuleLoader__.load({
     'use strict'
 
     const MODULE_ID = "dsh-obsidian-prism"
-    const VERSION = "1.0.0-preview.62"
+    const VERSION = "1.0.0-preview.63"
 
     let React = null
     try {
@@ -7298,15 +7298,31 @@ function periodicModelLayout(models) {
   return list.sort((a, b) => `${a.providerName || a.providerId || ''}\0${a.modelName || a.modelId || ''}`.localeCompare(`${b.providerName || b.providerId || ''}\0${b.modelName || b.modelId || ''}`))
 }
 
-function modelPanelIsUsable(root, list) {
+function modelPanelIsUsable(root, list, viewport = null) {
   if (!root || !list || root.isConnected === false || list.isConnected === false) return false
   if (root.getAttribute?.('aria-hidden') === 'true' || root.hidden) return false
   const rows = list.querySelectorAll?.('.op-mp-row')
   if (!rows || rows.length === 0) return false
+  let usableRows = 0
   for (const row of rows) {
-    if (row.getAttribute?.('aria-hidden') !== 'true' && row.hidden !== true) return true
+    if (row.getAttribute?.('aria-hidden') === 'true' || row.hidden === true
+      || row.getAttribute?.('aria-disabled') === 'true' || row.disabled === true) continue
+    const label = String(row.textContent || row.getAttribute?.('aria-label') || '').trim()
+    if (!label) continue
+    if (typeof row.getClientRects === 'function' && row.getClientRects().length === 0) continue
+    usableRows += 1
   }
-  return false
+  if (usableRows === 0) return false
+  if (viewport && typeof viewport.innerWidth === 'number' && typeof viewport.innerHeight === 'number'
+    && typeof list.getBoundingClientRect === 'function') {
+    try {
+      const rect = list.getBoundingClientRect()
+      if (!rect || rect.width <= 0 || rect.height <= 0
+        || rect.right <= 0 || rect.bottom <= 0
+        || rect.left >= viewport.innerWidth || rect.top >= viewport.innerHeight) return false
+    } catch { return false }
+  }
+  return true
 }
 
 function flattenModelSnapshot(snapshot) {
@@ -9459,7 +9475,7 @@ function createSessionModelPickerBridge({
       // Fail open if the host hides/detaches our mounted view after a portal
       // transition; never leave DSH with a blank model menu.
       if (panelRoot && panelRoot.getAttribute?.('aria-hidden') === 'true'
-        && !modelPanelIsUsable(panelRoot, panelView?.list)) {
+        && !modelPanelIsUsable(panelRoot, panelView?.list, win)) {
         yieldToNative(menu)
       }
     }
