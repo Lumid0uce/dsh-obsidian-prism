@@ -81,3 +81,17 @@ exercise('detached note', ({ key, openNote, controller }) => {
   confirm.click()
   return controller.getItems().length
 }, 1)
+
+for (const [source, end, target, expected] of [
+  ['#one', '#one', '#one', 'alpha'],
+  ['#one', '#one', '#two', 'beta message'],
+  ['aside', 'aside', '#two', 'beta message'],
+  ['#one', '#two', '#two', 'beta message'],
+]) {
+  exercise('copy ' + [source, end, target].join('/'), ({ q, select, mouse, writes }) => {
+    select(source, end)
+    mouse(q(target), 'contextmenu', 2)
+    q('.op-ctx-item').click()
+    return writes
+  }, [expected])
+}

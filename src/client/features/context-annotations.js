@@ -825,8 +825,16 @@ export function createContextAnnotationsController(store) {
     const turnEl = target.closest(CA_TURN_SEL)
     if (!turnEl) return
     const codeEl = target.closest('pre')
-    const sel = typeof window !== 'undefined' && window.getSelection ? window.getSelection() : null
-    const selectedText = sel ? String(sel.toString() || '').replace(/^\s+$/, '') : ''
+    // A context click need not clear an existing document-wide selection.
+    // Only offer selection actions for text in the clicked message.
+    const sel = window.getSelection?.()
+    let selectedText = ''
+    if (sel?.rangeCount === 1 && !sel.isCollapsed) {
+      const range = sel.getRangeAt(0)
+      if (turnEl.contains(range.commonAncestorContainer) && range.intersectsNode(target)) {
+        selectedText = String(sel).replace(/^\s+$/, '')
+      }
+    }
     if (showContextMenu(ev, turnEl, codeEl, selectedText)) {
       ev.preventDefault()
       ev.stopPropagation()
