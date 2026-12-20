@@ -94,7 +94,7 @@ export function createClientPlugin(React, bundledCss, version) {
           const sessionGuards = createSessionGuardsController(store, ctx)
           const uxEnhancements = createUxEnhancementsController(store)
           const conflictGuard = createConflictGuardController(store, ctx, version)
-          const contextAnnotations = createContextAnnotationsController(store)
+          const contextAnnotations = createContextAnnotationsController(store, ctx)
           const reading = createReadingNav(store, ctx)
           const turnOutline = createTurnOutline(store, reading)
           const studio = createStudioPanel(store, { wallpaper, mascots, uxEnhancements, conflictGuard, version })
