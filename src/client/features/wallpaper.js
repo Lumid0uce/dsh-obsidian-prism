@@ -24,10 +24,14 @@ const WP_MAX_LIBRARY = 12
 const WP_ALLOWED_EXT_RE = /\.(?:jpe?g|png|webp|gif|avif|mp4|webm)$/i
 const WP_VIDEO_EXT_RE = /\.(?:mp4|webm)$/i
 
+export function normalizeWallpaperName(name) {
+  return typeof name === 'string' ? name.trim().toLowerCase() : ''
+}
+
 export function duplicateWallpaperIds(items, name) {
-  const needle = typeof name === 'string' ? name : ''
+  const needle = normalizeWallpaperName(name)
   return (Array.isArray(items) ? items : [])
-    .filter((item) => item && item.name === needle && item.id)
+    .filter((item) => item && normalizeWallpaperName(item.name) === needle && item.id)
     .map((item) => item.id)
 }
 
@@ -477,7 +481,8 @@ export function createWallpaperController(store) {
     if (!isAllowed) return false
     const kind = isVideo ? 'video' : 'image'
     const id = `wp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
-    const previous = libraryItems.find((item) => item.name === file.name)
+    const normalizedName = normalizeWallpaperName(file.name)
+    const previous = libraryItems.find((item) => normalizeWallpaperName(item.name) === normalizedName)
     const record = { blob: file, kind, name: file.name, savedAt: Date.now() }
     try {
       // Replacing a same-named wallpaper should not leave its old blob orphaned
@@ -487,7 +492,7 @@ export function createWallpaperController(store) {
       }
       await idbPutKey(`item:${id}`, record)
       await idbPutKey(WP_RECORD_KEY, record)
-      libraryItems = prioritizePinnedWallpaperItems([{ id, name: file.name, kind, thumb: '', pinned: Boolean(previous?.pinned), savedAt: record.savedAt }, ...libraryItems.filter((x) => x.name !== file.name)]).slice(0, WP_MAX_LIBRARY)
+      libraryItems = prioritizePinnedWallpaperItems([{ id, name: file.name, kind, thumb: '', pinned: Boolean(previous?.pinned), savedAt: record.savedAt }, ...libraryItems.filter((x) => normalizeWallpaperName(x.name) !== normalizedName)]).slice(0, WP_MAX_LIBRARY)
       await idbPutKey(WP_LIBRARY_KEY, { activeId: id, items: libraryItems })
     } catch {
       // Still allow session-only preview even if IndexedDB is blocked
