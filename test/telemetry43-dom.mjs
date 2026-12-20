@@ -166,3 +166,25 @@ for (const mode of ['rich', 'refused', 'foreignCaret', 'disabled']) {
     return [inserted, copies]
   }, mode === 'rich' ? [[['insertText', '/compact']], []] : [[], ['/compact']])
 }
+
+await exercise('pending copy switches session', async ({ guard, activate, editor, clipboard }) => {
+  editor.value = 'keep'
+  let release
+  clipboard.writeText = () => new Promise(resolve => { release = resolve })
+  const original = guard()
+  original.click()
+  activate('b')
+  const usable = !!guard() && !guard().disabled
+  activate('a')
+  release()
+  await settle()
+  return [usable, !!guard(), editor.value]
+}, [true, true, 'keep'])
+
+await exercise('dismissed notice', async ({ guard, q, editor, copies }) => {
+  const oldButton = guard()
+  q('.op-cg-close').click()
+  oldButton.click()
+  await settle()
+  return [editor.value, copies]
+}, ['', []])

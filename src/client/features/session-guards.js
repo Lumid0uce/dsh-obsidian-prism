@@ -196,6 +196,8 @@ export function createSessionGuardsController(store, ctx) {
   const ensureGuardBanner = (sid, pctInt) => {
     const cfg = store.get()
     const { t } = createTranslator(cfg.language)
+    // Pending clipboard work belongs to this banner, even across A -> B -> A.
+    if (guardNode && (currentGuardSid !== sid || !guardNode.isConnected)) removeGuardBanner()
     if (!guardNode) {
       const wrap = document.createElement('div')
       wrap.id = SG_GUARD_ID
@@ -214,17 +216,17 @@ export function createSessionGuardsController(store, ctx) {
       act.className = 'op-cg-btn'
       act.addEventListener('click', async (ev) => {
         ev.stopPropagation()
-        const targetSid = currentGuardSid
+        if (disposed || act !== guardCompactBtn || !act.isConnected || act.disabled) return
         act.disabled = true
-        const result = await insertCompactIntoComposer(document, null, targetSid, readActiveSessionId)
-        if (disposed || act !== guardCompactBtn) return
+        const result = await insertCompactIntoComposer(document, null, sid, readActiveSessionId)
+        if (disposed || act !== guardCompactBtn || !act.isConnected) return
         act.disabled = false
-        if (result === 'stale' || targetSid !== currentGuardSid || targetSid !== readActiveSessionId()) return
+        if (result === 'stale' || sid !== readActiveSessionId()) return
         if (result === 'failed') {
           act.textContent = t('annCopyFailed')
           return
         }
-        if (targetSid) dismissedSessions.add(targetSid)
+        dismissedSessions.add(sid)
         removeGuardBanner()
       })
 
@@ -234,7 +236,8 @@ export function createSessionGuardsController(store, ctx) {
       close.textContent = '×'
       close.addEventListener('click', (ev) => {
         ev.stopPropagation()
-        if (currentGuardSid) dismissedSessions.add(currentGuardSid)
+        if (disposed || wrap !== guardNode || !close.isConnected || sid !== readActiveSessionId()) return
+        dismissedSessions.add(sid)
         removeGuardBanner()
       })
 

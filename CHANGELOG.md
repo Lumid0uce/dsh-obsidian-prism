@@ -6,6 +6,7 @@ All notable changes to dsh-obsidian-prism will be documented in this file.
 
 - Do not intercept reminder buttons or unrelated percentage labels when the native stats dock is absent. Shift-click still reaches DSH.
 - Check the active session and empty composer again after focus for both /compact buttons. Preserve existing drafts and never insert into a foreign editor or selection.
+- Keep pending clipboard operations local to one context reminder. Switching sessions no longer disables or dismisses the next reminder, and detached buttons are inert.
 
 ## [1.0.0-preview.42] - Unreleased (Annotation interactions)
 
