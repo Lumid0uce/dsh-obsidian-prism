@@ -605,6 +605,21 @@ const SHADOW_CSS = `
   align-items: center;
   justify-content: center;
 }
+.wp-move {
+  position: absolute;
+  top: 4px;
+  z-index: 3;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.68);
+  color: #F8FAFC;
+  cursor: pointer;
+}
+.wp-move-up { left: 4px; }
+.wp-move-down { left: 25px; }
 .wp-del:hover { background: #EF4444; }
 
 .css-editor {
@@ -1353,6 +1368,32 @@ export function createStudioPanel(store, services = {}) {
           },
         }, [
           item.thumb ? dockEl('img', { className: 'wp-thumb', src: item.thumb, alt: '' }) : null,
+          dockEl('button', {
+            type: 'button',
+            className: 'wp-move wp-move-up',
+            text: '↑',
+            'aria-label': 'Move wallpaper up',
+            onClick: async (ev) => {
+              ev.stopPropagation()
+              if (wallpaperSvc && typeof wallpaperSvc.moveInLibrary === 'function') {
+                await wallpaperSvc.moveInLibrary(item.id, -1)
+                render()
+              }
+            },
+          }),
+          dockEl('button', {
+            type: 'button',
+            className: 'wp-move wp-move-down',
+            text: '↓',
+            'aria-label': 'Move wallpaper down',
+            onClick: async (ev) => {
+              ev.stopPropagation()
+              if (wallpaperSvc && typeof wallpaperSvc.moveInLibrary === 'function') {
+                await wallpaperSvc.moveInLibrary(item.id, 1)
+                render()
+              }
+            },
+          }),
           dockEl('button', {
             type: 'button',
             className: 'wp-del',

@@ -2336,6 +2336,12 @@ export function createSessionModelPickerBridge({
 
     if (!dragState && !(panelView && panelView.snapping)) {
       renderPanel(menu, snapshot, useExternalSlider, false)
+      // Fail open if the host hides/detaches our mounted view after a portal
+      // transition; never leave DSH with a blank model menu.
+      if (panelRoot && panelRoot.getAttribute?.('aria-hidden') === 'true'
+        && !modelPanelIsUsable(panelRoot, panelView?.list)) {
+        yieldToNative(menu)
+      }
     }
   }
 
