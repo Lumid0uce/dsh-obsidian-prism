@@ -15255,10 +15255,18 @@ function effectivePrismKey(field, raw) {
     ? 'ctrl+alt+shift+x' : key
 }
 
+// matchCombo uses the final key and the presence of each modifier, not their
+// order. Compare the same way without rewriting the user's stored shortcuts.
+function prismBindingIdentity(combo) {
+  const parts = combo.split('+').filter(Boolean)
+  const modifiers = ['ctrl', 'alt', 'shift', 'meta'].filter(mod => parts.includes(mod))
+  return [...modifiers, parts.at(-1)].join('+')
+}
+
 function prismBindingProblem(field, raw, cfg) {
   const other = field === 'panelShortcut' ? 'toggleShortcut' : 'panelShortcut'
   const value = effectivePrismKey(field, raw)
-  if (value === effectivePrismKey(other, cfg[other])) return 'shortcutConflict'
+  if (prismBindingIdentity(value) === prismBindingIdentity(effectivePrismKey(other, cfg[other]))) return 'shortcutConflict'
   if (value !== String(raw).toLowerCase() || value === 'ctrl+alt+x' && effectivePrismKey('toggleShortcut', raw) !== value) return 'shortcutInvalid'
   return ''
 }

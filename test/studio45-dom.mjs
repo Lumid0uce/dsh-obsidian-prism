@@ -178,3 +178,31 @@ exercise('width: capture refused', ({ q, config }) => {
   grip.onpointerup({ pointerId: 5 })
   return config().studioWidth
 }, 480)
+
+for (const mode of ['same', 'permuted', 'spacing', 'distinct']) {
+  exercise('import: ' + mode, ({ w, root, tab, config }) => {
+    tab(6)
+    const toggleShortcut = { same: 'ctrl+alt+k', permuted: 'ALT+CTRL+K', spacing: 'alt + ctrl + k', distinct: 'ctrl+alt+u' }[mode]
+    w.prompt = () => JSON.stringify({ panelShortcut: 'ctrl+alt+k', toggleShortcut })
+    ;[...root.querySelectorAll('button')].find(button => button.textContent === 'Import JSON').click()
+    return [config().panelShortcut, config().toggleShortcut]
+  }, mode === 'distinct' ? ['ctrl+alt+k', 'ctrl+alt+u'] : [original, 'ctrl+alt+shift+x'])
+}
+
+exercise('recorder: different modifier order', ({ q, tab, api, config, key }) => {
+  api.updateConfig({ toggleShortcut: 'ALT+CTRL+I' })
+  tab(6)
+  const record = q('.op-shortcut-row button')
+  record.click()
+  key(record, 'i', { ctrlKey: true, altKey: true })
+  return [config().panelShortcut, config().toggleShortcut]
+}, [original, 'ALT+CTRL+I'])
+
+exercise('recorder: different modifiers', ({ q, tab, api, config, key }) => {
+  api.updateConfig({ toggleShortcut: 'ALT+META+I' })
+  tab(6)
+  const record = q('.op-shortcut-row button')
+  record.click()
+  key(record, 'i', { ctrlKey: true, altKey: true })
+  return [config().panelShortcut, config().toggleShortcut]
+}, ['ctrl+alt+i', 'ALT+META+I'])
