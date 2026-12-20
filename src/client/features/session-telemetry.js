@@ -279,6 +279,19 @@ export function filterSessionStatsRows(rows, filters = {}) {
   })
 }
 
+export function normalizeSessionStatsFilters(filters = {}, facets = {}) {
+  const selectFacet = (value, values) => {
+    const needle = String(value || '').trim().toLowerCase()
+    if (!needle || !Array.isArray(values)) return ''
+    return values.find((entry) => String(entry).toLowerCase() === needle) || ''
+  }
+  return {
+    model: selectFacet(filters.model, facets.models),
+    provider: selectFacet(filters.provider, facets.providers),
+    status: selectFacet(filters.status, facets.statuses),
+  }
+}
+
 export function aggregateAllSessions(byId, rangeDays = 0, nowMs = Date.now(), filters = {}) {
   const rows = []
   const cutoff = rangeDays > 0 ? nowMs - rangeDays * 86400000 : 0
@@ -299,7 +312,8 @@ export function aggregateAllSessions(byId, rangeDays = 0, nowMs = Date.now(), fi
     providers: [...new Set(rows.map((row) => row.provider).filter(Boolean))].sort((a, b) => a.localeCompare(b)),
     statuses: [...new Set(rows.map((row) => row.status || (row.running ? 'running' : 'idle')).filter(Boolean))].sort(),
   }
-  const selectedRows = filterSessionStatsRows(rows, filters)
+  const normalizedFilters = normalizeSessionStatsFilters(filters, facets)
+  const selectedRows = filterSessionStatsRows(rows, normalizedFilters)
   let totalBilled = 0
   let totalInput = 0
   let totalOutput = 0
@@ -328,6 +342,7 @@ export function aggregateAllSessions(byId, rangeDays = 0, nowMs = Date.now(), fi
     sessions: selectedRows,
     topSessions: selectedRows.slice(0, 12),
     facets,
+    filters: normalizedFilters,
   }
 }
 
@@ -1508,6 +1523,9 @@ export function attachSessionTelemetryController(ctx, React, store) {
               provider: statsProviderFilter,
               status: statsStatusFilter,
             })
+            statsModelFilter = agg.filters.model
+            statsProviderFilter = agg.filters.provider
+            statsStatusFilter = agg.filters.status
             usageBadge.textContent = agg.totalBilled > 0
               ? `${formatCompactTokens(agg.totalBilled)} · ${agg.sessionCount}`
               : String(agg.sessionCount)
