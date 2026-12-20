@@ -124,3 +124,29 @@ for (const mode of ['wheel', 'escape', 'blur', 'disable', 'detached', 'hidden', 
     return [active(), main.scrollTop]
   }, [mode.startsWith('touch'), 200])
 }
+
+for (const mode of ['disable', 'stream', 'remove', 'dispose', 'language']) {
+  await exercise('fold cleanup: ' + mode, async ({ w, q, banner, article, pre, scan, update }) => {
+    const old = q(fold)
+    if (mode === 'disable') update({ codeFold: false })
+    if (mode === 'stream') article.dataset.streaming = 'true'
+    if (mode === 'remove') pre.remove()
+    if (mode === 'dispose') w.__dshObsidianPrismOwner.dispose()
+    if (mode === 'language') update({ language: 'zh-CN' })
+    await scan()
+    old.click()
+    return [banner.classList.contains(sticky), !!q(fold), pre.dataset.dshPrismCollapsed || '', pre.textContent === lines(55)]
+  }, mode === 'language' ? [true, true, '0', true] : [false, false, '', true])
+}
+
+await exercise('fold cleanup: preserve host controls', async ({ d, q, update, scan }) => {
+  update({ codeFold: false })
+  q('header').classList.add(sticky)
+  const other = d.createElement('button')
+  other.className = 'op-code-fold-btn'
+  d.body.append(other)
+  update({ codeFold: true })
+  await scan()
+  update({ codeFold: false })
+  return [q('header').classList.contains(sticky), other.isConnected]
+}, [true, true])

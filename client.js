@@ -5632,7 +5632,8 @@ function createWorkbenchEnhancer(store) {
 
   let observer = null
   const streamObservers = new Map()
-  const foldControls = new WeakMap()
+  // Track only our own mounts; removal records and teardown release entries.
+  const foldControls = new Map()
   const pendingCode = new Set()
   let fadeTimer = 0
   let batchTimer = 0
@@ -5777,8 +5778,11 @@ function createWorkbenchEnhancer(store) {
   }
 
   const removeFold = (pre) => {
-    foldControls.get(pre)?.remove()
+    const mount = foldControls.get(pre)
+    if (!mount) return
     foldControls.delete(pre)
+    mount.control.remove()
+    mount.ownedBanner?.classList.remove('op-code-block-banner-sticky')
     pre.removeAttribute('data-dsh-prism-long-code')
     pre.removeAttribute('data-dsh-prism-collapsed')
   }
@@ -5822,22 +5826,7 @@ function createWorkbenchEnhancer(store) {
     clearTimeout(scanTimer)
     scanTimer = 0
     pendingCode.clear()
-    try {
-      const bars = document.querySelectorAll('.op-code-fold-bar')
-      for (let i = 0; i < bars.length; i++) {
-        if (bars[i].parentNode) bars[i].parentNode.removeChild(bars[i])
-      }
-      const btns = document.querySelectorAll(`.${CODE_FOLD_BTN_CLASS}`)
-      for (let i = 0; i < btns.length; i++) {
-        if (btns[i].parentNode) btns[i].parentNode.removeChild(btns[i])
-      }
-      const pres = document.querySelectorAll('[data-dsh-prism-long-code]')
-      for (let i = 0; i < pres.length; i++) {
-        removeFold(pres[i])
-      }
-    } catch {
-      // ignore teardown errors
-    }
+    for (const pre of foldControls.keys()) removeFold(pre)
   }
 
   const decorateCodeBlocks = () => {
@@ -5858,7 +5847,7 @@ function createWorkbenchEnhancer(store) {
         continue
       }
       const lines = countCodeLines(pre.textContent || '')
-      const prev = foldControls.get(pre)
+      const prev = foldControls.get(pre)?.control
       if (prev?.isConnected && prev.dataset.lines === String(lines) && prev.dataset.lang === (cfg.language || '')) continue
       const collapsedBefore = pre.getAttribute('data-dsh-prism-collapsed') === '1'
       removeFold(pre)
@@ -5874,6 +5863,7 @@ function createWorkbenchEnhancer(store) {
       btn.textContent = `${t(collapsedBefore ? 'btnCodeExpand' : 'btnCodeCollapse')} (${lines})`
       btn.addEventListener('click', (ev) => {
         ev.stopPropagation()
+        if (destroyed || !pre.isConnected || !btn.isConnected || foldControls.get(pre)?.button !== btn) return
         const anchor = captureScrollAnchor(pre)
         const collapsed = pre.getAttribute('data-dsh-prism-collapsed') === '1'
         const nextCollapsed = !collapsed
@@ -5891,9 +5881,13 @@ function createWorkbenchEnhancer(store) {
         ? parent.querySelector('[data-code-block-banner]')
         : null
       let control = btn
+      let ownedBanner = null
       if (banner && !banner.closest('pre') && !banner.contains(pre) && parent.querySelectorAll('pre').length === 1) {
         btn.classList.add('is-inline')
-        banner.classList.add('op-code-block-banner-sticky')
+        if (!banner.classList.contains('op-code-block-banner-sticky')) {
+          banner.classList.add('op-code-block-banner-sticky')
+          ownedBanner = banner
+        }
         banner.appendChild(btn)
       } else if (parent) {
         const bar = document.createElement('div')
@@ -5905,7 +5899,7 @@ function createWorkbenchEnhancer(store) {
       }
       control.dataset.lines = String(lines)
       control.dataset.lang = cfg.language || ''
-      foldControls.set(pre, control)
+      foldControls.set(pre, { control, button: btn, ownedBanner })
     }
   }
 
@@ -5989,10 +5983,10 @@ function createWorkbenchEnhancer(store) {
               if (!node.isConnected) { syncStreams = true; break }
             }
           }
-          if (fold && !n.isConnected) {
+          if (fold && foldControls.size && !n.isConnected) {
             if (n.tagName === 'PRE') removeFold(n)
             else if (n.childElementCount) {
-              for (const pre of n.querySelectorAll('pre[data-dsh-prism-long-code]')) removeFold(pre)
+              for (const pre of n.querySelectorAll('pre')) removeFold(pre)
             }
           }
         }
