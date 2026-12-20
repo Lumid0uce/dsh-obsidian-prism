@@ -10708,6 +10708,17 @@ function createOverviewCardController(store, ctx, deps = {}) {
 // The color scale is about capacity; it is not the user's /compact reminder.
 const PULSE_CAPACITY_PCT = 85
 
+// These projections can arrive after the usage counters, without another turn.
+const PULSE_DETAIL_FIELDS = [
+  'tps', 'ttftMs', 'llmMs', 'toolMs', 'model', 'cacheRead', 'cacheHitRate',
+  'latestCacheRead', 'latestCacheHitRate', 'usedTokens', 'contextWindow',
+]
+
+function pulseDetailsChanged(prev, next) {
+  return PULSE_DETAIL_FIELDS.some(key => prev[key] !== next[key])
+    || next.breakdown.some((seg, i) => seg.tokens !== prev.breakdown[i].tokens || seg.ratio !== prev.breakdown[i].ratio)
+}
+
 function contextReminderPercent(value) {
   const n = Number(value)
   return Number.isFinite(n) && n > 1 ? Math.max(60, Math.min(95, Math.round(n))) : 85
@@ -12304,21 +12315,22 @@ function attachSessionTelemetryController(ctx, React, store) {
         })
         const refreshTimer = setInterval(() => {
           if (!disposed && !doc.hidden && !dragSlosh && activeTab === 'current') {
-            const live = readLive()
-            if (Math.abs(live.metrics.usedFraction - latestMetrics.usedFraction) > 0.004
-              || contextCapacityBand(live.metrics.usedFraction) !== contextCapacityBand(latestMetrics.usedFraction)
-              || live.metrics.billedTotal !== latestMetrics.billedTotal
-              || live.metrics.running !== latestMetrics.running
-              || live.metrics.turns !== latestMetrics.turns
-              || live.metrics.steps !== latestMetrics.steps) {
-              latestMetrics = live.metrics
-              if (vialInst) {
-                vialInst.setLevel(Math.max(0.06, Math.min(0.95, live.metrics.usedFraction)))
-                if (live.metrics.running) vialInst.impulse(0.35)
+            const { metrics: next } = readLive()
+            const activity = next.billedTotal !== latestMetrics.billedTotal
+              || next.running !== latestMetrics.running
+              || next.turns !== latestMetrics.turns
+              || next.steps !== latestMetrics.steps
+            const levelChanged = next.usedFraction !== latestMetrics.usedFraction
+            if (activity || levelChanged || pulseDetailsChanged(latestMetrics, next)) {
+              latestMetrics = next
+              // A late timing or cache update should not wake a sleeping vial.
+              if (vialInst && (activity || levelChanged)) {
+                vialInst.setLevel(Math.max(0.06, Math.min(0.95, next.usedFraction)))
+                if (activity && next.running) vialInst.impulse(0.35)
                 wakeVial(true)
               }
               // Update labels, bars, and KPI tiles in-place — NEVER destroy/recreate WebGL2 canvas!
-              if (!updateCurrentTabInPlace(live.metrics)) {
+              if (!updateCurrentTabInPlace(next)) {
                 renderPopoverBody()
               }
             }

@@ -188,3 +188,44 @@ await exercise('dismissed notice', async ({ guard, q, editor, copies }) => {
   await settle()
   return [editor.value, copies]
 }, ['', []])
+
+await exercise('live metrics', ({ q, d, stats, usage, timeline, tick }) => {
+  const cards = [...d.querySelectorAll('.op-pulse-mcard-val')]
+  const values = () => cards.map(c => c.textContent)
+  assert.equal(cards.length, 3)
+  assert.deepEqual(values(), ['10.0tok/s', '250ms', '25.0%'])
+  stats.decodeTokens = 40
+  tick()
+  const speed = values()[0]
+  stats.ttftMs = 750
+  tick()
+  const latency = values()[1]
+  usage.uncachedInputTokens = 50
+  usage.cacheReadTokens = 50
+  tick()
+  const cache = values()[2]
+  timeline.model = 'Model B'
+  tick()
+  return [speed, latency, cache, q('.op-pulse-model-text').textContent, cards.every(c => c.isConnected)]
+}, ['40.0tok/s', '750ms', '50.0%', 'Model B', true])
+
+await exercise('context detail refresh', ({ q, w, pressure, row, stats, tick }) => {
+  stats.steps = 2
+  pressure.projectedTokens = 9049
+  tick()
+  const label = q('.op-pulse-hero-pct')
+  assert.equal(label.textContent, '90%')
+  pressure.projectedTokens = 9051
+  tick()
+  const percent = label.textContent
+  row.projectionValues.contextBreakdown = { systemTokens: 2000, messageTokens: 6000, toolsTokens: 1051 }
+  tick()
+  const system = q('.op-pulse-seg.is-s0')
+  const spy = new w.MutationObserver(() => {})
+  spy.observe(label, { childList: true, attributes: true })
+  spy.observe(system, { attributes: true })
+  tick()
+  const writes = spy.takeRecords().length
+  spy.disconnect()
+  return [percent, system.style.width, writes]
+}, ['91%', '20%', 0])
