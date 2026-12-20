@@ -1,5 +1,5 @@
 /**
- * dsh-obsidian-prism v1.0.0-preview.42 — Built Browser Entry (do not edit directly; run `npm run build`)
+ * dsh-obsidian-prism v1.0.0-preview.43 — Built Browser Entry (do not edit directly; run `npm run build`)
  * Community DeepSeek Harness (DSH) port inspired by Obsidian Prism (RMvdesi/obsidian-prism).
  * License: GPL-3.0-only — see LICENSE, NOTICE, and THIRD_PARTY_NOTICES.md.
  */
@@ -10,7 +10,7 @@ window.__ModuleLoader__.load({
     'use strict'
 
     const MODULE_ID = "dsh-obsidian-prism"
-    const VERSION = "1.0.0-preview.42"
+    const VERSION = "1.0.0-preview.43"
 
     let React = null
     try {
@@ -10965,15 +10965,19 @@ function aggregateAllSessions(byId, rangeDays = 0, nowMs = Date.now()) {
 
 function findNativeFooterStrip(composerEl) {
   if (!composerEl || composerEl.nodeType !== 1) return null
-  const STAT_RE = /(?:tok\/s|\btok(?:ens?)?\b|缓存(?:命中)?|cache|轮\s*(?:·\s*)?\d+\s*步|\bturns?\b|\bsteps?\b|\d+(?:\.\d+)?\s*%)/i
+  // A percentage alone can be a warning or upload progress, not the DSH dock.
+  const STAT_RE = /(?:tok\/s|\btok(?:ens?)?\b|缓存(?:命中)?|cache|轮\s*(?:·\s*)?\d+\s*步|\bturns?\b|\bsteps?\b)/i
+  const excluded = node => node.closest?.(
+    `#${POPOVER_ID}, #dsh-prism-context-guard, [hidden], [inert], [aria-hidden="true"], [role="dialog"], [role="menu"]`
+  )
   const isCandidate = (node) => {
     if (!node || node.nodeType !== 1 || node === composerEl) return false
     if (node.getAttribute && node.getAttribute('data-composer-card') !== null) return false
-    if (node.id === POPOVER_ID) return false
+    if (node.id === POPOVER_ID || excluded(node)) return false
     const text = (node.textContent || '').replace(/\s+/g, ' ').trim()
     if (!text || text.length > 220) return false
     const hasOfficialStat = Boolean(node.querySelector && node.querySelector('[data-composer-stat]'))
-    if (!hasOfficialStat && !STAT_RE.test(text)) return false
+    if (!hasOfficialStat && !node.hasAttribute?.('data-composer-dock') && !STAT_RE.test(text)) return false
     if (node.querySelector && node.querySelector('textarea, [contenteditable="true"], article, [data-composer-card]')) return false
     return true
   }
@@ -10982,7 +10986,7 @@ function findNativeFooterStrip(composerEl) {
   const parent = composerEl.parentElement
   if (parent && typeof parent.querySelector === 'function') {
     const dock = parent.querySelector('[data-composer-dock]')
-    if (dock && (isCandidate(dock) || (dock.querySelector && dock.querySelector('[data-composer-stat], button')))) {
+    if (dock && !excluded(dock) && (isCandidate(dock) || (dock.querySelector && dock.querySelector('[data-composer-stat], button')))) {
       return dock
     }
   }

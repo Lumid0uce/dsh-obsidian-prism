@@ -2,6 +2,10 @@
 
 All notable changes to dsh-obsidian-prism will be documented in this file.
 
+## [1.0.0-preview.43] - Unreleased (Context actions and telemetry)
+
+- Do not intercept reminder buttons or unrelated percentage labels when the native stats dock is absent. Shift-click still reaches DSH.
+
 ## [1.0.0-preview.42] - Unreleased (Annotation interactions)
 
 - Keep a draft note open when Escape cancels IME candidates. Ignore repeated confirmation from a closed note.

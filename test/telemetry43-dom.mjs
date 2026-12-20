@@ -1,0 +1,121 @@
+// Built plugin with two isolated DSH sessions, fake clock and clipboard. No host I/O.
+import { createRequire } from 'node:module'
+import { readFileSync } from 'node:fs'
+import assert from 'node:assert/strict'
+
+const { JSDOM } = createRequire(import.meta.url)('jsdom')
+const code = readFileSync(process.argv[2] || new URL('../client.js', import.meta.url), 'utf8')
+const observe = process.argv[3] === 'observe'
+const settle = () => new Promise(resolve => setImmediate(resolve))
+
+async function exercise(name, fn, expected) {
+  const { window: w } = new JSDOM(`<!doctype html><body>
+    <div data-composer-card data-session-id="a" id="card"><textarea></textarea><span id="anchor"></span></div>
+  </body>`, { runScripts: 'outside-only', pretendToBeVisual: true, url: 'https://example.invalid/' })
+  const d = w.document, q = selector => d.querySelector(selector)
+  const card = q('#card'), editor = q('textarea')
+  const guard = () => q('.op-cg-btn'), pulse = () => q('.op-pulse-compact')
+  let sid = 'a', factory, bridge, refs = 0, seq = 0
+  const subs = new Set(), cleanups = [], intervals = new Map(), timers = new Map()
+  w.setInterval = (cb, ms) => { intervals.set(++seq, { cb, ms }); return seq }
+  w.clearInterval = id => intervals.delete(id)
+  w.setTimeout = (cb, ms) => { timers.set(++seq, { cb, ms }); return seq }
+  w.clearTimeout = id => timers.delete(id)
+  w.requestAnimationFrame = () => ++seq
+  w.cancelAnimationFrame = () => {}
+  const tick = () => {
+    const active = [...intervals.values()].filter(t => t.ms === 2200)
+    assert.equal(active.length, 1)
+    active[0].cb()
+  }
+  w.HTMLCanvasElement.prototype.getContext = () => new Proxy({}, { get: () => () => {} })
+  const copies = [], clipboard = { async writeText(s) { copies.push(s) } }
+  Object.defineProperty(w.navigator, 'clipboard', { value: clipboard })
+  const stats = { ttftMs: 250, ttftSteps: 1, llmMs: 1250, toolMs: 600, decodeMs: 1000, decodeTokens: 10 }
+  const usage = { uncachedInputTokens: 75, cacheReadTokens: 25, outputTokens: 100 }
+  const pressure = { projectedTokens: 9000, contextWindow: 10000 }
+  const timeline = { model: 'Model A' }
+  const row = { projectionValues: { sessionStats: stats, contextPressure: pressure, tokenUsage: usage, contextTimeline: timeline } }
+  const ctx = {
+    slots: { inject: (_, f) => f(), register(desc, component) {
+      if (desc.id === 'dsh-prism-session-telemetry') bridge = component
+    } },
+    sidebarRight: { mounted: { getSnapshot: () => sid } },
+    sessions: { list: {
+      getSnapshot: () => ({ byId: { a: row, b: row } }),
+      subscribe(f) { subs.add(f); return () => subs.delete(f) },
+    } },
+  }
+  const react = {
+    createElement() {}, useRef: current => ({ current: refs++ === 0 ? q('#anchor') : current }),
+    useCallback: f => f, useEffect: f => cleanups.push(f()),
+    useState: init => [typeof init === 'function' ? init() : true, () => {}],
+  }
+  const activate = (next, notify = true) => {
+    sid = next
+    if (notify) for (const f of subs) f()
+  }
+  const extra = (id, attr) => {
+    const node = d.createElement('section')
+    node.dataset.composerCard = ''
+    node.dataset.sessionId = id
+    if (attr) node.setAttribute(attr, 'true')
+    const input = d.createElement('textarea')
+    node.append(input)
+    card.before(node)
+    return input
+  }
+  if (!name.startsWith('no dock')) {
+    card.insertAdjacentHTML('afterend', '<div data-composer-dock><button data-composer-stat>90%</button></div>')
+  }
+  if (name === 'no dock: other progress') card.insertAdjacentHTML('afterend', '<button id="progress">Upload 90%</button>')
+  let sends = 0
+  d.addEventListener('keydown', () => { sends++ })
+  d.addEventListener('submit', () => { sends++ })
+  w.localStorage.setItem('dsh.obsidianPrism.vialMode.v1', 'bar')
+  w.localStorage.setItem('dsh.obsidianPrism.v1', JSON.stringify({
+    enabled: true, contextGuard: true, contextGuardThreshold: 75, language: 'en', composerDrafts: false,
+    motionLevel: 'off', overviewCardMode: 'off', wallpaperMica: false,
+  }))
+  w.__ModuleLoader__ = { load(def) { factory = def.factory } }
+  try {
+    w.eval(code)
+    factory(() => react).apply(ctx)
+    d.dispatchEvent(new w.Event('DOMContentLoaded'))
+    bridge({ sessionId: 'a' })
+    assert.ok(guard() && pulse(), 'both compact actions mounted')
+    const actual = await fn({ w, d, q, card, editor, guard, pulse, activate, extra, copies, clipboard,
+      tick, stats, usage, pressure, timeline, row, timers })
+    console.log(name, JSON.stringify(actual))
+    assert.equal(sends, 0, 'never synthesize submission')
+    if (!observe) assert.deepEqual(actual, expected)
+  } finally {
+    for (const cleanup of cleanups.reverse()) cleanup?.()
+    w.__dshObsidianPrismOwner?.dispose()
+    w.close()
+  }
+}
+
+await exercise('no dock: action', async ({ q, guard, editor }) => {
+  const captured = q('[data-op-pulse-footer]')?.id || ''
+  guard().click()
+  await settle()
+  return [captured, editor.value, !!guard()]
+}, ['', '/compact', false])
+
+await exercise('no dock: dismiss', ({ q, guard }) => {
+  q('.op-cg-close').click()
+  return !!guard()
+}, false)
+
+await exercise('no dock: other progress', ({ q, editor }) => {
+  const progress = q('#progress')
+  progress.click()
+  return [progress.hasAttribute('data-op-pulse-footer'), editor.value]
+}, [false, ''])
+
+await exercise('real dock', ({ w, q }) => {
+  const stat = q('[data-composer-stat]')
+  const click = shiftKey => stat.dispatchEvent(new w.MouseEvent('click', { shiftKey, bubbles: true, cancelable: true }))
+  return [q('[data-op-pulse-footer]') === stat.parentElement, click(false), click(true)]
+}, [true, false, true])
