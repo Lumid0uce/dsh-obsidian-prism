@@ -655,14 +655,15 @@ export function createOverviewCardController(store, ctx, deps = {}) {
       const sr = getService('sidebarRight')
       const openTabs = typeof sr?.openTabs?.getSnapshot === 'function' ? sr.openTabs.getSnapshot() : null
       if (Array.isArray(openTabs)) {
-        const scope = nativeSessionScope(getService, activeSessionId)
+        const activeId = activeSessionId === undefined || activeSessionId === null ? '' : String(activeSessionId)
+        const scope = nativeSessionScope(getService, activeId)
         for (const tab of openTabs) {
-          if (!tab?.tabId || (tab.sessionId && tab.sessionId !== activeSessionId)) continue
+          if (!tab?.tabId || (tab.sessionId !== undefined && tab.sessionId !== null && String(tab.sessionId) !== activeId)) continue
           if (tab.kind === 'subagent' || tab.kind === 'terminal') continue
           const path = nativeTabPath(tab, scope)
           const label = String(tab.title || path.split(/[\\/]/).pop() || tab.contentId || tab.kind || '').trim()
           if (!label) continue
-          const key = JSON.stringify([activeSessionId, 'tab', tab.tabId, tab.contentId || ''])
+          const key = JSON.stringify([activeId, 'tab', tab.tabId, tab.contentId || ''])
           if (seenKeys.has(key)) continue
           seenKeys.add(key)
           results.push({ key, label, kind: 'tab', tabId: tab.tabId, path })

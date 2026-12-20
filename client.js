@@ -1,5 +1,5 @@
 /**
- * dsh-obsidian-prism v1.0.0-preview.53 — Built Browser Entry (do not edit directly; run `npm run build`)
+ * dsh-obsidian-prism v1.0.0-preview.54 — Built Browser Entry (do not edit directly; run `npm run build`)
  * Community DeepSeek Harness (DSH) port inspired by Obsidian Prism (RMvdesi/obsidian-prism).
  * License: GPL-3.0-only — see LICENSE, NOTICE, and THIRD_PARTY_NOTICES.md.
  */
@@ -10,7 +10,7 @@ window.__ModuleLoader__.load({
     'use strict'
 
     const MODULE_ID = "dsh-obsidian-prism"
-    const VERSION = "1.0.0-preview.53"
+    const VERSION = "1.0.0-preview.54"
 
     let React = null
     try {
@@ -9562,11 +9562,12 @@ function nativeSessionScope(getService, sessionId) {
 // Modern DSH openTabs has a resource address, not necessarily a filePath.
 // Only accept its session-scoped file grammar; never parse a title or opaque id.
 function nativeTabPath(tab, scope) {
-  if (!scope.sessionId || tab.sessionId !== scope.sessionId) return ''
+  const sessionId = scope?.sessionId === undefined || scope?.sessionId === null ? '' : String(scope.sessionId)
+  if (!sessionId || tab?.sessionId === undefined || tab?.sessionId === null || String(tab.sessionId) !== sessionId) return ''
   const match = /^dsh-resource:\/\/file\/session\/([^/?#]+)\/([^?#]+)$/.exec(tab.contentId || '')
   if (!match) return String(tab.contentId || '').startsWith('dsh-resource://file/') ? '' : explicitPrismPath(tab.filePath)
   try {
-    if (decodeURIComponent(match[1]) !== scope.sessionId) return ''
+    if (decodeURIComponent(match[1]) !== sessionId) return ''
     const segments = match[2].split('/').map(decodeURIComponent)
     if (segments.some(s => /[\\/]/.test(s))) return ''
     const path = segments.join('/')
@@ -10313,14 +10314,15 @@ function createOverviewCardController(store, ctx, deps = {}) {
       const sr = getService('sidebarRight')
       const openTabs = typeof sr?.openTabs?.getSnapshot === 'function' ? sr.openTabs.getSnapshot() : null
       if (Array.isArray(openTabs)) {
-        const scope = nativeSessionScope(getService, activeSessionId)
+        const activeId = activeSessionId === undefined || activeSessionId === null ? '' : String(activeSessionId)
+        const scope = nativeSessionScope(getService, activeId)
         for (const tab of openTabs) {
-          if (!tab?.tabId || (tab.sessionId && tab.sessionId !== activeSessionId)) continue
+          if (!tab?.tabId || (tab.sessionId !== undefined && tab.sessionId !== null && String(tab.sessionId) !== activeId)) continue
           if (tab.kind === 'subagent' || tab.kind === 'terminal') continue
           const path = nativeTabPath(tab, scope)
           const label = String(tab.title || path.split(/[\\/]/).pop() || tab.contentId || tab.kind || '').trim()
           if (!label) continue
-          const key = JSON.stringify([activeSessionId, 'tab', tab.tabId, tab.contentId || ''])
+          const key = JSON.stringify([activeId, 'tab', tab.tabId, tab.contentId || ''])
           if (seenKeys.has(key)) continue
           seenKeys.add(key)
           results.push({ key, label, kind: 'tab', tabId: tab.tabId, path })

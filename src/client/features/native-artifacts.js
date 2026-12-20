@@ -37,11 +37,12 @@ export function nativeSessionScope(getService, sessionId) {
 // Modern DSH openTabs has a resource address, not necessarily a filePath.
 // Only accept its session-scoped file grammar; never parse a title or opaque id.
 export function nativeTabPath(tab, scope) {
-  if (!scope.sessionId || tab.sessionId !== scope.sessionId) return ''
+  const sessionId = scope?.sessionId === undefined || scope?.sessionId === null ? '' : String(scope.sessionId)
+  if (!sessionId || tab?.sessionId === undefined || tab?.sessionId === null || String(tab.sessionId) !== sessionId) return ''
   const match = /^dsh-resource:\/\/file\/session\/([^/?#]+)\/([^?#]+)$/.exec(tab.contentId || '')
   if (!match) return String(tab.contentId || '').startsWith('dsh-resource://file/') ? '' : explicitPrismPath(tab.filePath)
   try {
-    if (decodeURIComponent(match[1]) !== scope.sessionId) return ''
+    if (decodeURIComponent(match[1]) !== sessionId) return ''
     const segments = match[2].split('/').map(decodeURIComponent)
     if (segments.some(s => /[\\/]/.test(s))) return ''
     const path = segments.join('/')
