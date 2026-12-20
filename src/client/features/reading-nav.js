@@ -100,27 +100,43 @@ export function explicitPrismPath(value) {
   return /^(?:[A-Za-z]:[\\/]|\/(?!\/))/.test(value) ? value : ''
 }
 
+function pathEditor(session) {
+  const editors = Array.from(document.querySelectorAll(
+    '[data-composer-card] textarea:not(:disabled):not([readonly]),[data-composer-card] [contenteditable="true"][data-composer-input],[data-composer-card] [contenteditable="true"][data-lexical-editor]'
+  )).filter(el => prismOwnsNode(el, session)
+    && !el.closest('[hidden],[inert],[aria-hidden="true"],[aria-disabled="true"],[aria-readonly="true"],aside,[role="dialog"],[role="menu"]')
+    && el.getClientRects().length && el.checkVisibility?.({ visibilityProperty: true }) !== false)
+  return editors.length === 1 ? editors[0] : null
+}
+
 // Plain-text only; prefer the browser's undo-aware insertion. Never simulate Enter or replace a selection.
 function capturePathInsertion(session) {
   if (!session || !document.queryCommandSupported?.('insertText')) return null
-  const editors = Array.from(document.querySelectorAll(
-    '[data-composer-card] textarea:not(:disabled):not([readonly]),[data-composer-card] [contenteditable="true"][data-composer-input],[data-composer-card] [contenteditable="true"][data-lexical-editor]'
-  )).filter(el => prismOwnsNode(el, session) && el.getClientRects().length && !el.closest('[hidden],[inert],aside,[role="dialog"]'))
-  if (editors.length !== 1) return null
-  const editor = editors[0]
+  const editor = pathEditor(session)
+  if (!editor) return null
   const text = () => editor.value ?? editor.textContent
   const previous = text()
   const pos = editor.selectionStart
-  const selection = document.getSelection()
+  const selection = pos == null ? document.getSelection() : null
   const range = selection?.rangeCount ? selection.getRangeAt(0).cloneRange() : null
-  if (pos != null ? pos !== editor.selectionEnd : !range?.collapsed || !editor.contains(range.startContainer)) return null
+  // Even a cloned Range is live: replacing its text node can move it to the parent.
+  const node = range?.startContainer
+  const offset = range?.startOffset
+  const samePoint = () => pos != null
+    ? editor.selectionStart === pos && editor.selectionEnd === pos
+    : range?.collapsed && editor.contains(node) && range.startContainer === node && range.startOffset === offset
+  if (!samePoint()) return null
   return (path, read) => {
-    if (!editor.isConnected || text() !== previous || !prismOwnsNode(editor,session) || read() !== session) return false
-    if (pos == null && !editor.contains(range.startContainer)) return false
+    const valid = () => read() === session && pathEditor(session) === editor && text() === previous && samePoint()
+    if (!valid()) return false
     editor.focus({preventScroll:true})
-    if (document.activeElement !== editor || text() !== previous || read() !== session) return false
-    if (pos != null) editor.setSelectionRange(pos,pos)
-    else { selection.removeAllRanges(); selection.addRange(range) }
+    if (document.activeElement !== editor || !valid()) return false
+    if (range) {
+      if (!selection.isCollapsed) return false
+      selection.removeAllRanges()
+      selection.addRange(range)
+      if (selection.anchorNode !== node || selection.anchorOffset !== offset || !selection.isCollapsed) return false
+    }
     return document.execCommand('insertText',false,path)
   }
 }

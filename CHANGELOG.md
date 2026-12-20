@@ -2,6 +2,10 @@
 
 All notable changes to dsh-obsidian-prism will be documented in this file.
 
+## [1.0.0-preview.44] - Unreleased (Artifact and outline navigation)
+
+- Revalidate the single writable composer, session and insertion point after the artifact picker closes and again after focus. Do not insert a path into a reused editor, a new selection or a replaced rich-text node.
+
 ## [1.0.0-preview.43] - Unreleased (Context actions and telemetry)
 
 - Do not intercept reminder buttons or unrelated percentage labels when the native stats dock is absent. Shift-click still reaches DSH.
