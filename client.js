@@ -14772,7 +14772,10 @@ function loadedQuestions(doc, accepts = () => true) {
     const prompt = String(node.innerText ?? node.textContent ?? '').replace(/\s+/g, ' ').trim()
     if (!prompt) continue
     seen.add(target)
-    result.push({ target, prompt })
+    // A virtualized turn may be recycled for a repeated, identical question.
+    const turnId = target.getAttribute?.('data-turn-id') || target.getAttribute?.('data-chat-turn')
+    const messageId = node.getAttribute?.('data-message-id') || target.getAttribute?.('data-message-id')
+    result.push({ target, prompt, turnId, messageId })
   }
   return result
 }
@@ -14810,7 +14813,9 @@ function createTurnOutline(store, reading) {
     if (!enabled() || dialog || document.querySelector('#dsh-prism-studio-host[data-open="1"]')) return
     session = sid()
     const { t } = createTranslator(store.get().language)
-    dialog = document.createElement('dialog')
+    const view = document.createElement('dialog')
+    dialog = view
+    const dismissView = () => { if (dialog === view) close() }
     dialog.id = 'op-prism-outline'
     dialog.setAttribute('aria-label', t('turnOutline'))
     const title = document.createElement('strong')
@@ -14818,7 +14823,7 @@ function createTurnOutline(store, reading) {
     const dismiss = document.createElement('button')
     dismiss.type = 'button'
     dismiss.textContent = t('btnClose')
-    dismiss.addEventListener('click', close)
+    dismiss.addEventListener('click', dismissView)
     const head = document.createElement('header')
     head.append(title, dismiss)
     const search = document.createElement('input')
@@ -14828,12 +14833,13 @@ function createTurnOutline(store, reading) {
     const list = document.createElement('div')
     list.className = 'op-question-list'
     const renderList = () => {
+      if (dialog !== view) return
+      if (sid() !== session) { close(); return }
       const terms = search.value.trim().toLowerCase().split(/\s+/)
       const fragment = document.createDocumentFragment()
-      if (!dialog || sid() !== session) { close(); return }
       const items = questions()
       title.textContent = t('turnOutline') + ' · ' + t('outlineLoaded') + ' ' + items.length
-      items.forEach(({ prompt, target }, i) => {
+      items.forEach(({ prompt, target, turnId, messageId }, i) => {
         const label = (i + 1) + ' · ' + prompt
         const lower = label.toLowerCase()
         if (!terms.every(term => lower.includes(term))) return
@@ -14841,8 +14847,10 @@ function createTurnOutline(store, reading) {
         item.type = 'button'
         item.textContent = label
         item.addEventListener('click', () => {
-          if (!dialog?.contains(item) || session !== sid()) { close(); return }
-          const current = questions().find(q => q.target === target && q.prompt === prompt)
+          if (dialog !== view || !list.contains(item)) return
+          if (session !== sid()) { close(); return }
+          const current = questions().find(q => q.target === target && q.prompt === prompt
+            && q.turnId === turnId && q.messageId === messageId)
           if (current) jump(current)
           else renderList()
         })
@@ -14854,10 +14862,11 @@ function createTurnOutline(store, reading) {
     search.addEventListener('input', renderList)
     bindFirstSearchResult(search, list)
     dialog.append(head, search, list)
-    dialog.addEventListener('cancel', close)
-    dialog.addEventListener('click', ev => { if (ev.target === dialog) close() })
+    dialog.addEventListener('cancel', dismissView)
+    dialog.addEventListener('click', ev => { if (ev.target === view) dismissView() })
     document.body.appendChild(dialog)
     renderList()
+    if (dialog !== view) return
     if (typeof dialog.showModal === 'function') dialog.showModal()
     else dialog.setAttribute('open', '')
     search.focus({ preventScroll: true })

@@ -193,3 +193,21 @@ exercise('discard obsolete actions on refresh', ({ d, q, tabs, redraw, open, cop
   oldCopy.click()
   return [copies, q(picker + ' input') === d.activeElement]
 }, [[], true])
+
+for (const mode of ['stable', 'turnReused', 'messageReused', 'staleRow', 'staleClose']) {
+  exercise('outline: ' + mode, ({ q, turns, scrolls }) => {
+    const show = () => q('.op-ov-outline').click()
+    show()
+    const item = q(outline + ' .op-question-list button:last-child')
+    if (mode === 'turnReused') turns[1].dataset.turnId = 'new-turn'
+    if (mode === 'messageReused') turns[1].firstChild.dataset.messageId = 'new-message'
+    const close = q(outline + ' header button')
+    if (mode.startsWith('stale')) {
+      close.click()
+      show()
+    }
+    if (mode === 'staleClose') close.click()
+    else item.click()
+    return [scrolls.length, !!q(outline)]
+  }, mode === 'stable' ? [1, false] : [0, true])
+}
