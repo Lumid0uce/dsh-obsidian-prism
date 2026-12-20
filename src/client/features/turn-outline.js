@@ -117,7 +117,8 @@ export function createTurnOutline(store, reading) {
     search.focus({ preventScroll: true })
   }
   const keydown = ev => {
-    if (!enabled() || ev.defaultPrevented || ev.isComposing || ev.ctrlKey || ev.metaKey || !ev.altKey || ev.repeat) return
+    if (!enabled() || ev.defaultPrevented || ev.isComposing || ev.keyCode === 229
+      || ev.ctrlKey || ev.metaKey || !ev.altKey || ev.repeat) return
     const source = ev.composedPath?.()[0] || ev.target
     if (source?.closest?.('textarea,input,select,[contenteditable]:not([contenteditable="false"]),[role="textbox"],[role="menu"],[role="combobox"],[role="listbox"],[data-terminal],.xterm,.monaco-editor,.cm-editor') ||
         document.querySelector('dialog[open],[role="dialog"]:not([aria-hidden="true"]),[role="menu"]:not([aria-hidden="true"]),#dsh-prism-studio-host[data-open="1"]')) return

@@ -211,3 +211,17 @@ for (const mode of ['stable', 'turnReused', 'messageReused', 'staleRow', 'staleC
     return [scrolls.length, !!q(outline)]
   }, mode === 'stable' ? [1, false] : [0, true])
 }
+
+for (const key of ['ArrowDown', 'L']) {
+  for (const mode of ['composing', 'legacy', 'normal']) {
+    exercise('outline hotkey: ' + key + '/' + mode, ({ w, d, q, scrolls }) => {
+      d.documentElement.getBoundingClientRect = () => ({ top: 0 })
+      const event = new w.KeyboardEvent('keydown', {
+        key, altKey: true, shiftKey: key === 'L', bubbles: true, cancelable: true,
+        isComposing: mode === 'composing', keyCode: mode === 'legacy' ? 229 : 0,
+      })
+      d.body.dispatchEvent(event)
+      return [event.defaultPrevented, scrolls.length, !!q(outline)]
+    }, mode === 'normal' ? [true, key === 'L' ? 0 : 1, key === 'L'] : [false, 0, false])
+  }
+}
