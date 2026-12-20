@@ -2,6 +2,18 @@
 
 All notable changes to dsh-obsidian-prism will be documented in this file.
 
+## [1.0.0-preview.71] - Unreleased (Model snapshot aliases)
+
+- Accept `providers` / `selection` snapshot shapes and provider/model ID, name and item aliases in the unified model picker.
+
+## [1.0.0-preview.70] - Unreleased (Wallpaper duplicate names)
+
+- Normalize wallpaper names by trimming and case folding before duplicate detection and same-name replacement.
+
+## [1.0.0-preview.69] - Unreleased (Session statistic filters)
+
+- Reconcile stale session-statistic filters against live facets so removed or renamed values cannot leave the filter state stuck.
+
 ## [1.0.0-preview.47] - Unreleased (Session-scoped annotations)
 
 - Clear the annotation basket, selection pill and context menu when DSH switches sessions. A new session never inherits quotes or notes from the previous conversation.

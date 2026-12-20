@@ -38,4 +38,11 @@ This project brings the visual identity, optical glass surfaces, WebGL2 physical
 - [x] **Annotation Basket, Conversation Context Menu (`Shift+Right-Click` keeps stock) & 2× HiDPI PNG Share Card Exporter**
 - [x] **Session Guards & Comfort**: cross-restart composer drafts, 85% context guard, middle-click autoscroll, strict input focus guard, and low-battery saver
 - [x] **Universal Plugin Conflict Guard & DSH `0.3.0` `MainScriptRealm` Hardening**: zero top-level global declarations, seamless coexistence with `dsh-theme-cyrene` (preserving splash, brand, watermark, `♪` note & pink thinking shimmer), `dsh-codex-ui`, `dsh-unlag`, and unknown third-party themes
-- [x] **68 Automated Verification Tests (`npm run verify`)**
+- [x] **91 Automated Verification Tests (`npm run verify`)**
+
+
+## Phase 6 — DSH Snapshot and State Compatibility (Done · `v1.0.0-preview.71`)
+- [x] Normalize stale session-statistic filters against live facets (`preview.69`)
+- [x] Normalize wallpaper duplicate-name detection across whitespace and case (`preview.70`)
+- [x] Accept native model snapshot aliases for providers, selection, IDs, names and items (`preview.71`)
+- [x] 91 automated unit tests plus preview.69–71 DOM and characterization regression gates

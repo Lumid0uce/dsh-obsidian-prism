@@ -13,7 +13,13 @@
 
 **.37 Model menu**: DSH handles the initial selection and missing models. The unified picker can return on the next opening after a valid selection. A failed mount or fully clipped list falls back to the native menu without changing preferences.
 
-## Complete Feature Suite (`v1.0.0-preview.37` · Preview Channel)
+**.69 Session statistic filters**: Normalize stale or removed values against the live facets so the filter list cannot become empty or stuck.
+
+**.70 Wallpaper duplicate names**: Compare wallpaper names after trimming and case folding, preventing duplicate entries that differ only by whitespace or capitalization.
+
+**.71 Model snapshot aliases**: Accept DSH `providers` / `selection` snapshots and `provider`/`model` ID and name aliases, keeping the picker usable across native snapshot shapes.
+
+## Complete Feature Suite (`v1.0.0-preview.71` · Preview Channel)
 
 ### 1. Four Optical Themes, Full-Site Ch29 Skin & Prism Dock v3
 - **Four Auto-Adaptive Optical Themes**: **Obsidian Dark**, **Alabaster Warm Dark**, **Daylight Crystal Light**, and **Warm Alabaster Light**, plus a **Follow Host (`host`)** palette mode for effortless coexistence with other themes.
