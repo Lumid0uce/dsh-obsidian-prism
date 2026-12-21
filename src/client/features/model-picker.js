@@ -2527,7 +2527,7 @@ export function attachModelPickerController(ctx, React, store) {
         name: 'conversation.input.right',
         id: 'dsh-prism-model-picker',
         order: 38,
-        label: () => 'Prism Model Selector',
+        label: () => createTranslator(store.get().language).t('mpSlotLabel'),
         inject: (sessionId) => ({ sessionId }),
       }, ModelPickerAnchor))
       if (typeof disposeSlot === 'function') disposers.push(disposeSlot)

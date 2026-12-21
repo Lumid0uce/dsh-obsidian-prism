@@ -1,5 +1,5 @@
 /**
- * dsh-obsidian-prism v1.0.0-preview.99 — Built Browser Entry (do not edit directly; run `npm run build`)
+ * dsh-obsidian-prism v1.0.0-preview.100 — Built Browser Entry (do not edit directly; run `npm run build`)
  * Community DeepSeek Harness (DSH) port inspired by Obsidian Prism (RMvdesi/obsidian-prism).
  * License: GPL-3.0-only — see LICENSE, NOTICE, and THIRD_PARTY_NOTICES.md.
  */
@@ -10,7 +10,7 @@ window.__ModuleLoader__.load({
     'use strict'
 
     const MODULE_ID = "dsh-obsidian-prism"
-    const VERSION = "1.0.0-preview.99"
+    const VERSION = "1.0.0-preview.100"
 
     let React = null
     try {
@@ -303,6 +303,7 @@ const MESSAGES = Object.freeze({
     ovEmpty: '当前会话暂无条目',
     ovOpenSubagentPanel: '打开子智能体面板',
     mpSectionModels: '模型',
+    mpSlotLabel: 'Prism 模型选择器',
     mpSectionEffort: '推理强度',
     mpFilterAll: '全部',
     mpSearchPlaceholder: '搜索模型或供应商…',
@@ -311,6 +312,7 @@ const MESSAGES = Object.freeze({
     mpSearchEmpty: '未找到匹配的模型',
     mpSearchShowAll: '在全部供应商中搜索',
     pulseChipTip: '点击展开上下文试管与会话统计',
+    pulseSlotLabel: 'Prism 上下文与会话统计',
     vialAriaLabel: 'Prism 浅水上下文瓶',
     mascotStage: 'Prism 像素吉祥物（可拖动）',
     pulseChipCache: '缓存',
@@ -694,6 +696,7 @@ const MESSAGES = Object.freeze({
     ovEmpty: 'Nothing active in this session',
     ovOpenSubagentPanel: 'Open Subagents Panel',
     mpSectionModels: 'Models',
+    mpSlotLabel: 'Prism Model Selector',
     mpSectionEffort: 'Reasoning Effort',
     mpFilterAll: 'All',
     mpSearchPlaceholder: 'Search models or providers…',
@@ -702,6 +705,7 @@ const MESSAGES = Object.freeze({
     mpSearchEmpty: 'No matching models',
     mpSearchShowAll: 'Search all providers',
     pulseChipTip: 'Open Context Vial & Session Telemetry',
+    pulseSlotLabel: 'Prism Context & Session Telemetry',
     vialAriaLabel: 'Prism Shallow-Water Context Vial',
     mascotStage: 'Prism Pixel Mascots (drag freely)',
     pulseChipCache: 'Cache',
@@ -9806,7 +9810,7 @@ function attachModelPickerController(ctx, React, store) {
         name: 'conversation.input.right',
         id: 'dsh-prism-model-picker',
         order: 38,
-        label: () => 'Prism Model Selector',
+        label: () => createTranslator(store.get().language).t('mpSlotLabel'),
         inject: (sessionId) => ({ sessionId }),
       }, ModelPickerAnchor))
       if (typeof disposeSlot === 'function') disposers.push(disposeSlot)
@@ -14055,7 +14059,7 @@ function attachSessionTelemetryController(ctx, React, store) {
         name: 'conversation.input.right',
         id: 'dsh-prism-session-telemetry',
         order: 36,
-        label: () => 'Prism Context & Session Telemetry',
+        label: () => createTranslator(store.get().language).t('pulseSlotLabel'),
         inject: (sessionId) => ({ sessionId }),
       }, SessionTelemetryBridge))
       if (typeof disposeSlot === 'function') rootDisposers.push(disposeSlot)

@@ -1830,7 +1830,7 @@ export function attachSessionTelemetryController(ctx, React, store) {
         name: 'conversation.input.right',
         id: 'dsh-prism-session-telemetry',
         order: 36,
-        label: () => 'Prism Context & Session Telemetry',
+        label: () => createTranslator(store.get().language).t('pulseSlotLabel'),
         inject: (sessionId) => ({ sessionId }),
       }, SessionTelemetryBridge))
       if (typeof disposeSlot === 'function') rootDisposers.push(disposeSlot)
