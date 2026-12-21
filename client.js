@@ -1,5 +1,5 @@
 /**
- * dsh-obsidian-prism v1.0.0-preview.101 — Built Browser Entry (do not edit directly; run `npm run build`)
+ * dsh-obsidian-prism v1.0.0-preview.102 — Built Browser Entry (do not edit directly; run `npm run build`)
  * Community DeepSeek Harness (DSH) port inspired by Obsidian Prism (RMvdesi/obsidian-prism).
  * License: GPL-3.0-only — see LICENSE, NOTICE, and THIRD_PARTY_NOTICES.md.
  */
@@ -10,7 +10,7 @@ window.__ModuleLoader__.load({
     'use strict'
 
     const MODULE_ID = "dsh-obsidian-prism"
-    const VERSION = "1.0.0-preview.101"
+    const VERSION = "1.0.0-preview.102"
 
     let React = null
     try {
@@ -10245,6 +10245,7 @@ function createNonGitDiffController(ctx, store, options = {}) {
   const showPanel = (row, payload, result, button) => {
     const old = row.querySelector?.(`[${OWN_PANEL}="1"]`)
     if (old) old.remove()
+    const previousFocus = doc.activeElement
     const panel = doc.createElement('section')
     panel.className = 'op-inline-diff-panel'
     panel.setAttribute(OWN_PANEL, '1')
@@ -10273,7 +10274,13 @@ function createNonGitDiffController(ctx, store, options = {}) {
     close.type = 'button'
     close.className = 'op-inline-diff-close'
     close.textContent = translate()('inlineDiffClose')
-    close.addEventListener('click', () => panel.remove(), { once: true })
+    const closePanel = () => {
+      if (panel.parentNode) panel.remove()
+      try {
+        if (previousFocus?.isConnected && typeof previousFocus.focus === 'function') previousFocus.focus({ preventScroll: true })
+      } catch { /* focus restoration is best effort */ }
+    }
+    close.addEventListener('click', closePanel, { once: true })
     head.append(title, stats, copy, close)
     const body = doc.createElement('pre')
     body.className = 'op-inline-diff-body'
@@ -10289,6 +10296,7 @@ function createNonGitDiffController(ctx, store, options = {}) {
     }
     panel.append(head, body)
     row.appendChild(panel)
+    try { close.focus({ preventScroll: true }) } catch { /* optional host focus API */ }
     button.textContent = translate()('inlineDiffOpen')
   }
   const attach = (badge) => {

@@ -267,6 +267,7 @@ export function createNonGitDiffController(ctx, store, options = {}) {
   const showPanel = (row, payload, result, button) => {
     const old = row.querySelector?.(`[${OWN_PANEL}="1"]`)
     if (old) old.remove()
+    const previousFocus = doc.activeElement
     const panel = doc.createElement('section')
     panel.className = 'op-inline-diff-panel'
     panel.setAttribute(OWN_PANEL, '1')
@@ -295,7 +296,13 @@ export function createNonGitDiffController(ctx, store, options = {}) {
     close.type = 'button'
     close.className = 'op-inline-diff-close'
     close.textContent = translate()('inlineDiffClose')
-    close.addEventListener('click', () => panel.remove(), { once: true })
+    const closePanel = () => {
+      if (panel.parentNode) panel.remove()
+      try {
+        if (previousFocus?.isConnected && typeof previousFocus.focus === 'function') previousFocus.focus({ preventScroll: true })
+      } catch { /* focus restoration is best effort */ }
+    }
+    close.addEventListener('click', closePanel, { once: true })
     head.append(title, stats, copy, close)
     const body = doc.createElement('pre')
     body.className = 'op-inline-diff-body'
@@ -311,6 +318,7 @@ export function createNonGitDiffController(ctx, store, options = {}) {
     }
     panel.append(head, body)
     row.appendChild(panel)
+    try { close.focus({ preventScroll: true }) } catch { /* optional host focus API */ }
     button.textContent = translate()('inlineDiffOpen')
   }
   const attach = (badge) => {
