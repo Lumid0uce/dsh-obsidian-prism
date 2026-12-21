@@ -13,6 +13,7 @@ import { DEFAULT_CONFIG, exportConfigJson, importConfigJson } from '../shared/co
 import { createTranslator } from '../shared/i18n.js'
 import { dockPlacement, effectivePrismKey, prismBindingProblem, prismSettingIndex, prismSettingsSearch } from './dock-tools.js'
 import { bindPrismSearchKeys } from './features/search-keys.js'
+import { THEME_GALLERY_PRESETS, activeThemePreset } from './features/theme-gallery.js'
 
 const PANEL_HOST_ID = 'dsh-prism-studio-host'
 const DOCK_SVG_NS = 'http://www.w3.org/2000/svg'
@@ -1260,6 +1261,23 @@ export function createStudioPanel(store, services = {}) {
           dockEl('div', { className: 'lbl', text: t('lblAccentTone') }),
           accentRow,
         ]),
+      ]))
+
+      const themeGallery = dockEl('div', { className: 'op-theme-gallery', role: 'group', 'aria-label': t('lblThemeGallery') },
+        THEME_GALLERY_PRESETS.map((preset) => dockEl('button', {
+          type: 'button',
+          className: 'op-theme-gallery-card',
+          'aria-pressed': activeThemePreset(cfg, preset.id) ? 'true' : 'false',
+          onClick: () => store.update({ ...preset.patch }),
+        }, [
+          dockEl('span', { className: 'op-theme-gallery-swatch', style: `background:${preset.gradient};--op-gallery-accent:${preset.accent}` }),
+          dockEl('span', { className: 'op-theme-gallery-label', text: t(preset.labelKey) }),
+        ]))
+      )
+      sections.push(dockEl('section', { className: 'group' }, [
+        dockEl('div', { className: 'group-title', text: t('lblThemeGallery') }),
+        dockEl('div', { className: 'desc', text: t('descThemeGallery') }),
+        themeGallery,
       ]))
 
       sections.push(dockEl('section', { className: 'group' }, [
