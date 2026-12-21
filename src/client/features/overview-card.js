@@ -564,7 +564,7 @@ export function createOverviewCardController(store, ctx, deps = {}) {
         name: OV_HEADER_SLOT_NAME,
         id: OV_HEADER_SLOT_ID,
         order: 12,
-        label: () => 'Prism Session Overview',
+        label: () => createTranslator(store.get().language).t('ovSlotLabel'),
         registrant: 'dsh-obsidian-prism',
       }, OverviewHeaderToggle))
       return true

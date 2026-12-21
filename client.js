@@ -1,5 +1,5 @@
 /**
- * dsh-obsidian-prism v1.0.0-preview.98 — Built Browser Entry (do not edit directly; run `npm run build`)
+ * dsh-obsidian-prism v1.0.0-preview.99 — Built Browser Entry (do not edit directly; run `npm run build`)
  * Community DeepSeek Harness (DSH) port inspired by Obsidian Prism (RMvdesi/obsidian-prism).
  * License: GPL-3.0-only — see LICENSE, NOTICE, and THIRD_PARTY_NOTICES.md.
  */
@@ -10,7 +10,7 @@ window.__ModuleLoader__.load({
     'use strict'
 
     const MODULE_ID = "dsh-obsidian-prism"
-    const VERSION = "1.0.0-preview.98"
+    const VERSION = "1.0.0-preview.99"
 
     let React = null
     try {
@@ -262,6 +262,7 @@ const MESSAGES = Object.freeze({
     optOverviewOff: '关闭',
     ovTitle: '总览',
     ovAriaLabel: '会话总览',
+    ovSlotLabel: 'Prism 会话总览',
     ovToggleOpen: '打开会话总览',
     ovToggleClose: '收起会话总览',
     prevPage: '上一页', nextPage: '下一页', copyPage: '复制本页 PNG', savePage: '下载本页 PNG', shareSaveErr: '下载失败，请重试',
@@ -652,6 +653,7 @@ const MESSAGES = Object.freeze({
     optOverviewOff: 'Off',
     ovTitle: 'Overview',
     ovAriaLabel: 'Session Overview',
+    ovSlotLabel: 'Prism Session Overview',
     ovToggleOpen: 'Open Session Overview',
     ovToggleClose: 'Close Session Overview',
     prevPage: 'Previous', nextPage: 'Next', copyPage: 'Copy this page', savePage: 'Save this page', shareSaveErr: 'Download failed. Try again.',
@@ -11689,7 +11691,7 @@ function createOverviewCardController(store, ctx, deps = {}) {
         name: OV_HEADER_SLOT_NAME,
         id: OV_HEADER_SLOT_ID,
         order: 12,
-        label: () => 'Prism Session Overview',
+        label: () => createTranslator(store.get().language).t('ovSlotLabel'),
         registrant: 'dsh-obsidian-prism',
       }, OverviewHeaderToggle))
       return true
