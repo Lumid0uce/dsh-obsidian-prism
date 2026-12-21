@@ -296,6 +296,32 @@ export function clearSessionStatsFilters() {
   return { model: '', provider: '', status: '' }
 }
 
+export const SESSION_STATS_FILTERS_KEY = 'dsh.obsidianPrism.sessionStatsFilters.v1'
+
+export function loadSessionStatsFilters(storage = (typeof globalThis !== 'undefined' ? globalThis.localStorage : null)) {
+  try {
+    if (!storage || typeof storage.getItem !== 'function') return clearSessionStatsFilters()
+    const raw = JSON.parse(storage.getItem(SESSION_STATS_FILTERS_KEY) || '{}')
+    return {
+      model: String(raw?.model || '').trim(),
+      provider: String(raw?.provider || '').trim(),
+      status: String(raw?.status || '').trim(),
+    }
+  } catch {
+    return clearSessionStatsFilters()
+  }
+}
+
+export function saveSessionStatsFilters(filters = {}, storage = (typeof globalThis !== 'undefined' ? globalThis.localStorage : null)) {
+  const next = {
+    model: String(filters.model || '').trim(),
+    provider: String(filters.provider || '').trim(),
+    status: String(filters.status || '').trim(),
+  }
+  try { if (storage && typeof storage.setItem === 'function') storage.setItem(SESSION_STATS_FILTERS_KEY, JSON.stringify(next)) } catch { /* storage is optional */ }
+  return next
+}
+
 export function aggregateAllSessions(byId, rangeDays = 0, nowMs = Date.now(), filters = {}) {
   const rows = []
   const cutoff = rangeDays > 0 ? nowMs - rangeDays * 86400000 : 0
@@ -797,9 +823,10 @@ export function attachSessionTelemetryController(ctx, React, store) {
         let activeTab = 'current'
         let vialMode = loadSavedVialMode()
         let rangeDays = 0
-        let statsModelFilter = ''
-        let statsProviderFilter = ''
-        let statsStatusFilter = ''
+        const rememberedStatsFilters = loadSessionStatsFilters()
+        let statsModelFilter = rememberedStatsFilters.model
+        let statsProviderFilter = rememberedStatsFilters.provider
+        let statsStatusFilter = rememberedStatsFilters.status
         let hoveredSlice = -1
         let compactResetTimer = 0
         let rafId = 0
@@ -1530,6 +1557,7 @@ export function attachSessionTelemetryController(ctx, React, store) {
             statsModelFilter = agg.filters.model
             statsProviderFilter = agg.filters.provider
             statsStatusFilter = agg.filters.status
+            saveSessionStatsFilters({ model: statsModelFilter, provider: statsProviderFilter, status: statsStatusFilter })
             usageBadge.textContent = agg.totalBilled > 0
               ? `${formatCompactTokens(agg.totalBilled)} · ${agg.sessionCount}`
               : String(agg.sessionCount)
@@ -1585,13 +1613,13 @@ export function attachSessionTelemetryController(ctx, React, store) {
               })
               return select
             }
-            rangeBar.appendChild(filterSelect(t('pulseFilterModel'), statsModelFilter, agg.facets.models, value => { statsModelFilter = value }))
-            rangeBar.appendChild(filterSelect(t('pulseFilterProvider'), statsProviderFilter, agg.facets.providers, value => { statsProviderFilter = value }))
+            rangeBar.appendChild(filterSelect(t('pulseFilterModel'), statsModelFilter, agg.facets.models, value => { statsModelFilter = value; saveSessionStatsFilters({ model: statsModelFilter, provider: statsProviderFilter, status: statsStatusFilter }) }))
+            rangeBar.appendChild(filterSelect(t('pulseFilterProvider'), statsProviderFilter, agg.facets.providers, value => { statsProviderFilter = value; saveSessionStatsFilters({ model: statsModelFilter, provider: statsProviderFilter, status: statsStatusFilter }) }))
             rangeBar.appendChild(filterSelect(
               t('pulseFilterStatus'),
               statsStatusFilter,
               agg.facets.statuses,
-              value => { statsStatusFilter = value },
+              value => { statsStatusFilter = value; saveSessionStatsFilters({ model: statsModelFilter, provider: statsProviderFilter, status: statsStatusFilter }) },
               value => value === 'running' ? t('pulseStatusRunning') : value === 'idle' ? t('pulseStatusIdle') : value
             ))
             const clearFilters = doc.createElement('button')
@@ -1606,6 +1634,7 @@ export function attachSessionTelemetryController(ctx, React, store) {
               statsModelFilter = cleared.model
               statsProviderFilter = cleared.provider
               statsStatusFilter = cleared.status
+              saveSessionStatsFilters(cleared)
               renderPopoverBody()
             }
             rangeBar.appendChild(clearFilters)
