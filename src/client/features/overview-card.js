@@ -147,6 +147,10 @@ export function shouldShowOverviewCard({
   return (Number(subagentCount) || 0) > 0 || (Number(taskCount) || 0) > 0 || (Number(artifactCount) || 0) > 0
 }
 
+export function shouldStartOverviewCollapsed(mode) {
+  return String(mode || '').toLowerCase() === 'auto'
+}
+
 export function isEditSummaryLabel(label) {
   return /^(?:已编辑\s*\d+\s*个文件|\d+\s*个文件已修改|edited\s+\d+\s+files?|\d+\s+files?\s+changed)$/i.test(label.trim())
 }
@@ -213,6 +217,7 @@ export function createOverviewCardController(store, ctx, deps = {}) {
   let artExpanded = true
   let watchedSessionId = null
   let lastSessionId = null
+  let lastOverviewMode = null
   let releaseJobWatch = null
   let pollTimer = null
   let revealRafId = 0
@@ -789,11 +794,13 @@ export function createOverviewCardController(store, ctx, deps = {}) {
     const artifactCount = artifacts.length
 
     const sessionChanged = activeSessionId !== lastSessionId
-    if (sessionChanged) {
+    const modeChanged = cfg.overviewCardMode !== lastOverviewMode
+    if (sessionChanged || modeChanged) {
       lastSessionId = activeSessionId
-      collapsed = false
-      card.setAttribute('data-collapsed', '0')
-      headBtn.setAttribute('aria-expanded', 'true')
+      lastOverviewMode = cfg.overviewCardMode
+      collapsed = shouldStartOverviewCollapsed(cfg.overviewCardMode)
+      card.setAttribute('data-collapsed', collapsed ? '1' : '0')
+      headBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true')
     }
 
     // Keep plain chats quiet, but let the user explicitly open the overview via its native header toggle.
