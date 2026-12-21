@@ -39,6 +39,30 @@ export function formatPromptHints(keys, translate) {
   return (Array.isArray(keys) ? keys : []).map(key => `• ${t(key)}`).join('\n')
 }
 
+export function buildPromptFollowupKeys(raw) {
+  const text = textOf({ value: raw })
+  if (!text) return ['promptFollowupGoal', 'promptFollowupContext', 'promptFollowupFormat']
+  const hints = buildPromptHints(text)
+  const out = []
+  const byHint = [
+    ['promptHintGoal', 'promptFollowupGoal'],
+    ['promptHintContext', 'promptFollowupContext'],
+    ['promptHintConstraints', 'promptFollowupConstraints'],
+    ['promptHintFormat', 'promptFollowupFormat'],
+  ]
+  for (const [hint, followup] of byHint) if (hints.includes(hint)) out.push(followup)
+  for (const followup of ['promptFollowupEdge', 'promptFollowupEvidence', 'promptFollowupNext']) {
+    if (out.length >= 3) break
+    if (!out.includes(followup)) out.push(followup)
+  }
+  return out.slice(0, 3)
+}
+
+export function formatPromptFollowups(keys, translate) {
+  const t = typeof translate === 'function' ? translate : key => key
+  return (Array.isArray(keys) ? keys : []).map(key => `• ${t(key)}`).join('\n')
+}
+
 export function normalizePromptScaffoldPreset(raw) {
   const value = String(raw || '').trim().toLowerCase()
   return PROMPT_HINTS_PRESETS.includes(value) ? value : 'general'
@@ -125,9 +149,21 @@ export function createPromptHintsController(store, options = {}) {
         scaffold.textContent = t('promptHintsScaffoldCopied')
       } catch { scaffold.textContent = t('promptHintsCopyFailed') }
     })
+    const followups = doc.createElement('button')
+    followups.type = 'button'
+    followups.className = 'op-prompt-hints-copy'
+    followups.textContent = t('promptHintsFollowups')
+    followups.addEventListener('click', async () => {
+      try {
+        if (typeof win?.navigator?.clipboard?.writeText !== 'function') throw new Error('clipboardUnavailable')
+        const keys = buildPromptFollowupKeys(textOf(input))
+        await win.navigator.clipboard.writeText(formatPromptFollowups(keys, t))
+        followups.textContent = t('promptHintsFollowupsCopied')
+      } catch { followups.textContent = t('promptHintsCopyFailed') }
+    })
     dialog.addEventListener('cancel', event => { event.preventDefault(); closeDialog() })
     dialog.addEventListener('click', event => { if (event.target === dialog) closeDialog() })
-    dialog.append(head, preset, body, copy, scaffold)
+    dialog.append(head, preset, body, copy, scaffold, followups)
     ;(doc.body || doc.documentElement).appendChild(dialog)
     activeDialog = dialog
     if (typeof dialog.showModal === 'function') dialog.showModal()

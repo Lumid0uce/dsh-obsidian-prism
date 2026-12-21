@@ -1,5 +1,5 @@
 /**
- * dsh-obsidian-prism v1.0.0-preview.89 — Built Browser Entry (do not edit directly; run `npm run build`)
+ * dsh-obsidian-prism v1.0.0-preview.90 — Built Browser Entry (do not edit directly; run `npm run build`)
  * Community DeepSeek Harness (DSH) port inspired by Obsidian Prism (RMvdesi/obsidian-prism).
  * License: GPL-3.0-only — see LICENSE, NOTICE, and THIRD_PARTY_NOTICES.md.
  */
@@ -10,7 +10,7 @@ window.__ModuleLoader__.load({
     'use strict'
 
     const MODULE_ID = "dsh-obsidian-prism"
-    const VERSION = "1.0.0-preview.89"
+    const VERSION = "1.0.0-preview.90"
 
     let React = null
     try {
@@ -290,9 +290,10 @@ const MESSAGES = Object.freeze({
     lblCodexFlow: 'CodexFlow 步骤轨道', descCodexFlow: '根据 DSH 已报告的步骤状态显示完成、运行或错误轨道；不折叠内容、不接管滚动。',
     lblSidePanelVtabs: '右栏纵向标签', descSidePanelVtabs: '仅在 DSH 暴露右栏 tablist 时启用纵向布局标记；默认关闭，不创建或接管标签。',
     lblPromptHints: '提示结构预览', descPromptHints: '只根据当前草稿生成本地目标、上下文、约束和格式检查清单；不改写、不发送网络请求。',
-    promptHintsTitle: '提示结构检查', promptHintsOpen: '检查提示结构', promptHintsCopy: '复制清单', promptHintsCopied: '已复制', promptHintsScaffold: '复制结构模板', promptHintsScaffoldCopied: '模板已复制', promptHintsCopyFailed: '复制失败', promptHintsClose: '关闭',
+    promptHintsTitle: '提示结构检查', promptHintsOpen: '检查提示结构', promptHintsCopy: '复制清单', promptHintsCopied: '已复制', promptHintsScaffold: '复制结构模板', promptHintsScaffoldCopied: '模板已复制', promptHintsFollowups: '复制后续问题', promptHintsFollowupsCopied: '后续问题已复制', promptHintsCopyFailed: '复制失败', promptHintsClose: '关闭',
     promptHintGoal: '明确任务目标或要解决的问题', promptHintContext: '补充必要背景、现状或已有尝试', promptHintConstraints: '写出范围、限制、偏好或不要做的事', promptHintFormat: '指定期望输出格式、顺序或长度', promptHintReproduction: '记录复现步骤或输入', promptHintExpected: '说明预期行为', promptHintActual: '说明实际行为或错误', promptHintMilestones: '列出阶段、里程碑或交付顺序', promptHintAcceptance: '写出验收标准或完成定义', promptHintReady: '目标、背景、约束和格式已经比较完整', promptHintsDraft: '当前草稿',
     promptHintsPreset: '模板类型', promptHintsPresetGeneral: '通用', promptHintsPresetDebug: '调试', promptHintsPresetPlanning: '规划',
+    promptFollowupGoal: '最终要达成的结果是什么？', promptFollowupContext: '还需要补充哪些背景或现状？', promptFollowupConstraints: '哪些范围或限制需要明确？', promptFollowupFormat: '期望的输出格式和长度是什么？', promptFollowupEdge: '有哪些边界情况需要检查？', promptFollowupEvidence: '用什么证据可以确认完成？', promptFollowupNext: '下一步最具体的行动是什么？',
     lblThemeGallery: '主题 Gallery', descThemeGallery: '使用内置主题预设一键切换；不下载远程主题、不启用 DLC 自动更新。',
     themeGalleryObsidian: 'Obsidian 深空', themeGalleryWarm: 'Warm 暖岩', themeGalleryCrystal: 'Crystal 冷晶', themeGalleryMono: 'Mono 钛银',
     readingReturn: '跳转后返回原位', readingReturnDesc: '仅保留本会话上一次跳转前的阅读位置，不锁定滚动。',
@@ -667,9 +668,10 @@ const MESSAGES = Object.freeze({
     lblCodexFlow: 'CodexFlow process rail', descCodexFlow: 'Shows done, running, or error rails from DSH-reported process state; never folds content or hijacks scrolling.',
     lblSidePanelVtabs: 'Vertical side-panel tabs', descSidePanelVtabs: 'Adds a vertical layout marker only when DSH exposes a right-sidebar tablist; off by default, with no tab takeover.',
     lblPromptHints: 'Prompt structure preview', descPromptHints: 'Builds a local goal/context/constraints/format checklist from the current draft; no rewrite or network request.',
-    promptHintsTitle: 'Prompt structure check', promptHintsOpen: 'Check prompt structure', promptHintsCopy: 'Copy checklist', promptHintsCopied: 'Copied', promptHintsScaffold: 'Copy structure template', promptHintsScaffoldCopied: 'Template copied', promptHintsCopyFailed: 'Copy failed', promptHintsClose: 'Close',
+    promptHintsTitle: 'Prompt structure check', promptHintsOpen: 'Check prompt structure', promptHintsCopy: 'Copy checklist', promptHintsCopied: 'Copied', promptHintsScaffold: 'Copy structure template', promptHintsScaffoldCopied: 'Template copied', promptHintsFollowups: 'Copy follow-up questions', promptHintsFollowupsCopied: 'Follow-ups copied', promptHintsCopyFailed: 'Copy failed', promptHintsClose: 'Close',
     promptHintGoal: 'State the goal or question to solve', promptHintContext: 'Add the relevant background, current state, or prior attempts', promptHintConstraints: 'State scope, limits, preferences, or things to avoid', promptHintFormat: 'Specify the expected format, order, or length', promptHintReproduction: 'Record reproduction steps or input', promptHintExpected: 'Describe the expected behavior', promptHintActual: 'Describe the actual behavior or error', promptHintMilestones: 'List phases, milestones, or delivery order', promptHintAcceptance: 'State acceptance criteria or definition of done', promptHintReady: 'Goal, context, constraints, and format look complete', promptHintsDraft: 'Current draft',
     promptHintsPreset: 'Template type', promptHintsPresetGeneral: 'General', promptHintsPresetDebug: 'Debug', promptHintsPresetPlanning: 'Planning',
+    promptFollowupGoal: 'What result should this achieve?', promptFollowupContext: 'What background or current state is still missing?', promptFollowupConstraints: 'Which scope or limits should be explicit?', promptFollowupFormat: 'What output format and length are expected?', promptFollowupEdge: 'Which edge cases should be checked?', promptFollowupEvidence: 'What evidence will confirm completion?', promptFollowupNext: 'What is the next concrete action?',
     lblThemeGallery: 'Theme Gallery', descThemeGallery: 'Switch among built-in theme presets; no remote downloads or DLC auto-updates.',
     themeGalleryObsidian: 'Obsidian', themeGalleryWarm: 'Warm', themeGalleryCrystal: 'Crystal', themeGalleryMono: 'Mono',
     readingReturn: 'Return after a jump', readingReturnDesc: 'Remember one position in this session without locking scrolling.',
@@ -10916,6 +10918,30 @@ function formatPromptHints(keys, translate) {
   return (Array.isArray(keys) ? keys : []).map(key => `• ${t(key)}`).join('\n')
 }
 
+function buildPromptFollowupKeys(raw) {
+  const text = textOf({ value: raw })
+  if (!text) return ['promptFollowupGoal', 'promptFollowupContext', 'promptFollowupFormat']
+  const hints = buildPromptHints(text)
+  const out = []
+  const byHint = [
+    ['promptHintGoal', 'promptFollowupGoal'],
+    ['promptHintContext', 'promptFollowupContext'],
+    ['promptHintConstraints', 'promptFollowupConstraints'],
+    ['promptHintFormat', 'promptFollowupFormat'],
+  ]
+  for (const [hint, followup] of byHint) if (hints.includes(hint)) out.push(followup)
+  for (const followup of ['promptFollowupEdge', 'promptFollowupEvidence', 'promptFollowupNext']) {
+    if (out.length >= 3) break
+    if (!out.includes(followup)) out.push(followup)
+  }
+  return out.slice(0, 3)
+}
+
+function formatPromptFollowups(keys, translate) {
+  const t = typeof translate === 'function' ? translate : key => key
+  return (Array.isArray(keys) ? keys : []).map(key => `• ${t(key)}`).join('\n')
+}
+
 function normalizePromptScaffoldPreset(raw) {
   const value = String(raw || '').trim().toLowerCase()
   return PROMPT_HINTS_PRESETS.includes(value) ? value : 'general'
@@ -11002,9 +11028,21 @@ function createPromptHintsController(store, options = {}) {
         scaffold.textContent = t('promptHintsScaffoldCopied')
       } catch { scaffold.textContent = t('promptHintsCopyFailed') }
     })
+    const followups = doc.createElement('button')
+    followups.type = 'button'
+    followups.className = 'op-prompt-hints-copy'
+    followups.textContent = t('promptHintsFollowups')
+    followups.addEventListener('click', async () => {
+      try {
+        if (typeof win?.navigator?.clipboard?.writeText !== 'function') throw new Error('clipboardUnavailable')
+        const keys = buildPromptFollowupKeys(textOf(input))
+        await win.navigator.clipboard.writeText(formatPromptFollowups(keys, t))
+        followups.textContent = t('promptHintsFollowupsCopied')
+      } catch { followups.textContent = t('promptHintsCopyFailed') }
+    })
     dialog.addEventListener('cancel', event => { event.preventDefault(); closeDialog() })
     dialog.addEventListener('click', event => { if (event.target === dialog) closeDialog() })
-    dialog.append(head, preset, body, copy, scaffold)
+    dialog.append(head, preset, body, copy, scaffold, followups)
     ;(doc.body || doc.documentElement).appendChild(dialog)
     activeDialog = dialog
     if (typeof dialog.showModal === 'function') dialog.showModal()

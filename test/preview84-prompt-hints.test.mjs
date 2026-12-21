@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { buildPromptHints, buildPromptScaffold, formatPromptHints, hasPromptGoalSignal, normalizePromptScaffoldPreset } from '../src/client/features/prompt-hints.js'
+import { buildPromptFollowupKeys, buildPromptHints, buildPromptScaffold, formatPromptFollowups, formatPromptHints, hasPromptGoalSignal, normalizePromptScaffoldPreset } from '../src/client/features/prompt-hints.js'
 
 test('prompt hints expose a complete checklist for an empty draft', () => {
   assert.deepEqual(buildPromptHints(''), [
@@ -44,4 +44,12 @@ test('prompt scaffold presets stay bounded and expose debug/planning sections', 
   const t = key => key
   assert.match(buildPromptScaffold('', t, 'debug'), /promptHintReproduction:/)
   assert.match(buildPromptScaffold('', t, 'planning'), /promptHintMilestones:/)
+})
+
+test('prompt follow-up keys stay deterministic and bounded to three local questions', () => {
+  assert.deepEqual(buildPromptFollowupKeys(''), ['promptFollowupGoal', 'promptFollowupContext', 'promptFollowupFormat'])
+  const keys = buildPromptFollowupKeys('Please fix this bug')
+  assert.equal(keys.length, 3)
+  assert.ok(keys.includes('promptFollowupContext'))
+  assert.equal(formatPromptFollowups(keys, key => key), keys.map(key => `• ${key}`).join('\n'))
 })
