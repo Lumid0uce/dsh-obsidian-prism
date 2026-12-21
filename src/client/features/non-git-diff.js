@@ -1,0 +1,300 @@
+/**
+ * Guarded non-Git inline Diff for DSH.
+ *
+ * DSH can expose a read-only `getCodeActionDiff` language-service method for
+ * edits that are not present in a Git worktree.  This adapter deliberately
+ * does not read files, call fetch, or guess a path: it only adds an affordance
+ * when a host bridge and an exact cascade/step identity are already present in
+ * the rendered diff row.
+ */
+import { createTranslator } from '../../shared/i18n.js'
+
+const DIFF_MARKER_SELECTOR = [
+  '[data-testid="diff-line-count"]',
+  '[data-ag-diff-chip="1"]',
+  '[data-ag-diff-uri]',
+  '[data-code-action-diff]',
+].join(', ')
+const OWN_BUTTON = 'data-dsh-prism-inline-diff-button'
+const OWN_PANEL = 'data-dsh-prism-inline-diff-panel'
+const MAX_BYTES = 196_608
+const MAX_LINES = 1_200
+const MAX_LINE_CHARS = 240
+
+const SENSITIVE_PATH_RE = /(?:^|[\\/])(?:\.env(?:\.[^\\/]*)?|id_(?:rsa|ed25519|dsa|ecdsa)(?:\.pub)?|credentials(?:\.json)?|secrets?(?:\.(?:json|ya?ml|toml|env))?|\.npmrc|\.netrc|\.pypirc|state\.vscdb(?:-wal|-shm)?)(?:$|[\\/])|\.(?:pem|key|p12|pfx|jks|keystore)$|(?:^|[\\/])\.(?:ssh|aws|kube|gnupg)(?:[\\/]|$)|[\\/]conversations[\\/][^\\/]+\.db(?:-wal|-shm)?$/i
+
+function str(value) {
+  return typeof value === 'string' ? value.trim() : ''
+}
+
+function attr(node, names) {
+  if (!node || typeof node.getAttribute !== 'function') return ''
+  for (const name of names) {
+    const value = str(node.getAttribute(name))
+    if (value) return value
+  }
+  return ''
+}
+
+function numberAttr(node, names) {
+  const value = attr(node, names)
+  if (!value || !/^-?\d+$/.test(value)) return null
+  const number = Number(value)
+  return Number.isSafeInteger(number) && number >= 0 ? number : null
+}
+
+export function isSensitiveDiffPath(raw) {
+  let value = str(raw)
+  if (!value) return false
+  try { value = decodeURIComponent(value) } catch { /* keep the raw value */ }
+  value = value.replace(/^file:\/\//i, '')
+  if (/^\/[A-Za-z]:/.test(value)) value = value.slice(1)
+  if (/^\\\\/.test(value) || /(?:^|[\\/])\.\.(?:[\\/]|$)/.test(value)) return true
+  return SENSITIVE_PATH_RE.test(value)
+}
+
+function parentNodes(node, limit = 14) {
+  const out = []
+  let current = node
+  for (let i = 0; current && i < limit; i++, current = current.parentElement) out.push(current)
+  return out
+}
+
+export function extractNonGitDiffPayload(badge, row, win = globalThis) {
+  const nodes = [...new Set([...parentNodes(badge), ...parentNodes(row)])]
+  let cascadeId = ''
+  let stepIndex = null
+  let uri = ''
+  let fileName = ''
+  let workspaceRoot = ''
+  const bridge = win?.__agPrismHostLsBridge || win?.__dshPrismHostLsBridge || null
+  if (bridge && typeof bridge.readStepMeta === 'function') {
+    try {
+      const meta = bridge.readStepMeta(badge) || bridge.readStepMeta(row)
+      if (meta && typeof meta === 'object') {
+        cascadeId = str(meta.cascadeId || meta.conversationId)
+        if (Number.isSafeInteger(Number(meta.stepIndex)) && Number(meta.stepIndex) >= 0) stepIndex = Number(meta.stepIndex)
+        uri = str(meta.uri || meta.filePath || meta.path)
+        workspaceRoot = str(meta.workspaceRoot || meta.cwd)
+      }
+    } catch { /* host metadata is optional */ }
+  }
+  for (const node of nodes) {
+    cascadeId ||= attr(node, ['data-cascade-id', 'data-cascade', 'data-conversation-id'])
+    if (stepIndex === null) stepIndex = numberAttr(node, ['data-step-index', 'data-step', 'data-cascade-step'])
+    uri ||= attr(node, ['data-ag-diff-uri', 'data-file-path', 'data-uri', 'data-path', 'data-file'])
+    workspaceRoot ||= attr(node, ['data-workspace-root', 'data-cwd'])
+    fileName ||= attr(node, ['data-file-name', 'data-filename'])
+  }
+  if (!fileName && uri) fileName = uri.split(/[\\/]/).pop() || ''
+  return { cascadeId, stepIndex, uri, fileName, workspaceRoot }
+}
+
+function lineObject(value) {
+  if (typeof value === 'string') return { kind: 'context', text: value.slice(0, MAX_LINE_CHARS) }
+  if (!value || typeof value !== 'object') return null
+  const rawKind = String(value.kind || value.type || value.sign || '').toLowerCase()
+  const text = String(value.text ?? value.content ?? value.value ?? value.line ?? '')
+  if (!text && !rawKind) return null
+  const kind = rawKind === 'add' || rawKind === '+' || rawKind === 'addition' ? 'add'
+    : rawKind === 'del' || rawKind === '-' || rawKind === 'deletion' || rawKind === 'remove' ? 'del'
+      : rawKind === 'meta' || rawKind === 'hunk' || rawKind === '@@' ? 'meta' : 'context'
+  return { kind, text: text.slice(0, MAX_LINE_CHARS) }
+}
+
+function parseUnified(text) {
+  const source = String(text).slice(0, MAX_BYTES)
+  const lines = source.split(/\r?\n/).slice(0, MAX_LINES)
+  let isNewFile = false
+  const result = []
+  for (const line of lines) {
+    if (line === '--- /dev/null' || line.startsWith('--- /dev/null\t')) isNewFile = true
+    if (line === '+++ /dev/null' || line.startsWith('+++ /dev/null\t')) isNewFile = false
+    if (line.startsWith('+++ ') || line.startsWith('--- ') || line.startsWith('@@') || line.startsWith('diff ') || line.startsWith('index ')) {
+      result.push({ kind: 'meta', text: line.slice(0, MAX_LINE_CHARS) })
+    } else if (line.startsWith('+')) result.push({ kind: 'add', text: line.slice(1, MAX_LINE_CHARS + 1) })
+    else if (line.startsWith('-')) result.push({ kind: 'del', text: line.slice(1, MAX_LINE_CHARS + 1) })
+    else result.push({ kind: 'context', text: line.startsWith(' ') ? line.slice(1, MAX_LINE_CHARS + 1) : line.slice(0, MAX_LINE_CHARS) })
+  }
+  return { lines: result, isNewFile }
+}
+
+function findRawDiff(raw) {
+  if (typeof raw === 'string') return raw
+  if (!raw || typeof raw !== 'object') return ''
+  for (const key of ['unifiedDiff', 'unified_diff', 'patch', 'diffText', 'rawDiff', 'gitDiff', 'codeDiff', 'diff', 'text', 'content', 'value']) {
+    if (typeof raw[key] === 'string' && raw[key].trim()) return raw[key]
+  }
+  if (raw.result && raw.result !== raw) return findRawDiff(raw.result)
+  if (raw.value && raw.value !== raw) return findRawDiff(raw.value)
+  return ''
+}
+
+export function normalizeNonGitDiffResponse(raw) {
+  if (raw && typeof raw === 'object' && raw.ok === false) return null
+  const text = findRawDiff(raw)
+  let lines = []
+  let isNewFile = Boolean(raw?.isNewFile === true || raw?.isCreated === true || raw?.mode === 'new-file')
+  if (text) {
+    const parsed = parseUnified(text)
+    lines = parsed.lines
+    isNewFile ||= parsed.isNewFile
+  } else {
+    const source = Array.isArray(raw?.lines) ? raw.lines : Array.isArray(raw?.structuredLines) ? raw.structuredLines : []
+    lines = source.slice(0, MAX_LINES).map(lineObject).filter(Boolean)
+  }
+  if (!lines.length) return null
+  const additions = Number.isFinite(Number(raw?.additions)) ? Number(raw.additions) : lines.filter(line => line.kind === 'add').length
+  const deletions = Number.isFinite(Number(raw?.deletions)) ? Number(raw.deletions) : lines.filter(line => line.kind === 'del').length
+  return {
+    lines,
+    additions: Math.max(0, Math.trunc(additions)),
+    deletions: Math.max(0, Math.trunc(deletions)),
+    isNewFile: Boolean(isNewFile || (additions > 0 && deletions === 0)),
+    totalLines: Number.isFinite(Number(raw?.totalLines)) ? Number(raw.totalLines) : lines.length,
+    truncated: lines.length >= MAX_LINES || String(text).length > MAX_BYTES,
+    fileName: str(raw?.fileName),
+    mode: str(raw?.mode) || 'ls-step-diff',
+  }
+}
+
+function getService(get, name) {
+  try { return typeof get === 'function' ? get(name) : undefined } catch { return undefined }
+}
+
+export function findNonGitDiffProvider(get, win = globalThis) {
+  for (const name of ['languageServer', 'languageService', 'ls', 'codeActions', 'codeAction']) {
+    const service = getService(get, name)
+    if (typeof service?.getCodeActionDiff === 'function') return { kind: 'service', target: service }
+    if (typeof service?.callLs === 'function') return { kind: 'bridge', target: service }
+  }
+  for (const bridge of [win?.__agPrismHostLsBridge, win?.__dshPrismHostLsBridge, win?.__dshHostLsBridge]) {
+    if (typeof bridge?.getCodeActionDiff === 'function') return { kind: 'service', target: bridge }
+    if (typeof bridge?.callLs === 'function') return { kind: 'bridge', target: bridge }
+  }
+  return null
+}
+
+export async function callNonGitDiff(provider, payload) {
+  if (!provider || !payload?.cascadeId || !Number.isSafeInteger(payload.stepIndex)) throw new Error('inlineDiffUnavailable')
+  if (payload.uri && isSensitiveDiffPath(payload.uri)) throw new Error('inlineDiffSensitive')
+  const request = { cascadeId: String(payload.cascadeId), stepIndex: payload.stepIndex }
+  const raw = provider.kind === 'bridge'
+    ? await provider.target.callLs('getCodeActionDiff', request)
+    : await provider.target.getCodeActionDiff(request)
+  const result = normalizeNonGitDiffResponse(raw)
+  if (!result) throw new Error('inlineDiffEmpty')
+  if (!result.fileName) result.fileName = payload.fileName || 'Diff Preview'
+  return result
+}
+
+function removeOwned(root, attrName) {
+  try { for (const node of root.querySelectorAll?.(`[${attrName}="1"]`) || []) node.remove() } catch { /* optional DOM */ }
+}
+
+export function createNonGitDiffController(ctx, store, options = {}) {
+  const doc = options.document || (typeof document !== 'undefined' ? document : null)
+  const win = options.window || (typeof window !== 'undefined' ? window : globalThis)
+  const get = name => {
+    try { return ctx && typeof ctx.get === 'function' ? ctx.get(name) : ctx?.[name] } catch { return undefined }
+  }
+  if (!doc?.querySelectorAll || !doc?.createElement) return { dispose() {}, scan() {}, getDebugState: () => ({ destroyed: false, mountedButtons: 0, openPanels: 0 }) }
+  let destroyed = false
+  let timer = null
+  let observer = null
+  const listeners = new Set()
+
+  const translate = () => createTranslator(store?.get?.().language || 'auto').t
+  const cleanup = () => {
+    removeOwned(doc, OWN_BUTTON)
+    removeOwned(doc, OWN_PANEL)
+  }
+  const showPanel = (row, payload, result, button) => {
+    const old = row.querySelector?.(`[${OWN_PANEL}="1"]`)
+    if (old) old.remove()
+    const panel = doc.createElement('section')
+    panel.className = 'op-inline-diff-panel'
+    panel.setAttribute(OWN_PANEL, '1')
+    const head = doc.createElement('div')
+    head.className = 'op-inline-diff-head'
+    const title = doc.createElement('strong')
+    title.textContent = result.fileName || payload.fileName || 'Diff Preview'
+    const stats = doc.createElement('span')
+    stats.className = 'op-inline-diff-stats'
+    stats.textContent = `+${result.additions} / -${result.deletions}`
+    const close = doc.createElement('button')
+    close.type = 'button'
+    close.className = 'op-inline-diff-close'
+    close.textContent = translate()('inlineDiffClose')
+    close.addEventListener('click', () => panel.remove(), { once: true })
+    head.append(title, stats, close)
+    const body = doc.createElement('pre')
+    body.className = 'op-inline-diff-body'
+    for (const line of result.lines) {
+      const item = doc.createElement('span')
+      item.className = `op-inline-diff-line op-inline-diff-${line.kind}`
+      item.setAttribute('data-kind', line.kind)
+      item.textContent = line.text
+      body.appendChild(item)
+    }
+    panel.append(head, body)
+    row.appendChild(panel)
+    button.textContent = translate()('inlineDiffOpen')
+  }
+  const attach = (badge) => {
+    if (badge.closest?.(`[${OWN_BUTTON}="1"]`) || badge.parentElement?.querySelector?.(`[${OWN_BUTTON}="1"]`)) return
+    const row = badge.closest?.('[data-ag-tool-row="1"], [data-testid="changed-files-card"]') || badge.parentElement
+    if (!row) return
+    const payload = extractNonGitDiffPayload(badge, row, win)
+    if (!payload.cascadeId || payload.stepIndex === null || (payload.uri && isSensitiveDiffPath(payload.uri))) return
+    const provider = findNonGitDiffProvider(get, win)
+    if (!provider) return
+    const button = doc.createElement('button')
+    button.type = 'button'
+    button.className = 'op-inline-diff-btn'
+    button.setAttribute(OWN_BUTTON, '1')
+    button.textContent = translate()('inlineDiffOpen')
+    button.addEventListener('click', async event => {
+      event.preventDefault()
+      event.stopPropagation()
+      button.disabled = true
+      button.textContent = translate()('inlineDiffLoading')
+      try {
+        showPanel(row, payload, await callNonGitDiff(provider, payload), button)
+      } catch (error) {
+        button.disabled = false
+        button.textContent = error?.message === 'inlineDiffSensitive' ? translate()('inlineDiffSensitive') : translate()('inlineDiffError')
+      } finally {
+        if (button.isConnected) button.disabled = false
+      }
+    })
+    row.appendChild(button)
+    listeners.add(button)
+  }
+  const scan = () => {
+    if (destroyed) return
+    if (store?.get?.().inlineDiff === false || store?.get?.().enabled === false) { cleanup(); return }
+    try { for (const badge of doc.querySelectorAll(DIFF_MARKER_SELECTOR)) attach(badge) } catch { /* host DOM may be transient */ }
+  }
+  const schedule = () => { if (timer === null) timer = setTimeout(() => { timer = null; scan() }, 120) }
+  try {
+    observer = new MutationObserver(schedule)
+    observer.observe(doc.body || doc.documentElement, { childList: true, subtree: true })
+  } catch { observer = null }
+  const unsub = store?.subscribe?.(() => schedule())
+  schedule()
+  return {
+    scan,
+    dispose() {
+      if (destroyed) return
+      destroyed = true
+      if (timer !== null) clearTimeout(timer)
+      try { observer?.disconnect() } catch { /* ignore */ }
+      try { unsub?.() } catch { /* ignore */ }
+      for (const node of listeners) try { node.replaceWith(node.cloneNode(true)) } catch { /* ignore */ }
+      listeners.clear()
+      cleanup()
+    },
+    getDebugState: () => ({ destroyed, mountedButtons: doc.querySelectorAll?.(`[${OWN_BUTTON}="1"]`).length || 0, openPanels: doc.querySelectorAll?.(`[${OWN_PANEL}="1"]`).length || 0 }),
+  }
+}

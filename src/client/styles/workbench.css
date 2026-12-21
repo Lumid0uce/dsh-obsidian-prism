@@ -195,4 +195,38 @@ html[data-dsh-prism="on"][data-dsh-prism-studio-composer="1"] [class*="_seat"]:f
 .op-mp-list[data-periodic="1"] .op-mp-provider-tag { grid-column: 1 / -1; }
 .op-pulse-export-btn { margin-left: 4px; padding: 2px 6px; font-size: 10px; }
 
+/* Read-only non-Git inline Diff affordance.  These classes are fully namespaced
+   so a missing DSH language-service bridge leaves the stock UI untouched. */
+.op-inline-diff-btn {
+  margin-inline-start: 6px;
+  border: 1px solid var(--op-line, rgba(255,255,255,.15));
+  border-radius: 5px;
+  padding: 2px 7px;
+  background: color-mix(in srgb, var(--op-accent, #8ab4ff) 12%, transparent);
+  color: var(--op-accent, #8ab4ff);
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+}
+.op-inline-diff-btn:disabled { opacity: .62; cursor: progress; }
+.op-inline-diff-panel {
+  display: block;
+  margin: 8px 0;
+  overflow: hidden;
+  border: 1px solid var(--op-line, rgba(255,255,255,.15));
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--op-surface, #14161d) 92%, transparent);
+  color: var(--op-text, inherit);
+  font-size: 12px;
+}
+.op-inline-diff-head { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-bottom: 1px solid var(--op-line, rgba(255,255,255,.12)); }
+.op-inline-diff-head strong { min-width: 0; flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.op-inline-diff-stats { color: var(--op-muted, #98a1b2); font-variant-numeric: tabular-nums; }
+.op-inline-diff-close { border: 0; background: transparent; color: inherit; cursor: pointer; padding: 2px 4px; }
+.op-inline-diff-body { max-height: 420px; overflow: auto; margin: 0; padding: 5px 0; font-family: var(--op-code-font, ui-monospace, SFMono-Regular, Consolas, monospace); font-size: 11px; line-height: 1.5; white-space: pre-wrap; }
+.op-inline-diff-line { display: block; padding: 0 10px; min-height: 1.5em; }
+.op-inline-diff-add { background: color-mix(in srgb, #2ea043 18%, transparent); color: var(--op-diff-add, #7ee787); }
+.op-inline-diff-del { background: color-mix(in srgb, #f85149 18%, transparent); color: var(--op-diff-del, #ff9b95); }
+.op-inline-diff-meta { color: var(--op-muted, #98a1b2); font-style: italic; }
+
 /* Cleanly keep expanded step process bodies steady during virtualized scrolling */
