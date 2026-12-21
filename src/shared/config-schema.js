@@ -47,6 +47,7 @@ export const CONFIG_SCHEMA = Object.freeze({
   inlineDiff: Object.freeze({ type: 'boolean', default: true }),
   omniPreview: Object.freeze({ type: 'boolean', default: true }),
   sideStage: Object.freeze({ type: 'boolean', default: true }),
+  codexFlow: Object.freeze({ type: 'boolean', default: true }),
   unifiedModelPicker: Object.freeze({ type: 'boolean', default: true }),
   overviewCardMode: Object.freeze({ type: 'enum', values: Object.freeze(['auto', 'always', 'off']), default: 'auto' }),
   composerDrafts: Object.freeze({ type: 'boolean', default: true }),

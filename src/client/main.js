@@ -18,6 +18,7 @@ import { attachModelPickerController } from './features/model-picker.js'
 import { createNonGitDiffController } from './features/non-git-diff.js'
 import { createOmniPreviewController } from './features/omni-preview.js'
 import { createSideStageController } from './features/side-stage.js'
+import { createCodexFlowController } from './features/codex-flow.js'
 import { createOverviewCardController } from './features/overview-card.js'
 import { attachSessionTelemetryController } from './features/session-telemetry.js'
 import { createSessionGuardsController } from './features/session-guards.js'
@@ -96,6 +97,7 @@ export function createClientPlugin(React, bundledCss, version) {
           const nonGitDiff = createNonGitDiffController(ctx, store)
           const omniPreview = createOmniPreviewController(ctx, store)
           const sideStage = createSideStageController(store)
+          const codexFlow = createCodexFlowController(store)
           const stopTelemetry = attachSessionTelemetryController(ctx, React, store)
           const sessionGuards = createSessionGuardsController(store, ctx)
           const uxEnhancements = createUxEnhancementsController(store)
@@ -166,6 +168,7 @@ export function createClientPlugin(React, bundledCss, version) {
             try { nonGitDiff.dispose() } catch { /* ignore */ }
             try { omniPreview.dispose() } catch { /* ignore */ }
             try { sideStage.dispose() } catch { /* ignore */ }
+            try { codexFlow.dispose() } catch { /* ignore */ }
             try { workbench.dispose() } catch { /* ignore */ }
             try { mascots.dispose() } catch { /* ignore */ }
             try { motion.dispose() } catch { /* ignore */ }

@@ -68,6 +68,7 @@ function buildClient() {
     'src/client/features/non-git-diff.js',
     'src/client/features/omni-preview.js',
     'src/client/features/side-stage.js',
+    'src/client/features/codex-flow.js',
     'src/client/features/overview-card.js',
     'src/client/features/session-telemetry.js',
     'src/client/features/composer-target.js',
