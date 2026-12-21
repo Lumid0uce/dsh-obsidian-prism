@@ -69,6 +69,31 @@
     box-shadow 260ms ease;
 }
 
+/* Responsive collision guard: preserve the conversation and native chrome on
+ * compact desktop windows instead of letting the floating card dominate the
+ * top-right corner. The controller already yields below 960px; these bands
+ * keep the card proportionate before that hand-off. */
+@media (max-width: 1240px) {
+  #dsh-prism-overview-card {
+    right: 10px;
+    width: min(228px, calc(100vw - 430px));
+  }
+}
+
+@media (max-width: 1080px) {
+  #dsh-prism-overview-card {
+    right: 8px;
+    width: 196px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 959px) {
+  #dsh-prism-overview-card {
+    display: none !important;
+  }
+}
+
 /* Smooth right-to-left entrance & left-to-right exit (matches Antigravity / Codex drawer glide) */
 #dsh-prism-overview-card[data-visible="0"],
 html[data-dsh-prism="off"] #dsh-prism-overview-card,
