@@ -224,12 +224,26 @@ export function createNonGitDiffController(ctx, store, options = {}) {
     const stats = doc.createElement('span')
     stats.className = 'op-inline-diff-stats'
     stats.textContent = `+${result.additions} / -${result.deletions}`
+    const copy = doc.createElement('button')
+    copy.type = 'button'
+    copy.className = 'op-inline-diff-copy'
+    copy.textContent = translate()('inlineDiffCopy')
+    copy.addEventListener('click', async () => {
+      const text = result.lines.map(line => `${line.kind === 'add' ? '+' : line.kind === 'del' ? '-' : line.kind === 'context' ? ' ' : ''}${line.text}`).join('\n')
+      try {
+        if (typeof win?.navigator?.clipboard?.writeText !== 'function') throw new Error('clipboardUnavailable')
+        await win.navigator.clipboard.writeText(text)
+        copy.textContent = translate()('inlineDiffCopied')
+      } catch {
+        copy.textContent = translate()('inlineDiffCopyFailed')
+      }
+    })
     const close = doc.createElement('button')
     close.type = 'button'
     close.className = 'op-inline-diff-close'
     close.textContent = translate()('inlineDiffClose')
     close.addEventListener('click', () => panel.remove(), { once: true })
-    head.append(title, stats, close)
+    head.append(title, stats, copy, close)
     const body = doc.createElement('pre')
     body.className = 'op-inline-diff-body'
     for (const line of result.lines) {

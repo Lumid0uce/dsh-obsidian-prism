@@ -222,7 +222,7 @@ html[data-dsh-prism="on"][data-dsh-prism-studio-composer="1"] [class*="_seat"]:f
 .op-inline-diff-head { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-bottom: 1px solid var(--op-line, rgba(255,255,255,.12)); }
 .op-inline-diff-head strong { min-width: 0; flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .op-inline-diff-stats { color: var(--op-muted, #98a1b2); font-variant-numeric: tabular-nums; }
-.op-inline-diff-close { border: 0; background: transparent; color: inherit; cursor: pointer; padding: 2px 4px; }
+.op-inline-diff-close, .op-inline-diff-copy { border: 0; background: transparent; color: inherit; cursor: pointer; padding: 2px 4px; }
 .op-inline-diff-body { max-height: 420px; overflow: auto; margin: 0; padding: 5px 0; font-family: var(--op-code-font, ui-monospace, SFMono-Regular, Consolas, monospace); font-size: 11px; line-height: 1.5; white-space: pre-wrap; }
 .op-inline-diff-line { display: block; padding: 0 10px; min-height: 1.5em; }
 .op-inline-diff-add { background: color-mix(in srgb, #2ea043 18%, transparent); color: var(--op-diff-add, #7ee787); }
