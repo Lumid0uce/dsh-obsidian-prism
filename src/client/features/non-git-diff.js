@@ -348,6 +348,9 @@ export function createNonGitDiffController(ctx, store, options = {}) {
         button.textContent = error?.message === 'inlineDiffSensitive'
           ? translate()('inlineDiffSensitive')
           : error?.message === 'inlineDiffStale' ? translate()('inlineDiffStale') : translate()('inlineDiffError')
+        setTimeout(() => {
+          if (button.isConnected) button.textContent = translate()('inlineDiffOpen')
+        }, 1800)
       } finally {
         if (button.isConnected) button.disabled = false
       }
@@ -367,7 +370,10 @@ export function createNonGitDiffController(ctx, store, options = {}) {
           openNonGitNativePreview(native, payload)
           preview.textContent = translate()('inlineDiffNativeOpened')
           setTimeout(() => { if (preview.isConnected) preview.textContent = translate()('inlineDiffNativePreview') }, 900)
-        } catch { preview.textContent = translate()('inlineDiffNativeFailed') }
+        } catch {
+          preview.textContent = translate()('inlineDiffNativeFailed')
+          setTimeout(() => { if (preview.isConnected) preview.textContent = translate()('inlineDiffNativePreview') }, 1800)
+        }
       })
       row.appendChild(preview)
       listeners.add(preview)
