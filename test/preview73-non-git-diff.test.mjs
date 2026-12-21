@@ -4,8 +4,10 @@ import {
   callNonGitDiff,
   extractNonGitDiffPayload,
   findNonGitDiffProvider,
+  findNonGitNativePreview,
   isSensitiveDiffPath,
   normalizeNonGitDiffResponse,
+  openNonGitNativePreview,
 } from '../src/client/features/non-git-diff.js'
 
 function node(attrs = {}, parent = null) {
@@ -26,7 +28,7 @@ test('payload extraction accepts DSH data attributes and exact zero step index',
   const row = node({ 'data-cascade-id': 'cascade-7', 'data-step-index': '0', 'data-uri': 'C:/work/src/app.js' })
   const badge = node({}, row)
   assert.deepEqual(extractNonGitDiffPayload(badge, row, {}), {
-    cascadeId: 'cascade-7', stepIndex: 0, uri: 'C:/work/src/app.js', fileName: 'app.js', workspaceRoot: ''
+    cascadeId: 'cascade-7', stepIndex: 0, uri: 'C:/work/src/app.js', fileName: 'app.js', workspaceRoot: '', sessionId: ''
   })
 })
 
@@ -83,4 +85,19 @@ test('sensitive URI is blocked before bridge invocation', async () => {
   const provider = { kind: 'bridge', target: { callLs() { called = true; return { diff: '+secret' } } } }
   await assert.rejects(() => callNonGitDiff(provider, { cascadeId: 'c', stepIndex: 1, uri: 'C:/work/.env' }), /inlineDiffSensitive/)
   assert.equal(called, false)
+})
+
+test('native preview stays passive until clicked and passes session-scoped path', () => {
+  const calls = []
+  const sidebar = { openFile(scope, path) { calls.push([scope, path]) } }
+  const provider = findNonGitNativePreview(name => name === 'betterSidebar' ? sidebar : undefined)
+  assert.equal(calls.length, 0)
+  assert.equal(openNonGitNativePreview(provider, { sessionId: 's-1', uri: 'C:/work/src/app.js', workspaceRoot: 'C:/work' }), true)
+  assert.deepEqual(calls, [[{ sessionId: 's-1', cwd: 'C:/work' }, 'C:/work/src/app.js']])
+})
+
+test('native preview rejects missing session identity and sensitive files', () => {
+  const provider = { target: { openFile() { throw new Error('must not call') } } }
+  assert.throws(() => openNonGitNativePreview(provider, { uri: 'C:/work/app.js' }), /inlineDiffNativeUnavailable/)
+  assert.throws(() => openNonGitNativePreview(provider, { sessionId: 's', uri: 'C:/work/.env' }), /inlineDiffNativeUnavailable/)
 })

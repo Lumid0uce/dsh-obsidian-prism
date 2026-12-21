@@ -67,6 +67,7 @@ export function extractNonGitDiffPayload(badge, row, win = globalThis) {
   let uri = ''
   let fileName = ''
   let workspaceRoot = ''
+  let sessionId = ''
   const bridges = [win?.__agPrismHostLsBridge, win?.__dshPrismHostLsBridge, win?.__dshHostLsBridge].filter(Boolean)
   for (const bridge of bridges) {
     if (typeof bridge.readStepMeta !== 'function') continue
@@ -77,6 +78,7 @@ export function extractNonGitDiffPayload(badge, row, win = globalThis) {
         if (Number.isSafeInteger(Number(meta.stepIndex)) && Number(meta.stepIndex) >= 0) stepIndex = Number(meta.stepIndex)
         uri = str(meta.uri || meta.filePath || meta.path)
         workspaceRoot = str(meta.workspaceRoot || meta.cwd)
+        sessionId = str(meta.sessionId || meta.conversationId)
       }
     } catch { /* host metadata is optional */ }
     if (cascadeId && stepIndex !== null) break
@@ -86,10 +88,11 @@ export function extractNonGitDiffPayload(badge, row, win = globalThis) {
     if (stepIndex === null) stepIndex = numberAttr(node, ['data-step-index', 'data-step', 'data-cascade-step'])
     uri ||= attr(node, ['data-ag-diff-uri', 'data-file-path', 'data-uri', 'data-path', 'data-file'])
     workspaceRoot ||= attr(node, ['data-workspace-root', 'data-cwd'])
+    sessionId ||= attr(node, ['data-session-id', 'data-cascade-session', 'data-conversation-id'])
     fileName ||= attr(node, ['data-file-name', 'data-filename'])
   }
   if (!fileName && uri) fileName = uri.split(/[\\/]/).pop() || ''
-  return { cascadeId, stepIndex, uri, fileName, workspaceRoot }
+  return { cascadeId, stepIndex, uri, fileName, workspaceRoot, sessionId }
 }
 
 function lineObject(value) {
@@ -220,6 +223,26 @@ export async function callNonGitDiff(provider, payload) {
   return result
 }
 
+function localPreviewPath(raw) {
+  let value = str(raw).replace(/^file:\/\//i, '')
+  if (/^\/[A-Za-z]:/.test(value)) value = value.slice(1)
+  return /^(?:[A-Za-z]:[\\/]|\/(?!\/))/.test(value) ? value : ''
+}
+
+export function findNonGitNativePreview(get) {
+  const sidebar = getService(get, 'betterSidebar')
+  return typeof sidebar?.openFile === 'function' ? { kind: 'betterSidebar', target: sidebar } : null
+}
+
+export function openNonGitNativePreview(provider, payload) {
+  const path = localPreviewPath(payload?.uri)
+  if (!provider || !path || !payload?.sessionId || isSensitiveDiffPath(path)) throw new Error('inlineDiffNativeUnavailable')
+  const scope = { sessionId: String(payload.sessionId) }
+  if (payload.workspaceRoot && !isSensitiveDiffPath(payload.workspaceRoot)) scope.cwd = payload.workspaceRoot
+  provider.target.openFile(scope, path)
+  return true
+}
+
 function removeOwned(root, attrName) {
   try { for (const node of root.querySelectorAll?.(`[${attrName}="1"]`) || []) node.remove() } catch { /* optional DOM */ }
 }
@@ -323,6 +346,24 @@ export function createNonGitDiffController(ctx, store, options = {}) {
     })
     row.appendChild(button)
     listeners.add(button)
+    const native = findNonGitNativePreview(get)
+    if (native && payload.sessionId && localPreviewPath(payload.uri)) {
+      const preview = doc.createElement('button')
+      preview.type = 'button'
+      preview.className = 'op-inline-diff-native'
+      preview.textContent = translate()('inlineDiffNativePreview')
+      preview.addEventListener('click', event => {
+        event.preventDefault()
+        event.stopPropagation()
+        try {
+          openNonGitNativePreview(native, payload)
+          preview.textContent = translate()('inlineDiffNativeOpened')
+          setTimeout(() => { if (preview.isConnected) preview.textContent = translate()('inlineDiffNativePreview') }, 900)
+        } catch { preview.textContent = translate()('inlineDiffNativeFailed') }
+      })
+      row.appendChild(preview)
+      listeners.add(preview)
+    }
   }
   const scan = () => {
     if (destroyed) return
