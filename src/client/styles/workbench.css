@@ -262,6 +262,10 @@ html[data-dsh-prism="on"][data-dsh-prism-studio-composer="1"] [class*="_seat"]:f
 [data-dsh-prism-codex-flow="1"][data-dsh-prism-codex-state="error"]::before { background: var(--op-diff-del, #ff9b95); }
 @keyframes op-codex-flow-pulse { from { opacity: .45; } to { opacity: 1; } }
 
+/* Opt-in side-panel vertical tabs.  The host still owns every tab handler. */
+[data-dsh-prism-vtabs="1"] { display: flex !important; flex-direction: column !important; align-items: stretch !important; gap: 4px; overflow-x: hidden; overflow-y: auto; }
+[data-dsh-prism-vtabs="1"] > [data-dsh-prism-vtab-index] { min-width: 0; width: 100%; }
+
 /* Local-only Theme Gallery cards; no remote/DLC surface is exposed here. */
 .op-theme-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
 .op-theme-gallery-card { display: flex; align-items: center; gap: 7px; min-width: 0; padding: 6px; border: 1px solid var(--op-line, rgba(255,255,255,.14)); border-radius: 8px; background: transparent; color: inherit; cursor: pointer; text-align: start; }
