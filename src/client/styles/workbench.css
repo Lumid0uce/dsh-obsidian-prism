@@ -227,6 +227,16 @@ html[data-dsh-prism="on"][data-dsh-prism-studio-composer="1"] [class*="_seat"]:f
 .op-inline-diff-line { display: block; padding: 0 10px; min-height: 1.5em; }
 .op-path-editor-select { margin: 5px 0 8px; max-width: 260px; border: 1px solid var(--op-line, rgba(255,255,255,.15)); border-radius: 5px; padding: 4px 6px; background: var(--op-surface, #14161d); color: inherit; }
 .op-omni-preview-btn { margin-inline-start: 6px; border: 1px solid var(--op-line, rgba(255,255,255,.15)); border-radius: 5px; padding: 2px 7px; background: transparent; color: var(--op-accent, #8ab4ff); cursor: pointer; font: inherit; font-size: 11px; }
+.op-side-stage-btn { border: 0; background: transparent; color: var(--op-accent, #8ab4ff); cursor: pointer; padding: 2px 5px; font: inherit; font-size: 11px; }
+.op-side-stage { width: min(1100px, 92vw); height: min(780px, 88vh); max-width: none; max-height: none; padding: 0; border: 1px solid var(--op-line, rgba(255,255,255,.18)); border-radius: 12px; background: var(--op-surface, #14161d); color: var(--op-text, inherit); box-shadow: 0 24px 80px rgba(0,0,0,.45); }
+.op-side-stage::backdrop { background: rgba(3,5,9,.62); backdrop-filter: blur(3px); }
+.op-side-stage-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--op-line, rgba(255,255,255,.12)); }
+.op-side-stage-head strong { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.op-side-stage-copy, .op-side-stage-close { border: 0; background: transparent; color: inherit; cursor: pointer; padding: 4px 7px; }
+.op-side-stage-body { height: calc(100% - 45px); overflow: auto; margin: 0; padding: 12px; font-family: var(--op-code-font, ui-monospace, SFMono-Regular, Consolas, monospace); font-size: 12px; line-height: 1.6; white-space: pre-wrap; }
+.op-side-stage-line { display: block; min-height: 1.6em; }
+.op-side-stage-add { color: var(--op-diff-add, #7ee787); background: color-mix(in srgb, #2ea043 18%, transparent); }
+.op-side-stage-del { color: var(--op-diff-del, #ff9b95); background: color-mix(in srgb, #f85149 18%, transparent); }
 .op-inline-diff-add { background: color-mix(in srgb, #2ea043 18%, transparent); color: var(--op-diff-add, #7ee787); }
 .op-inline-diff-del { background: color-mix(in srgb, #f85149 18%, transparent); color: var(--op-diff-del, #ff9b95); }
 .op-inline-diff-meta { color: var(--op-muted, #98a1b2); font-style: italic; }
