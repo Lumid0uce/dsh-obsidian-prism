@@ -1,0 +1,24 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { buildPromptHints, formatPromptHints } from '../src/client/features/prompt-hints.js'
+
+test('prompt hints expose a complete checklist for an empty draft', () => {
+  assert.deepEqual(buildPromptHints(''), [
+    'promptHintGoal', 'promptHintContext', 'promptHintConstraints', 'promptHintFormat',
+  ])
+})
+
+test('prompt hints identify missing structure without rewriting text', () => {
+  const draft = 'Please fix this bug'
+  const hints = buildPromptHints(draft)
+  assert.ok(!hints.includes('promptHintGoal'))
+  assert.ok(hints.includes('promptHintContext'))
+  assert.ok(hints.includes('promptHintConstraints'))
+  assert.ok(hints.includes('promptHintFormat'))
+  assert.equal(draft, 'Please fix this bug')
+})
+
+test('prompt hints format through the supplied translator', () => {
+  const labels = { promptHintGoal: 'Goal', promptHintReady: 'Ready' }
+  assert.equal(formatPromptHints(['promptHintGoal', 'promptHintReady'], key => labels[key]), '• Goal\n• Ready')
+})

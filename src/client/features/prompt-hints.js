@@ -1,0 +1,130 @@
+/**
+ * Prompt Enhancer low-risk subset.
+ *
+ * Generates deterministic local checklist hints and shows them in a preview
+ * dialog.  It never calls a model, sends text over the network, or mutates the
+ * composer draft.
+ */
+import { createTranslator } from '../../shared/i18n.js'
+
+const PROMPT_HINTS_INPUT_SELECTOR = '[data-composer-card] textarea:not([disabled]), [data-composer-card] [contenteditable="true"][data-composer-input], [data-composer-input][contenteditable="true"]'
+const PROMPT_HINTS_OWN_BUTTON = 'data-dsh-prism-prompt-hints-button'
+const PROMPT_HINTS_OWN_DIALOG = 'data-dsh-prism-prompt-hints-dialog'
+
+function textOf(input) { return String(input?.value ?? input?.textContent ?? '').trim() }
+
+export function buildPromptHints(raw) {
+  const text = textOf({ value: raw })
+  const hints = []
+  if (!text) return ['promptHintGoal', 'promptHintContext', 'promptHintConstraints', 'promptHintFormat']
+  if (!/(^|\s)(请|帮|需要|目标|分析|修复|创建|write|fix|analy[sz]e|create|explain)\b/i.test(text)) hints.push('promptHintGoal')
+  if (!/(背景|上下文|原因|现状|context|background|because|current state)/i.test(text)) hints.push('promptHintContext')
+  if (!/(约束|限制|不要|必须|范围|constraint|must|不要|avoid|limit|only)/i.test(text)) hints.push('promptHintConstraints')
+  if (!/(格式|输出|列表|表格|json|markdown|format|output|steps?)/i.test(text)) hints.push('promptHintFormat')
+  return hints.length ? hints : ['promptHintReady']
+}
+
+export function formatPromptHints(keys, translate) {
+  const t = typeof translate === 'function' ? translate : key => key
+  return (Array.isArray(keys) ? keys : []).map(key => `• ${t(key)}`).join('\n')
+}
+
+export function createPromptHintsController(store, options = {}) {
+  const doc = options.document || (typeof document !== 'undefined' ? document : null)
+  const win = options.window || (typeof window !== 'undefined' ? window : globalThis)
+  if (!doc?.querySelectorAll || !doc?.createElement) return { dispose() {}, scan() {}, getDebugState: () => ({ destroyed: false, buttons: 0, dialogs: 0 }) }
+  let destroyed = false
+  let timer = null
+  let observer = null
+  let activeDialog = null
+  const buttons = new Set()
+  const translate = () => createTranslator(store?.get?.().language || 'auto').t
+
+  const closeDialog = () => {
+    if (!activeDialog) return
+    try { activeDialog.close?.() } catch { /* fallback dialog */ }
+    activeDialog.remove()
+    activeDialog = null
+  }
+  const openDialog = input => {
+    closeDialog()
+    const t = translate()
+    const keys = buildPromptHints(textOf(input))
+    const dialog = doc.createElement('dialog')
+    dialog.className = 'op-prompt-hints-dialog'
+    dialog.setAttribute(PROMPT_HINTS_OWN_DIALOG, '1')
+    dialog.setAttribute('aria-label', t('promptHintsTitle'))
+    const head = doc.createElement('header')
+    head.className = 'op-prompt-hints-head'
+    const title = doc.createElement('strong')
+    title.textContent = t('promptHintsTitle')
+    const close = doc.createElement('button')
+    close.type = 'button'
+    close.textContent = t('promptHintsClose')
+    close.addEventListener('click', closeDialog)
+    head.append(title, close)
+    const body = doc.createElement('pre')
+    body.className = 'op-prompt-hints-body'
+    body.textContent = formatPromptHints(keys, t)
+    const copy = doc.createElement('button')
+    copy.type = 'button'
+    copy.className = 'op-prompt-hints-copy'
+    copy.textContent = t('promptHintsCopy')
+    copy.addEventListener('click', async () => {
+      try {
+        if (typeof win?.navigator?.clipboard?.writeText !== 'function') throw new Error('clipboardUnavailable')
+        await win.navigator.clipboard.writeText(formatPromptHints(keys, t))
+        copy.textContent = t('promptHintsCopied')
+      } catch { copy.textContent = t('promptHintsCopyFailed') }
+    })
+    dialog.addEventListener('cancel', event => { event.preventDefault(); closeDialog() })
+    dialog.addEventListener('click', event => { if (event.target === dialog) closeDialog() })
+    dialog.append(head, body, copy)
+    ;(doc.body || doc.documentElement).appendChild(dialog)
+    activeDialog = dialog
+    if (typeof dialog.showModal === 'function') dialog.showModal()
+    else dialog.setAttribute('open', '')
+  }
+  const attach = input => {
+    const card = input.closest?.('[data-composer-card]') || input.parentElement
+    if (!card || card.querySelector?.(`[${PROMPT_HINTS_OWN_BUTTON}="1"]`)) return
+    const button = doc.createElement('button')
+    button.type = 'button'
+    button.className = 'op-prompt-hints-btn'
+    button.setAttribute(PROMPT_HINTS_OWN_BUTTON, '1')
+    button.textContent = translate()('promptHintsOpen')
+    button.addEventListener('click', event => { event.preventDefault(); event.stopPropagation(); openDialog(input) })
+    card.appendChild(button)
+    buttons.add(button)
+  }
+  const cleanup = () => {
+    closeDialog()
+    for (const button of buttons) { try { button.remove() } catch { /* ignore */ } }
+    buttons.clear()
+    try { for (const dialog of doc.querySelectorAll(`[${PROMPT_HINTS_OWN_DIALOG}="1"]`)) dialog.remove() } catch { /* ignore */ }
+  }
+  const scan = () => {
+    if (destroyed) return
+    if (store?.get?.().promptHints !== true || store?.get?.().enabled === false) { cleanup(); return }
+    try { for (const input of doc.querySelectorAll(PROMPT_HINTS_INPUT_SELECTOR)) attach(input) } catch { /* host DOM may be transient */ }
+  }
+  const schedule = () => { if (timer === null) timer = setTimeout(() => { timer = null; scan() }, 140) }
+  try {
+    observer = new MutationObserver(schedule)
+    observer.observe(doc.body || doc.documentElement, { childList: true, subtree: true })
+  } catch { observer = null }
+  const unsub = store?.subscribe?.(() => schedule())
+  schedule()
+  return {
+    scan,
+    dispose() {
+      if (destroyed) return
+      destroyed = true
+      if (timer !== null) clearTimeout(timer)
+      try { observer?.disconnect() } catch { /* ignore */ }
+      try { unsub?.() } catch { /* ignore */ }
+      cleanup()
+    },
+    getDebugState: () => ({ destroyed, buttons: doc.querySelectorAll?.(`[${PROMPT_HINTS_OWN_BUTTON}="1"]`).length || 0, dialogs: doc.querySelectorAll?.(`[${PROMPT_HINTS_OWN_DIALOG}="1"]`).length || 0 }),
+  }
+}
