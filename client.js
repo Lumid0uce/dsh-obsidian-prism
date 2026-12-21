@@ -1,5 +1,5 @@
 /**
- * dsh-obsidian-prism v1.0.0-preview.88 — Built Browser Entry (do not edit directly; run `npm run build`)
+ * dsh-obsidian-prism v1.0.0-preview.89 — Built Browser Entry (do not edit directly; run `npm run build`)
  * Community DeepSeek Harness (DSH) port inspired by Obsidian Prism (RMvdesi/obsidian-prism).
  * License: GPL-3.0-only — see LICENSE, NOTICE, and THIRD_PARTY_NOTICES.md.
  */
@@ -10,7 +10,7 @@ window.__ModuleLoader__.load({
     'use strict'
 
     const MODULE_ID = "dsh-obsidian-prism"
-    const VERSION = "1.0.0-preview.88"
+    const VERSION = "1.0.0-preview.89"
 
     let React = null
     try {
@@ -228,7 +228,7 @@ const MESSAGES = Object.freeze({
     descWallpaperEnabled: '支持本地图片（JPG/PNG/WebP/GIF/AVIF）与动态视频（MP4/WebM），失焦自动 0fps 暂停',
     btnPickWallpaper: '选择本地图片 / 视频',
     btnClearWallpaper: '清除壁纸',
-    msgWallpaperSaved: '壁纸已加载并本地持久化',
+    msgWallpaperSaved: '壁纸已加载并本地持久化', msgWallpaperReplaced: '已替换同名壁纸，旧素材已清理',
     msgWallpaperCleared: '已清除自定义壁纸',
     msgWallpaperErr: '不支持的媒体格式或读取失败',
     lblWallpaperOpacity: '壁纸可见度',
@@ -605,7 +605,7 @@ const MESSAGES = Object.freeze({
     descWallpaperEnabled: 'Local images (JPG/PNG/WebP/GIF/AVIF) & videos (MP4/WebM) with 0fps auto-pause on blur',
     btnPickWallpaper: 'Choose Image / Video',
     btnClearWallpaper: 'Clear Wallpaper',
-    msgWallpaperSaved: 'Wallpaper saved locally and applied',
+    msgWallpaperSaved: 'Wallpaper saved locally and applied', msgWallpaperReplaced: 'Duplicate wallpaper replaced; old media cleaned',
     msgWallpaperCleared: 'Custom wallpaper cleared',
     msgWallpaperErr: 'Unsupported media format or failed to load',
     lblWallpaperOpacity: 'Wallpaper Opacity',
@@ -2528,6 +2528,12 @@ function formatWallpaperCleanupNotice(count, translate) {
   const n = Math.max(0, Number(count) || 0)
   const label = typeof translate === 'function' ? translate('wpCleanupDone') : 'Cleaned {n} orphaned wallpaper items'
   return String(label).replace('{n}', String(n))
+}
+
+function formatWallpaperSaveNotice(replaced, translate) {
+  const key = replaced ? 'msgWallpaperReplaced' : 'msgWallpaperSaved'
+  const fallback = replaced ? 'Replaced duplicate wallpaper; old media cleaned' : 'Wallpaper saved locally and applied'
+  return typeof translate === 'function' ? translate(key) : fallback
 }
 
 function wpClampByte(v) {
@@ -18283,8 +18289,10 @@ function createStudioPanel(store, services = {}) {
         onChange: async (ev) => {
           const file = ev.target.files && ev.target.files[0]
           if (!file || !wallpaperSvc) return
+          const duplicate = typeof wallpaperSvc.getLibrary === 'function'
+            && duplicateWallpaperIds(wallpaperSvc.getLibrary(), file.name).length > 0
           const ok = await wallpaperSvc.setFile(file)
-          setToast(ok ? t('msgWallpaperSaved') : t('msgWallpaperErr'))
+          setToast(ok ? formatWallpaperSaveNotice(duplicate, t) : t('msgWallpaperErr'))
         },
       })
 

@@ -72,6 +72,12 @@ export function formatWallpaperCleanupNotice(count, translate) {
   return String(label).replace('{n}', String(n))
 }
 
+export function formatWallpaperSaveNotice(replaced, translate) {
+  const key = replaced ? 'msgWallpaperReplaced' : 'msgWallpaperSaved'
+  const fallback = replaced ? 'Replaced duplicate wallpaper; old media cleaned' : 'Wallpaper saved locally and applied'
+  return typeof translate === 'function' ? translate(key) : fallback
+}
+
 function wpClampByte(v) {
   return Math.max(0, Math.min(255, Math.round(v)))
 }

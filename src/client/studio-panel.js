@@ -11,7 +11,7 @@
  */
 import { DEFAULT_CONFIG, exportConfigJson, importConfigJson } from '../shared/config-schema.js'
 import { createTranslator } from '../shared/i18n.js'
-import { formatWallpaperCleanupNotice } from './features/wallpaper.js'
+import { duplicateWallpaperIds, formatWallpaperCleanupNotice, formatWallpaperSaveNotice } from './features/wallpaper.js'
 import { dockPlacement, effectivePrismKey, prismBindingProblem, prismSettingIndex, prismSettingsSearch } from './dock-tools.js'
 import { bindPrismSearchKeys } from './features/search-keys.js'
 import { THEME_GALLERY_PRESETS, activeThemePreset } from './features/theme-gallery.js'
@@ -1331,8 +1331,10 @@ export function createStudioPanel(store, services = {}) {
         onChange: async (ev) => {
           const file = ev.target.files && ev.target.files[0]
           if (!file || !wallpaperSvc) return
+          const duplicate = typeof wallpaperSvc.getLibrary === 'function'
+            && duplicateWallpaperIds(wallpaperSvc.getLibrary(), file.name).length > 0
           const ok = await wallpaperSvc.setFile(file)
-          setToast(ok ? t('msgWallpaperSaved') : t('msgWallpaperErr'))
+          setToast(ok ? formatWallpaperSaveNotice(duplicate, t) : t('msgWallpaperErr'))
         },
       })
 
