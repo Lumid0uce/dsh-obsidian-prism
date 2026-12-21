@@ -1,5 +1,5 @@
 /**
- * dsh-obsidian-prism v1.0.0-preview.84 — Built Browser Entry (do not edit directly; run `npm run build`)
+ * dsh-obsidian-prism v1.0.0-preview.85 — Built Browser Entry (do not edit directly; run `npm run build`)
  * Community DeepSeek Harness (DSH) port inspired by Obsidian Prism (RMvdesi/obsidian-prism).
  * License: GPL-3.0-only — see LICENSE, NOTICE, and THIRD_PARTY_NOTICES.md.
  */
@@ -10,7 +10,7 @@ window.__ModuleLoader__.load({
     'use strict'
 
     const MODULE_ID = "dsh-obsidian-prism"
-    const VERSION = "1.0.0-preview.84"
+    const VERSION = "1.0.0-preview.85"
 
     let React = null
     try {
@@ -10874,11 +10874,20 @@ const PROMPT_HINTS_OWN_DIALOG = 'data-dsh-prism-prompt-hints-dialog'
 
 function textOf(input) { return String(input?.value ?? input?.textContent ?? '').trim() }
 
+// Keep CJK goal verbs independent from `\b`: JavaScript word boundaries do not
+// exist between adjacent Han characters, so `请帮我修复…` must not be flagged as
+// missing a goal merely because the following character is another Han glyph.
+function hasPromptGoalSignal(raw) {
+  const text = textOf({ value: raw })
+  return /(?:请|帮|需要|目标|分析|修复|创建)/.test(text)
+    || /\b(?:write|fix|analy[sz]e|create|explain)\b/i.test(text)
+}
+
 function buildPromptHints(raw) {
   const text = textOf({ value: raw })
   const hints = []
   if (!text) return ['promptHintGoal', 'promptHintContext', 'promptHintConstraints', 'promptHintFormat']
-  if (!/(^|\s)(请|帮|需要|目标|分析|修复|创建|write|fix|analy[sz]e|create|explain)\b/i.test(text)) hints.push('promptHintGoal')
+  if (!hasPromptGoalSignal(text)) hints.push('promptHintGoal')
   if (!/(背景|上下文|原因|现状|context|background|because|current state)/i.test(text)) hints.push('promptHintContext')
   if (!/(约束|限制|不要|必须|范围|constraint|must|不要|avoid|limit|only)/i.test(text)) hints.push('promptHintConstraints')
   if (!/(格式|输出|列表|表格|json|markdown|format|output|steps?)/i.test(text)) hints.push('promptHintFormat')

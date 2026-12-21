@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { buildPromptHints, formatPromptHints } from '../src/client/features/prompt-hints.js'
+import { buildPromptHints, formatPromptHints, hasPromptGoalSignal } from '../src/client/features/prompt-hints.js'
 
 test('prompt hints expose a complete checklist for an empty draft', () => {
   assert.deepEqual(buildPromptHints(''), [
@@ -16,6 +16,12 @@ test('prompt hints identify missing structure without rewriting text', () => {
   assert.ok(hints.includes('promptHintConstraints'))
   assert.ok(hints.includes('promptHintFormat'))
   assert.equal(draft, 'Please fix this bug')
+})
+
+test('prompt goal detection handles adjacent CJK verbs without a word-boundary false negative', () => {
+  assert.equal(hasPromptGoalSignal('请帮我修复这个 bug'), true)
+  assert.equal(buildPromptHints('请帮我修复这个 bug').includes('promptHintGoal'), false)
+  assert.equal(hasPromptGoalSignal('Please fix this bug'), true)
 })
 
 test('prompt hints format through the supplied translator', () => {
