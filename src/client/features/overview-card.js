@@ -244,7 +244,7 @@ export function createOverviewCardController(store, ctx, deps = {}) {
 
   const card = document.createElement('aside')
   card.id = OV_CARD_ID
-  card.setAttribute('aria-label', 'Session Overview')
+  card.setAttribute('aria-label', createTranslator(store.get().language).t('ovAriaLabel'))
   card.setAttribute('data-visible', '0')
   card.setAttribute('data-collapsed', '0')
   card.setAttribute('data-running', '0')
@@ -478,6 +478,7 @@ export function createOverviewCardController(store, ctx, deps = {}) {
     }
     const cfg = store.get()
     const { t } = createTranslator(cfg.language)
+    card.setAttribute('aria-label', t('ovAriaLabel'))
     publishHeaderSnap({
       ...headerSnap,
       open: headerSnap.showButton && !collapsed,
