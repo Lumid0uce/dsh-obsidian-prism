@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { buildPromptHints, formatPromptHints, hasPromptGoalSignal } from '../src/client/features/prompt-hints.js'
+import { buildPromptHints, buildPromptScaffold, formatPromptHints, hasPromptGoalSignal } from '../src/client/features/prompt-hints.js'
 
 test('prompt hints expose a complete checklist for an empty draft', () => {
   assert.deepEqual(buildPromptHints(''), [
@@ -27,4 +27,13 @@ test('prompt goal detection handles adjacent CJK verbs without a word-boundary f
 test('prompt hints format through the supplied translator', () => {
   const labels = { promptHintGoal: 'Goal', promptHintReady: 'Ready' }
   assert.equal(formatPromptHints(['promptHintGoal', 'promptHintReady'], key => labels[key]), '• Goal\n• Ready')
+})
+
+test('prompt scaffold is deterministic and leaves the source draft untouched', () => {
+  const draft = '请帮我修复这个 bug'
+  const labels = {
+    promptHintGoal: '目标', promptHintContext: '背景', promptHintConstraints: '约束', promptHintFormat: '格式', promptHintsDraft: '草稿',
+  }
+  assert.equal(buildPromptScaffold(draft, key => labels[key]), '目标:\n\n背景:\n\n约束:\n\n格式:\n\n草稿:\n请帮我修复这个 bug')
+  assert.equal(draft, '请帮我修复这个 bug')
 })

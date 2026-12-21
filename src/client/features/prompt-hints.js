@@ -38,6 +38,22 @@ export function formatPromptHints(keys, translate) {
   return (Array.isArray(keys) ? keys : []).map(key => `• ${t(key)}`).join('\n')
 }
 
+export function buildPromptScaffold(raw, translate) {
+  const t = typeof translate === 'function' ? translate : key => key
+  const draft = textOf({ value: raw })
+  const sections = [
+    `${t('promptHintGoal')}:`,
+    '',
+    `${t('promptHintContext')}:`,
+    '',
+    `${t('promptHintConstraints')}:`,
+    '',
+    `${t('promptHintFormat')}:`,
+  ]
+  if (draft) sections.push('', `${t('promptHintsDraft')}:`, draft)
+  return sections.join('\n')
+}
+
 export function createPromptHintsController(store, options = {}) {
   const doc = options.document || (typeof document !== 'undefined' ? document : null)
   const win = options.window || (typeof window !== 'undefined' ? window : globalThis)
@@ -86,9 +102,20 @@ export function createPromptHintsController(store, options = {}) {
         copy.textContent = t('promptHintsCopied')
       } catch { copy.textContent = t('promptHintsCopyFailed') }
     })
+    const scaffold = doc.createElement('button')
+    scaffold.type = 'button'
+    scaffold.className = 'op-prompt-hints-copy'
+    scaffold.textContent = t('promptHintsScaffold')
+    scaffold.addEventListener('click', async () => {
+      try {
+        if (typeof win?.navigator?.clipboard?.writeText !== 'function') throw new Error('clipboardUnavailable')
+        await win.navigator.clipboard.writeText(buildPromptScaffold(textOf(input), t))
+        scaffold.textContent = t('promptHintsScaffoldCopied')
+      } catch { scaffold.textContent = t('promptHintsCopyFailed') }
+    })
     dialog.addEventListener('cancel', event => { event.preventDefault(); closeDialog() })
     dialog.addEventListener('click', event => { if (event.target === dialog) closeDialog() })
-    dialog.append(head, body, copy)
+    dialog.append(head, body, copy, scaffold)
     ;(doc.body || doc.documentElement).appendChild(dialog)
     activeDialog = dialog
     if (typeof dialog.showModal === 'function') dialog.showModal()

@@ -274,7 +274,7 @@ html[data-dsh-prism="on"][data-dsh-prism-studio-composer="1"] [class*="_seat"]:f
 .op-prompt-hints-head strong { flex: 1; min-width: 0; font-size: 13px; }
 .op-prompt-hints-head button, .op-prompt-hints-copy { border: 1px solid var(--op-line, rgba(255,255,255,.14)); border-radius: 5px; padding: 4px 8px; background: transparent; color: inherit; cursor: pointer; font: inherit; font-size: 11px; }
 .op-prompt-hints-body { margin: 0; padding: 14px; white-space: pre-wrap; font: 12px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; }
-.op-prompt-hints-copy { margin: 0 12px 12px; }
+.op-prompt-hints-copy { margin: 0 6px 12px 12px; }
 
 /* Local-only Theme Gallery cards; no remote/DLC surface is exposed here. */
 .op-theme-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
