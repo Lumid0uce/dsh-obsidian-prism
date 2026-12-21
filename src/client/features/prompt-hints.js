@@ -10,6 +10,7 @@ import { createTranslator } from '../../shared/i18n.js'
 const PROMPT_HINTS_INPUT_SELECTOR = '[data-composer-card] textarea:not([disabled]), [data-composer-card] [contenteditable="true"][data-composer-input], [data-composer-input][contenteditable="true"]'
 const PROMPT_HINTS_OWN_BUTTON = 'data-dsh-prism-prompt-hints-button'
 const PROMPT_HINTS_OWN_DIALOG = 'data-dsh-prism-prompt-hints-dialog'
+const PROMPT_HINTS_PRESETS = ['general', 'debug', 'planning']
 
 function textOf(input) { return String(input?.value ?? input?.textContent ?? '').trim() }
 
@@ -38,18 +39,20 @@ export function formatPromptHints(keys, translate) {
   return (Array.isArray(keys) ? keys : []).map(key => `• ${t(key)}`).join('\n')
 }
 
-export function buildPromptScaffold(raw, translate) {
+export function normalizePromptScaffoldPreset(raw) {
+  const value = String(raw || '').trim().toLowerCase()
+  return PROMPT_HINTS_PRESETS.includes(value) ? value : 'general'
+}
+
+export function buildPromptScaffold(raw, translate, preset = 'general') {
   const t = typeof translate === 'function' ? translate : key => key
   const draft = textOf({ value: raw })
-  const sections = [
-    `${t('promptHintGoal')}:`,
-    '',
-    `${t('promptHintContext')}:`,
-    '',
-    `${t('promptHintConstraints')}:`,
-    '',
-    `${t('promptHintFormat')}:`,
-  ]
+  const mode = normalizePromptScaffoldPreset(preset)
+  const sections = mode === 'debug'
+    ? [`${t('promptHintGoal')}:`, '', `${t('promptHintContext')}:`, '', `${t('promptHintReproduction')}:`, '', `${t('promptHintExpected')}:`, '', `${t('promptHintActual')}:`, '', `${t('promptHintConstraints')}:`]
+    : mode === 'planning'
+      ? [`${t('promptHintGoal')}:`, '', `${t('promptHintContext')}:`, '', `${t('promptHintMilestones')}:`, '', `${t('promptHintAcceptance')}:`, '', `${t('promptHintFormat')}:`]
+      : [`${t('promptHintGoal')}:`, '', `${t('promptHintContext')}:`, '', `${t('promptHintConstraints')}:`, '', `${t('promptHintFormat')}:`]
   if (draft) sections.push('', `${t('promptHintsDraft')}:`, draft)
   return sections.join('\n')
 }
@@ -88,6 +91,15 @@ export function createPromptHintsController(store, options = {}) {
     close.textContent = t('promptHintsClose')
     close.addEventListener('click', closeDialog)
     head.append(title, close)
+    const preset = doc.createElement('select')
+    preset.className = 'op-prompt-hints-preset'
+    preset.setAttribute('aria-label', t('promptHintsPreset'))
+    for (const mode of PROMPT_HINTS_PRESETS) {
+      const option = doc.createElement('option')
+      option.value = mode
+      option.textContent = t(`promptHintsPreset${mode[0].toUpperCase()}${mode.slice(1)}`)
+      preset.appendChild(option)
+    }
     const body = doc.createElement('pre')
     body.className = 'op-prompt-hints-body'
     body.textContent = formatPromptHints(keys, t)
@@ -109,13 +121,13 @@ export function createPromptHintsController(store, options = {}) {
     scaffold.addEventListener('click', async () => {
       try {
         if (typeof win?.navigator?.clipboard?.writeText !== 'function') throw new Error('clipboardUnavailable')
-        await win.navigator.clipboard.writeText(buildPromptScaffold(textOf(input), t))
+        await win.navigator.clipboard.writeText(buildPromptScaffold(textOf(input), t, preset.value))
         scaffold.textContent = t('promptHintsScaffoldCopied')
       } catch { scaffold.textContent = t('promptHintsCopyFailed') }
     })
     dialog.addEventListener('cancel', event => { event.preventDefault(); closeDialog() })
     dialog.addEventListener('click', event => { if (event.target === dialog) closeDialog() })
-    dialog.append(head, body, copy, scaffold)
+    dialog.append(head, preset, body, copy, scaffold)
     ;(doc.body || doc.documentElement).appendChild(dialog)
     activeDialog = dialog
     if (typeof dialog.showModal === 'function') dialog.showModal()

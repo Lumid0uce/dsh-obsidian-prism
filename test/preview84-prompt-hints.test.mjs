@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { buildPromptHints, buildPromptScaffold, formatPromptHints, hasPromptGoalSignal } from '../src/client/features/prompt-hints.js'
+import { buildPromptHints, buildPromptScaffold, formatPromptHints, hasPromptGoalSignal, normalizePromptScaffoldPreset } from '../src/client/features/prompt-hints.js'
 
 test('prompt hints expose a complete checklist for an empty draft', () => {
   assert.deepEqual(buildPromptHints(''), [
@@ -36,4 +36,12 @@ test('prompt scaffold is deterministic and leaves the source draft untouched', (
   }
   assert.equal(buildPromptScaffold(draft, key => labels[key]), '目标:\n\n背景:\n\n约束:\n\n格式:\n\n草稿:\n请帮我修复这个 bug')
   assert.equal(draft, '请帮我修复这个 bug')
+})
+
+test('prompt scaffold presets stay bounded and expose debug/planning sections', () => {
+  assert.equal(normalizePromptScaffoldPreset('DEBUG'), 'debug')
+  assert.equal(normalizePromptScaffoldPreset('unknown'), 'general')
+  const t = key => key
+  assert.match(buildPromptScaffold('', t, 'debug'), /promptHintReproduction:/)
+  assert.match(buildPromptScaffold('', t, 'planning'), /promptHintMilestones:/)
 })
