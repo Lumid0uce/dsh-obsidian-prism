@@ -31,6 +31,15 @@ const KNOWN_PLUGIN_CSS_PATTERNS = Object.freeze([
   { id: 'dsh-theme-cyrene', name: 'dsh-theme-cyrene', category: 'theme', re: /cyrene/i },
   { id: 'dsh-codex-ui', name: '@michengai/dsh-codex-ui', category: 'theme', re: /codex-ui/i },
   { id: 'dsh-claude-style', name: 'dsh-claude-style', category: 'theme', re: /claude-style/i },
+  { id: 'dsh-ui-appearance', name: 'dsh-ui-appearance', category: 'theme', re: /dsh-ui-appearance|ui-appearance/i, hasGlass: true },
+  { id: 'dsh-pretty-extension', name: 'dsh-pretty-extension', category: 'theme', re: /dsh-pretty-extension|pretty-theme/i, hasGlass: true },
+  { id: 'dsh-client-ui-aqua', name: 'dsh-transparent-ui-plugin', category: 'theme', re: /dsh-transparent-ui-plugin|dsh-client-ui-aqua/i, hasGlass: true },
+  { id: '@dshthemes/ui', name: '@dshthemes/ui', category: 'theme', re: /@dshthemes\/ui|dshthemes/i },
+  { id: 'dsh-dream-skin', name: 'dsh-dream-skin', category: 'theme', re: /dsh-dream-skin/i },
+  { id: 'dsh-deep-whale', name: 'dsh-deep-whale', category: 'theme', re: /dsh-deep-whale|abyssal-whale/i },
+  { id: 'dsh-catppuccin-theme', name: 'dsh-catppuccin-theme', category: 'theme', re: /dsh-catppuccin-theme/i },
+  { id: 'dsh-opencode-palette', name: 'dsh-opencode-palette', category: 'theme', re: /dsh-opencode-palette/i },
+  { id: 'dsh-theme-cyberpunk2077', name: 'dsh-theme-cyberpunk2077', category: 'theme', re: /dsh-theme-cyberpunk2077/i },
   { id: 'dsh-plugin-wallpaper-engine', name: 'dsh-plugin-wallpaper-engine', category: 'wallpaper', re: /wallpaper-engine|we-wallpaper/i },
   { id: 'dsh-codex-effort-slider', name: 'dsh-codex-effort-slider', category: 'effort', re: /codex-effort-slider/i },
   { id: 'dsh-pet', name: 'dsh-pet', category: 'pet', re: /dsh-pet/i },
@@ -76,6 +85,30 @@ export function analyzePluginConflicts(signals, cfg = {}) {
   if (s.codexUiActive) {
     add('dsh-codex-ui', {
       name: '@michengai/dsh-codex-ui',
+      category: 'theme',
+      active: true,
+      hasGlass: true,
+    })
+  }
+  if (s.uiAppearanceActive) {
+    add('dsh-ui-appearance', {
+      name: 'dsh-ui-appearance',
+      category: 'theme',
+      active: true,
+      hasGlass: true,
+    })
+  }
+  if (s.prettyExtensionActive) {
+    add('dsh-pretty-extension', {
+      name: 'dsh-pretty-extension',
+      category: 'theme',
+      active: true,
+      hasGlass: true,
+    })
+  }
+  if (s.aquaThemeActive) {
+    add('dsh-client-ui-aqua', {
+      name: 'dsh-transparent-ui-plugin',
       category: 'theme',
       active: true,
       hasGlass: true,
@@ -150,7 +183,7 @@ export function analyzePluginConflicts(signals, cfg = {}) {
           name: spec.name,
           category: spec.category,
           active: true,
-          hasGlass: spec.id === 'dsh-codex-ui',
+          hasGlass: spec.hasGlass === true || spec.id === 'dsh-codex-ui',
         })
         break
       }
@@ -291,7 +324,17 @@ function cgCollectDomSignals(ctx) {
   )
   const extWallpaperActive = Boolean(
     hasSel('[data-we-wallpaper], [data-we-glass-page], [data-cyrene-wallpaper]')
+    || hasSel('#dsw-appearance-bg, [data-dsh-ui-appearance-wallpaper], [data-ui-appearance-wallpaper]')
     || hasSel('[id*="wallpaper-layer"]:not(#dsh-prism-wallpaper-layer), [id*="wallpaper-bg"]:not(#dsh-prism-wallpaper-layer), .dsh-wallpaper-layer:not(#dsh-prism-wallpaper-layer)')
+  )
+  const uiAppearanceActive = Boolean(
+    hasSel('[data-dsh-ui-appearance], [data-ui-appearance], style[data-plugin-css*="dsh-ui-appearance"], style[data-plugin-css*="ui-appearance"]')
+  )
+  const prettyExtensionActive = Boolean(
+    hasSel('[data-dsh-pretty], [data-pretty-theme], style[data-plugin-css*="dsh-pretty-extension"], style[data-plugin-css*="pretty-theme"]')
+  )
+  const aquaThemeActive = Boolean(
+    hasSel('[data-dsh-aqua], [data-dsh-transparent-ui], style[data-plugin-css*="dsh-client-ui-aqua"], style[data-plugin-css*="transparent-ui-plugin"]')
   )
   const effortSliderActive = Boolean(
     hasSel('[data-ces-key], style[data-plugin-css*="codex-effort-slider"]')
@@ -319,7 +362,14 @@ function cgCollectDomSignals(ctx) {
     cyreneActive,
     codexUiActive,
     extWallpaperActive,
-    extWallpaperName: hasSel('[data-we-wallpaper], [data-we-glass-page]') ? 'dsh-plugin-wallpaper-engine' : '',
+    extWallpaperName: hasSel('[data-we-wallpaper], [data-we-glass-page]')
+      ? 'dsh-plugin-wallpaper-engine'
+      : hasSel('#dsw-appearance-bg, [data-dsh-ui-appearance-wallpaper], [data-ui-appearance-wallpaper]')
+        ? 'dsh-ui-appearance'
+        : '',
+    uiAppearanceActive,
+    prettyExtensionActive,
+    aquaThemeActive,
     effortSliderActive,
     dshPetActive,
     betterSidebarActive,
