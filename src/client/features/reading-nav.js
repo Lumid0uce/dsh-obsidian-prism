@@ -122,9 +122,9 @@ function pathEditor(session, rememberedEditor = null) {
 }
 
 // Plain-text only; prefer the browser's undo-aware insertion. Never simulate Enter or replace a selection.
-function capturePathInsertion(session, rememberedEditor = null) {
+function capturePathInsertion(session, rememberedEditor = null, explicitEditor = null) {
   if (!session || !document.queryCommandSupported?.('insertText')) return null
-  const editor = pathEditor(session, rememberedEditor)
+  const editor = explicitEditor || pathEditor(session, rememberedEditor)
   if (!editor) return null
   const text = () => editor.value ?? editor.textContent
   const previous = text()
@@ -178,8 +178,13 @@ export function createArtifactPicker({ read, scan, activate, resolve, store, nat
     if (state || !store.get().enabled || store.get().overviewCardMode === 'off') return
     const session = read()
     const {t} = createTranslator(store.get().language)
-    let insert = null
-    try { insert = capturePathInsertion(session, lastFocusedEditor) } catch { /* unsupported editor */ }
+    const editorCandidates = findPathEditors(session)
+    const preferredEditor = pickPathEditor(editorCandidates, document.activeElement, lastFocusedEditor)
+    const editorInsertions = editorCandidates.map(editor => {
+      try { return capturePathInsertion(session, null, editor) } catch { return null }
+    })
+    const preferredIndex = preferredEditor ? editorCandidates.indexOf(preferredEditor) : -1
+    const insert = preferredIndex >= 0 ? editorInsertions[preferredIndex] : editorCandidates.length === 1 ? editorInsertions[0] : null
     const dialog = document.createElement('dialog')
     state = {session,dialog}
     const dismissDialog = () => { if (state?.dialog === dialog) close() }
@@ -201,6 +206,22 @@ export function createArtifactPicker({ read, scan, activate, resolve, store, nat
     list.className = 'op-question-list'
     const notice = document.createElement('div')
     notice.setAttribute('role','status')
+    let editorChoice = null
+    if (!insert && editorCandidates.length > 1) {
+      editorChoice = document.createElement('select')
+      editorChoice.className = 'op-path-editor-select'
+      editorChoice.setAttribute('aria-label', t('pathEditorChoice'))
+      const placeholder = document.createElement('option')
+      placeholder.value = ''
+      placeholder.textContent = t('pathEditorChoice')
+      editorChoice.appendChild(placeholder)
+      editorCandidates.forEach((_, index) => {
+        const option = document.createElement('option')
+        option.value = String(index)
+        option.textContent = t('pathEditorN').replace('{n}', String(index + 1))
+        editorChoice.appendChild(option)
+      })
+    }
     let snapshot = scan(session)
     // Reuse Overview's full scan, not just the eight preview cards. Keep the
     // search field and result nodes intact on unchanged snapshots.
@@ -294,7 +315,7 @@ export function createArtifactPicker({ read, scan, activate, resolve, store, nat
           }
           row.appendChild(copy)
         }
-        if (art.path && insert) {
+        if (art.path && (insert || editorChoice)) {
           const add = document.createElement('button')
           add.type = 'button'
           add.textContent = t('insertArtifactPath')
@@ -302,8 +323,13 @@ export function createArtifactPicker({ read, scan, activate, resolve, store, nat
             const fresh = current()
             if (!fresh?.path) return
             const query = input.value
+            const chosen = editorChoice && editorChoice.value !== '' ? editorInsertions[Number(editorChoice.value)] : insert
+            if (!chosen) {
+              notice.textContent = t('pathEditorChoice')
+              return
+            }
             close()
-            try { if (insert(fresh.path, read)) return } catch { /* detached selection */ }
+            try { if (chosen(fresh.path, read)) return } catch { /* detached selection */ }
             if (!state && session === read()) {
               open(query)
               const status = state?.dialog.querySelector('[role="status"]')
@@ -320,7 +346,7 @@ export function createArtifactPicker({ read, scan, activate, resolve, store, nat
     }
     input.oninput = refresh
     bindFirstSearchResult(input, list)
-    dialog.append(head,input,notice,list)
+    dialog.append(head,input,notice,...(editorChoice ? [editorChoice] : []),list)
     dialog.addEventListener('cancel', dismissDialog)
     dialog.addEventListener('click',e=>{ if(e.target===dialog)dismissDialog() })
     document.body.appendChild(dialog)
