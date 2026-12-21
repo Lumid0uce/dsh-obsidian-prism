@@ -1,5 +1,5 @@
 /**
- * dsh-obsidian-prism v1.0.0-preview.87 — Built Browser Entry (do not edit directly; run `npm run build`)
+ * dsh-obsidian-prism v1.0.0-preview.88 — Built Browser Entry (do not edit directly; run `npm run build`)
  * Community DeepSeek Harness (DSH) port inspired by Obsidian Prism (RMvdesi/obsidian-prism).
  * License: GPL-3.0-only — see LICENSE, NOTICE, and THIRD_PARTY_NOTICES.md.
  */
@@ -10,7 +10,7 @@ window.__ModuleLoader__.load({
     'use strict'
 
     const MODULE_ID = "dsh-obsidian-prism"
-    const VERSION = "1.0.0-preview.87"
+    const VERSION = "1.0.0-preview.88"
 
     let React = null
     try {
@@ -494,6 +494,7 @@ const MESSAGES = Object.freeze({
     btnWallpaperExitAdmire: '退出欣赏模式',
     wpGalleryTitle: '本地壁纸库（点击即切）',
     wpGalleryEmpty: '尚未保存壁纸，点击上方按钮选择本地图片或视频即可入库',
+    wpCleanup: '清理失效素材', wpCleanupDone: '已清理 {n} 个失效素材',
     wpPin: '置顶壁纸',
     wpUnpin: '取消置顶',
     wpAdmireHint: '按 ESC 或点击画面任意处退出纯享欣赏',
@@ -870,6 +871,7 @@ const MESSAGES = Object.freeze({
     btnWallpaperExitAdmire: 'Exit Admire',
     wpGalleryTitle: 'Saved Wallpaper Library',
     wpGalleryEmpty: 'No saved wallpapers yet — choose an image or video above to add to your library',
+    wpCleanup: 'Clean orphaned media', wpCleanupDone: 'Cleaned {n} orphaned media item(s)',
     wpPin: 'Pin wallpaper',
     wpUnpin: 'Unpin wallpaper',
     wpAdmireHint: 'Press ESC or click anywhere to exit Wallpaper Admire Mode',
@@ -2520,6 +2522,12 @@ function orphanWallpaperIds(keys, items) {
   const keep = new Set((Array.isArray(items) ? items : []).map((item) => item?.id).filter(Boolean).map((id) => `item:${id}`))
   return (Array.isArray(keys) ? keys : [])
     .filter((key) => typeof key === 'string' && key.startsWith('item:') && !keep.has(key))
+}
+
+function formatWallpaperCleanupNotice(count, translate) {
+  const n = Math.max(0, Number(count) || 0)
+  const label = typeof translate === 'function' ? translate('wpCleanupDone') : 'Cleaned {n} orphaned wallpaper items'
+  return String(label).replace('{n}', String(n))
 }
 
 function wpClampByte(v) {
@@ -16959,6 +16967,7 @@ function dockPlacement(width, available, height, occupied) {
 
 
 
+
 const PANEL_HOST_ID = 'dsh-prism-studio-host'
 const DOCK_SVG_NS = 'http://www.w3.org/2000/svg'
 
@@ -18387,6 +18396,20 @@ function createStudioPanel(store, services = {}) {
 
       sections.push(dockEl('section', { className: 'group' }, [
         dockEl('div', { className: 'group-title', text: t('wpGalleryTitle') }),
+        dockEl('div', { className: 'actions' }, [
+          wallpaperSvc && typeof wallpaperSvc.cleanupLibraryOrphans === 'function'
+            ? dockEl('button', {
+              type: 'button',
+              className: 'btn',
+              text: t('wpCleanup'),
+              onClick: async () => {
+                const removed = await wallpaperSvc.cleanupLibraryOrphans()
+                setToast(formatWallpaperCleanupNotice(removed, t))
+                render()
+              },
+            })
+            : null,
+        ]),
         galleryBody,
       ]))
     } else if (activeTab === 'motion') {

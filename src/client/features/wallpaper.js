@@ -66,6 +66,12 @@ export function orphanWallpaperIds(keys, items) {
     .filter((key) => typeof key === 'string' && key.startsWith('item:') && !keep.has(key))
 }
 
+export function formatWallpaperCleanupNotice(count, translate) {
+  const n = Math.max(0, Number(count) || 0)
+  const label = typeof translate === 'function' ? translate('wpCleanupDone') : 'Cleaned {n} orphaned wallpaper items'
+  return String(label).replace('{n}', String(n))
+}
+
 function wpClampByte(v) {
   return Math.max(0, Math.min(255, Math.round(v)))
 }

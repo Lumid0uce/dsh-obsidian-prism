@@ -11,6 +11,7 @@
  */
 import { DEFAULT_CONFIG, exportConfigJson, importConfigJson } from '../shared/config-schema.js'
 import { createTranslator } from '../shared/i18n.js'
+import { formatWallpaperCleanupNotice } from './features/wallpaper.js'
 import { dockPlacement, effectivePrismKey, prismBindingProblem, prismSettingIndex, prismSettingsSearch } from './dock-tools.js'
 import { bindPrismSearchKeys } from './features/search-keys.js'
 import { THEME_GALLERY_PRESETS, activeThemePreset } from './features/theme-gallery.js'
@@ -1443,6 +1444,20 @@ export function createStudioPanel(store, services = {}) {
 
       sections.push(dockEl('section', { className: 'group' }, [
         dockEl('div', { className: 'group-title', text: t('wpGalleryTitle') }),
+        dockEl('div', { className: 'actions' }, [
+          wallpaperSvc && typeof wallpaperSvc.cleanupLibraryOrphans === 'function'
+            ? dockEl('button', {
+              type: 'button',
+              className: 'btn',
+              text: t('wpCleanup'),
+              onClick: async () => {
+                const removed = await wallpaperSvc.cleanupLibraryOrphans()
+                setToast(formatWallpaperCleanupNotice(removed, t))
+                render()
+              },
+            })
+            : null,
+        ]),
         galleryBody,
       ]))
     } else if (activeTab === 'motion') {
