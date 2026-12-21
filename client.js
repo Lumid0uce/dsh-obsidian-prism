@@ -1,5 +1,5 @@
 /**
- * dsh-obsidian-prism v1.0.0-preview.92 — Built Browser Entry (do not edit directly; run `npm run build`)
+ * dsh-obsidian-prism v1.0.0-preview.93 — Built Browser Entry (do not edit directly; run `npm run build`)
  * Community DeepSeek Harness (DSH) port inspired by Obsidian Prism (RMvdesi/obsidian-prism).
  * License: GPL-3.0-only — see LICENSE, NOTICE, and THIRD_PARTY_NOTICES.md.
  */
@@ -10,7 +10,7 @@ window.__ModuleLoader__.load({
     'use strict'
 
     const MODULE_ID = "dsh-obsidian-prism"
-    const VERSION = "1.0.0-preview.92"
+    const VERSION = "1.0.0-preview.93"
 
     let React = null
     try {
@@ -502,6 +502,7 @@ const MESSAGES = Object.freeze({
     wpMoveUp: '上移壁纸',
     wpMoveDown: '下移壁纸',
     wpDelete: '删除壁纸',
+    wpSelect: '选择壁纸',
     wpAdmireHint: '按 ESC 或点击画面任意处退出纯享欣赏',
     lblCapsuleSkin: '底栏遥测胶囊皮肤与速度曲线',
     descCapsuleSkin: '为输入框底部状态条应用磨砂光学胶囊框，并在试管弹窗内显示实时生成速度曲线与 TTFT 耗时明细',
@@ -884,6 +885,7 @@ const MESSAGES = Object.freeze({
     wpMoveUp: 'Move wallpaper up',
     wpMoveDown: 'Move wallpaper down',
     wpDelete: 'Delete wallpaper',
+    wpSelect: 'Select wallpaper',
     wpAdmireHint: 'Press ESC or click anywhere to exit Wallpaper Admire Mode',
     lblCapsuleSkin: 'Bottom Telemetry Capsule & Speed Curve',
     descCapsuleSkin: 'Styles the bottom composer dock as a smoked-glass optical capsule and adds a live TPS sparkline + TTFT breakdown inside the Vial popover',
@@ -17594,6 +17596,7 @@ const SHADOW_CSS = `
   border-color: #8AB4F8;
   box-shadow: 0 0 0 1px rgba(138, 180, 248, 0.45);
 }
+.wp-card:focus-visible { outline: 2px solid #8AB4F8; outline-offset: 2px; }
 .wp-thumb {
   position: absolute;
   inset: 0;
@@ -18404,12 +18407,21 @@ function createStudioPanel(store, services = {}) {
         ? dockEl('div', { className: 'desc', text: t('wpGalleryEmpty') })
         : dockEl('div', { className: 'wp-grid' }, wpLibrary.map((item) => dockEl('div', {
           className: 'wp-card',
+          role: 'button',
+          tabindex: '0',
+          'aria-label': `${t('wpSelect')}: ${item.name}`,
           'data-active': wpMeta && wpMeta.id === item.id ? '1' : '0',
           onClick: async () => {
             if (wallpaperSvc && typeof wallpaperSvc.selectFromLibrary === 'function') {
               await wallpaperSvc.selectFromLibrary(item.id)
               render()
             }
+          },
+          onKeyDown: (ev) => {
+            if (ev.target !== ev.currentTarget || (ev.key !== 'Enter' && ev.key !== ' ')) return
+            ev.preventDefault()
+            ev.stopPropagation()
+            ev.currentTarget.click()
           },
         }, [
           item.thumb ? dockEl('img', { className: 'wp-thumb', src: item.thumb, alt: '' }) : null,

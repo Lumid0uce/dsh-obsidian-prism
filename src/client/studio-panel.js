@@ -571,6 +571,7 @@ const SHADOW_CSS = `
   border-color: #8AB4F8;
   box-shadow: 0 0 0 1px rgba(138, 180, 248, 0.45);
 }
+.wp-card:focus-visible { outline: 2px solid #8AB4F8; outline-offset: 2px; }
 .wp-thumb {
   position: absolute;
   inset: 0;
@@ -1381,12 +1382,21 @@ export function createStudioPanel(store, services = {}) {
         ? dockEl('div', { className: 'desc', text: t('wpGalleryEmpty') })
         : dockEl('div', { className: 'wp-grid' }, wpLibrary.map((item) => dockEl('div', {
           className: 'wp-card',
+          role: 'button',
+          tabindex: '0',
+          'aria-label': `${t('wpSelect')}: ${item.name}`,
           'data-active': wpMeta && wpMeta.id === item.id ? '1' : '0',
           onClick: async () => {
             if (wallpaperSvc && typeof wallpaperSvc.selectFromLibrary === 'function') {
               await wallpaperSvc.selectFromLibrary(item.id)
               render()
             }
+          },
+          onKeyDown: (ev) => {
+            if (ev.target !== ev.currentTarget || (ev.key !== 'Enter' && ev.key !== ' ')) return
+            ev.preventDefault()
+            ev.stopPropagation()
+            ev.currentTarget.click()
           },
         }, [
           item.thumb ? dockEl('img', { className: 'wp-thumb', src: item.thumb, alt: '' }) : null,
