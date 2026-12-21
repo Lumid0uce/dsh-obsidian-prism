@@ -608,6 +608,25 @@ const SHADOW_CSS = `
   align-items: center;
   justify-content: center;
 }
+.wp-select-toggle {
+  position: absolute;
+  top: 4px;
+  right: 26px;
+  z-index: 3;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(0, 0, 0, 0.68);
+  color: #F8FAFC;
+  font-size: 11px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.wp-select-toggle[aria-pressed="true"] { background: #8AB4F8; color: #0F172A; }
 .wp-move {
   position: absolute;
   top: 4px;
@@ -763,6 +782,7 @@ export function createStudioPanel(store, services = {}) {
   let cssDraft = null
   let stopPlacement = null
   let currentTab = activeTab
+  let selectedWallpaperIds = new Set()
   const index = prismSettingIndex(DOCK_TABS)
 
   const setToast = (msg) => {
@@ -1324,6 +1344,8 @@ export function createStudioPanel(store, services = {}) {
     } else if (activeTab === 'wallpaper') {
       const wpMeta = wallpaperSvc && typeof wallpaperSvc.getMeta === 'function' ? wallpaperSvc.getMeta() : null
       const wpLibrary = wallpaperSvc && typeof wallpaperSvc.getLibrary === 'function' ? wallpaperSvc.getLibrary() : []
+      selectedWallpaperIds = new Set([...selectedWallpaperIds].filter((id) => wpLibrary.some((item) => item.id === id)))
+      const selectedWallpaperCount = selectedWallpaperIds.size
       const admiring = Boolean(wallpaperSvc && typeof wallpaperSvc.isAdmiring === 'function' && wallpaperSvc.isAdmiring())
       const wpFileInput = dockEl('input', {
         type: 'file',
@@ -1402,6 +1424,19 @@ export function createStudioPanel(store, services = {}) {
           item.thumb ? dockEl('img', { className: 'wp-thumb', src: item.thumb, alt: '' }) : null,
           dockEl('button', {
             type: 'button',
+            className: 'wp-select-toggle',
+            text: selectedWallpaperIds.has(item.id) ? '✓' : '○',
+            'aria-label': t('wpToggleSelect'),
+            'aria-pressed': selectedWallpaperIds.has(item.id) ? 'true' : 'false',
+            onClick: (ev) => {
+              ev.stopPropagation()
+              if (selectedWallpaperIds.has(item.id)) selectedWallpaperIds.delete(item.id)
+              else selectedWallpaperIds.add(item.id)
+              render()
+            },
+          }),
+          dockEl('button', {
+            type: 'button',
             className: 'wp-move wp-move-up',
             text: '↑',
             'aria-label': t('wpMoveUp'),
@@ -1458,6 +1493,33 @@ export function createStudioPanel(store, services = {}) {
       sections.push(dockEl('section', { className: 'group' }, [
         dockEl('div', { className: 'group-title', text: t('wpGalleryTitle') }),
         dockEl('div', { className: 'actions' }, [
+          wpLibrary.length > 0
+            ? dockEl('button', {
+              type: 'button',
+              className: 'btn',
+              text: t(selectedWallpaperCount === wpLibrary.length ? 'wpClearSelection' : 'wpSelectAll'),
+              onClick: () => {
+                if (selectedWallpaperCount === wpLibrary.length) selectedWallpaperIds.clear()
+                else selectedWallpaperIds = new Set(wpLibrary.map((item) => item.id))
+                render()
+              },
+            })
+            : null,
+          selectedWallpaperCount > 0 && wallpaperSvc && typeof wallpaperSvc.removeManyFromLibrary === 'function'
+            ? dockEl('button', {
+              type: 'button',
+              className: 'btn',
+              text: `${t('wpDeleteSelected')} (${selectedWallpaperCount})`,
+              onClick: async () => {
+                const prompt = t('wpDeleteSelectedConfirm').replace('{n}', String(selectedWallpaperCount))
+                if (typeof window.confirm === 'function' && !window.confirm(prompt)) return
+                const removed = await wallpaperSvc.removeManyFromLibrary([...selectedWallpaperIds])
+                selectedWallpaperIds.clear()
+                setToast(t('wpDeleteSelectedDone').replace('{n}', String(removed)))
+                render()
+              },
+            })
+            : null,
           wallpaperSvc && typeof wallpaperSvc.cleanupLibraryOrphans === 'function'
             ? dockEl('button', {
               type: 'button',

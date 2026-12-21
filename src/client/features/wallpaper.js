@@ -205,6 +205,7 @@ export function createWallpaperController(store) {
       async clearMedia() {},
       async selectFromLibrary() { return false },
       async removeFromLibrary() {},
+      async removeManyFromLibrary() { return 0 },
       async moveInLibrary() { return false },
       async togglePinInLibrary() { return false },
       async cleanupLibraryOrphans() { return 0 },
@@ -549,6 +550,24 @@ export function createWallpaperController(store) {
     await persistLibraryIndex()
   }
 
+  const removeManyFromLibrary = async (ids) => {
+    const wanted = new Set((Array.isArray(ids) ? ids : []).filter(Boolean))
+    const removedIds = libraryItems.filter((item) => item && wanted.has(item.id)).map((item) => item.id)
+    if (removedIds.length === 0) return 0
+    const activeId = currentMeta && currentMeta.id
+    libraryItems = libraryItems.filter((item) => !wanted.has(item?.id))
+    for (const id of removedIds) {
+      try { await idbDeleteKey(`item:${id}`) } catch { /* ignore */ }
+    }
+    if (activeId && wanted.has(activeId)) {
+      if (libraryItems.length > 0) await selectFromLibrary(libraryItems[0].id)
+      else await clearMedia()
+    } else {
+      await persistLibraryIndex()
+    }
+    return removedIds.length
+  }
+
   const moveInLibrary = async (id, delta) => {
     const next = reorderWallpaperItems(libraryItems, id, delta)
     if (next.every((item, index) => item === libraryItems[index])) return false
@@ -629,6 +648,7 @@ export function createWallpaperController(store) {
     clearMedia,
     selectFromLibrary,
     removeFromLibrary,
+    removeManyFromLibrary,
     moveInLibrary,
     togglePinInLibrary,
     cleanupLibraryOrphans,

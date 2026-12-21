@@ -1,5 +1,5 @@
 /**
- * dsh-obsidian-prism v1.0.0-preview.105 — Built Browser Entry (do not edit directly; run `npm run build`)
+ * dsh-obsidian-prism v1.0.0-preview.106 — Built Browser Entry (do not edit directly; run `npm run build`)
  * Community DeepSeek Harness (DSH) port inspired by Obsidian Prism (RMvdesi/obsidian-prism).
  * License: GPL-3.0-only — see LICENSE, NOTICE, and THIRD_PARTY_NOTICES.md.
  */
@@ -10,7 +10,7 @@ window.__ModuleLoader__.load({
     'use strict'
 
     const MODULE_ID = "dsh-obsidian-prism"
-    const VERSION = "1.0.0-preview.105"
+    const VERSION = "1.0.0-preview.106"
 
     let React = null
     try {
@@ -514,6 +514,12 @@ const MESSAGES = Object.freeze({
     wpMoveDown: '下移壁纸',
     wpDelete: '删除壁纸',
     wpSelect: '选择壁纸',
+    wpToggleSelect: '选择或取消选择壁纸',
+    wpSelectAll: '全选壁纸',
+    wpClearSelection: '清除选择',
+    wpDeleteSelected: '删除所选壁纸',
+    wpDeleteSelectedConfirm: '确定删除所选的 {n} 个壁纸吗？',
+    wpDeleteSelectedDone: '已删除 {n} 个所选壁纸',
     wpAdmireHint: '按 ESC 或点击画面任意处退出纯享欣赏',
     lblCapsuleSkin: '底栏遥测胶囊皮肤与速度曲线',
     descCapsuleSkin: '为输入框底部状态条应用磨砂光学胶囊框，并在试管弹窗内显示实时生成速度曲线与 TTFT 耗时明细',
@@ -908,6 +914,12 @@ const MESSAGES = Object.freeze({
     wpMoveDown: 'Move wallpaper down',
     wpDelete: 'Delete wallpaper',
     wpSelect: 'Select wallpaper',
+    wpToggleSelect: 'Select or deselect wallpaper',
+    wpSelectAll: 'Select all wallpapers',
+    wpClearSelection: 'Clear selection',
+    wpDeleteSelected: 'Delete selected wallpapers',
+    wpDeleteSelectedConfirm: 'Delete the selected {n} wallpapers?',
+    wpDeleteSelectedDone: 'Deleted {n} selected wallpaper(s)',
     wpAdmireHint: 'Press ESC or click anywhere to exit Wallpaper Admire Mode',
     lblCapsuleSkin: 'Bottom Telemetry Capsule & Speed Curve',
     descCapsuleSkin: 'Styles the bottom composer dock as a smoked-glass optical capsule and adds a live TPS sparkline + TTFT breakdown inside the Vial popover',
@@ -2697,6 +2709,7 @@ function createWallpaperController(store) {
       async clearMedia() {},
       async selectFromLibrary() { return false },
       async removeFromLibrary() {},
+      async removeManyFromLibrary() { return 0 },
       async moveInLibrary() { return false },
       async togglePinInLibrary() { return false },
       async cleanupLibraryOrphans() { return 0 },
@@ -3041,6 +3054,24 @@ function createWallpaperController(store) {
     await persistLibraryIndex()
   }
 
+  const removeManyFromLibrary = async (ids) => {
+    const wanted = new Set((Array.isArray(ids) ? ids : []).filter(Boolean))
+    const removedIds = libraryItems.filter((item) => item && wanted.has(item.id)).map((item) => item.id)
+    if (removedIds.length === 0) return 0
+    const activeId = currentMeta && currentMeta.id
+    libraryItems = libraryItems.filter((item) => !wanted.has(item?.id))
+    for (const id of removedIds) {
+      try { await idbDeleteKey(`item:${id}`) } catch { /* ignore */ }
+    }
+    if (activeId && wanted.has(activeId)) {
+      if (libraryItems.length > 0) await selectFromLibrary(libraryItems[0].id)
+      else await clearMedia()
+    } else {
+      await persistLibraryIndex()
+    }
+    return removedIds.length
+  }
+
   const moveInLibrary = async (id, delta) => {
     const next = reorderWallpaperItems(libraryItems, id, delta)
     if (next.every((item, index) => item === libraryItems[index])) return false
@@ -3121,6 +3152,7 @@ function createWallpaperController(store) {
     clearMedia,
     selectFromLibrary,
     removeFromLibrary,
+    removeManyFromLibrary,
     moveInLibrary,
     togglePinInLibrary,
     cleanupLibraryOrphans,
@@ -17713,6 +17745,25 @@ const SHADOW_CSS = `
   align-items: center;
   justify-content: center;
 }
+.wp-select-toggle {
+  position: absolute;
+  top: 4px;
+  right: 26px;
+  z-index: 3;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(0, 0, 0, 0.68);
+  color: #F8FAFC;
+  font-size: 11px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.wp-select-toggle[aria-pressed="true"] { background: #8AB4F8; color: #0F172A; }
 .wp-move {
   position: absolute;
   top: 4px;
@@ -17868,6 +17919,7 @@ function createStudioPanel(store, services = {}) {
   let cssDraft = null
   let stopPlacement = null
   let currentTab = activeTab
+  let selectedWallpaperIds = new Set()
   const index = prismSettingIndex(DOCK_TABS)
 
   const setToast = (msg) => {
@@ -18429,6 +18481,8 @@ function createStudioPanel(store, services = {}) {
     } else if (activeTab === 'wallpaper') {
       const wpMeta = wallpaperSvc && typeof wallpaperSvc.getMeta === 'function' ? wallpaperSvc.getMeta() : null
       const wpLibrary = wallpaperSvc && typeof wallpaperSvc.getLibrary === 'function' ? wallpaperSvc.getLibrary() : []
+      selectedWallpaperIds = new Set([...selectedWallpaperIds].filter((id) => wpLibrary.some((item) => item.id === id)))
+      const selectedWallpaperCount = selectedWallpaperIds.size
       const admiring = Boolean(wallpaperSvc && typeof wallpaperSvc.isAdmiring === 'function' && wallpaperSvc.isAdmiring())
       const wpFileInput = dockEl('input', {
         type: 'file',
@@ -18507,6 +18561,19 @@ function createStudioPanel(store, services = {}) {
           item.thumb ? dockEl('img', { className: 'wp-thumb', src: item.thumb, alt: '' }) : null,
           dockEl('button', {
             type: 'button',
+            className: 'wp-select-toggle',
+            text: selectedWallpaperIds.has(item.id) ? '✓' : '○',
+            'aria-label': t('wpToggleSelect'),
+            'aria-pressed': selectedWallpaperIds.has(item.id) ? 'true' : 'false',
+            onClick: (ev) => {
+              ev.stopPropagation()
+              if (selectedWallpaperIds.has(item.id)) selectedWallpaperIds.delete(item.id)
+              else selectedWallpaperIds.add(item.id)
+              render()
+            },
+          }),
+          dockEl('button', {
+            type: 'button',
             className: 'wp-move wp-move-up',
             text: '↑',
             'aria-label': t('wpMoveUp'),
@@ -18563,6 +18630,33 @@ function createStudioPanel(store, services = {}) {
       sections.push(dockEl('section', { className: 'group' }, [
         dockEl('div', { className: 'group-title', text: t('wpGalleryTitle') }),
         dockEl('div', { className: 'actions' }, [
+          wpLibrary.length > 0
+            ? dockEl('button', {
+              type: 'button',
+              className: 'btn',
+              text: t(selectedWallpaperCount === wpLibrary.length ? 'wpClearSelection' : 'wpSelectAll'),
+              onClick: () => {
+                if (selectedWallpaperCount === wpLibrary.length) selectedWallpaperIds.clear()
+                else selectedWallpaperIds = new Set(wpLibrary.map((item) => item.id))
+                render()
+              },
+            })
+            : null,
+          selectedWallpaperCount > 0 && wallpaperSvc && typeof wallpaperSvc.removeManyFromLibrary === 'function'
+            ? dockEl('button', {
+              type: 'button',
+              className: 'btn',
+              text: `${t('wpDeleteSelected')} (${selectedWallpaperCount})`,
+              onClick: async () => {
+                const prompt = t('wpDeleteSelectedConfirm').replace('{n}', String(selectedWallpaperCount))
+                if (typeof window.confirm === 'function' && !window.confirm(prompt)) return
+                const removed = await wallpaperSvc.removeManyFromLibrary([...selectedWallpaperIds])
+                selectedWallpaperIds.clear()
+                setToast(t('wpDeleteSelectedDone').replace('{n}', String(removed)))
+                render()
+              },
+            })
+            : null,
           wallpaperSvc && typeof wallpaperSvc.cleanupLibraryOrphans === 'function'
             ? dockEl('button', {
               type: 'button',
