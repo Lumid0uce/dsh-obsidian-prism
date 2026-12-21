@@ -1394,7 +1394,7 @@ export function createStudioPanel(store, services = {}) {
             type: 'button',
             className: 'wp-move wp-move-up',
             text: '↑',
-            'aria-label': 'Move wallpaper up',
+            'aria-label': t('wpMoveUp'),
             onClick: async (ev) => {
               ev.stopPropagation()
               if (wallpaperSvc && typeof wallpaperSvc.moveInLibrary === 'function') {
@@ -1407,7 +1407,7 @@ export function createStudioPanel(store, services = {}) {
             type: 'button',
             className: 'wp-move wp-move-down',
             text: '↓',
-            'aria-label': 'Move wallpaper down',
+            'aria-label': t('wpMoveDown'),
             onClick: async (ev) => {
               ev.stopPropagation()
               if (wallpaperSvc && typeof wallpaperSvc.moveInLibrary === 'function') {
@@ -1433,6 +1433,7 @@ export function createStudioPanel(store, services = {}) {
             type: 'button',
             className: 'wp-del',
             text: '×',
+            'aria-label': t('wpDelete'),
             onClick: async (ev) => {
               ev.stopPropagation()
               if (wallpaperSvc && typeof wallpaperSvc.removeFromLibrary === 'function') {

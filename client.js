@@ -1,5 +1,5 @@
 /**
- * dsh-obsidian-prism v1.0.0-preview.91 — Built Browser Entry (do not edit directly; run `npm run build`)
+ * dsh-obsidian-prism v1.0.0-preview.92 — Built Browser Entry (do not edit directly; run `npm run build`)
  * Community DeepSeek Harness (DSH) port inspired by Obsidian Prism (RMvdesi/obsidian-prism).
  * License: GPL-3.0-only — see LICENSE, NOTICE, and THIRD_PARTY_NOTICES.md.
  */
@@ -10,7 +10,7 @@ window.__ModuleLoader__.load({
     'use strict'
 
     const MODULE_ID = "dsh-obsidian-prism"
-    const VERSION = "1.0.0-preview.91"
+    const VERSION = "1.0.0-preview.92"
 
     let React = null
     try {
@@ -499,6 +499,9 @@ const MESSAGES = Object.freeze({
     wpCleanup: '清理失效素材', wpCleanupDone: '已清理 {n} 个失效素材',
     wpPin: '置顶壁纸',
     wpUnpin: '取消置顶',
+    wpMoveUp: '上移壁纸',
+    wpMoveDown: '下移壁纸',
+    wpDelete: '删除壁纸',
     wpAdmireHint: '按 ESC 或点击画面任意处退出纯享欣赏',
     lblCapsuleSkin: '底栏遥测胶囊皮肤与速度曲线',
     descCapsuleSkin: '为输入框底部状态条应用磨砂光学胶囊框，并在试管弹窗内显示实时生成速度曲线与 TTFT 耗时明细',
@@ -878,6 +881,9 @@ const MESSAGES = Object.freeze({
     wpCleanup: 'Clean orphaned media', wpCleanupDone: 'Cleaned {n} orphaned media item(s)',
     wpPin: 'Pin wallpaper',
     wpUnpin: 'Unpin wallpaper',
+    wpMoveUp: 'Move wallpaper up',
+    wpMoveDown: 'Move wallpaper down',
+    wpDelete: 'Delete wallpaper',
     wpAdmireHint: 'Press ESC or click anywhere to exit Wallpaper Admire Mode',
     lblCapsuleSkin: 'Bottom Telemetry Capsule & Speed Curve',
     descCapsuleSkin: 'Styles the bottom composer dock as a smoked-glass optical capsule and adds a live TPS sparkline + TTFT breakdown inside the Vial popover',
@@ -18411,7 +18417,7 @@ function createStudioPanel(store, services = {}) {
             type: 'button',
             className: 'wp-move wp-move-up',
             text: '↑',
-            'aria-label': 'Move wallpaper up',
+            'aria-label': t('wpMoveUp'),
             onClick: async (ev) => {
               ev.stopPropagation()
               if (wallpaperSvc && typeof wallpaperSvc.moveInLibrary === 'function') {
@@ -18424,7 +18430,7 @@ function createStudioPanel(store, services = {}) {
             type: 'button',
             className: 'wp-move wp-move-down',
             text: '↓',
-            'aria-label': 'Move wallpaper down',
+            'aria-label': t('wpMoveDown'),
             onClick: async (ev) => {
               ev.stopPropagation()
               if (wallpaperSvc && typeof wallpaperSvc.moveInLibrary === 'function') {
@@ -18450,6 +18456,7 @@ function createStudioPanel(store, services = {}) {
             type: 'button',
             className: 'wp-del',
             text: '×',
+            'aria-label': t('wpDelete'),
             onClick: async (ev) => {
               ev.stopPropagation()
               if (wallpaperSvc && typeof wallpaperSvc.removeFromLibrary === 'function') {
