@@ -1,5 +1,5 @@
 /**
- * dsh-obsidian-prism v1.0.0-preview.100 — Built Browser Entry (do not edit directly; run `npm run build`)
+ * dsh-obsidian-prism v1.0.0-preview.101 — Built Browser Entry (do not edit directly; run `npm run build`)
  * Community DeepSeek Harness (DSH) port inspired by Obsidian Prism (RMvdesi/obsidian-prism).
  * License: GPL-3.0-only — see LICENSE, NOTICE, and THIRD_PARTY_NOTICES.md.
  */
@@ -10,7 +10,7 @@ window.__ModuleLoader__.load({
     'use strict'
 
     const MODULE_ID = "dsh-obsidian-prism"
-    const VERSION = "1.0.0-preview.100"
+    const VERSION = "1.0.0-preview.101"
 
     let React = null
     try {
@@ -282,7 +282,7 @@ const MESSAGES = Object.freeze({
     openNativePreview: '打开原生预览', openNativeDiff: '打开原生 Diff', nativeChecking: '正在核对 Git 变更…',
     nativeOpenFailed: '无法打开原生面板，请检查侧栏是否可用。', nativeNoChange: '未找到此文件的 Git 变更，请在原生审查面板中确认。',
     lblInlineDiff: '非 Git 行内 Diff', descInlineDiff: '仅在 DSH 暴露只读 getCodeActionDiff 接口且具备会话步骤标识时显示；不读取文件、不发送网络请求。',
-    inlineDiffOpen: '查看行内 Diff', inlineDiffLoading: '正在加载 Diff…', inlineDiffClose: '关闭', inlineDiffCopy: '复制 Diff', inlineDiffCopied: '已复制', inlineDiffCopyFailed: '复制失败', inlineDiffNativePreview: '原生预览', inlineDiffNativeOpened: '已打开', inlineDiffNativeFailed: '原生预览不可用',
+    inlineDiffOpen: '查看行内 Diff', inlineDiffLoading: '正在加载 Diff…', inlineDiffClose: '关闭', inlineDiffCopy: '复制 Diff', inlineDiffCopied: '已复制', inlineDiffCopyFailed: '复制失败', inlineDiffNativePreview: '原生预览', inlineDiffNativeOpened: '已打开', inlineDiffNativeFailed: '原生预览不可用', inlineDiffTitle: 'Diff 预览',
     inlineDiffError: '无法获取行内 Diff', inlineDiffEmpty: '没有可显示的 Diff', inlineDiffSensitive: '敏感路径已阻止', inlineDiffStale: '目标步骤已变化，请重新打开。',
     pathEditorChoice: '选择要插入的编辑器', pathEditorN: '编辑器 {n}',
     lblOmniPreview: 'Omni 原生文件预览', descOmniPreview: '仅为明确的本地文本类文件链接提供 DSH 原生预览按钮；不拦截链接、不读取文件、不启动本地服务。',
@@ -439,6 +439,7 @@ const MESSAGES = Object.freeze({
     pulseFilterStatus: '状态',
     pulseFilterClear: '清除筛选',
     pulseExportJson: '复制 JSON 会话统计',
+    pulseCopyPrompt: '复制会话统计',
     pulseExportCsv: '复制 CSV 会话统计',
     pulseStatusRunning: '运行中',
     pulseStatusIdle: '空闲',
@@ -675,7 +676,7 @@ const MESSAGES = Object.freeze({
     openNativePreview: 'Open native preview', openNativeDiff: 'Open native Diff', nativeChecking: 'Checking Git changes…',
     nativeOpenFailed: 'Could not open the native panel. Check the sidebar.', nativeNoChange: 'No matching Git change. Check the native Review panel.',
     lblInlineDiff: 'Non-Git inline Diff', descInlineDiff: 'Shown only when DSH exposes the read-only getCodeActionDiff API with an exact step identity; no file reads or network requests.',
-    inlineDiffOpen: 'View inline Diff', inlineDiffLoading: 'Loading Diff…', inlineDiffClose: 'Close', inlineDiffCopy: 'Copy Diff', inlineDiffCopied: 'Copied', inlineDiffCopyFailed: 'Copy failed', inlineDiffNativePreview: 'Native preview', inlineDiffNativeOpened: 'Opened', inlineDiffNativeFailed: 'Native preview unavailable',
+    inlineDiffOpen: 'View inline Diff', inlineDiffLoading: 'Loading Diff…', inlineDiffClose: 'Close', inlineDiffCopy: 'Copy Diff', inlineDiffCopied: 'Copied', inlineDiffCopyFailed: 'Copy failed', inlineDiffNativePreview: 'Native preview', inlineDiffNativeOpened: 'Opened', inlineDiffNativeFailed: 'Native preview unavailable', inlineDiffTitle: 'Diff Preview',
     inlineDiffError: 'Could not load inline Diff', inlineDiffEmpty: 'No Diff to display', inlineDiffSensitive: 'Sensitive path blocked', inlineDiffStale: 'The step changed. Open the Diff again.',
     pathEditorChoice: 'Choose an editor for insertion', pathEditorN: 'Editor {n}',
     lblOmniPreview: 'Omni native file preview', descOmniPreview: 'Adds a DSH native preview button only for explicit local text-file links; no link interception, file reads, or local server.',
@@ -832,6 +833,7 @@ const MESSAGES = Object.freeze({
     pulseFilterStatus: 'Status',
     pulseFilterClear: 'Clear filters',
     pulseExportJson: 'Copy JSON session statistics',
+    pulseCopyPrompt: 'Copy session statistics',
     pulseExportCsv: 'Copy CSV session statistics',
     pulseStatusRunning: 'Running',
     pulseStatusIdle: 'Idle',
@@ -10195,7 +10197,7 @@ async function callNonGitDiff(provider, payload) {
     : await provider.target.getCodeActionDiff(request)
   const result = normalizeNonGitDiffResponse(raw)
   if (!result) throw new Error('inlineDiffEmpty')
-  if (!result.fileName) result.fileName = payload.fileName || 'Diff Preview'
+  if (!result.fileName) result.fileName = payload.fileName || ''
   return result
 }
 
@@ -10249,7 +10251,7 @@ function createNonGitDiffController(ctx, store, options = {}) {
     const head = doc.createElement('div')
     head.className = 'op-inline-diff-head'
     const title = doc.createElement('strong')
-    title.textContent = result.fileName || payload.fileName || 'Diff Preview'
+    title.textContent = result.fileName || payload.fileName || translate()('inlineDiffTitle')
     const stats = doc.createElement('span')
     stats.className = 'op-inline-diff-stats'
     stats.textContent = `+${result.additions} / -${result.deletions}`
@@ -13844,7 +13846,7 @@ function attachSessionTelemetryController(ctx, React, store) {
                 if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(text)
                 else throw new Error('clipboard unavailable')
               } catch {
-                try { window.prompt('Copy session statistics', text) } catch { /* ignore */ }
+                try { window.prompt(t('pulseCopyPrompt'), text) } catch { /* ignore */ }
               }
             }
             for (const format of ['json', 'csv']) {

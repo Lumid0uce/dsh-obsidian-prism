@@ -1615,7 +1615,7 @@ export function attachSessionTelemetryController(ctx, React, store) {
                 if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(text)
                 else throw new Error('clipboard unavailable')
               } catch {
-                try { window.prompt('Copy session statistics', text) } catch { /* ignore */ }
+                try { window.prompt(t('pulseCopyPrompt'), text) } catch { /* ignore */ }
               }
             }
             for (const format of ['json', 'csv']) {

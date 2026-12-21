@@ -219,7 +219,7 @@ export async function callNonGitDiff(provider, payload) {
     : await provider.target.getCodeActionDiff(request)
   const result = normalizeNonGitDiffResponse(raw)
   if (!result) throw new Error('inlineDiffEmpty')
-  if (!result.fileName) result.fileName = payload.fileName || 'Diff Preview'
+  if (!result.fileName) result.fileName = payload.fileName || ''
   return result
 }
 
@@ -273,7 +273,7 @@ export function createNonGitDiffController(ctx, store, options = {}) {
     const head = doc.createElement('div')
     head.className = 'op-inline-diff-head'
     const title = doc.createElement('strong')
-    title.textContent = result.fileName || payload.fileName || 'Diff Preview'
+    title.textContent = result.fileName || payload.fileName || translate()('inlineDiffTitle')
     const stats = doc.createElement('span')
     stats.className = 'op-inline-diff-stats'
     stats.textContent = `+${result.additions} / -${result.deletions}`
