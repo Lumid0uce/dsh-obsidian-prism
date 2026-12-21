@@ -1,5 +1,5 @@
 /**
- * dsh-obsidian-prism v1.0.0-preview.94 — Built Browser Entry (do not edit directly; run `npm run build`)
+ * dsh-obsidian-prism v1.0.0-preview.95 — Built Browser Entry (do not edit directly; run `npm run build`)
  * Community DeepSeek Harness (DSH) port inspired by Obsidian Prism (RMvdesi/obsidian-prism).
  * License: GPL-3.0-only — see LICENSE, NOTICE, and THIRD_PARTY_NOTICES.md.
  */
@@ -10,7 +10,7 @@ window.__ModuleLoader__.load({
     'use strict'
 
     const MODULE_ID = "dsh-obsidian-prism"
-    const VERSION = "1.0.0-preview.94"
+    const VERSION = "1.0.0-preview.95"
 
     let React = null
     try {
@@ -430,6 +430,8 @@ const MESSAGES = Object.freeze({
     pulseFilterProvider: '供应商',
     pulseFilterStatus: '状态',
     pulseFilterClear: '清除筛选',
+    pulseExportJson: '复制 JSON 会话统计',
+    pulseExportCsv: '复制 CSV 会话统计',
     pulseStatusRunning: '运行中',
     pulseStatusIdle: '空闲',
     pulseGlobalSessions: '本地会话数',
@@ -813,6 +815,8 @@ const MESSAGES = Object.freeze({
     pulseFilterProvider: 'Provider',
     pulseFilterStatus: 'Status',
     pulseFilterClear: 'Clear filters',
+    pulseExportJson: 'Copy JSON session statistics',
+    pulseExportCsv: 'Copy CSV session statistics',
     pulseStatusRunning: 'Running',
     pulseStatusIdle: 'Idle',
     pulseGlobalSessions: 'Sessions',
@@ -13824,7 +13828,7 @@ function attachSessionTelemetryController(ctx, React, store) {
               btn.type = 'button'
               btn.className = 'op-pulse-export-btn'
               btn.textContent = format.toUpperCase()
-              btn.setAttribute('aria-label', `Copy ${format.toUpperCase()} session statistics`)
+              btn.setAttribute('aria-label', t(format === 'json' ? 'pulseExportJson' : 'pulseExportCsv'))
               btn.onclick = (ev) => { ev.stopPropagation(); void exportStats(format) }
               rangeBar.appendChild(btn)
             }

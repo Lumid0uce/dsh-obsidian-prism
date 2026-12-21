@@ -1623,7 +1623,7 @@ export function attachSessionTelemetryController(ctx, React, store) {
               btn.type = 'button'
               btn.className = 'op-pulse-export-btn'
               btn.textContent = format.toUpperCase()
-              btn.setAttribute('aria-label', `Copy ${format.toUpperCase()} session statistics`)
+              btn.setAttribute('aria-label', t(format === 'json' ? 'pulseExportJson' : 'pulseExportCsv'))
               btn.onclick = (ev) => { ev.stopPropagation(); void exportStats(format) }
               rangeBar.appendChild(btn)
             }
