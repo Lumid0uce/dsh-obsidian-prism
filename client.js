@@ -1,5 +1,5 @@
 /**
- * dsh-obsidian-prism v1.0.0-preview.75 — Built Browser Entry (do not edit directly; run `npm run build`)
+ * dsh-obsidian-prism v1.0.0-preview.76 — Built Browser Entry (do not edit directly; run `npm run build`)
  * Community DeepSeek Harness (DSH) port inspired by Obsidian Prism (RMvdesi/obsidian-prism).
  * License: GPL-3.0-only — see LICENSE, NOTICE, and THIRD_PARTY_NOTICES.md.
  */
@@ -10,7 +10,7 @@ window.__ModuleLoader__.load({
     'use strict'
 
     const MODULE_ID = "dsh-obsidian-prism"
-    const VERSION = "1.0.0-preview.75"
+    const VERSION = "1.0.0-preview.76"
 
     let React = null
     try {
@@ -9985,7 +9985,7 @@ function extractNonGitDiffPayload(badge, row, win = globalThis) {
 }
 
 function lineObject(value) {
-  if (typeof value === 'string') return { kind: 'context', text: value.slice(0, MAX_LINE_CHARS) }
+  if (typeof value === 'string') return { kind: 'context', text: value.slice(0, MAX_LINE_CHARS), oldLine: null, newLine: null }
   if (!value || typeof value !== 'object') return null
   const rawKind = String(value.kind || value.type || value.sign || '').toLowerCase()
   const text = String(value.text ?? value.content ?? value.value ?? value.line ?? '')
@@ -9993,22 +9993,38 @@ function lineObject(value) {
   const kind = rawKind === 'add' || rawKind === '+' || rawKind === 'addition' ? 'add'
     : rawKind === 'del' || rawKind === '-' || rawKind === 'deletion' || rawKind === 'remove' ? 'del'
       : rawKind === 'meta' || rawKind === 'hunk' || rawKind === '@@' ? 'meta' : 'context'
-  return { kind, text: text.slice(0, MAX_LINE_CHARS) }
+  const oldLine = Number.isSafeInteger(Number(value.oldLine ?? value.oldLineNumber)) ? Number(value.oldLine ?? value.oldLineNumber) : null
+  const newLine = Number.isSafeInteger(Number(value.newLine ?? value.newLineNumber ?? value.lineNumber)) ? Number(value.newLine ?? value.newLineNumber ?? value.lineNumber) : null
+  return { kind, text: text.slice(0, MAX_LINE_CHARS), oldLine, newLine }
 }
 
 function parseUnified(text) {
   const source = String(text).slice(0, MAX_BYTES)
   const lines = source.split(/\r?\n/).slice(0, MAX_LINES)
   let isNewFile = false
+  let oldLine = null
+  let newLine = null
   const result = []
   for (const line of lines) {
     if (line === '--- /dev/null' || line.startsWith('--- /dev/null\t')) isNewFile = true
     if (line === '+++ /dev/null' || line.startsWith('+++ /dev/null\t')) isNewFile = false
-    if (line.startsWith('+++ ') || line.startsWith('--- ') || line.startsWith('@@') || line.startsWith('diff ') || line.startsWith('index ')) {
-      result.push({ kind: 'meta', text: line.slice(0, MAX_LINE_CHARS) })
-    } else if (line.startsWith('+')) result.push({ kind: 'add', text: line.slice(1, MAX_LINE_CHARS + 1) })
-    else if (line.startsWith('-')) result.push({ kind: 'del', text: line.slice(1, MAX_LINE_CHARS + 1) })
-    else result.push({ kind: 'context', text: line.startsWith(' ') ? line.slice(1, MAX_LINE_CHARS + 1) : line.slice(0, MAX_LINE_CHARS) })
+    const hunk = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/.exec(line)
+    if (hunk) {
+      oldLine = Number(hunk[1]); newLine = Number(hunk[3])
+      result.push({ kind: 'meta', text: line.slice(0, MAX_LINE_CHARS), oldLine: null, newLine: null })
+    } else if (line.startsWith('+++ ') || line.startsWith('--- ') || line.startsWith('diff ') || line.startsWith('index ')) {
+      result.push({ kind: 'meta', text: line.slice(0, MAX_LINE_CHARS), oldLine: null, newLine: null })
+    } else if (line.startsWith('+')) {
+      result.push({ kind: 'add', text: line.slice(1, MAX_LINE_CHARS + 1), oldLine: null, newLine })
+      if (newLine !== null) newLine++
+    } else if (line.startsWith('-')) {
+      result.push({ kind: 'del', text: line.slice(1, MAX_LINE_CHARS + 1), oldLine, newLine: null })
+      if (oldLine !== null) oldLine++
+    } else {
+      result.push({ kind: 'context', text: line.startsWith(' ') ? line.slice(1, MAX_LINE_CHARS + 1) : line.slice(0, MAX_LINE_CHARS), oldLine, newLine })
+      if (oldLine !== null) oldLine++
+      if (newLine !== null) newLine++
+    }
   }
   return { lines: result, isNewFile }
 }
@@ -10024,31 +10040,45 @@ function findRawDiff(raw) {
   return ''
 }
 
+function unwrapDiffPayload(raw) {
+  let value = raw
+  for (let i = 0; i < 4 && value && typeof value === 'object'; i++) {
+    if (value.ok === false) return null
+    if (Array.isArray(value.lines) || Array.isArray(value.structuredLines) || typeof value.diff === 'string' || typeof value.unifiedDiff === 'string') return value
+    const next = value.value ?? value.result ?? value.data ?? value.payload ?? (value.diff && typeof value.diff === 'object' ? value.diff : null)
+    if (!next || next === value) break
+    value = next
+  }
+  return value
+}
+
 function normalizeNonGitDiffResponse(raw) {
   if (raw && typeof raw === 'object' && raw.ok === false) return null
-  const text = findRawDiff(raw)
+  const payload = unwrapDiffPayload(raw)
+  if (!payload) return null
+  const text = findRawDiff(payload)
   let lines = []
-  let isNewFile = Boolean(raw?.isNewFile === true || raw?.isCreated === true || raw?.mode === 'new-file')
+  let isNewFile = Boolean(payload?.isNewFile === true || payload?.isCreated === true || payload?.mode === 'new-file')
   if (text) {
     const parsed = parseUnified(text)
     lines = parsed.lines
     isNewFile ||= parsed.isNewFile
   } else {
-    const source = Array.isArray(raw?.lines) ? raw.lines : Array.isArray(raw?.structuredLines) ? raw.structuredLines : []
+    const source = Array.isArray(payload?.lines) ? payload.lines : Array.isArray(payload?.structuredLines) ? payload.structuredLines : []
     lines = source.slice(0, MAX_LINES).map(lineObject).filter(Boolean)
   }
   if (!lines.length) return null
-  const additions = Number.isFinite(Number(raw?.additions)) ? Number(raw.additions) : lines.filter(line => line.kind === 'add').length
-  const deletions = Number.isFinite(Number(raw?.deletions)) ? Number(raw.deletions) : lines.filter(line => line.kind === 'del').length
+  const additions = Number.isFinite(Number(payload?.additions)) ? Number(payload.additions) : lines.filter(line => line.kind === 'add').length
+  const deletions = Number.isFinite(Number(payload?.deletions)) ? Number(payload.deletions) : lines.filter(line => line.kind === 'del').length
   return {
     lines,
     additions: Math.max(0, Math.trunc(additions)),
     deletions: Math.max(0, Math.trunc(deletions)),
     isNewFile: Boolean(isNewFile || (additions > 0 && deletions === 0)),
-    totalLines: Number.isFinite(Number(raw?.totalLines)) ? Number(raw.totalLines) : lines.length,
+    totalLines: Number.isFinite(Number(payload?.totalLines)) ? Number(payload.totalLines) : lines.length,
     truncated: lines.length >= MAX_LINES || String(text).length > MAX_BYTES,
-    fileName: str(raw?.fileName),
-    mode: str(raw?.mode) || 'ls-step-diff',
+    fileName: str(payload?.fileName),
+    mode: str(payload?.mode) || 'ls-step-diff',
   }
 }
 
@@ -10142,7 +10172,10 @@ function createNonGitDiffController(ctx, store, options = {}) {
       const item = doc.createElement('span')
       item.className = `op-inline-diff-line op-inline-diff-${line.kind}`
       item.setAttribute('data-kind', line.kind)
-      item.textContent = line.text
+      if (line.oldLine !== null) item.setAttribute('data-old-line', String(line.oldLine))
+      if (line.newLine !== null) item.setAttribute('data-new-line', String(line.newLine))
+      const lineNo = line.kind === 'del' ? line.oldLine : line.newLine ?? line.oldLine
+      item.textContent = `${lineNo === null || lineNo === undefined ? '' : String(lineNo).padStart(4, ' ')} ${line.text}`
       body.appendChild(item)
     }
     panel.append(head, body)

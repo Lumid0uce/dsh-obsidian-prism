@@ -44,6 +44,15 @@ test('unified response is normalized without exposing raw HTML', () => {
   assert.equal(result.deletions, 1)
   assert.deepEqual(result.lines.map(line => line.kind), ['meta', 'meta', 'meta', 'del', 'add'])
   assert.equal(result.lines[4].text, 'new')
+  assert.equal(result.lines[3].oldLine, 1)
+  assert.equal(result.lines[4].newLine, 1)
+})
+
+test('DSH envelope and structured line variants are accepted, while empty diffs stay hidden', () => {
+  const result = normalizeNonGitDiffResponse({ ok: true, value: { diff: { lines: [{ kind: 'add', text: 'x', newLine: 9 }] } } })
+  assert.equal(result.additions, 1)
+  assert.equal(result.lines[0].newLine, 9)
+  assert.equal(normalizeNonGitDiffResponse({ ok: true, value: { lines: [] } }), null)
 })
 
 test('new-file responses and structured lines preserve bounded state', () => {
