@@ -1,5 +1,5 @@
 /**
- * dsh-obsidian-prism v1.0.0-preview.73 — Built Browser Entry (do not edit directly; run `npm run build`)
+ * dsh-obsidian-prism v1.0.0-preview.74 — Built Browser Entry (do not edit directly; run `npm run build`)
  * Community DeepSeek Harness (DSH) port inspired by Obsidian Prism (RMvdesi/obsidian-prism).
  * License: GPL-3.0-only — see LICENSE, NOTICE, and THIRD_PARTY_NOTICES.md.
  */
@@ -10,7 +10,7 @@ window.__ModuleLoader__.load({
     'use strict'
 
     const MODULE_ID = "dsh-obsidian-prism"
-    const VERSION = "1.0.0-preview.73"
+    const VERSION = "1.0.0-preview.74"
 
     let React = null
     try {
@@ -276,7 +276,7 @@ const MESSAGES = Object.freeze({
     nativeOpenFailed: '无法打开原生面板，请检查侧栏是否可用。', nativeNoChange: '未找到此文件的 Git 变更，请在原生审查面板中确认。',
     lblInlineDiff: '非 Git 行内 Diff', descInlineDiff: '仅在 DSH 暴露只读 getCodeActionDiff 接口且具备会话步骤标识时显示；不读取文件、不发送网络请求。',
     inlineDiffOpen: '查看行内 Diff', inlineDiffLoading: '正在加载 Diff…', inlineDiffClose: '关闭',
-    inlineDiffError: '无法获取行内 Diff', inlineDiffEmpty: '没有可显示的 Diff', inlineDiffSensitive: '敏感路径已阻止',
+    inlineDiffError: '无法获取行内 Diff', inlineDiffEmpty: '没有可显示的 Diff', inlineDiffSensitive: '敏感路径已阻止', inlineDiffStale: '目标步骤已变化，请重新打开。',
     readingReturn: '跳转后返回原位', readingReturnDesc: '仅保留本会话上一次跳转前的阅读位置，不锁定滚动。',
     outlineLoaded: '已加载提问', insertArtifactPath: '插入路径', insertPathFailed: '未插入：请先定位光标，或使用复制路径。',
     ovEmpty: '当前会话暂无条目',
@@ -639,7 +639,7 @@ const MESSAGES = Object.freeze({
     nativeOpenFailed: 'Could not open the native panel. Check the sidebar.', nativeNoChange: 'No matching Git change. Check the native Review panel.',
     lblInlineDiff: 'Non-Git inline Diff', descInlineDiff: 'Shown only when DSH exposes the read-only getCodeActionDiff API with an exact step identity; no file reads or network requests.',
     inlineDiffOpen: 'View inline Diff', inlineDiffLoading: 'Loading Diff…', inlineDiffClose: 'Close',
-    inlineDiffError: 'Could not load inline Diff', inlineDiffEmpty: 'No Diff to display', inlineDiffSensitive: 'Sensitive path blocked',
+    inlineDiffError: 'Could not load inline Diff', inlineDiffEmpty: 'No Diff to display', inlineDiffSensitive: 'Sensitive path blocked', inlineDiffStale: 'The step changed. Open the Diff again.',
     readingReturn: 'Return after a jump', readingReturnDesc: 'Remember one position in this session without locking scrolling.',
     outlineLoaded: 'Loaded questions', insertArtifactPath: 'Insert path', insertPathFailed: 'Set the insertion point or use Copy path.',
     ovEmpty: 'Nothing active in this session',
@@ -9959,8 +9959,9 @@ function extractNonGitDiffPayload(badge, row, win = globalThis) {
   let uri = ''
   let fileName = ''
   let workspaceRoot = ''
-  const bridge = win?.__agPrismHostLsBridge || win?.__dshPrismHostLsBridge || null
-  if (bridge && typeof bridge.readStepMeta === 'function') {
+  const bridges = [win?.__agPrismHostLsBridge, win?.__dshPrismHostLsBridge, win?.__dshHostLsBridge].filter(Boolean)
+  for (const bridge of bridges) {
+    if (typeof bridge.readStepMeta !== 'function') continue
     try {
       const meta = bridge.readStepMeta(badge) || bridge.readStepMeta(row)
       if (meta && typeof meta === 'object') {
@@ -9970,6 +9971,7 @@ function extractNonGitDiffPayload(badge, row, win = globalThis) {
         workspaceRoot = str(meta.workspaceRoot || meta.cwd)
       }
     } catch { /* host metadata is optional */ }
+    if (cascadeId && stepIndex !== null) break
   }
   for (const node of nodes) {
     cascadeId ||= attr(node, ['data-cascade-id', 'data-cascade', 'data-conversation-id'])
@@ -10152,10 +10154,14 @@ function createNonGitDiffController(ctx, store, options = {}) {
       button.disabled = true
       button.textContent = translate()('inlineDiffLoading')
       try {
+        const fresh = extractNonGitDiffPayload(badge, row, win)
+        if (fresh.cascadeId !== payload.cascadeId || fresh.stepIndex !== payload.stepIndex) throw new Error('inlineDiffStale')
         showPanel(row, payload, await callNonGitDiff(provider, payload), button)
       } catch (error) {
         button.disabled = false
-        button.textContent = error?.message === 'inlineDiffSensitive' ? translate()('inlineDiffSensitive') : translate()('inlineDiffError')
+        button.textContent = error?.message === 'inlineDiffSensitive'
+          ? translate()('inlineDiffSensitive')
+          : error?.message === 'inlineDiffStale' ? translate()('inlineDiffStale') : translate()('inlineDiffError')
       } finally {
         if (button.isConnected) button.disabled = false
       }

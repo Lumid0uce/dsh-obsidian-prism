@@ -30,6 +30,14 @@ test('payload extraction accepts DSH data attributes and exact zero step index',
   })
 })
 
+test('payload extraction accepts the host bridge metadata fallback', () => {
+  const bridge = { readStepMeta: () => ({ cascadeId: 'bridge-c', stepIndex: 4, uri: 'C:/work/bridge.ts' }) }
+  const payload = extractNonGitDiffPayload(node(), node(), { __dshHostLsBridge: bridge })
+  assert.equal(payload.cascadeId, 'bridge-c')
+  assert.equal(payload.stepIndex, 4)
+  assert.equal(payload.fileName, 'bridge.ts')
+})
+
 test('unified response is normalized without exposing raw HTML', () => {
   const result = normalizeNonGitDiffResponse({ diff: '--- a/app.js\n+++ b/app.js\n@@ -1 +1 @@\n-old\n+new' })
   assert.equal(result.additions, 1)

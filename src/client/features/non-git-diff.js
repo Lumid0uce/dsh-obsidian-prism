@@ -67,8 +67,9 @@ export function extractNonGitDiffPayload(badge, row, win = globalThis) {
   let uri = ''
   let fileName = ''
   let workspaceRoot = ''
-  const bridge = win?.__agPrismHostLsBridge || win?.__dshPrismHostLsBridge || null
-  if (bridge && typeof bridge.readStepMeta === 'function') {
+  const bridges = [win?.__agPrismHostLsBridge, win?.__dshPrismHostLsBridge, win?.__dshHostLsBridge].filter(Boolean)
+  for (const bridge of bridges) {
+    if (typeof bridge.readStepMeta !== 'function') continue
     try {
       const meta = bridge.readStepMeta(badge) || bridge.readStepMeta(row)
       if (meta && typeof meta === 'object') {
@@ -78,6 +79,7 @@ export function extractNonGitDiffPayload(badge, row, win = globalThis) {
         workspaceRoot = str(meta.workspaceRoot || meta.cwd)
       }
     } catch { /* host metadata is optional */ }
+    if (cascadeId && stepIndex !== null) break
   }
   for (const node of nodes) {
     cascadeId ||= attr(node, ['data-cascade-id', 'data-cascade', 'data-conversation-id'])
@@ -260,10 +262,14 @@ export function createNonGitDiffController(ctx, store, options = {}) {
       button.disabled = true
       button.textContent = translate()('inlineDiffLoading')
       try {
+        const fresh = extractNonGitDiffPayload(badge, row, win)
+        if (fresh.cascadeId !== payload.cascadeId || fresh.stepIndex !== payload.stepIndex) throw new Error('inlineDiffStale')
         showPanel(row, payload, await callNonGitDiff(provider, payload), button)
       } catch (error) {
         button.disabled = false
-        button.textContent = error?.message === 'inlineDiffSensitive' ? translate()('inlineDiffSensitive') : translate()('inlineDiffError')
+        button.textContent = error?.message === 'inlineDiffSensitive'
+          ? translate()('inlineDiffSensitive')
+          : error?.message === 'inlineDiffStale' ? translate()('inlineDiffStale') : translate()('inlineDiffError')
       } finally {
         if (button.isConnected) button.disabled = false
       }
