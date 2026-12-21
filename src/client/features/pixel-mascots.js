@@ -9,6 +9,8 @@
  *   freely with ZERO constraint box and can be dragged anywhere on screen (position persisted).
  */
 
+import { createTranslator } from '../../shared/i18n.js'
+
 const MASCOT_STAGE_ID = 'dsh-prism-mascot-stage'
 const MASCOT_POS_KEY = 'dsh.obsidianPrism.mascotPos.v1'
 const MASCOT_PX = 2.5
@@ -258,7 +260,7 @@ export function createPixelMascotsController(store, hostCtx = null) {
       stage = document.createElement('div')
       stage.id = MASCOT_STAGE_ID
       stage.setAttribute('role', 'button')
-      stage.setAttribute('aria-label', 'Prism Pixel Mascots (drag freely)')
+      stage.setAttribute('aria-label', createTranslator(store.get().language).t('mascotStage'))
 
       stage.addEventListener('pointerdown', (ev) => {
         if (ev.button !== 0) return

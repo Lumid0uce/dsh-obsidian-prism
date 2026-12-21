@@ -1,5 +1,5 @@
 /**
- * dsh-obsidian-prism v1.0.0-preview.95 — Built Browser Entry (do not edit directly; run `npm run build`)
+ * dsh-obsidian-prism v1.0.0-preview.96 — Built Browser Entry (do not edit directly; run `npm run build`)
  * Community DeepSeek Harness (DSH) port inspired by Obsidian Prism (RMvdesi/obsidian-prism).
  * License: GPL-3.0-only — see LICENSE, NOTICE, and THIRD_PARTY_NOTICES.md.
  */
@@ -10,7 +10,7 @@ window.__ModuleLoader__.load({
     'use strict'
 
     const MODULE_ID = "dsh-obsidian-prism"
-    const VERSION = "1.0.0-preview.95"
+    const VERSION = "1.0.0-preview.96"
 
     let React = null
     try {
@@ -305,9 +305,12 @@ const MESSAGES = Object.freeze({
     mpFilterAll: '全部',
     mpSearchPlaceholder: '搜索模型或供应商…',
     mpSearchClear: '清空搜索',
+    mpPeriodicGrid: '周期模型网格',
     mpSearchEmpty: '未找到匹配的模型',
     mpSearchShowAll: '在全部供应商中搜索',
     pulseChipTip: '点击展开上下文试管与会话统计',
+    vialAriaLabel: 'Prism 浅水上下文瓶',
+    mascotStage: 'Prism 像素吉祥物（可拖动）',
     pulseChipCache: '缓存',
     pulseWindowTitle: '上下文窗口',
     pulseUsed: '已用',
@@ -690,9 +693,12 @@ const MESSAGES = Object.freeze({
     mpFilterAll: 'All',
     mpSearchPlaceholder: 'Search models or providers…',
     mpSearchClear: 'Clear search',
+    mpPeriodicGrid: 'Periodic model grid',
     mpSearchEmpty: 'No matching models',
     mpSearchShowAll: 'Search all providers',
     pulseChipTip: 'Open Context Vial & Session Telemetry',
+    vialAriaLabel: 'Prism Shallow-Water Context Vial',
+    mascotStage: 'Prism Pixel Mascots (drag freely)',
     pulseChipCache: 'Cache',
     pulseWindowTitle: 'Context Window',
     pulseUsed: 'used',
@@ -3147,6 +3153,7 @@ function createWallpaperController(store) {
  *   freely with ZERO constraint box and can be dragged anywhere on screen (position persisted).
  */
 
+
 const MASCOT_STAGE_ID = 'dsh-prism-mascot-stage'
 const MASCOT_POS_KEY = 'dsh.obsidianPrism.mascotPos.v1'
 const MASCOT_PX = 2.5
@@ -3396,7 +3403,7 @@ function createPixelMascotsController(store, hostCtx = null) {
       stage = document.createElement('div')
       stage.id = MASCOT_STAGE_ID
       stage.setAttribute('role', 'button')
-      stage.setAttribute('aria-label', 'Prism Pixel Mascots (drag freely)')
+      stage.setAttribute('aria-label', createTranslator(store.get().language).t('mascotStage'))
 
       stage.addEventListener('pointerdown', (ev) => {
         if (ev.button !== 0) return
@@ -3572,6 +3579,7 @@ function createPixelMascotsController(store, hostCtx = null) {
  *   visible token counters or samples at most 32 message blocks on debounced updates.
  * - Automatic 0fps sleep once damped wave energy settles.
  */
+
 
 const VIAL_HUD_ID = 'dsh-prism-vial-hud'
 const VIAL_NODES = 24
@@ -3758,7 +3766,7 @@ function createLiquidVialController(store) {
     hud = document.createElement('div')
     hud.id = VIAL_HUD_ID
     hud.setAttribute('role', 'button')
-    hud.setAttribute('aria-label', 'Prism Shallow-Water Context Vial')
+    hud.setAttribute('aria-label', createTranslator(store.get().language).t('vialAriaLabel'))
     hud.addEventListener('click', () => {
       phys.injectSlosh((Math.random() > 0.5 ? 1 : -1) * 1.9)
       scheduleFrame()
@@ -8253,7 +8261,7 @@ function createSessionModelPickerBridge({
     periodicToggle.type = 'button'
     periodicToggle.className = 'op-mp-periodic-toggle'
     periodicToggle.textContent = '▦'
-    periodicToggle.setAttribute('aria-label', 'Periodic model grid')
+    periodicToggle.setAttribute('aria-label', createTranslator(store.get().language).t('mpPeriodicGrid'))
     periodicToggle.setAttribute('aria-pressed', 'false')
     searchWrap.appendChild(periodicToggle)
 
@@ -9415,6 +9423,7 @@ function createSessionModelPickerBridge({
     view.searchInput.setAttribute('placeholder', t('mpSearchPlaceholder'))
     view.searchInput.setAttribute('aria-label', t('mpSearchPlaceholder'))
     view.searchClear.setAttribute('aria-label', t('mpSearchClear'))
+    view.periodicToggle.setAttribute('aria-label', t('mpPeriodicGrid'))
     view.list.setAttribute('aria-label', t('mpSectionModels'))
     view.list.setAttribute('data-periodic', periodicMode ? '1' : '0')
     view.periodicToggle.setAttribute('aria-pressed', periodicMode ? 'true' : 'false')

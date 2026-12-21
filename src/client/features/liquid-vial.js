@@ -8,6 +8,8 @@
  * - Automatic 0fps sleep once damped wave energy settles.
  */
 
+import { createTranslator } from '../../shared/i18n.js'
+
 const VIAL_HUD_ID = 'dsh-prism-vial-hud'
 const VIAL_NODES = 24
 const VIAL_FIXED_DT = 1 / 120
@@ -193,7 +195,7 @@ export function createLiquidVialController(store) {
     hud = document.createElement('div')
     hud.id = VIAL_HUD_ID
     hud.setAttribute('role', 'button')
-    hud.setAttribute('aria-label', 'Prism Shallow-Water Context Vial')
+    hud.setAttribute('aria-label', createTranslator(store.get().language).t('vialAriaLabel'))
     hud.addEventListener('click', () => {
       phys.injectSlosh((Math.random() > 0.5 ? 1 : -1) * 1.9)
       scheduleFrame()

@@ -992,7 +992,7 @@ export function createSessionModelPickerBridge({
     periodicToggle.type = 'button'
     periodicToggle.className = 'op-mp-periodic-toggle'
     periodicToggle.textContent = '▦'
-    periodicToggle.setAttribute('aria-label', 'Periodic model grid')
+    periodicToggle.setAttribute('aria-label', createTranslator(store.get().language).t('mpPeriodicGrid'))
     periodicToggle.setAttribute('aria-pressed', 'false')
     searchWrap.appendChild(periodicToggle)
 
@@ -2154,6 +2154,7 @@ export function createSessionModelPickerBridge({
     view.searchInput.setAttribute('placeholder', t('mpSearchPlaceholder'))
     view.searchInput.setAttribute('aria-label', t('mpSearchPlaceholder'))
     view.searchClear.setAttribute('aria-label', t('mpSearchClear'))
+    view.periodicToggle.setAttribute('aria-label', t('mpPeriodicGrid'))
     view.list.setAttribute('aria-label', t('mpSectionModels'))
     view.list.setAttribute('data-periodic', periodicMode ? '1' : '0')
     view.periodicToggle.setAttribute('aria-pressed', periodicMode ? 'true' : 'false')
