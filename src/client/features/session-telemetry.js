@@ -292,6 +292,10 @@ export function normalizeSessionStatsFilters(filters = {}, facets = {}) {
   }
 }
 
+export function clearSessionStatsFilters() {
+  return { model: '', provider: '', status: '' }
+}
+
 export function aggregateAllSessions(byId, rangeDays = 0, nowMs = Date.now(), filters = {}) {
   const rows = []
   const cutoff = rangeDays > 0 ? nowMs - rangeDays * 86400000 : 0
@@ -1590,6 +1594,21 @@ export function attachSessionTelemetryController(ctx, React, store) {
               value => { statsStatusFilter = value },
               value => value === 'running' ? t('pulseStatusRunning') : value === 'idle' ? t('pulseStatusIdle') : value
             ))
+            const clearFilters = doc.createElement('button')
+            clearFilters.type = 'button'
+            clearFilters.className = 'op-pulse-filter-clear'
+            clearFilters.textContent = t('pulseFilterClear')
+            clearFilters.setAttribute('aria-label', t('pulseFilterClear'))
+            clearFilters.disabled = !statsModelFilter && !statsProviderFilter && !statsStatusFilter
+            clearFilters.onclick = (ev) => {
+              ev.stopPropagation()
+              const cleared = clearSessionStatsFilters()
+              statsModelFilter = cleared.model
+              statsProviderFilter = cleared.provider
+              statsStatusFilter = cleared.status
+              renderPopoverBody()
+            }
+            rangeBar.appendChild(clearFilters)
             const exportStats = async (format) => {
               const text = format === 'csv' ? serializeSessionStatsCsv(agg) : serializeSessionStatsJson(agg)
               try {
