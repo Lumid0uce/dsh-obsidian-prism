@@ -151,6 +151,68 @@ export function shouldStartOverviewCollapsed(mode) {
   return String(mode || '').toLowerCase() === 'auto'
 }
 
+function ovClamp(value, min, max) {
+  return Math.max(min, Math.min(max, value))
+}
+
+function ovRectArea(rect) {
+  const width = Math.max(0, Number(rect?.right) - Number(rect?.left))
+  const height = Math.max(0, Number(rect?.bottom) - Number(rect?.top))
+  return width * height
+}
+
+function ovIntersectionArea(a, b) {
+  const left = Math.max(Number(a.left) || 0, Number(b.left) || 0)
+  const top = Math.max(Number(a.top) || 0, Number(b.top) || 0)
+  const right = Math.min(Number(a.right) || 0, Number(b.right) || 0)
+  const bottom = Math.min(Number(a.bottom) || 0, Number(b.bottom) || 0)
+  return Math.max(0, right - left) * Math.max(0, bottom - top)
+}
+
+/**
+ * Pick a fixed-card position that does not cover a known DSH floating surface.
+ * The controller supplies only visible, top-right candidates, so this remains
+ * deterministic and cheap while still allowing a bottom or left-shift fallback.
+ */
+export function computeOverviewCardPlacement(options = {}) {
+  const viewportWidth = Math.max(320, Number(options.viewportWidth) || 1280)
+  const viewportHeight = Math.max(240, Number(options.viewportHeight) || 900)
+  const cardWidth = ovClamp(Number(options.cardWidth) || 228, 160, viewportWidth - 24)
+  const cardHeight = ovClamp(Number(options.cardHeight) || 420, 120, viewportHeight - 24)
+  const safeRight = Math.max(8, Number(options.safeRight) || 14)
+  const safeBottom = Math.max(8, Number(options.safeBottom) || 16)
+  const headerBottom = Math.max(Number(options.safeTop) || 48, Number(options.headerBottom) || 56)
+  const gap = Math.max(6, Number(options.gap) || 10)
+  const maxTop = Math.max(headerBottom, viewportHeight - cardHeight - safeBottom)
+  const top = Math.min(headerBottom + gap, maxTop)
+  const bottom = Math.max(headerBottom, viewportHeight - cardHeight - safeBottom)
+  const shiftRight = safeRight + cardWidth + gap
+  const rawOccluders = Array.isArray(options.occluders) ? options.occluders : []
+  const occluders = rawOccluders.filter((rect) => ovRectArea(rect) > 0)
+  const candidates = [
+    { placement: 'top-right', top, right: safeRight },
+    { placement: 'bottom-right', top: bottom, right: safeRight },
+    { placement: 'top-right-shifted', top, right: shiftRight },
+  ].map((candidate, order) => ({
+    ...candidate,
+    order,
+    right: ovClamp(candidate.right, safeRight, Math.max(safeRight, viewportWidth - cardWidth - 12)),
+  }))
+  const scored = candidates.map((candidate) => {
+    const left = viewportWidth - candidate.right - cardWidth
+    const rect = { left, top: candidate.top, right: left + cardWidth, bottom: candidate.top + cardHeight }
+    const collisionArea = occluders.reduce((sum, occluder) => sum + ovIntersectionArea(rect, occluder), 0)
+    return { ...candidate, left, collisionArea }
+  })
+  scored.sort((a, b) => a.collisionArea - b.collisionArea || a.order - b.order)
+  const chosen = scored[0]
+  if (!chosen || chosen.collisionArea > 0) {
+    return { hidden: true, placement: 'yield', top, right: safeRight, left: viewportWidth - safeRight - cardWidth, collisionArea: chosen?.collisionArea || 0 }
+  }
+  const { order, ...result } = chosen
+  return { hidden: false, ...result }
+}
+
 export function isEditSummaryLabel(label) {
   return /^(?:已编辑\s*\d+\s*个文件|\d+\s*个文件已修改|edited\s+\d+\s+files?|\d+\s+files?\s+changed)$/i.test(label.trim())
 }
@@ -730,24 +792,75 @@ export function createOverviewCardController(store, ctx, deps = {}) {
   }
 
   let lastTopPx = -1
+  let lastRightPx = -1
   let needTopSync = true
+
+  const readHeaderBottom = () => {
+    let bottom = 56
+    try {
+      const nodes = document.querySelectorAll(
+        'header, [role="banner"], [data-topbar], [data-sidebar-right-expand], [data-op-ov-header-toggle="1"]',
+      )
+      for (const el of nodes) {
+        if (!ovIsElementVisible(el)) continue
+        const rect = el.getBoundingClientRect?.()
+        if (!rect || rect.top > 180 || rect.height > 180) continue
+        bottom = Math.max(bottom, Number(rect.bottom) || 0)
+      }
+    } catch { /* ignore */ }
+    return bottom
+  }
+
+  const readTopRightOccluders = () => {
+    const result = []
+    try {
+      const nodes = document.querySelectorAll([
+        '[data-session-panel]',
+        '[data-dsh-plugin-panel]',
+        '[data-dsh-floating-panel]',
+        '[data-dsh-modal]',
+        '[data-sidebar-right-panel]',
+        '[role="dialog"]',
+      ].join(','))
+      for (const el of nodes) {
+        if (el === card || card.contains?.(el) || !ovIsElementVisible(el)) continue
+        const rect = el.getBoundingClientRect?.()
+        if (!rect || rect.width < 120 || rect.height < 48 || rect.top > (window.innerHeight || 900) * 0.78) continue
+        if (rect.right < (window.innerWidth || 1280) * 0.52) continue
+        result.push({ left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom })
+      }
+    } catch { /* ignore */ }
+    return result
+  }
 
   const syncTopOffset = (force = false) => {
     if (!force && !needTopSync) return
     needTopSync = false
-    let topPx = 56
+    const viewportWidth = typeof window !== 'undefined' ? window.innerWidth : 1280
+    const viewportHeight = typeof window !== 'undefined' ? window.innerHeight : 900
+    const cardRect = card.getBoundingClientRect?.()
+    const placement = computeOverviewCardPlacement({
+      viewportWidth,
+      viewportHeight,
+      cardWidth: cardRect?.width || 228,
+      cardHeight: cardRect?.height || 420,
+      headerBottom: readHeaderBottom(),
+      occluders: readTopRightOccluders(),
+    })
+    const topPx = Math.round(placement.top)
+    const rightPx = Math.round(placement.right)
     try {
-      const anchor = document.querySelector('[data-op-ov-header-toggle="1"]')
-        || document.querySelector('[data-sidebar-right-expand]')
-      if (anchor && ovIsElementVisible(anchor)) {
-        const rect = anchor.getBoundingClientRect()
-        topPx = Math.max(48, Math.min(92, Math.round(rect.bottom + 10)))
-      }
+      card.style.setProperty('--op-ov-top', `${topPx}px`)
+      card.style.setProperty('--op-ov-right', `${rightPx}px`)
+      card.setAttribute('data-collision', placement.hidden ? '1' : '0')
     } catch { /* ignore */ }
-    if (topPx !== lastTopPx) {
+    if (topPx !== lastTopPx || rightPx !== lastRightPx) {
       lastTopPx = topPx
+      lastRightPx = rightPx
       card.style.top = `${topPx}px`
+      card.style.right = `${rightPx}px`
     }
+    return placement
   }
 
   const clearChildren = (node) => {
@@ -842,7 +955,18 @@ export function createOverviewCardController(store, ctx, deps = {}) {
       return
     }
 
-    syncTopOffset(sessionChanged || !wantsCardVisible)
+    const placement = syncTopOffset(sessionChanged || !wantsCardVisible)
+    if (placement?.hidden) {
+      setCardVisible(false)
+      publishHeaderSnap({
+        showButton: false,
+        open: false,
+        running: false,
+        totalCount: 0,
+        label: t('ovToggleOpen'),
+      })
+      return
+    }
 
     const isRunning = Boolean(activeRow?.running) || subData.runningCount > 0 || jobData.runningCount > 0
     card.setAttribute('data-running', isRunning ? '1' : '0')

@@ -32,11 +32,11 @@
 
 #dsh-prism-overview-card {
   position: fixed;
-  top: 56px;
-  right: 14px;
+  top: var(--op-ov-top, 56px);
+  right: var(--op-ov-right, 14px);
   z-index: 42;
   width: 228px;
-  max-height: calc(100vh - 156px);
+  max-height: min(560px, calc(100vh - var(--op-ov-top, 56px) - 24px));
   display: flex;
   flex-direction: column;
   isolation: isolate;
@@ -67,6 +67,15 @@
     visibility 0ms linear 0ms,
     border-color 260ms ease,
     box-shadow 260ms ease;
+}
+
+/* A visible DSH/plugin surface owns this corner. The controller first tries a
+ * bottom or left-shifted placement; if every candidate intersects, yield
+ * instead of covering the host UI. */
+#dsh-prism-overview-card[data-collision="1"] {
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
 }
 
 /* Responsive collision guard: preserve the conversation and native chrome on
