@@ -119,6 +119,7 @@ export function analyzePluginConflicts(signals, cfg = {}) {
       name: s.extWallpaperName || 'External Wallpaper Plugin',
       category: 'wallpaper',
       active: true,
+      hasGlass: s.extWallpaperGlassActive === true,
     })
   }
   if (s.effortSliderActive) {
@@ -202,7 +203,7 @@ export function analyzePluginConflicts(signals, cfg = {}) {
 
   const items = Array.from(detected.values())
   const hasExternalTheme = items.some((x) => x.category === 'theme')
-  const hasExternalGlass = items.some((x) => x.hasGlass === true)
+  const hasExternalGlass = items.some((x) => x.hasGlass === true) || Boolean(s.extWallpaperGlassActive)
   const hasExternalWallpaper = items.some((x) => x.category === 'wallpaper')
 
   const conflictMode = cfg.conflictMode || 'smart'
@@ -323,9 +324,12 @@ function cgCollectDomSignals(ctx) {
     || hasSel('[data-dsh-glass-frame]')
   )
   const extWallpaperActive = Boolean(
-    hasSel('[data-we-wallpaper], [data-we-glass-page], [data-cyrene-wallpaper]')
+    hasSel('[data-we-wallpaper], [data-cyrene-wallpaper]')
     || hasSel('#dsw-appearance-bg, [data-dsh-ui-appearance-wallpaper], [data-ui-appearance-wallpaper]')
     || hasSel('[id*="wallpaper-layer"]:not(#dsh-prism-wallpaper-layer), [id*="wallpaper-bg"]:not(#dsh-prism-wallpaper-layer), .dsh-wallpaper-layer:not(#dsh-prism-wallpaper-layer)')
+  )
+  const extWallpaperGlassActive = Boolean(
+    hasSel('[data-we-glass-page], [data-we-glass-frame], [data-dsh-glass-frame]')
   )
   const uiAppearanceActive = Boolean(
     hasSel('[data-dsh-ui-appearance], [data-ui-appearance], style[data-plugin-css*="dsh-ui-appearance"], style[data-plugin-css*="ui-appearance"]')
@@ -362,7 +366,8 @@ function cgCollectDomSignals(ctx) {
     cyreneActive,
     codexUiActive,
     extWallpaperActive,
-    extWallpaperName: hasSel('[data-we-wallpaper], [data-we-glass-page]')
+    extWallpaperGlassActive,
+    extWallpaperName: hasSel('[data-we-wallpaper]')
       ? 'dsh-plugin-wallpaper-engine'
       : hasSel('#dsw-appearance-bg, [data-dsh-ui-appearance-wallpaper], [data-ui-appearance-wallpaper]')
         ? 'dsh-ui-appearance'
@@ -446,7 +451,14 @@ export function createConflictGuardController(store, ctx, version = '1.0.0') {
       htmlObs = new MutationObserver(scheduleScan)
       htmlObs.observe(document.documentElement, {
         attributes: true,
-        attributeFilter: ['data-cyrene', 'data-dsh-glass', 'data-we-wallpaper'],
+        attributeFilter: [
+          'data-cyrene',
+          'data-dsh-glass',
+          'data-we-wallpaper',
+          'data-we-glass-page',
+          'data-we-surface-preserve',
+          'data-dsh-skin',
+        ],
       })
     }
   }

@@ -32,8 +32,13 @@
   opacity: var(--op-wp-scrim, 0.35);
 }
 
-html[data-dsh-prism="on"][data-dsh-prism-wallpaper="on"] body {
+html[data-dsh-prism="on"][data-dsh-prism-wallpaper="on"]:not([data-dsh-prism-ext-wallpaper="1"]) body {
   --dsw-alias-bg-base: color-mix(in srgb, var(--op-surface-0, #0B0B0E) calc(var(--op-wp-conv-overlay, 0.4) * 100%), transparent);
+}
+
+/* External Wallpaper Engine owns the page background; never stack Prism's layer on top. */
+html[data-dsh-prism="on"][data-dsh-prism-ext-wallpaper="1"] #dsh-prism-wallpaper-layer {
+  display: none !important;
 }
 
 /* --- Phase 4: Free-Floating Pixel Mascot Stage (Zero Constraint Box) --- */

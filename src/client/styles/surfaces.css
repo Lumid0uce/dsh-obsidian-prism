@@ -359,7 +359,7 @@ html[data-dsh-prism="on"][data-dsh-prism-native-skin="1"]:not([data-dsh-prism-mo
 }
 
 /* 7. Wallpaper 5-Zone Mica Auto-Tint Harmonization (when wallpaper + Mica active) */
-html[data-dsh-prism="on"][data-dsh-prism-wallpaper="on"][data-dsh-prism-wallpaper-mica="1"]:not([data-dsh-prism-palette="host"]) {
+html[data-dsh-prism="on"][data-dsh-prism-wallpaper="on"][data-dsh-prism-wallpaper-mica="1"]:not([data-dsh-prism-palette="host"]):not([data-dsh-prism-ext-wallpaper="1"]) {
   --dsw-specific-sidebar-fill: var(--op-mica-side, var(--op-sidebar));
   --dsw-specific-input-major: var(--op-mica-input, var(--op-surface-1));
 }
