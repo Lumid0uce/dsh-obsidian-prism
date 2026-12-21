@@ -354,7 +354,11 @@ export function createLiquidVialController(store) {
     }
     phys.setTargetFill(fill)
     if (labelEl) labelEl.textContent = formatK(tokens)
-    if (hud) hud.title = `Context ~${formatK(tokens)} / ${cfg.vialCeilingK}K`
+    if (hud) {
+      hud.title = createTranslator(cfg.language).t('pulseVialUsage')
+        .replace('{used}', formatK(tokens))
+        .replace('{max}', String(cfg.vialCeilingK))
+    }
     scheduleFrame()
   }
 

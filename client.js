@@ -1,5 +1,5 @@
 /**
- * dsh-obsidian-prism v1.0.0-preview.96 — Built Browser Entry (do not edit directly; run `npm run build`)
+ * dsh-obsidian-prism v1.0.0-preview.97 — Built Browser Entry (do not edit directly; run `npm run build`)
  * Community DeepSeek Harness (DSH) port inspired by Obsidian Prism (RMvdesi/obsidian-prism).
  * License: GPL-3.0-only — see LICENSE, NOTICE, and THIRD_PARTY_NOTICES.md.
  */
@@ -10,7 +10,7 @@ window.__ModuleLoader__.load({
     'use strict'
 
     const MODULE_ID = "dsh-obsidian-prism"
-    const VERSION = "1.0.0-preview.96"
+    const VERSION = "1.0.0-preview.97"
 
     let React = null
     try {
@@ -337,6 +337,7 @@ const MESSAGES = Object.freeze({
     pulseModeVial: '实体试管',
     pulseModeBar: '极简长条',
     pulseSloshTip: '点击或拖动标题栏晃动浅水药水瓶',
+    pulseVialUsage: '上下文 ~{used} / {max}K',
     pulseRunning: '运行中',
     pulseIdle: '待命',
     pulsePaceOk: '充裕',
@@ -725,6 +726,7 @@ const MESSAGES = Object.freeze({
     pulseModeVial: 'Vial',
     pulseModeBar: 'Bar',
     pulseSloshTip: 'Click vial or drag header to slosh',
+    pulseVialUsage: 'Context ~{used} / {max}K',
     pulseRunning: 'Running',
     pulseIdle: 'Idle',
     pulsePaceOk: 'Healthy',
@@ -3925,7 +3927,11 @@ function createLiquidVialController(store) {
     }
     phys.setTargetFill(fill)
     if (labelEl) labelEl.textContent = formatK(tokens)
-    if (hud) hud.title = `Context ~${formatK(tokens)} / ${cfg.vialCeilingK}K`
+    if (hud) {
+      hud.title = createTranslator(cfg.language).t('pulseVialUsage')
+        .replace('{used}', formatK(tokens))
+        .replace('{max}', String(cfg.vialCeilingK))
+    }
     scheduleFrame()
   }
 
