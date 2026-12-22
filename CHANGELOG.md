@@ -1,3 +1,7 @@
+## [1.0.0-preview.115] - Unreleased (Persistent periodic model grid preference)
+
+- Persists the existing Periodic Model Grid toggle locally with storage failure isolation; no model-selection protocol changes.
+
 ## [1.0.0-preview.114] - Unreleased (Side Stage annotations)
 
 - Adds keyboard-accessible line annotations and panel discovery helpers while preserving default review text.

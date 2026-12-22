@@ -45,6 +45,19 @@ const EFFORT_ROW_LABELS = [
 ]
 
 const RETRY_DELAYS_MS = [60, 240, 540, 960, 1500, 3000, 3000]
+const PERIODIC_MODE_STORAGE_KEY = 'dsh.obsidianPrism.modelPicker.periodic.v1'
+
+export function readPeriodicModelPreference(storage) {
+  try { return storage?.getItem?.(PERIODIC_MODE_STORAGE_KEY) === '1' } catch { return false }
+}
+
+export function writePeriodicModelPreference(storage, enabled) {
+  try {
+    if (!storage?.setItem) return false
+    storage.setItem(PERIODIC_MODE_STORAGE_KEY, enabled ? '1' : '0')
+    return true
+  } catch { return false }
+}
 
 const BRAND_PATHS = Object.freeze({
   deepseek:
@@ -561,7 +574,7 @@ export function createSessionModelPickerBridge({
   let selectionRevision = 0
   let activeProviderFilter = '__all__'
   let searchQuery = ''
-  let periodicMode = false
+  let periodicMode = readPeriodicModelPreference(win?.localStorage)
   const effortsCacheByModel = new Map()
   const PENDING_DEADLINE_MS = 3000
 
@@ -1006,6 +1019,7 @@ export function createSessionModelPickerBridge({
       ev.preventDefault()
       ev.stopPropagation()
       periodicMode = !periodicMode
+      writePeriodicModelPreference(win?.localStorage, periodicMode)
       periodicToggle.setAttribute('aria-pressed', periodicMode ? 'true' : 'false')
       list.setAttribute('data-periodic', periodicMode ? '1' : '0')
       view.populateModelList?.()

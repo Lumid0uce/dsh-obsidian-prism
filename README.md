@@ -27,7 +27,7 @@
 
 **.111 主题画廊**：为四套本地主题提供描述、深浅模式标签、无障碍标题和双行预览卡；不下载远程主题、不启用 DLC。
 
-## 核心特性一览（`v1.0.0-preview.114` · 预览调试版）
+## 核心特性一览（`v1.0.0-preview.115` · 预览调试版）
 
 ### 1. 四套光学主题、全站克制换肤与 Prism Dock v3 控制中心
 - **四套深浅光学主题（自动跟随 DSH 明暗模式）**：**Obsidian 深空**、**Alabaster 暖岩**、**白昼冷晶**、**暖白画册**，外加 **跟随宿主（`host`）** 模式一键让位给其他主题包。
@@ -125,8 +125,10 @@ dsh plugin --profile desktop add <你的本地路径>/dsh-obsidian-prism
 
 本项目遵循 **GNU General Public License v3.0 (`GPL-3.0-only`)**。任何二次修改或再分发须保持 GPL-3.0 开源并完整保留 [`LICENSE`](./LICENSE)、[`NOTICE`](./NOTICE) 与 [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md)。
 
-- preview.114: Context Vial quota layer (optional five-hour/weekly windows, fail-open).
+- preview.115: Context Vial quota layer (optional five-hour/weekly windows, fail-open).
 
-- preview.114: tone-aware inline Diff and transient Omni preview feedback.
+- preview.115: tone-aware inline Diff and transient Omni preview feedback.
 
-- Preview.114: Side Stage line annotations and safe panel discovery.
+- preview.115: Side Stage line annotations and safe panel discovery.
+
+- Preview.115: local persistence for the existing Periodic Model Grid preference.
