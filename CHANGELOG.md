@@ -1,3 +1,7 @@
+## [1.0.0-preview.114] - Unreleased (Side Stage annotations)
+
+- Adds keyboard-accessible line annotations and panel discovery helpers while preserving default review text.
+
 ## [1.0.0-preview.113] - Unreleased (Diff and preview optical feedback)
 
 - Adds tone-aware inline diff accents and a transient Omni preview opened state with reduced-motion fallback.

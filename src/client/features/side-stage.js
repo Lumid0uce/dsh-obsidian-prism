@@ -28,10 +28,16 @@ export function collectSideStageLines(source, limit = MAX_STAGE_LINES) {
   }).filter(Boolean)
 }
 
-export function formatSideStageText(lines) {
-  return collectSideStageLines(lines).map(line => {
+export function collectSideStagePanels(root) {
+  if (!root?.querySelectorAll) return []
+  return [...root.querySelectorAll('[data-dsh-prism-inline-diff-panel="1"]')]
+}
+
+export function formatSideStageText(lines, options = {}) {
+  const annotated = new Set(Array.isArray(options.annotated) ? options.annotated : options.annotated || [])
+  return collectSideStageLines(lines).map((line, index) => {
     const prefix = line.kind === 'add' ? '+' : line.kind === 'del' ? '-' : line.kind === 'context' ? ' ' : ''
-    return prefix + line.text
+    return (annotated.has(index) ? '> ' : '') + prefix + line.text
   }).join('\n')
 }
 
@@ -67,25 +73,50 @@ export function createSideStageController(store, options = {}) {
     copy.type = 'button'
     copy.className = 'op-side-stage-copy'
     copy.textContent = translate()('sideStageCopy')
+    const annotationCount = doc.createElement('span')
+    annotationCount.className = 'op-side-stage-annotation-count'
+    annotationCount.textContent = '0'
+    annotationCount.setAttribute('aria-live', 'polite')
     const close = doc.createElement('button')
     close.type = 'button'
     close.className = 'op-side-stage-close'
     close.textContent = translate()('sideStageClose')
-    head.append(title, copy, close)
+    head.append(title, annotationCount, copy, close)
     const body = doc.createElement('pre')
     body.className = 'op-side-stage-body'
     const lines = collectSideStageLines([...panel.querySelectorAll?.('.op-inline-diff-line') || []])
+    const annotated = new Set()
     for (const line of lines) {
+      const lineIndex = body.childElementCount
       const item = doc.createElement('span')
       item.className = `op-side-stage-line op-side-stage-${line.kind}`
       item.setAttribute('data-kind', line.kind)
+      item.setAttribute('tabindex', '0')
+      item.setAttribute('role', 'button')
+      item.setAttribute('aria-pressed', 'false')
       item.textContent = line.text
+      const toggle = () => {
+        if (annotated.has(lineIndex)) {
+          annotated.delete(lineIndex)
+          item.removeAttribute('data-annotated')
+          item.setAttribute('aria-pressed', 'false')
+        } else {
+          annotated.add(lineIndex)
+          item.setAttribute('data-annotated', '1')
+          item.setAttribute('aria-pressed', 'true')
+        }
+        annotationCount.textContent = String(annotated.size)
+      }
+      item.addEventListener('click', toggle)
+      item.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggle() }
+      })
       body.appendChild(item)
     }
     copy.addEventListener('click', async () => {
       try {
         if (typeof win?.navigator?.clipboard?.writeText !== 'function') throw new Error('clipboardUnavailable')
-        await win.navigator.clipboard.writeText(formatSideStageText(lines))
+        await win.navigator.clipboard.writeText(formatSideStageText(lines, { annotated }))
         copy.textContent = translate()('sideStageCopied')
       } catch { copy.textContent = translate()('sideStageCopyFailed') }
     })
