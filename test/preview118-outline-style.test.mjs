@@ -21,3 +21,10 @@ test('Session Outline glass surface keeps the optical rim and content above the 
   assert.match(css, /#op-prism-outline\s*>\s*\.op-outline-head,[\s\S]*?z-index:\s*1/i)
   assert.match(css, /background-clip:\s*padding-box/i)
 })
+
+test('Session Outline keeps a visible fallback when color-mix is unavailable', () => {
+  assert.match(css, /#op-prism-outline\s*\{[\s\S]*?border:\s*1px solid rgba\(153, 174, 224, \.46\)/i)
+  assert.match(css, /#op-prism-outline::before[\s\S]*?rgba\(177, 209, 255, \.72\)/i)
+  assert.match(css, /#op-prism-outline::after[\s\S]*?rgba\(102, 157, 246, \.12\)/i)
+  assert.match(css, /#op-prism-outline\s*>\s*\.op-outline-search[\s\S]*?background:\s*rgba\(10, 14, 24, \.66\)/i)
+})

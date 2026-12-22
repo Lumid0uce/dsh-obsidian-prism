@@ -1,0 +1,88 @@
+diff --git MODIFIED_FILE.baseline MODIFIED_FILE
+index 3fb2bbf..1ce5e46 100644
+--- MODIFIED_FILE.baseline
++++ MODIFIED_FILE
+@@ -368,6 +368,9 @@ body:not([data-ds-dark-theme]) .op-share-dialog {
+ }
+ #op-prism-artifacts::backdrop,
+ #op-prism-outline::backdrop {
++  background:
++    radial-gradient(60% 48% at 50% 42%, rgba(102, 157, 246, .10), transparent 76%),
++    rgba(2, 4, 10, .62);
+   background:
+     radial-gradient(60% 48% at 50% 42%, color-mix(in srgb, var(--op-accent, #669DF6) 9%, transparent), transparent 76%),
+     rgba(2, 4, 10, .62);
+@@ -380,13 +383,22 @@ body:not([data-ds-dark-theme]) .op-share-dialog {
+   overflow: hidden;
+   width: min(720px, 92vw);
+   max-height: min(680px, 78vh);
+-  border: 1px solid transparent;
++  /* Keep a visible surface even in embedded Chromium builds without color-mix(). */
++  border: 1px solid rgba(153, 174, 224, .46);
+   border-radius: 16px;
++  background:
++    radial-gradient(130% 92% at 0% 0%, rgba(102, 157, 246, .22), transparent 58%),
++    radial-gradient(110% 90% at 100% 100%, rgba(192, 132, 252, .18), transparent 68%),
++    linear-gradient(145deg, rgba(25, 29, 42, .96), rgba(12, 14, 22, .98));
+   background:
+     radial-gradient(130% 92% at 0% 0%, color-mix(in srgb, var(--op-accent, #669DF6) 19%, transparent), transparent 58%),
+     radial-gradient(110% 90% at 100% 100%, color-mix(in srgb, var(--op-aura-b, #C084FC) 24%, transparent), transparent 68%),
+     linear-gradient(145deg, color-mix(in srgb, var(--op-popover, #161922) 90%, var(--op-accent, #669DF6) 10%), color-mix(in srgb, var(--op-popover, #161922) 94%, black 6%));
+   background-clip: padding-box;
++  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14),
++    0 28px 90px rgba(0, 0, 0, .64),
++    0 0 0 1px rgba(102, 157, 246, .30),
++    0 0 44px rgba(102, 157, 246, .22);
+   box-shadow: inset 0 1px 0 var(--op-specular, rgba(255, 255, 255, .12)),
+     0 28px 90px rgba(0, 0, 0, .64),
+     0 0 0 1px color-mix(in srgb, var(--op-accent, #669DF6) 24%, transparent),
+@@ -401,6 +413,7 @@ body:not([data-ds-dark-theme]) .op-share-dialog {
+   z-index: 0;
+   border-radius: inherit;
+   pointer-events: none;
++  background: linear-gradient(128deg, rgba(177, 209, 255, .72), transparent 30%, transparent 70%, rgba(192, 132, 252, .52));
+   background: linear-gradient(128deg, color-mix(in srgb, var(--op-accent, #669DF6) 48%, white 18%), transparent 30%, transparent 70%, color-mix(in srgb, var(--op-aura-b, #C084FC) 34%, transparent));
+   opacity: .48;
+   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+@@ -416,6 +429,7 @@ body:not([data-ds-dark-theme]) .op-share-dialog {
+   z-index: 0;
+   border-radius: inherit;
+   pointer-events: none;
++  background: linear-gradient(166deg, rgba(255,255,255,.12), transparent 22%, transparent 72%, rgba(102, 157, 246, .12));
+   background: linear-gradient(166deg, rgba(255,255,255,.12), transparent 22%, transparent 72%, color-mix(in srgb, var(--op-accent, #669DF6) 8%, transparent));
+   opacity: .56;
+ }
+@@ -427,7 +441,9 @@ body:not([data-ds-dark-theme]) .op-share-dialog {
+ }
+ #op-prism-outline > .op-outline-head {
+   padding: 15px 16px 13px;
++  background: linear-gradient(180deg, rgba(102, 157, 246, .11), transparent 72%);
+   background: linear-gradient(180deg, color-mix(in srgb, var(--op-accent, #669DF6) 8%, transparent), transparent 72%);
++  border-bottom: 1px solid rgba(153, 174, 224, .24);
+   border-bottom-color: color-mix(in srgb, var(--op-accent, #669DF6) 22%, var(--op-line-1, rgba(220, 230, 255, .1)));
+ }
+ #op-prism-outline > .op-outline-head::before {
+@@ -464,6 +480,7 @@ body:not([data-ds-dark-theme]) .op-share-dialog {
+   border-color: color-mix(in srgb, var(--op-accent, #669DF6) 24%, var(--op-line-2, rgba(220, 230, 255, .16)));
+   border-radius: 10px;
+   padding: 9px 11px;
++  background: rgba(10, 14, 24, .66);
+   background: color-mix(in srgb, var(--op-surface-0, #0e1016) 64%, transparent);
+   box-shadow: inset 0 1px 0 var(--op-specular, rgba(255,255,255,.1)), 0 6px 18px rgba(0,0,0,.14) inset;
+   transition: border-color .16s ease, box-shadow .16s ease, background .16s ease;
+@@ -489,6 +506,7 @@ body:not([data-ds-dark-theme]) .op-share-dialog {
+   padding: 9px 10px;
+   border: 1px solid transparent;
+   border-radius: 10px;
++  background: linear-gradient(105deg, rgba(102, 157, 246, .07), rgba(255,255,255,.025) 45%, transparent 70%);
+   background: linear-gradient(105deg, color-mix(in srgb, var(--op-accent, #669DF6) 5%, rgba(255,255,255,.025)), transparent 70%);
+   box-shadow: inset 0 1px 0 rgba(255,255,255,.035);
+   color: var(--op-ink-1, #eef3ff);
+@@ -509,6 +527,7 @@ body:not([data-ds-dark-theme]) .op-share-dialog {
+   padding: 3px 5px;
+   border: 1px solid color-mix(in srgb, var(--op-accent, #669DF6) 30%, transparent);
+   border-radius: 6px;
++  background: linear-gradient(145deg, rgba(102, 157, 246, .24), rgba(138, 180, 248, .08));
+   background: linear-gradient(145deg, color-mix(in srgb, var(--op-accent, #669DF6) 22%, transparent), color-mix(in srgb, var(--op-accent-deep, #8AB4F8) 8%, transparent));
+   color: var(--op-accent, #8ab4ff);
+   font-size: 11px;
