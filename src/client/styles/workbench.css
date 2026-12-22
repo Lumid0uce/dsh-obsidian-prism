@@ -230,6 +230,13 @@ html[data-dsh-prism="on"][data-dsh-prism-studio-composer="1"] [class*="_seat"]:f
 .op-inline-diff-close, .op-inline-diff-copy, .op-inline-diff-native { border: 0; background: transparent; color: inherit; cursor: pointer; padding: 2px 4px; }
 .op-inline-diff-body { max-height: 420px; overflow: auto; margin: 0; padding: 5px 0; font-family: var(--op-code-font, ui-monospace, SFMono-Regular, Consolas, monospace); font-size: 11px; line-height: 1.5; white-space: pre-wrap; }
 .op-inline-diff-line { display: block; padding: 0 10px; min-height: 1.5em; }
+.op-inline-diff-panel[data-diff-tone='mixed'] .op-inline-diff-head { box-shadow: inset 3px 0 0 var(--op-accent, #8ab4ff); }
+.op-inline-diff-panel[data-diff-tone='additions'] .op-inline-diff-head { box-shadow: inset 3px 0 0 #65d18a; }
+.op-inline-diff-panel[data-diff-tone='deletions'] .op-inline-diff-head { box-shadow: inset 3px 0 0 #f27f8b; }
+.op-inline-diff-panel[data-diff-tone='mixed'] .op-inline-diff-head::after { content: ''; width: 28px; height: 1px; background: var(--op-accent, #8ab4ff); opacity: .8; animation: op-diff-sweep 1.6s ease-in-out infinite; }
+@keyframes op-diff-sweep { 0%,100% { transform: scaleX(.45); opacity: .25; } 50% { transform: scaleX(1); opacity: .9; } }
+.op-omni-preview-btn[data-preview-state='opened'] { border-color: var(--op-accent, #8ab4ff); box-shadow: 0 0 0 2px color-mix(in srgb, var(--op-accent, #8ab4ff) 18%, transparent); }
+@media (prefers-reduced-motion: reduce) { .op-inline-diff-panel[data-diff-tone='mixed'] .op-inline-diff-head::after { animation: none; } }
 .op-path-editor-select { margin: 5px 0 8px; max-width: 260px; border: 1px solid var(--op-line, rgba(255,255,255,.15)); border-radius: 5px; padding: 4px 6px; background: var(--op-surface, #14161d); color: inherit; }
 .op-omni-preview-btn { margin-inline-start: 6px; border: 1px solid var(--op-line, rgba(255,255,255,.15)); border-radius: 5px; padding: 2px 7px; background: transparent; color: var(--op-accent, #8ab4ff); cursor: pointer; font: inherit; font-size: 11px; }
 .op-omni-preview-btn[data-preview-kind='image'] { color: var(--op-iris, #b8a4ff); }

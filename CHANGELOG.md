@@ -1,3 +1,7 @@
+## [1.0.0-preview.113] - Unreleased (Diff and preview optical feedback)
+
+- Adds tone-aware inline diff accents and a transient Omni preview opened state with reduced-motion fallback.
+
 ## [1.0.0-preview.112] - Unreleased (Context Vial quota layer)
 
 - Reads optional DSH quota projections (five-hour/weekly) with fail-open normalization and compact remaining bars.

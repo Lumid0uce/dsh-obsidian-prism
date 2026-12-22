@@ -168,9 +168,14 @@ export function createOmniPreviewController(ctx, store, options = {}) {
       event.stopPropagation()
       try {
         openOmniPreview(provider, payload)
+        button.dataset.previewState = 'opened'
         button.textContent = translate()('omniPreviewOpened')
-        setTimeout(() => { if (button.isConnected) button.textContent = translate()('omniPreviewOpen') }, 900)
-      } catch { button.textContent = translate()('omniPreviewFailed') }
+        setTimeout(() => {
+          if (!button.isConnected) return
+          button.textContent = translate()('omniPreviewOpen')
+          delete button.dataset.previewState
+        }, 900)
+      } catch { button.textContent = translate()('omniPreviewFailed'); delete button.dataset.previewState }
     })
     row.appendChild(button)
     mounted.add(button)

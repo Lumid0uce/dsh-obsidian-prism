@@ -17,6 +17,14 @@ const DIFF_MARKER_SELECTOR = [
 ].join(', ')
 const OWN_BUTTON = 'data-dsh-prism-inline-diff-button'
 const OWN_PANEL = 'data-dsh-prism-inline-diff-panel'
+
+export function diffPreviewTone(result = {}) {
+  const additions = Number(result?.additions) || 0
+  const deletions = Number(result?.deletions) || 0
+  if (additions === 0 && deletions === 0) return 'neutral'
+  if (additions > 0 && deletions > 0) return 'mixed'
+  return additions > 0 ? 'additions' : 'deletions'
+}
 const MAX_BYTES = 196_608
 const MAX_LINES = 1_200
 const MAX_LINE_CHARS = 240
@@ -271,6 +279,7 @@ export function createNonGitDiffController(ctx, store, options = {}) {
     const panel = doc.createElement('section')
     panel.className = 'op-inline-diff-panel'
     panel.setAttribute(OWN_PANEL, '1')
+  panel.dataset.diffTone = diffPreviewTone(result)
     const head = doc.createElement('div')
     head.className = 'op-inline-diff-head'
     const title = doc.createElement('strong')
