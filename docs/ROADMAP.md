@@ -46,3 +46,9 @@ This project brings the visual identity, optical glass surfaces, WebGL2 physical
 - [x] Normalize wallpaper duplicate-name detection across whitespace and case (`preview.70`)
 - [x] Accept native model snapshot aliases for providers, selection, IDs, names and items (`preview.71`)
 - [x] 91 automated unit tests plus preview.69–71 DOM and characterization regression gates
+
+## Phase 7 — Native Preview Coverage (Done · `v1.0.0-preview.110`)
+- [x] Extend Omni preview discovery to safe local text, image, media and PDF/document formats while preserving stock-first DSH ownership.
+- [x] Reuse host-provided byte-size and MIME metadata without reading files or starting a local server.
+- [x] Yield files over 200 MiB before the host provider is called; keep session, sensitive-path, URL and traversal guards intact.
+- [x] Add format-kind accessibility metadata, targeted regression coverage and rebuilt host/client bundles.

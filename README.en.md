@@ -19,7 +19,9 @@
 
 **.71 Model snapshot aliases**: Accept DSH `providers` / `selection` snapshots and `provider`/`model` ID and name aliases, keeping the picker usable across native snapshot shapes.
 
-## Complete Feature Suite (`v1.0.0-preview.71` · Preview Channel)
+**.110 Omni file preview v2**: Offer the DSH native preview action for explicit local text, image, audio/video, and PDF/document links. Reuse host-provided size/MIME metadata without reading files; yield files over 200 MiB to the host while retaining sensitive-path, URL, and traversal guards.
+
+## Complete Feature Suite (`v1.0.0-preview.110` · Preview Channel)
 
 ### 1. Four Optical Themes, Full-Site Ch29 Skin & Prism Dock v3
 - **Four Auto-Adaptive Optical Themes**: **Obsidian Dark**, **Alabaster Warm Dark**, **Daylight Crystal Light**, and **Warm Alabaster Light**, plus a **Follow Host (`host`)** palette mode for effortless coexistence with other themes.

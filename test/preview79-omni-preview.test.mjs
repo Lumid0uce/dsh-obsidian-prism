@@ -21,7 +21,7 @@ test('Omni path gate accepts local text formats and rejects URLs, binaries, trav
   assert.equal(normalizeOmniLocalPath('file:///C:/work/notes.md'), 'C:/work/notes.md')
   assert.equal(isOmniPreviewablePath('C:/work/data.json'), true)
   assert.equal(isOmniPreviewablePath('C:/work/table.csv'), true)
-  assert.equal(isOmniPreviewablePath('C:/work/image.png'), false)
+  assert.equal(isOmniPreviewablePath('C:/work/image.png'), true)
   assert.equal(isOmniPreviewablePath('https://example.test/a.md'), false)
   assert.equal(isOmniPreviewablePath('C:/work/../secrets.md'), false)
   assert.equal(isSensitiveOmniPath('C:/work/.env'), true)
@@ -31,7 +31,8 @@ test('payload extraction requires explicit session metadata and preserves worksp
   const row = node({ 'data-file-path': 'C:/work/readme.md', 'data-session-id': 'session-9', 'data-workspace-root': 'C:/work' })
   const link = node({ href: 'file:///C:/ignored.txt' }, row, 'A')
   assert.deepEqual(extractOmniPreviewPayload(link, {}), {
-    uri: 'C:/work/readme.md', sessionId: 'session-9', workspaceRoot: 'C:/work'
+    uri: 'C:/work/readme.md', sessionId: 'session-9', workspaceRoot: 'C:/work',
+    sizeBytes: null, mimeType: '', descriptor: { extension: '.md', kind: 'text' },
   })
 })
 

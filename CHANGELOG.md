@@ -2,6 +2,13 @@
 
 All notable changes to dsh-obsidian-prism will be documented in this file.
 
+## [1.0.0-preview.110] - Unreleased (Omni native preview v2)
+
+- Expand the stock-first Omni preview adapter from text-only links to safe local text, image, media, and PDF/document links.
+- Carry host-provided byte size and MIME metadata without reading files; refuse files over 200 MiB before calling the host provider.
+- Add format descriptors and accessible kind labels for text, image, media, and document preview buttons.
+- Preserve session identity, sensitive-path blocking, no-network behavior, and native DSH provider precedence.
+
 ## [1.0.0-preview.71] - Unreleased (Model snapshot aliases)
 
 - Accept `providers` / `selection` snapshot shapes and provider/model ID, name and item aliases in the unified model picker.
