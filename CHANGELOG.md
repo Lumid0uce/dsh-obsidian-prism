@@ -1,3 +1,7 @@
+## [1.0.3] - Unreleased (Optical session outline surface)
+
+- Restyle the Session Outline dialog with Prism smoked glass, accent sheen, clearer focus states, compact index badges and layered list rows.
+
 ## [1.0.2] - Unreleased (persistent model provider filter)
 
 - Remember the existing model-picker provider tab locally between openings, with stale-provider and storage failure fallback to All.

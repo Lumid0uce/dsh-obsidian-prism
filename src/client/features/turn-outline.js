@@ -62,21 +62,27 @@ export function createTurnOutline(store, reading) {
     dialog = view
     const dismissView = () => { if (dialog === view) close() }
     dialog.id = 'op-prism-outline'
+    dialog.className = 'op-outline-dialog'
+    dialog.setAttribute('data-prism-surface', 'outline')
     dialog.setAttribute('aria-label', t('turnOutline'))
     const title = document.createElement('strong')
+    title.className = 'op-outline-title'
     title.textContent = t('turnOutline')
     const dismiss = document.createElement('button')
     dismiss.type = 'button'
+    dismiss.className = 'op-outline-close'
     dismiss.textContent = t('btnClose')
     dismiss.addEventListener('click', dismissView)
     const head = document.createElement('header')
+    head.className = 'op-outline-head'
     head.append(title, dismiss)
     const search = document.createElement('input')
     search.type = 'search'
+    search.className = 'op-outline-search'
     search.placeholder = t('outlineHelp')
     search.setAttribute('aria-label', search.placeholder)
     const list = document.createElement('div')
-    list.className = 'op-question-list'
+    list.className = 'op-question-list op-outline-list'
     const renderList = () => {
       if (dialog !== view) return
       if (sid() !== session) { close(); return }
@@ -90,7 +96,16 @@ export function createTurnOutline(store, reading) {
         if (!terms.every(term => lower.includes(term))) return
         const item = document.createElement('button')
         item.type = 'button'
-        item.textContent = label
+        item.className = 'op-outline-item'
+        item.setAttribute('aria-label', label)
+        item.title = prompt
+        const index = document.createElement('span')
+        index.className = 'op-outline-index'
+        index.textContent = `${i + 1} ·`
+        const text = document.createElement('span')
+        text.className = 'op-outline-text'
+        text.textContent = prompt
+        item.append(index, text)
         item.addEventListener('click', () => {
           if (dialog !== view || !list.contains(item)) return
           if (session !== sid()) { close(); return }

@@ -355,6 +355,7 @@ body:not([data-ds-dark-theme]) .op-share-dialog {
 }
 
 #op-prism-artifacts,
+#op-prism-outline.op-outline-dialog,
 #op-prism-outline {
   width: min(680px, 90vw);
   max-height: min(620px, 80vh);
@@ -367,6 +368,107 @@ body:not([data-ds-dark-theme]) .op-share-dialog {
 }
 #op-prism-artifacts::backdrop,
 #op-prism-outline::backdrop { background: rgba(2, 4, 10, .58); }
+#op-prism-outline {
+  width: min(720px, 92vw);
+  max-height: min(680px, 78vh);
+  border-color: color-mix(in srgb, var(--op-accent, #669DF6) 32%, var(--op-line-2, rgba(220, 230, 255, .18)));
+  border-radius: 16px;
+  background:
+    radial-gradient(120% 90% at 12% 0%, color-mix(in srgb, var(--op-accent, #669DF6) 11%, transparent), transparent 58%),
+    linear-gradient(145deg, color-mix(in srgb, var(--op-popover, #161922) 96%, white 4%), var(--op-popover, #161922));
+  box-shadow: 0 28px 90px rgba(0, 0, 0, .64), 0 0 0 1px rgba(255,255,255,.025) inset, 0 0 36px color-mix(in srgb, var(--op-accent, #669DF6) 12%, transparent);
+  backdrop-filter: blur(18px) saturate(130%);
+}
+#op-prism-outline > .op-outline-head {
+  position: relative;
+  padding: 15px 16px 13px;
+  border-bottom-color: color-mix(in srgb, var(--op-accent, #669DF6) 22%, var(--op-line-1, rgba(220, 230, 255, .1)));
+}
+#op-prism-outline > .op-outline-head::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 16px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--op-accent, #669DF6), transparent);
+  opacity: .78;
+}
+#op-prism-outline .op-outline-title { font-size: 14px; letter-spacing: .015em; }
+#op-prism-outline .op-outline-close {
+  border: 1px solid var(--op-line-2, rgba(220, 230, 255, .18));
+  border-radius: 7px;
+  padding: 5px 10px;
+  background: rgba(255,255,255,.045);
+  color: var(--op-ink-1, #eef3ff);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: border-color .16s ease, background .16s ease, transform .16s ease;
+}
+#op-prism-outline .op-outline-close:hover,
+#op-prism-outline .op-outline-close:focus-visible {
+  border-color: var(--op-accent, #669DF6);
+  background: color-mix(in srgb, var(--op-accent, #669DF6) 13%, transparent);
+  transform: translateY(-1px);
+}
+#op-prism-outline > .op-outline-search {
+  width: calc(100% - 32px);
+  margin: 14px 16px 10px;
+  border-color: color-mix(in srgb, var(--op-accent, #669DF6) 24%, var(--op-line-2, rgba(220, 230, 255, .16)));
+  border-radius: 10px;
+  padding: 9px 11px;
+  background: rgba(255,255,255,.055);
+  box-shadow: 0 6px 18px rgba(0,0,0,.14) inset;
+  transition: border-color .16s ease, box-shadow .16s ease, background .16s ease;
+}
+#op-prism-outline > .op-outline-search:focus {
+  border-color: var(--op-accent, #669DF6);
+  background: rgba(255,255,255,.075);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--op-accent, #669DF6) 16%, transparent);
+  outline: none;
+}
+#op-prism-outline > .op-outline-list {
+  gap: 6px;
+  max-height: min(470px, 56vh);
+  padding: 2px 16px 16px;
+  scrollbar-color: color-mix(in srgb, var(--op-accent, #669DF6) 55%, transparent) transparent;
+}
+#op-prism-outline .op-outline-item {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  align-items: start;
+  gap: 9px;
+  min-height: 38px;
+  padding: 9px 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: linear-gradient(105deg, rgba(255,255,255,.025), transparent 70%);
+  color: var(--op-ink-1, #eef3ff);
+  line-height: 1.45;
+  transition: border-color .16s ease, background .16s ease, transform .16s ease, box-shadow .16s ease;
+}
+#op-prism-outline .op-outline-item:hover,
+#op-prism-outline .op-outline-item:focus-visible {
+  border-color: color-mix(in srgb, var(--op-accent, #669DF6) 64%, transparent);
+  background: linear-gradient(105deg, color-mix(in srgb, var(--op-accent, #669DF6) 15%, transparent), rgba(255,255,255,.035));
+  box-shadow: 0 8px 22px rgba(0,0,0,.16), 0 0 0 1px color-mix(in srgb, var(--op-accent, #669DF6) 10%, transparent) inset;
+  transform: translateY(-1px);
+  outline: none;
+}
+#op-prism-outline .op-outline-index {
+  justify-self: start;
+  min-width: 24px;
+  padding: 3px 5px;
+  border: 1px solid color-mix(in srgb, var(--op-accent, #669DF6) 30%, transparent);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--op-accent, #669DF6) 12%, transparent);
+  color: var(--op-accent, #8ab4ff);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+#op-prism-outline .op-outline-text { min-width: 0; overflow-wrap: anywhere; }
 #op-prism-artifacts > header,
 #op-prism-outline > header {
   display: flex;
