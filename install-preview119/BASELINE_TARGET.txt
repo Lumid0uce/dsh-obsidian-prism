@@ -1,0 +1,7 @@
+TARGET=C:\Users\Lumidouce\.dsh\profiles\desktop\node_modules\dsh-obsidian-prism
+OLD_TARGET=E:\Develop\Project\test1\prism-audit-f1c88ba\preview-118\dsh-obsidian-prism
+OLD_VERSION=1.0.3
+OLD_PACKAGE_SHA256=E2CBF623EFB1B4FADA9FE5030D520AF2D736F9A4FFEF5743E6AA3742373C4C4E
+NEW_TARGET=E:\Develop\Project\test1\prism-audit-f1c88ba\preview-119\dsh-obsidian-prism
+NEW_VERSION=1.0.4
+NEW_PACKAGE_SHA256=0298ADB7C6A0EFB2DB68654B6CF03125336A2829F85A815CB70E75FF0DD55C71

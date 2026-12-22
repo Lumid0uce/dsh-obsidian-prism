@@ -1,0 +1,5 @@
+TARGET=C:\Users\Lumidouce\.dsh\profiles\desktop\node_modules\dsh-obsidian-prism
+RESOLVED_TARGET=E:\Develop\Project\test1\prism-audit-f1c88ba\preview-119\dsh-obsidian-prism
+VERSION=1.0.4
+PACKAGE_SHA256=0298ADB7C6A0EFB2DB68654B6CF03125336A2829F85A815CB70E75FF0DD55C71
+GOAL=install preview-119 without restarting DSH
