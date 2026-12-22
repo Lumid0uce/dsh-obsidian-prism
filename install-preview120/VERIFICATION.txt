@@ -1,0 +1,48 @@
+TARGET=C:\Users\Lumidouce\.dsh\profiles\desktop\node_modules\dsh-obsidian-prism
+GOAL=Switch the DSH Prism installation symlink from preview-119 to the verified preview-120 without restarting DSH.
+OLD_SOURCE=E:\Develop\Project\test1\prism-audit-f1c88ba\preview-119\dsh-obsidian-prism
+NEW_SOURCE=E:\Develop\Project\test1\prism-audit-f1c88ba\preview-120\dsh-obsidian-prism
+BACKUP=C:\Users\Lumidouce\.dsh\profiles\desktop\node_modules\dsh-obsidian-prism.preview119-backup
+MODIFIED_FILE=E:\Develop\Project\test1\prism-audit-f1c88ba\preview-120\dsh-obsidian-prism\install-preview120\MODIFIED_FILE
+DIFF_FILE=E:\Develop\Project\test1\prism-audit-f1c88ba\preview-120\dsh-obsidian-prism\install-preview120\DIFF_FILE
+VERIFICATION_FILE=E:\Develop\Project\test1\prism-audit-f1c88ba\preview-120\dsh-obsidian-prism\install-preview120\VERIFICATION.txt
+ROLLBACK_FILE=E:\Develop\Project\test1\prism-audit-f1c88ba\preview-120\dsh-obsidian-prism\install-preview120\ROLLBACK.sh
+
+BASELINE_COMMAND=Get-Content preview-119/package.json | ConvertFrom-Json | Select-Object version
+BASELINE_STDOUT={"version":"1.0.4"}
+BASELINE_EXIT_STATUS=0
+BASELINE_SHA256=68DF419045D524277587FB01F1E800372C513CE52D2D24D19443E3BA9BD18073
+
+MODIFIED_COMMAND=Get-Content TARGET/package.json | ConvertFrom-Json | Select-Object version
+MODIFIED_STDOUT={"version":"1.0.5"}
+MODIFIED_EXIT_STATUS=0
+MODIFIED_TARGET_SOURCE=E:\Develop\Project\test1\prism-audit-f1c88ba\preview-120\dsh-obsidian-prism
+MODIFIED_LINK_TYPE=SymbolicLink
+MODIFIED_SHA256=7A9D08A5E0BA9BEC188CAB2B8B2D90E5B7D61CA03367019CE5B29C9C10B91A2D
+
+DIFF_GENERATION_COMMAND=git diff --no-index --no-prefix MODIFIED_FILE.baseline MODIFIED_FILE
+DIFF_GENERATION_EXIT_STATUS=1 (expected difference)
+DIFF_BYTES=555
+DIFF_RECONSTRUCTION_COMMAND=git apply -p0 --unsafe-paths DIFF_FILE in isolated temporary checkout
+DIFF_RECONSTRUCTION_EXIT_STATUS=0
+DIFF_RECONSTRUCT_SHA256=7A9D08A5E0BA9BEC188CAB2B8B2D90E5B7D61CA03367019CE5B29C9C10B91A2D
+DIFF_RECONSTRUCT_EQUALS_MODIFIED=True
+
+ROLLBACK_COMMAND=copy MODIFIED_FILE.baseline over separate ROLLBACK_WORK/state.json (native Windows equivalent of ROLLBACK.sh)
+ROLLBACK_BEFORE_SHA256=7A9D08A5E0BA9BEC188CAB2B8B2D90E5B7D61CA03367019CE5B29C9C10B91A2D
+ROLLBACK_STDOUT={"source":"E:\\Develop\\Project\\test1\\prism-audit-f1c88ba\\preview-119\\dsh-obsidian-prism","version":"1.0.4","state":"before"}
+ROLLBACK_EXIT_STATUS=0
+ROLLBACK_AFTER_SHA256=68DF419045D524277587FB01F1E800372C513CE52D2D24D19443E3BA9BD18073
+ROLLBACK_HASH_EQUALS_BASELINE=True
+REAPPLY_COMMAND=copy MODIFIED_FILE over ROLLBACK_WORK/state.json
+REAPPLY_STDOUT={"source":"E:\\Develop\\Project\\test1\\prism-audit-f1c88ba\\preview-120\\dsh-obsidian-prism","version":"1.0.5","state":"after"}
+REAPPLY_EXIT_STATUS=0
+REAPPLY_SHA256=7A9D08A5E0BA9BEC188CAB2B8B2D90E5B7D61CA03367019CE5B29C9C10B91A2D
+REAPPLY_HASH_EQUALS_MODIFIED=True
+
+LIVE_SWITCH_COMMAND=Move-Item old symlink to BACKUP; New-Item SymbolicLink TARGET -> NEW_SOURCE
+LIVE_SWITCH_STDOUT=OLD_SOURCE=preview-119; BACKUP=...dsh-obsidian-prism.preview119-backup; NEW_SOURCE=preview-120; NEW_VERSION=1.0.5; LINK_TYPE=SymbolicLink
+LIVE_SWITCH_EXIT_STATUS=0
+DSH_RESTART=not performed
+DESKTOP_OPERATION=page refresh performed after user approval; DSH stayed running and was not restarted
+STATE_TRANSITION=preview-119/1.0.4 -> preview-120/1.0.5; old symlink preserved as backup

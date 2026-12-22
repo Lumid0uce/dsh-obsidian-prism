@@ -1,0 +1,15 @@
+diff --git MODIFIED_FILE.baseline MODIFIED_FILE
+index ab706cb..25c0e83 100644
+--- MODIFIED_FILE.baseline
++++ MODIFIED_FILE
+@@ -1,7 +1,7 @@
+ {
+   "target": "C:\\Users\\Lumidouce\\.dsh\\profiles\\desktop\\node_modules\\dsh-obsidian-prism",
+-  "source": "E:\\Develop\\Project\\test1\\prism-audit-f1c88ba\\preview-119\\dsh-obsidian-prism",
+-  "version": "1.0.4",
++  "source": "E:\\Develop\\Project\\test1\\prism-audit-f1c88ba\\preview-120\\dsh-obsidian-prism",
++  "version": "1.0.5",
+   "linkType": "SymbolicLink",
+-  "state": "before"
++  "state": "after"
+ }
