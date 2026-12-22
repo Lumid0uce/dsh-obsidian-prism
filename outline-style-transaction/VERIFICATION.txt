@@ -1,0 +1,63 @@
+TARGET=E:\Develop\Project\test1\prism-audit-f1c88ba\preview-120\dsh-obsidian-prism
+GOAL=Make the Session Outline dialog visually cohesive with Prism optical surfaces without changing outline behavior.
+CHANGED_SYMBOL=#op-prism-outline and its ::before/::after optical layers in src/client/styles/context-annotations.css
+MODIFIED_FILE=E:\Develop\Project\test1\prism-audit-f1c88ba\preview-120\dsh-obsidian-prism\outline-style-transaction\MODIFIED_FILE
+BASELINE_FILE=E:\Develop\Project\test1\prism-audit-f1c88ba\preview-120\dsh-obsidian-prism\outline-style-transaction\MODIFIED_FILE.baseline (copied from preview-119 source)
+DIFF_FILE=E:\Develop\Project\test1\prism-audit-f1c88ba\preview-120\dsh-obsidian-prism\outline-style-transaction\DIFF_FILE
+VERIFICATION_FILE=E:\Develop\Project\test1\prism-audit-f1c88ba\preview-120\dsh-obsidian-prism\outline-style-transaction\VERIFICATION.txt
+ROLLBACK_FILE=E:\Develop\Project\test1\prism-audit-f1c88ba\preview-120\dsh-obsidian-prism\outline-style-transaction\ROLLBACK.sh
+PROBE_FILE=E:\Develop\Project\test1\prism-audit-f1c88ba\preview-120\dsh-obsidian-prism\outline-style-transaction\probe.mjs
+
+BASELINE_COMMAND=node probe.mjs MODIFIED_FILE.baseline
+BASELINE_STDOUT={"file":"...\\MODIFIED_FILE.baseline","opticalRim":false,"opticalSheen":false,"backdropBlur":false,"layeredContent":false,"accentIndex":false}
+BASELINE_STDERR=
+BASELINE_EXIT_STATUS=0
+BASELINE_SHA256=43A67A74177C1EB1BD916760384466365DFA34644FD84708F0FF19B9C8E8C9DB
+
+MODIFIED_COMMAND=node probe.mjs MODIFIED_FILE
+MODIFIED_STDOUT={"file":"...\\MODIFIED_FILE","opticalRim":true,"opticalSheen":true,"backdropBlur":true,"layeredContent":true,"accentIndex":true}
+MODIFIED_STDERR=
+MODIFIED_EXIT_STATUS=0
+MODIFIED_SHA256=864370EE2CF4435C11565C870BB6E11CFE59D0F5FF54343CF3F872D47EFCAEA5
+DIFF_BYTES=5485
+DIFF_RECONSTRUCTION_COMMAND=git apply -p0 --unsafe-paths DIFF_FILE in isolated temporary checkout
+DIFF_RECONSTRUCTION_EXIT_STATUS=0
+DIFF_RECONSTRUCT_SHA256=864370EE2CF4435C11565C870BB6E11CFE59D0F5FF54343CF3F872D47EFCAEA5
+DIFF_RECONSTRUCT_EQUALS_MODIFIED=True
+
+BUILD_COMMAND=npm run build
+BUILD_STDOUT=[build] dsh-obsidian-prism@1.0.5 built successfully (CSS: 174213 B, client.js: 987700 B)
+BUILD_EXIT_STATUS=0
+CLIENT_SHA256=D6FCA29A130A3D9B2D25629927B3CAA4B72E088D7945271B0C0446A6DEE55E26
+
+FOCUSED_TEST_COMMAND=node --test test/preview118-outline-style.test.mjs
+FOCUSED_TEST_STDOUT=2 tests; 2 pass; 0 fail
+FOCUSED_TEST_EXIT_STATUS=0
+
+BASELINE_FULL_REGRESSION_COMMAND=npm test (preview-119)
+BASELINE_FULL_REGRESSION_STDOUT=179 tests; 177 pass; 2 fail
+BASELINE_FULL_REGRESSION_EXIT_STATUS=1
+BASELINE_FAILURE_1=test/horizon-overview.test.mjs: actual data-visible 0, expected 1
+BASELINE_FAILURE_2=test/preview35-battery.test.mjs: Cannot find module jsdom
+
+MODIFIED_FULL_REGRESSION_COMMAND=npm test (preview-120)
+MODIFIED_FULL_REGRESSION_STDOUT=180 tests; 178 pass; 2 fail
+MODIFIED_FULL_REGRESSION_EXIT_STATUS=1
+MODIFIED_FAILURE_1=test/horizon-overview.test.mjs: actual data-visible 0, expected 1 (same baseline failure)
+MODIFIED_FAILURE_2=test/preview35-battery.test.mjs: Cannot find module jsdom (same baseline dependency failure)
+
+ROLLBACK_COMMAND=copy MODIFIED_FILE.baseline over separate ROLLBACK_WORK/context-annotations.css (native Windows equivalent of ROLLBACK.sh)
+ROLLBACK_BEFORE_SHA256=864370EE2CF4435C11565C870BB6E11CFE59D0F5FF54343CF3F872D47EFCAEA5
+ROLLBACK_STDOUT={"file":"...\\ROLLBACK_WORK\\context-annotations.css","opticalRim":false,"opticalSheen":false,"backdropBlur":false,"layeredContent":false,"accentIndex":false}
+ROLLBACK_EXIT_STATUS=0
+ROLLBACK_AFTER_SHA256=43A67A74177C1EB1BD916760384466365DFA34644FD84708F0FF19B9C8E8C9DB
+ROLLBACK_HASH_EQUALS_BASELINE=True
+REAPPLY_COMMAND=copy MODIFIED_FILE over ROLLBACK_WORK/context-annotations.css
+REAPPLY_STDOUT={"file":"...\\ROLLBACK_WORK\\context-annotations.css","opticalRim":true,"opticalSheen":true,"backdropBlur":true,"layeredContent":true,"accentIndex":true}
+REAPPLY_EXIT_STATUS=0
+REAPPLY_SHA256=864370EE2CF4435C11565C870BB6E11CFE59D0F5FF54343CF3F872D47EFCAEA5
+REAPPLY_HASH_EQUALS_MODIFIED=True
+ROLLBACK_SH_POSIX_EXECUTION=not run; bash.exe returned WSL_ACCESSDENIED (exit 1); native Windows equivalent above succeeded.
+DSH_RESTART=not performed
+DESKTOP_OPERATION=none after the user-approved refresh of preview-119; preview-120 was not installed or activated.
+STATE_TRANSITION=baseline plain outline -> modified Prism glass rim/sheen/backdrop/row layers -> rollback baseline -> re-applied modified layers

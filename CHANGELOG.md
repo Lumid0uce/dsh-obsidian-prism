@@ -1,3 +1,8 @@
+## [1.0.5] - Unreleased (Prism session outline surface cohesion)
+
+- Align the Session Outline dialog with the rest of Prism's optical surfaces: themed glass layers, visible accent rim, backdrop tint, and clearer row depth.
+- Keep the existing outline markup, keyboard navigation, filtering, and reduced-motion behavior unchanged.
+
 ## [1.0.4] - Unreleased (page and host hot reload)
 
 - Tear down Prism listeners, surfaces and build markers on `pagehide` so a refreshed DSH document mounts a clean full client.
