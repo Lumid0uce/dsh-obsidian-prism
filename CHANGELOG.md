@@ -1,3 +1,7 @@
+## [1.0.2] - Unreleased (persistent model provider filter)
+
+- Remember the existing model-picker provider tab locally between openings, with stale-provider and storage failure fallback to All.
+
 ## [1.0.1] - Unreleased (stream fallback mode)
 
 - Expose native/fallback/off stream-fade mode metadata and clear fallback state on teardown.

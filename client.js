@@ -1,5 +1,5 @@
 /**
- * dsh-obsidian-prism v1.0.1 — Built Browser Entry (do not edit directly; run `npm run build`)
+ * dsh-obsidian-prism v1.0.2 — Built Browser Entry (do not edit directly; run `npm run build`)
  * Community DeepSeek Harness (DSH) port inspired by Obsidian Prism (RMvdesi/obsidian-prism).
  * License: GPL-3.0-only — see LICENSE, NOTICE, and THIRD_PARTY_NOTICES.md.
  */
@@ -10,7 +10,7 @@ window.__ModuleLoader__.load({
     'use strict'
 
     const MODULE_ID = "dsh-obsidian-prism"
-    const VERSION = "1.0.1"
+    const VERSION = "1.0.2"
 
     let React = null
     try {
@@ -7376,6 +7376,7 @@ const EFFORT_ROW_LABELS = [
 
 const RETRY_DELAYS_MS = [60, 240, 540, 960, 1500, 3000, 3000]
 const PERIODIC_MODE_STORAGE_KEY = 'dsh.obsidianPrism.modelPicker.periodic.v1'
+const PROVIDER_FILTER_STORAGE_KEY = 'dsh.obsidianPrism.modelPicker.provider.v1'
 
 function readPeriodicModelPreference(storage) {
   try { return storage?.getItem?.(PERIODIC_MODE_STORAGE_KEY) === '1' } catch { return false }
@@ -7385,6 +7386,22 @@ function writePeriodicModelPreference(storage, enabled) {
   try {
     if (!storage?.setItem) return false
     storage.setItem(PERIODIC_MODE_STORAGE_KEY, enabled ? '1' : '0')
+    return true
+  } catch { return false }
+}
+
+function readModelProviderPreference(storage) {
+  try {
+    const value = String(storage?.getItem?.(PROVIDER_FILTER_STORAGE_KEY) || '').trim()
+    return value || '__all__'
+  } catch { return '__all__' }
+}
+
+function writeModelProviderPreference(storage, providerId) {
+  try {
+    if (!storage?.setItem) return false
+    const value = String(providerId || '__all__').trim() || '__all__'
+    storage.setItem(PROVIDER_FILTER_STORAGE_KEY, value)
     return true
   } catch { return false }
 }
@@ -7902,7 +7919,7 @@ function createSessionModelPickerBridge({
   let pendingEffortId = null
   let pendingSetAt = 0
   let selectionRevision = 0
-  let activeProviderFilter = '__all__'
+  let activeProviderFilter = readModelProviderPreference(win?.localStorage)
   let searchQuery = ''
   let periodicMode = readPeriodicModelPreference(win?.localStorage)
   const effortsCacheByModel = new Map()
@@ -7939,7 +7956,7 @@ function createSessionModelPickerBridge({
   const detachMenu = () => {
     dragState = null
     lastRenderSig = ''
-    activeProviderFilter = '__all__'
+    activeProviderFilter = readModelProviderPreference(win?.localStorage)
     searchQuery = ''
     if (panelView && typeof panelView.detachDragListeners === 'function') {
       try { panelView.detachDragListeners() } catch { /* ignore */ }
@@ -9528,6 +9545,7 @@ function createSessionModelPickerBridge({
             }
             if (activeProviderFilter === id) return
             activeProviderFilter = id
+            writeModelProviderPreference(win?.localStorage, activeProviderFilter)
             view.syncProviderPills()
             view.populateModelList()
           })
@@ -9547,6 +9565,7 @@ function createSessionModelPickerBridge({
             }
             const target = view.providerPillEls[next]
             activeProviderFilter = target.id
+            writeModelProviderPreference(win?.localStorage, activeProviderFilter)
             view.syncProviderPills()
             view.populateModelList()
             if (target.btn && typeof target.btn.focus === 'function') {
