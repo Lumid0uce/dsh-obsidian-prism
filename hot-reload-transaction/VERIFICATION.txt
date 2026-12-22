@@ -1,0 +1,55 @@
+TARGET=E:\Develop\Project\test1\prism-audit-f1c88ba\preview-119\dsh-obsidian-prism
+GOAL=page refresh fully remounts Prism; Ctrl+R/F5 requests dsh-unlag host replacement first
+BASELINE_FILE=E:\Develop\Project\test1\prism-audit-f1c88ba\preview-118\dsh-obsidian-prism/src/client/main.js
+MODIFIED_FILE=E:\Develop\Project\test1\prism-audit-f1c88ba\preview-119\dsh-obsidian-prism\hot-reload-transaction/MODIFIED_FILE
+DIFF_FILE=E:\Develop\Project\test1\prism-audit-f1c88ba\preview-119\dsh-obsidian-prism\hot-reload-transaction/DIFF_FILE
+VERIFICATION_FILE=E:\Develop\Project\test1\prism-audit-f1c88ba\preview-119\dsh-obsidian-prism\hot-reload-transaction/VERIFICATION.txt
+ROLLBACK_FILE=E:\Develop\Project\test1\prism-audit-f1c88ba\preview-119\dsh-obsidian-prism\hot-reload-transaction/ROLLBACK.sh
+BASELINE_COMMAND=node -e <probe> <preview-118>/src/client/main.js
+BASELINE_STDOUT={"pagehide":false,"reloadHost":false,"buildMarker":false}
+BASELINE_STDERR=
+BASELINE_EXIT_STATUS=0
+BASELINE_MAIN_SHA256=49E6134AF9D7F1E20BCCA7D7C28539FD82F44640A6314A0F32CB9861DD5C9311
+BASELINE_HOT_RELOAD_STDOUT={"exists":false}
+BASELINE_HOT_RELOAD_EXIT_STATUS=0
+MODIFIED_COMMAND=node -e <probe> <preview-119>/src/client/main.js
+MODIFIED_STDOUT={"pagehide":false,"reloadHost":true,"buildMarker":true}
+MODIFIED_STDERR=
+MODIFIED_EXIT_STATUS=0
+MODIFIED_MAIN_SHA256=B5CA3E742B49FF0FD651019FAF652050F4B52EC11E27A073316C5AF97851BBA1
+MODIFIED_HOT_RELOAD_COMMAND=node -e <probe> <preview-119>/src/client/hot-reload.js
+MODIFIED_HOT_RELOAD_STDOUT={"pagehide":true,"reloadHost":true,"buildMarker":false}
+MODIFIED_HOT_RELOAD_EXIT_STATUS=0
+MODIFIED_HOT_RELOAD_SHA256=0AFE838388FE25D294550AC2D3CADF982925EFC867704B96514EECA44F6913C0
+MODIFIED_BUILD_SHA256=8A473BD72CA5B2EA278D002500E71C31734ACEA6A3BE2D01F4B0D57A3231507C
+MODIFIED_TEST_COMMAND=node --test test/hot-reload.test.mjs
+MODIFIED_TEST_STDOUT=✔ pagehide performs one complete client teardown and cleanup detaches the hook (0.9511ms)
+✔ Ctrl+R asks the host to replace plugins before refreshing the page (2.016ms)
+✔ host hot reload posts to dsh-unlag and refreshes only after a replaceable response (1.1422ms)
+✔ host hot reload leaves the page intact when DSH reports pending plugins (0.2126ms)
+✔ disposed host bridge refuses a later reload request (0.1296ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 153.0398
+MODIFIED_TEST_EXIT_STATUS=0
+ROLLBACK_COMMAND=copy sibling main.js.baseline over separate ROLLBACK_WORK/main.js (native Windows equivalent of ROLLBACK.sh)
+ROLLBACK_BEFORE_SHA256=B5CA3E742B49FF0FD651019FAF652050F4B52EC11E27A073316C5AF97851BBA1
+ROLLBACK_STDOUT={"pagehide":false,"reloadHost":false,"buildMarker":false}
+ROLLBACK_EXIT_STATUS=0
+ROLLBACK_AFTER_SHA256=49E6134AF9D7F1E20BCCA7D7C28539FD82F44640A6314A0F32CB9861DD5C9311
+ROLLBACK_HASH_EQUALS_BASELINE=True
+ROLLBACK_SH_POSIX_EXECUTION=not run; host has no POSIX shell (wsl.exe returned WSL_ACCESSDENIED)
+STATE_TRANSITION=pagehide cleanup + build marker + host POST bridge absent -> present
+DSH_RESTART=not performed
+DESKTOP_OPERATION=none
+FULL_REGRESSION_COMMAND=npm test
+FULL_REGRESSION_STDOUT=179 tests; 177 pass; 2 fail
+FULL_REGRESSION_EXIT_STATUS=1
+KNOWN_BASELINE_FAILURE_1=test/horizon-overview.test.mjs line 220: actual data-visible 0, expected 1; reproduced unchanged in preview-118
+KNOWN_BASELINE_FAILURE_2=test/preview35-battery.test.mjs: Cannot find module jsdom in this environment; dependency absent before candidate
+NEW_HOT_RELOAD_TESTS=5 pass

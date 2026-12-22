@@ -1,0 +1,20 @@
+{
+  "version": "1.0.4",
+  "changedFiles": [
+    "package.json",
+    "README.md",
+    "README.en.md",
+    "CHANGELOG.md",
+    "scripts/build.mjs",
+    "src/client/main.js",
+    "src/client/studio-panel.js",
+    "src/shared/i18n.js",
+    "src/client/hot-reload.js",
+    "test/hot-reload.test.mjs",
+    "client.js",
+    "index.js"
+  ],
+  "goal": "page refresh fully remounts Prism and can request DSH host plugin replacement",
+  "target": "E:\\Develop\\Project\\test1\\prism-audit-f1c88ba\\preview-119\\dsh-obsidian-prism",
+  "sourceCopy": "E:\\Develop\\Project\\test1\\prism-audit-f1c88ba\\preview-119\\dsh-obsidian-prism\\src\\client\\hot-reload.js"
+}

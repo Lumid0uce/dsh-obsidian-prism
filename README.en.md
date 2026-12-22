@@ -76,7 +76,11 @@ dsh plugin --profile desktop add github:Lumid0uce/dsh-obsidian-prism
 dsh plugin --profile desktop add <path-to>/dsh-obsidian-prism
 ```
 
-Restart DSH Desktop (or press the `dsh-unlag` reload button) to activate.
+After changing the local source, refresh the DSH page (`Ctrl+R`) to rebuild the full Prism client
+without restarting DSH; Prism asks the host to replace running plugins before refreshing. The client tears down its page listeners and surfaces on `pagehide`, then
+re-mounts every Prism module in the new document. For host-side Cordis routes or bundle replacement,
+open Prism Dock → **System** → **Hot-reload DSH plugins** (or press the `dsh-unlag` reload button); if
+the host reports pending plugins, those plugins still require reopening the app.
 
 ---
 

@@ -29,6 +29,7 @@ import { createConflictGuardController } from './features/conflict-guard.js'
 import { createContextAnnotationsController } from './features/context-annotations.js'
 import { createTurnOutline } from './features/turn-outline.js'
 import { createReadingNav } from './features/reading-nav.js'
+import { createHostHotReloadBridge, attachPageReloadLifecycle } from './hot-reload.js'
 
 const STYLE_ELEMENT_ID = 'dsh-obsidian-prism-styles'
 
@@ -75,6 +76,7 @@ export function createClientPlugin(React, bundledCss, version) {
 
           const store = createPrismStore()
           syncHtmlAttributes(store.get())
+          try { document.documentElement.setAttribute('data-dsh-prism-build', version) } catch { /* ignore */ }
 
           let styleEl = document.getElementById(STYLE_ELEMENT_ID)
           if (!styleEl) {
@@ -109,9 +111,11 @@ export function createClientPlugin(React, bundledCss, version) {
           const contextAnnotations = createContextAnnotationsController(store, ctx)
           const reading = createReadingNav(store, ctx)
           const turnOutline = createTurnOutline(store, reading)
-          const studio = createStudioPanel(store, { wallpaper, mascots, uxEnhancements, conflictGuard, version })
+          let hostHotReload = createHostHotReloadBridge()
+          const studio = createStudioPanel(store, { wallpaper, mascots, uxEnhancements, conflictGuard, hotReload: hostHotReload, version })
           const overviewCard = createOverviewCardController(store, ctx, { studio, React, turnOutline, reading })
           const stopSettings = attachSettingsRows(ctx, React, store, studio)
+          let removePageReloadLifecycle = null
 
           const onGlobalKey = (ev) => {
             if (ev.defaultPrevented || ev.repeat || ev.isComposing || ev.keyCode === 229) return
@@ -138,6 +142,7 @@ export function createClientPlugin(React, bundledCss, version) {
               toggleTheme: () => store.update({ enabled: !store.get().enabled }),
               getConflicts: () => conflictGuard.getReport(),
               getDiagnostics: () => conflictGuard.getDiagnosticsJson(),
+              reloadHost: (options) => hostHotReload?.reloadHost(options),
               spring: motion.spring,
               springLinear: motion.springLinear,
               sloshVial: (impulse = 1.6) => {
@@ -157,6 +162,10 @@ export function createClientPlugin(React, bundledCss, version) {
             // The old Cordis effect may run again after a newer plugin takes ownership.
             if (disposed) return
             disposed = true
+            try { removePageReloadLifecycle?.() } catch { /* ignore */ }
+            removePageReloadLifecycle = null
+            try { hostHotReload?.dispose() } catch { /* ignore */ }
+            hostHotReload = null
             document.removeEventListener('keydown', onGlobalKey)
             try { stopSettings() } catch { /* ignore */ }
             try { overviewCard.dispose() } catch { /* ignore */ }
@@ -187,6 +196,7 @@ export function createClientPlugin(React, bundledCss, version) {
               if (s && s.parentNode) s.parentNode.removeChild(s)
             } catch { /* ignore */ }
             clearHtmlAttributes()
+            try { document.documentElement.removeAttribute('data-dsh-prism-build') } catch { /* ignore */ }
             try {
               if (typeof window !== 'undefined') {
                 if (window.__dshObsidianPrismOwner && window.__dshObsidianPrismOwner.token === ownerToken) {
@@ -199,6 +209,8 @@ export function createClientPlugin(React, bundledCss, version) {
             } catch { /* ignore */ }
             mounted = false
           }
+
+          removePageReloadLifecycle = attachPageReloadLifecycle(window, dispose, { hotReload: hostHotReload })
 
           try {
             if (typeof window !== 'undefined') {

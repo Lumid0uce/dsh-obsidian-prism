@@ -1,3 +1,9 @@
+## [1.0.4] - Unreleased (page and host hot reload)
+
+- Tear down Prism listeners, surfaces and build markers on `pagehide` so a refreshed DSH document mounts a clean full client.
+- Intercept `Ctrl+R` / `F5` while Prism is active, ask `dsh-unlag` to replace running plugins, then refresh only after a replaceable host response.
+- Add a single-flight host bridge and a System-panel action with pending-plugin and unavailable-host feedback.
+
 ## [1.0.3] - Unreleased (Optical session outline surface)
 
 - Restyle the Session Outline dialog with Prism smoked glass, accent sheen, clearer focus states, compact index badges and layered list rows.

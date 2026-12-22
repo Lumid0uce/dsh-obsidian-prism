@@ -765,6 +765,7 @@ export function createStudioPanel(store, services = {}) {
   const mascotSvc = services.mascots || null
   const uxSvc = services.uxEnhancements || null
   const conflictSvc = services.conflictGuard || null
+  const hotReloadSvc = services.hotReload || null
   let host = null
   let shadow = null
   let backdrop = null
@@ -1784,6 +1785,28 @@ export function createStudioPanel(store, services = {}) {
         dockEl('div', { className: 'group-title', text: t('secAbout') }),
         dockEl('div', { className: 'notice', text: t('phaseNotice') }),
         dockEl('div', { className: 'notice', text: t('aboutText') }),
+        hotReloadSvc && typeof hotReloadSvc.reloadHost === 'function'
+          ? dockEl('div', { className: 'actions' }, [
+            dockEl('button', {
+              type: 'button',
+              className: 'btn',
+              text: t('btnHotReloadHost'),
+              onClick: async (event) => {
+                const button = event?.currentTarget
+                if (button) button.disabled = true
+                setToast(t('msgHotReloadPending'))
+                const result = await hotReloadSvc.reloadHost({ refresh: true })
+                if (!result?.ok) {
+                  if (button) button.disabled = false
+                  setToast(t('msgHotReloadUnavailable'))
+                } else if (!result.reloaded) {
+                  if (button) button.disabled = false
+                  setToast(result.pending?.length ? t('msgHotReloadPendingPlugins') : t('msgHotReloadNoRefresh'))
+                }
+              },
+            }),
+          ])
+          : null,
       ]))
     }
 

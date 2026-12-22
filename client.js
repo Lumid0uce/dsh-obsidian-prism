@@ -1,5 +1,5 @@
 /**
- * dsh-obsidian-prism v1.0.3 — Built Browser Entry (do not edit directly; run `npm run build`)
+ * dsh-obsidian-prism v1.0.4 — Built Browser Entry (do not edit directly; run `npm run build`)
  * Community DeepSeek Harness (DSH) port inspired by Obsidian Prism (RMvdesi/obsidian-prism).
  * License: GPL-3.0-only — see LICENSE, NOTICE, and THIRD_PARTY_NOTICES.md.
  */
@@ -10,7 +10,7 @@ window.__ModuleLoader__.load({
     'use strict'
 
     const MODULE_ID = "dsh-obsidian-prism"
-    const VERSION = "1.0.3"
+    const VERSION = "1.0.4"
 
     let React = null
     try {
@@ -164,12 +164,17 @@ const MESSAGES = Object.freeze({
     btnOpenStudio: '打开视觉面板',
     btnClose: '关闭',
     btnReset: '恢复默认',
+    btnHotReloadHost: '热重载 DSH 插件',
     btnExport: '导出配置',
     btnImport: '导入配置',
     msgExportCopied: '配置 JSON 已复制到剪贴板',
     msgImportOk: '配置已导入并立即生效',
     msgImportErr: '配置 JSON 格式无效，请检查后重试',
     msgResetOk: '已恢复默认光学配置',
+    msgHotReloadPending: '正在请求 DSH 宿主替换插件…',
+    msgHotReloadUnavailable: '宿主热替换不可用，请使用页面刷新或 dsh-unlag。',
+    msgHotReloadPendingPlugins: '宿主已响应，但仍有插件需要重新打开应用。',
+    msgHotReloadNoRefresh: '宿主已响应，页面未自动刷新。',
     secCore: '基础开关与四套主题',
     secOptics: '光学材质与气泡质感',
     secMotion: '动效编排与微交互',
@@ -564,12 +569,17 @@ const MESSAGES = Object.freeze({
     btnOpenStudio: 'Open Studio',
     btnClose: 'Close',
     btnReset: 'Reset Defaults',
+    btnHotReloadHost: 'Hot-reload DSH plugins',
     btnExport: 'Export JSON',
     btnImport: 'Import JSON',
     msgExportCopied: 'Config JSON copied to clipboard',
     msgImportOk: 'Configuration imported and applied live',
     msgImportErr: 'Invalid configuration JSON',
     msgResetOk: 'Restored default optical configuration',
+    msgHotReloadPending: 'Requesting a DSH host plugin replacement…',
+    msgHotReloadUnavailable: 'Host hot replacement is unavailable; use page refresh or dsh-unlag.',
+    msgHotReloadPendingPlugins: 'The host responded, but some plugins still need the app reopened.',
+    msgHotReloadNoRefresh: 'The host responded without refreshing this page.',
     secCore: 'Master Switch & Four Optical Themes',
     secOptics: 'Optical Surfaces & Bubble Style',
     secMotion: 'Motion & Micro-Interactions',
@@ -18265,6 +18275,7 @@ function createStudioPanel(store, services = {}) {
   const mascotSvc = services.mascots || null
   const uxSvc = services.uxEnhancements || null
   const conflictSvc = services.conflictGuard || null
+  const hotReloadSvc = services.hotReload || null
   let host = null
   let shadow = null
   let backdrop = null
@@ -19284,6 +19295,28 @@ function createStudioPanel(store, services = {}) {
         dockEl('div', { className: 'group-title', text: t('secAbout') }),
         dockEl('div', { className: 'notice', text: t('phaseNotice') }),
         dockEl('div', { className: 'notice', text: t('aboutText') }),
+        hotReloadSvc && typeof hotReloadSvc.reloadHost === 'function'
+          ? dockEl('div', { className: 'actions' }, [
+            dockEl('button', {
+              type: 'button',
+              className: 'btn',
+              text: t('btnHotReloadHost'),
+              onClick: async (event) => {
+                const button = event?.currentTarget
+                if (button) button.disabled = true
+                setToast(t('msgHotReloadPending'))
+                const result = await hotReloadSvc.reloadHost({ refresh: true })
+                if (!result?.ok) {
+                  if (button) button.disabled = false
+                  setToast(t('msgHotReloadUnavailable'))
+                } else if (!result.reloaded) {
+                  if (button) button.disabled = false
+                  setToast(result.pending?.length ? t('msgHotReloadPendingPlugins') : t('msgHotReloadNoRefresh'))
+                }
+              },
+            }),
+          ])
+          : null,
       ]))
     }
 
@@ -19571,12 +19604,170 @@ function attachSettingsRows(ctx, React, store, studio) {
   }
 }
 
+    // === src/client/hot-reload.js ===
+/**
+ * Page lifecycle + DSH host hot-reload bridge.
+ *
+ * A normal page refresh creates a new client realm, but a soft rebuild can keep
+ * the old realm alive for a moment.  The pagehide hook lets the Prism owner
+ * tear down every listener/surface before that happens.  The host bridge uses
+ * dsh-unlag's documented reload endpoint when it is available; it never turns
+ * a failed host request into a destructive navigation.
+ */
+
+const HOST_RELOAD_PATH = '/dsh-unlag/reload'
+
+function defaultFetch() {
+  try {
+    return typeof fetch === 'function' ? fetch.bind(globalThis) : null
+  } catch {
+    return null
+  }
+}
+
+function defaultLocation() {
+  try {
+    return typeof location !== 'undefined' ? location : null
+  } catch {
+    return null
+  }
+}
+
+function refreshPage(locationLike) {
+  if (locationLike && typeof locationLike.reload === 'function') {
+    locationLike.reload()
+    return true
+  }
+  if (locationLike && typeof locationLike.replace === 'function' && typeof locationLike.href === 'string') {
+    locationLike.replace(locationLike.href)
+    return true
+  }
+  return false
+}
+
+function requestId(now) {
+  let stamp = 0
+  try { stamp = Number(now?.()) || Date.now() } catch { stamp = Date.now() }
+  return `dsh-obsidian-prism:${stamp}`
+}
+
+/**
+ * Create a safe, single-flight bridge to DSH's running-plugin replacement.
+ * The dependencies are injectable so the contract can be tested without a
+ * desktop window or a network request.
+ */
+function createHostHotReloadBridge({
+  fetchImpl = defaultFetch(),
+  locationLike = defaultLocation(),
+  now = Date.now,
+  reloadPath = HOST_RELOAD_PATH,
+} = {}) {
+  let disposed = false
+  let inFlight = null
+
+  const reloadHost = ({ refresh = true } = {}) => {
+    if (disposed) return Promise.resolve({ ok: false, status: 'disposed' })
+    if (inFlight) return inFlight
+    if (typeof fetchImpl !== 'function') {
+      return Promise.resolve({ ok: false, status: 'unavailable', reason: 'fetch-unavailable' })
+    }
+
+    const url = `${reloadPath}?requestId=${encodeURIComponent(requestId(now))}`
+    inFlight = (async () => {
+      try {
+        const response = await fetchImpl(url, {
+          method: 'POST',
+          cache: 'no-store',
+          credentials: 'same-origin',
+          headers: { 'content-type': 'application/json', 'x-dsh-unlag': '1' },
+          // Current dsh-unlag accepts the same switch shape as its refresh
+          // button. Older hosts ignore the extra fields and keep the request
+          // backward-compatible with the empty-body contract.
+          body: JSON.stringify({ plugins: true, page: true }),
+        })
+        let data = null
+        try { data = await response.json() } catch { /* non-JSON host errors stay observable */ }
+        if (!response.ok) {
+          return { ok: false, status: 'failed', httpStatus: response.status, data }
+        }
+
+        const pending = Array.isArray(data?.pending) ? data.pending.slice() : []
+        const restartReason = typeof data?.restartReason === 'string' ? data.restartReason : ''
+        const status = typeof data?.status === 'string' ? data.status : 'done'
+        const replaceable = pending.length === 0 && restartReason === ''
+          && (status === 'done' || status === 'ok')
+        let reloaded = false
+        if (replaceable && refresh) reloaded = refreshPage(locationLike)
+        return {
+          ok: true,
+          status,
+          replaceable,
+          reloaded,
+          pending,
+          restartReason,
+          operationId: typeof data?.operationId === 'number' ? data.operationId : null,
+          data,
+        }
+      } catch (error) {
+        return { ok: false, status: 'lost', error: error?.message || String(error) }
+      } finally {
+        inFlight = null
+      }
+    })()
+    return inFlight
+  }
+
+  return {
+    reloadHost,
+    dispose() {
+      disposed = true
+    },
+    isDisposed() {
+      return disposed
+    },
+  }
+}
+
+/** Attach a non-cancelable page lifecycle hook and return its cleanup. */
+function attachPageReloadLifecycle(windowLike, dispose, { hotReload = null, locationLike = defaultLocation() } = {}) {
+  if (!windowLike || typeof windowLike.addEventListener !== 'function' || typeof dispose !== 'function') {
+    return () => {}
+  }
+  const onPageHide = () => {
+    try { dispose() } catch { /* teardown is best-effort during navigation */ }
+  }
+  const onRefreshGesture = (event) => {
+    if (!hotReload || event?.defaultPrevented || event?.isComposing) return
+    const key = String(event?.key || '').toLowerCase()
+    const ctrlRefresh = key === 'r' && (event?.ctrlKey || event?.metaKey)
+      && !event?.altKey && !event?.shiftKey
+    const f5Refresh = String(event?.key || '') === 'F5'
+      && !event?.ctrlKey && !event?.altKey && !event?.shiftKey && !event?.metaKey
+    if (!ctrlRefresh && !f5Refresh) return
+    event.preventDefault?.()
+    Promise.resolve(hotReload.reloadHost({ refresh: true })).then((result) => {
+      // If dsh-unlag is absent, preserve the normal refresh gesture. A pending
+      // host response is intentionally not followed by a stale-page reload.
+      if (!result?.ok && result?.status !== 'disposed') refreshPage(locationLike)
+    }).catch(() => refreshPage(locationLike))
+  }
+  windowLike.addEventListener('pagehide', onPageHide, { once: true })
+  if (hotReload && typeof hotReload.reloadHost === 'function') {
+    windowLike.addEventListener('keydown', onRefreshGesture, true)
+  }
+  return () => {
+    try { windowLike.removeEventListener('pagehide', onPageHide) } catch { /* ignore */ }
+    try { windowLike.removeEventListener('keydown', onRefreshGesture, true) } catch { /* ignore */ }
+  }
+}
+
     // === src/client/main.js ===
 /**
  * Client bootstrapper for `dsh-obsidian-prism`.
  * Mounts optical CSS, ambient aura, keyboard shortcuts, settings rows, and
  * the Shadow-DOM Studio panel, with complete lossless teardown on dispose.
  */
+
 
 
 
@@ -19648,6 +19839,7 @@ function createClientPlugin(React, bundledCss, version) {
 
           const store = createPrismStore()
           syncHtmlAttributes(store.get())
+          try { document.documentElement.setAttribute('data-dsh-prism-build', version) } catch { /* ignore */ }
 
           let styleEl = document.getElementById(STYLE_ELEMENT_ID)
           if (!styleEl) {
@@ -19682,9 +19874,11 @@ function createClientPlugin(React, bundledCss, version) {
           const contextAnnotations = createContextAnnotationsController(store, ctx)
           const reading = createReadingNav(store, ctx)
           const turnOutline = createTurnOutline(store, reading)
-          const studio = createStudioPanel(store, { wallpaper, mascots, uxEnhancements, conflictGuard, version })
+          let hostHotReload = createHostHotReloadBridge()
+          const studio = createStudioPanel(store, { wallpaper, mascots, uxEnhancements, conflictGuard, hotReload: hostHotReload, version })
           const overviewCard = createOverviewCardController(store, ctx, { studio, React, turnOutline, reading })
           const stopSettings = attachSettingsRows(ctx, React, store, studio)
+          let removePageReloadLifecycle = null
 
           const onGlobalKey = (ev) => {
             if (ev.defaultPrevented || ev.repeat || ev.isComposing || ev.keyCode === 229) return
@@ -19711,6 +19905,7 @@ function createClientPlugin(React, bundledCss, version) {
               toggleTheme: () => store.update({ enabled: !store.get().enabled }),
               getConflicts: () => conflictGuard.getReport(),
               getDiagnostics: () => conflictGuard.getDiagnosticsJson(),
+              reloadHost: (options) => hostHotReload?.reloadHost(options),
               spring: motion.spring,
               springLinear: motion.springLinear,
               sloshVial: (impulse = 1.6) => {
@@ -19730,6 +19925,10 @@ function createClientPlugin(React, bundledCss, version) {
             // The old Cordis effect may run again after a newer plugin takes ownership.
             if (disposed) return
             disposed = true
+            try { removePageReloadLifecycle?.() } catch { /* ignore */ }
+            removePageReloadLifecycle = null
+            try { hostHotReload?.dispose() } catch { /* ignore */ }
+            hostHotReload = null
             document.removeEventListener('keydown', onGlobalKey)
             try { stopSettings() } catch { /* ignore */ }
             try { overviewCard.dispose() } catch { /* ignore */ }
@@ -19760,6 +19959,7 @@ function createClientPlugin(React, bundledCss, version) {
               if (s && s.parentNode) s.parentNode.removeChild(s)
             } catch { /* ignore */ }
             clearHtmlAttributes()
+            try { document.documentElement.removeAttribute('data-dsh-prism-build') } catch { /* ignore */ }
             try {
               if (typeof window !== 'undefined') {
                 if (window.__dshObsidianPrismOwner && window.__dshObsidianPrismOwner.token === ownerToken) {
@@ -19772,6 +19972,8 @@ function createClientPlugin(React, bundledCss, version) {
             } catch { /* ignore */ }
             mounted = false
           }
+
+          removePageReloadLifecycle = attachPageReloadLifecycle(window, dispose, { hotReload: hostHotReload })
 
           try {
             if (typeof window !== 'undefined') {
