@@ -2,6 +2,11 @@
 
 All notable changes to dsh-obsidian-prism will be documented in this file.
 
+## [1.0.0-preview.111] - Unreleased (Theme Gallery presentation metadata)
+
+- Add local theme descriptions, mode tags, accessible titles, and a two-line gallery card preview without remote downloads or DLC.
+- Keep theme patches private to the existing click handler and expose only safe presentation metadata to renderers.
+
 ## [1.0.0-preview.110] - Unreleased (Omni native preview v2)
 
 - Expand the stock-first Omni preview adapter from text-only links to safe local text, image, media, and PDF/document links.

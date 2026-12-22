@@ -21,7 +21,9 @@
 
 **.110 Omni file preview v2**: Offer the DSH native preview action for explicit local text, image, audio/video, and PDF/document links. Reuse host-provided size/MIME metadata without reading files; yield files over 200 MiB to the host while retaining sensitive-path, URL, and traversal guards.
 
-## Complete Feature Suite (`v1.0.0-preview.110` · Preview Channel)
+**.111 Theme Gallery**: Add local descriptions, light/dark mode tags, accessible titles, and two-line preview cards for the four built-in themes; no remote theme or DLC download.
+
+## Complete Feature Suite (`v1.0.0-preview.111` · Preview Channel)
 
 ### 1. Four Optical Themes, Full-Site Ch29 Skin & Prism Dock v3
 - **Four Auto-Adaptive Optical Themes**: **Obsidian Dark**, **Alabaster Warm Dark**, **Daylight Crystal Light**, and **Warm Alabaster Light**, plus a **Follow Host (`host`)** palette mode for effortless coexistence with other themes.

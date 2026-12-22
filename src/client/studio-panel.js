@@ -1289,11 +1289,17 @@ export function createStudioPanel(store, services = {}) {
         THEME_GALLERY_PRESETS.map((preset) => dockEl('button', {
           type: 'button',
           className: 'op-theme-gallery-card',
+          'data-theme-id': preset.id,
+          'data-theme-mode': preset.mode,
           'aria-pressed': activeThemePreset(cfg, preset.id) ? 'true' : 'false',
+          title: t(preset.descriptionKey),
           onClick: () => store.update({ ...preset.patch }),
         }, [
           dockEl('span', { className: 'op-theme-gallery-swatch', style: `background:${preset.gradient};--op-gallery-accent:${preset.accent}` }),
-          dockEl('span', { className: 'op-theme-gallery-label', text: t(preset.labelKey) }),
+          dockEl('span', { className: 'op-theme-gallery-copy' }, [
+            dockEl('span', { className: 'op-theme-gallery-label', text: t(preset.labelKey) }),
+            dockEl('span', { className: 'op-theme-gallery-description', text: t(preset.descriptionKey) }),
+          ]),
         ]))
       )
       sections.push(dockEl('section', { className: 'group' }, [
