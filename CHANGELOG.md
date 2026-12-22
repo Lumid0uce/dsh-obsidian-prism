@@ -1,4 +1,8 @@
-## [1.0.0-preview.115] - Unreleased (Persistent periodic model grid preference)
+## [1.0.0] - Formal release
+
+This release freezes the DSH Obsidian Prism port after preview.115. It includes the completed optical skin, Context Vial telemetry, native file preview, non-Git Diff, Side Stage review, conflict guards, and local preference persistence.
+
+## [1.0.0] - Formal release
 
 - Persists the existing Periodic Model Grid toggle locally with storage failure isolation; no model-selection protocol changes.
 
