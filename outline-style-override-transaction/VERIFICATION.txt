@@ -1,0 +1,51 @@
+TARGET=E:\Develop\Project\test1\prism-audit-f1c88ba\preview-120\dsh-obsidian-prism
+GOAL=Prevent DSH host dialog rules from overriding the Prism Session Outline surface after the fallback fix.
+CHANGED_SYMBOL=#op-prism-outline surface, pseudo-elements, header, search, item, and index rules
+BASELINE_FILE=E:\Develop\Project\test1\prism-audit-f1c88ba\preview-120\dsh-obsidian-prism\outline-style-override-transaction\MODIFIED_FILE.baseline
+MODIFIED_FILE=E:\Develop\Project\test1\prism-audit-f1c88ba\preview-120\dsh-obsidian-prism\outline-style-override-transaction\MODIFIED_FILE
+DIFF_FILE=E:\Develop\Project\test1\prism-audit-f1c88ba\preview-120\dsh-obsidian-prism\outline-style-override-transaction\DIFF_FILE
+VERIFICATION_FILE=E:\Develop\Project\test1\prism-audit-f1c88ba\preview-120\dsh-obsidian-prism\outline-style-override-transaction\VERIFICATION.txt
+ROLLBACK_FILE=E:\Develop\Project\test1\prism-audit-f1c88ba\preview-120\dsh-obsidian-prism\outline-style-override-transaction\ROLLBACK.sh
+
+BASELINE_COMMAND=node probe.mjs MODIFIED_FILE.baseline
+BASELINE_STDOUT={"importantSurface":false,"importantRim":false,"importantSheen":false,"importantRows":false}
+BASELINE_EXIT_STATUS=0
+BASELINE_SHA256=4CFAF659634919DA39FC50F56896B9989620A8FD549EA51C253087EE31A2CF99
+
+MODIFIED_COMMAND=node probe.mjs MODIFIED_FILE
+MODIFIED_STDOUT={"importantSurface":true,"importantRim":true,"importantSheen":true,"importantRows":true}
+MODIFIED_EXIT_STATUS=0
+MODIFIED_SHA256=F6D55D41B8D43022A5851B877EB13C4E564FEF15BF377AC6AFDF319CFDD80868
+DIFF_BYTES=7802
+DIFF_RECONSTRUCTION_COMMAND=git apply -p0 --unsafe-paths DIFF_FILE in isolated temporary checkout
+DIFF_RECONSTRUCTION_EXIT_STATUS=0
+DIFF_RECONSTRUCT_SHA256=F6D55D41B8D43022A5851B877EB13C4E564FEF15BF377AC6AFDF319CFDD80868
+DIFF_RECONSTRUCT_EQUALS_MODIFIED=True
+
+BUILD_COMMAND=npm run build
+BUILD_STDOUT=[build] dsh-obsidian-prism@1.0.7 built successfully (CSS: 175724 B, client.js: 989230 B)
+BUILD_EXIT_STATUS=0
+CLIENT_SHA256=6C0CF1646DB2A73BABCC1F8D1454F15C535D93F074BF8383BCCAC69C61DA6629
+FOCUSED_TEST_COMMAND=node --test test/preview118-outline-style.test.mjs
+FOCUSED_TEST_STDOUT=3 tests; 3 pass; 0 fail
+FOCUSED_TEST_EXIT_STATUS=0
+MODIFIED_FULL_REGRESSION_COMMAND=npm test
+MODIFIED_FULL_REGRESSION_STDOUT=181 tests; 179 pass; 2 fail
+MODIFIED_FULL_REGRESSION_EXIT_STATUS=1
+KNOWN_FAILURE_1=test/horizon-overview.test.mjs: actual data-visible 0, expected 1 (existing baseline)
+KNOWN_FAILURE_2=test/preview35-battery.test.mjs: Cannot find module jsdom (environment dependency absent)
+
+ROLLBACK_COMMAND=copy MODIFIED_FILE.baseline over separate ROLLBACK_WORK/context-annotations.css (native Windows equivalent of ROLLBACK.sh)
+ROLLBACK_BEFORE_SHA256=F6D55D41B8D43022A5851B877EB13C4E564FEF15BF377AC6AFDF319CFDD80868
+ROLLBACK_STDOUT={"importantSurface":false,"importantRim":false,"importantSheen":false,"importantRows":false}
+ROLLBACK_EXIT_STATUS=0
+ROLLBACK_AFTER_SHA256=4CFAF659634919DA39FC50F56896B9989620A8FD549EA51C253087EE31A2CF99
+ROLLBACK_HASH_EQUALS_BASELINE=True
+REAPPLY_COMMAND=copy MODIFIED_FILE over ROLLBACK_WORK/context-annotations.css
+REAPPLY_STDOUT={"importantSurface":true,"importantRim":true,"importantSheen":true,"importantRows":true}
+REAPPLY_EXIT_STATUS=0
+REAPPLY_SHA256=F6D55D41B8D43022A5851B877EB13C4E564FEF15BF377AC6AFDF319CFDD80868
+REAPPLY_HASH_EQUALS_MODIFIED=True
+DSH_RESTART=not performed
+DESKTOP_OPERATION=not performed yet after this override patch; refresh required to load 1.0.7
+STATE_TRANSITION=fallback-only rules -> host-override-resistant Prism surface declarations

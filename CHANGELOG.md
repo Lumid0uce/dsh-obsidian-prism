@@ -1,3 +1,7 @@
+## [1.0.7] - Unreleased (Session Outline host override)
+
+- Raise only the Prism Session Outline surface declarations so DSH host dialog rules cannot erase the optical border, glass fill, rim, and row layers.
+
 ## [1.0.6] - Unreleased (Session Outline Chromium fallback)
 
 - Add non-color-mix() rgba/gradient fallbacks so the Prism outline glass surface remains visible in embedded DSH Chromium builds.
