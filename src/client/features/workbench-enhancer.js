@@ -25,7 +25,13 @@ const STREAM_SCOPE_SEL = '[data-streaming]:not([data-streaming="false"]), [data-
 
 export function streamFadeCapability({ enabled = true, streamFade = true, motionLevel = 'full', reducedMotion = false, highlights = true } = {}) {
   const active = Boolean(enabled && streamFade && motionLevel !== 'off' && !reducedMotion)
-  return { active, nativeHighlights: active && Boolean(highlights), fallback: active && !highlights }
+  const nativeHighlights = active && Boolean(highlights)
+  return { active, nativeHighlights, fallback: active && !highlights, mode: !active ? 'off' : nativeHighlights ? 'native' : 'fallback' }
+}
+
+export function streamFadeMode(capability = {}) {
+  if (!capability?.active) return 'off'
+  return capability.nativeHighlights ? 'native' : 'fallback'
 }
 
 // Re-trigger the CSS fallback when another token batch lands before the prior
@@ -103,7 +109,10 @@ export function createWorkbenchEnhancer(store) {
     activeRanges.length = 0
     pendingTextSlices.clear()
     for (const scope of fallbackScopes) {
-      try { scope.removeAttribute('data-dsh-prism-stream-fallback') } catch { /* ignore */ }
+      try {
+        scope.removeAttribute('data-dsh-prism-stream-fallback')
+        scope.removeAttribute('data-dsh-prism-stream-mode')
+      } catch { /* ignore */ }
     }
     fallbackScopes.clear()
     if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = 0 }
@@ -195,12 +204,16 @@ export function createWorkbenchEnhancer(store) {
     if (!scope) return
     if (!supportsHighlights()) {
       restartStreamFallback(scope)
+      try { scope.setAttribute('data-dsh-prism-stream-mode', 'fallback') } catch { /* ignore */ }
       fallbackScopes.add(scope)
       if (fallbackTimer) clearTimeout(fallbackTimer)
       fallbackTimer = setTimeout(() => {
         fallbackTimer = 0
         for (const item of fallbackScopes) {
-          try { item.removeAttribute('data-dsh-prism-stream-fallback') } catch { /* ignore */ }
+          try {
+            item.removeAttribute('data-dsh-prism-stream-fallback')
+            item.removeAttribute('data-dsh-prism-stream-mode')
+          } catch { /* ignore */ }
         }
         fallbackScopes.clear()
       }, 360)

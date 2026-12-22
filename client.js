@@ -1,5 +1,5 @@
 /**
- * dsh-obsidian-prism v1.0.0 — Built Browser Entry (do not edit directly; run `npm run build`)
+ * dsh-obsidian-prism v1.0.1 — Built Browser Entry (do not edit directly; run `npm run build`)
  * Community DeepSeek Harness (DSH) port inspired by Obsidian Prism (RMvdesi/obsidian-prism).
  * License: GPL-3.0-only — see LICENSE, NOTICE, and THIRD_PARTY_NOTICES.md.
  */
@@ -10,7 +10,7 @@ window.__ModuleLoader__.load({
     'use strict'
 
     const MODULE_ID = "dsh-obsidian-prism"
-    const VERSION = "1.0.0"
+    const VERSION = "1.0.1"
 
     let React = null
     try {
@@ -5845,7 +5845,13 @@ const STREAM_SCOPE_SEL = '[data-streaming]:not([data-streaming="false"]), [data-
 
 function streamFadeCapability({ enabled = true, streamFade = true, motionLevel = 'full', reducedMotion = false, highlights = true } = {}) {
   const active = Boolean(enabled && streamFade && motionLevel !== 'off' && !reducedMotion)
-  return { active, nativeHighlights: active && Boolean(highlights), fallback: active && !highlights }
+  const nativeHighlights = active && Boolean(highlights)
+  return { active, nativeHighlights, fallback: active && !highlights, mode: !active ? 'off' : nativeHighlights ? 'native' : 'fallback' }
+}
+
+function streamFadeMode(capability = {}) {
+  if (!capability?.active) return 'off'
+  return capability.nativeHighlights ? 'native' : 'fallback'
 }
 
 // Re-trigger the CSS fallback when another token batch lands before the prior
@@ -5923,7 +5929,10 @@ function createWorkbenchEnhancer(store) {
     activeRanges.length = 0
     pendingTextSlices.clear()
     for (const scope of fallbackScopes) {
-      try { scope.removeAttribute('data-dsh-prism-stream-fallback') } catch { /* ignore */ }
+      try {
+        scope.removeAttribute('data-dsh-prism-stream-fallback')
+        scope.removeAttribute('data-dsh-prism-stream-mode')
+      } catch { /* ignore */ }
     }
     fallbackScopes.clear()
     if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = 0 }
@@ -6015,12 +6024,16 @@ function createWorkbenchEnhancer(store) {
     if (!scope) return
     if (!supportsHighlights()) {
       restartStreamFallback(scope)
+      try { scope.setAttribute('data-dsh-prism-stream-mode', 'fallback') } catch { /* ignore */ }
       fallbackScopes.add(scope)
       if (fallbackTimer) clearTimeout(fallbackTimer)
       fallbackTimer = setTimeout(() => {
         fallbackTimer = 0
         for (const item of fallbackScopes) {
-          try { item.removeAttribute('data-dsh-prism-stream-fallback') } catch { /* ignore */ }
+          try {
+            item.removeAttribute('data-dsh-prism-stream-fallback')
+            item.removeAttribute('data-dsh-prism-stream-mode')
+          } catch { /* ignore */ }
         }
         fallbackScopes.clear()
       }, 360)

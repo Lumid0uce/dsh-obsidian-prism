@@ -1,3 +1,8 @@
+## [1.0.1] - Unreleased (stream fallback mode)
+
+- Expose native/fallback/off stream-fade mode metadata and clear fallback state on teardown.
+- Keep CSS.highlights fallback fail-open and reduced-motion safe.
+
 ## [1.0.0] - Formal release
 
 This release freezes the DSH Obsidian Prism port after preview.115. It includes the completed optical skin, Context Vial telemetry, native file preview, non-Git Diff, Side Stage review, conflict guards, and local preference persistence.
