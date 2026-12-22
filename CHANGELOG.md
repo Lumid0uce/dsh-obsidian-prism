@@ -1,8 +1,12 @@
+## [1.0.0-preview.112] - Unreleased (Context Vial quota layer)
+
+- Reads optional DSH quota projections (five-hour/weekly) with fail-open normalization and compact remaining bars.
+
 # Changelog
 
 All notable changes to dsh-obsidian-prism will be documented in this file.
 
-## [1.0.0-preview.111] - Unreleased (Theme Gallery presentation metadata)
+## [1.0.0-preview.112] - Unreleased (Theme Gallery presentation metadata)
 
 - Add local theme descriptions, mode tags, accessible titles, and a two-line gallery card preview without remote downloads or DLC.
 - Keep theme patches private to the existing click handler and expose only safe presentation metadata to renderers.
