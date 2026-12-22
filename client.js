@@ -332,7 +332,7 @@ const MESSAGES = Object.freeze({
     pulseTabThis: '本会话',
     pulseTabAllShort: '全部',
     pulseBarCache: '缓存命中',
-    pulseBarWindow: '窗口余量',
+    pulseBarWindow: '窗口余量', pulseQuotaFiveHour: '5 小时额度', pulseQuotaWeekly: '周额度', pulseQuotaRemaining: '剩余',
     pulseTabCurrent: '会话总览',
     pulseTabAll: '全部会话',
     pulseCompactTip: '将 /compact 填入空输入框，无法填入时复制到剪贴板',
@@ -732,7 +732,7 @@ const MESSAGES = Object.freeze({
     pulseTabThis: 'Session',
     pulseTabAllShort: 'All',
     pulseBarCache: 'Cache Hit',
-    pulseBarWindow: 'Window',
+    pulseBarWindow: 'Window', pulseQuotaFiveHour: '5h quota', pulseQuotaWeekly: 'Weekly quota', pulseQuotaRemaining: 'left',
     pulseTabCurrent: 'Overview',
     pulseTabAll: 'All Sessions',
     pulseCompactTip: 'Insert /compact into an empty composer, or copy it if unavailable',
@@ -12582,6 +12582,25 @@ function toFiniteNonNeg(v) {
   return typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : null
 }
 
+function normalizeQuotaWindow(raw) {
+  const source = raw && typeof raw === 'object' ? raw : {}
+  const used = toFiniteNonNeg(source.usedTokens ?? source.used ?? source.consumed ?? source.consumedTokens)
+  const limit = toFiniteNonNeg(source.limitTokens ?? source.limit ?? source.capacity ?? source.maxTokens)
+  if (used === null || limit === null || limit <= 0) return null
+  const fraction = Math.max(0, Math.min(1, used / limit))
+  const resetAt = toFiniteNonNeg(source.resetAt ?? source.resetAtMs ?? source.resetTimestamp)
+  return { used, limit, remaining: Math.max(0, limit - used), fraction, resetAt }
+}
+
+function extractQuotaSnapshot(row) {
+  const proj = row && typeof row === 'object' ? (row.projectionValues || row.projections || row) : null
+  const raw = proj && typeof proj === 'object' ? (proj.quota || proj.quotaUsage || proj.usageQuota) : null
+  if (!raw || typeof raw !== 'object') return null
+  const fiveHour = normalizeQuotaWindow(raw.fiveHour || raw['5h'] || raw.short || raw.hourly)
+  const weekly = normalizeQuotaWindow(raw.weekly || raw['7d'] || raw.week || raw.long)
+  return fiveHour || weekly ? { fiveHour, weekly } : null
+}
+
 function extractSessionMetrics(row, fallbackCeilingK = 200) {
   const fallbackWindow = (Number(fallbackCeilingK) || 200) * 1000
   const proj = row && typeof row === 'object' ? (row.projectionValues || row.projections || null) : null
@@ -12717,6 +12736,7 @@ function extractSessionMetrics(row, fallbackCeilingK = 200) {
     model: typeof tl?.model === 'string' ? tl.model : '',
     provider: String(tl?.provider || tl?.providerId || row?.provider || row?.providerId || '').trim(),
     status: String(row?.status || (pulseBooleanFlag(row?.running) ? 'running' : 'idle')).trim().toLowerCase(),
+    quota: extractQuotaSnapshot(row),
   }
 }
 
@@ -13126,7 +13146,8 @@ function attachSessionTelemetryController(ctx, React, store) {
             const livePressure = readFace('contextPressure')
             const liveBreakdown = readFace('contextBreakdown')
             const liveUsage = readFace('tokenUsage')
-            if (liveStats !== undefined || livePressure !== undefined || liveBreakdown !== undefined || liveUsage !== undefined) {
+            const liveQuota = readFace('quota') ?? readFace('quotaUsage')
+            if (liveStats !== undefined || livePressure !== undefined || liveBreakdown !== undefined || liveUsage !== undefined || liveQuota !== undefined) {
               const baseProj = (row && (row.projectionValues || row.projections)) || {}
               enrichedRow = {
                 ...(row || {}),
@@ -13136,6 +13157,7 @@ function attachSessionTelemetryController(ctx, React, store) {
                   ...(liveBreakdown !== undefined ? { contextBreakdown: liveBreakdown } : {}),
                   ...(liveUsage !== undefined ? { tokenUsage: liveUsage } : {}),
                   ...(liveStats !== undefined ? { sessionStats: liveStats } : {}),
+                  ...(liveQuota !== undefined ? { quota: liveQuota } : {}),
                 },
               }
             }
@@ -14002,6 +14024,16 @@ function attachSessionTelemetryController(ctx, React, store) {
             )
             barWinFill = r2.fill
             barWinVal = r2.vEl
+
+            const quotaRows = [
+              [m.quota?.fiveHour, t('pulseQuotaFiveHour')],
+              [m.quota?.weekly, t('pulseQuotaWeekly')],
+            ]
+            for (const [window, label] of quotaRows) {
+              if (!window) continue
+              const usedPct = Math.round(window.fraction * 100)
+              mkQuotaRow(label, usedPct, `${usedPct}% · ${formatCompactTokens(window.remaining)} ${t('pulseQuotaRemaining')}`, 'is-amber')
+            }
           } else {
             const agg = aggregateAllSessions(live.byId, rangeDays, Date.now(), {
               model: statsModelFilter,
