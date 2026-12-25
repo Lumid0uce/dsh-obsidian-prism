@@ -1,62 +1,61 @@
-## [1.0.7] - Unreleased (Session Outline host override)
+# Changelog
+
+All notable changes to dsh-obsidian-prism will be documented in this file.
+
+## [1.0.8] - 2026-12-25 (Smooth caret scroll clipping, flat-bundle hardening & zero-dep test suite)
+
+- **Smooth Caret (`#dsh-prism-caret`)**: Intersect caret bounds with all scrolling/clipping ancestor containers (`overflow` / `contain`) and the viewport in `src/client/features/smooth-caret.js` so the fixed-position caret never floats outside a scrollable Lexical composer or `<textarea>` when long text is scrolled out of view; trim partial-edge height cleanly and watch the nearest clipping ancestor via `ResizeObserver`.
+- **Flat-Bundle Hardening**: Resolved 3 factory-scope helper function collisions (`str`, `attr`, `getService`) between `src/client/features/non-git-diff.js` and `src/client/features/omni-preview.js` in built `client.js`, and added a build-output regression gate enforcing zero duplicate factory-scope functions.
+- **Zero-Dependency Test Suite**: Moved the JSDOM-only battery script to `test/preview35-battery-dom.mjs`, added zero-dep unit tests for custom `contextGuardThreshold` / `evaluateBatterySaving` boundaries and smooth-caret ancestor scroll clipping, fixed Windows CRLF regex matching in `preview108-wallpaper-engine-adapter.test.mjs`, and aligned `horizon-overview.test.mjs` with auto-collapsed Overview mode.
+
+## [1.0.7] - 2026-12-22 (Session Outline host override)
 
 - Raise only the Prism Session Outline surface declarations so DSH host dialog rules cannot erase the optical border, glass fill, rim, and row layers.
 
-## [1.0.6] - Unreleased (Session Outline Chromium fallback)
+## [1.0.6] - 2026-12-22 (Session Outline Chromium fallback)
 
 - Add non-color-mix() rgba/gradient fallbacks so the Prism outline glass surface remains visible in embedded DSH Chromium builds.
 - Preserve the existing optical theme override when color-mix() is available.
 
-## [1.0.5] - Unreleased (Prism session outline surface cohesion)
+## [1.0.5] - 2026-12-22 (Prism session outline surface cohesion)
 
 - Align the Session Outline dialog with the rest of Prism's optical surfaces: themed glass layers, visible accent rim, backdrop tint, and clearer row depth.
 - Keep the existing outline markup, keyboard navigation, filtering, and reduced-motion behavior unchanged.
 
-## [1.0.4] - Unreleased (page and host hot reload)
+## [1.0.4] - 2026-12-22 (Page and host hot reload)
 
 - Tear down Prism listeners, surfaces and build markers on `pagehide` so a refreshed DSH document mounts a clean full client.
 - Intercept `Ctrl+R` / `F5` while Prism is active, ask `dsh-unlag` to replace running plugins, then refresh only after a replaceable host response.
 - Add a single-flight host bridge and a System-panel action with pending-plugin and unavailable-host feedback.
 
-## [1.0.3] - Unreleased (Optical session outline surface)
+## [1.0.3] - 2026-12-22 (Optical session outline surface)
 
 - Restyle the Session Outline dialog with Prism smoked glass, accent sheen, clearer focus states, compact index badges and layered list rows.
 
-## [1.0.2] - Unreleased (persistent model provider filter)
+## [1.0.2] - 2026-12-22 (Persistent model provider filter)
 
 - Remember the existing model-picker provider tab locally between openings, with stale-provider and storage failure fallback to All.
 
-## [1.0.1] - Unreleased (stream fallback mode)
+## [1.0.1] - 2026-12-22 (Stream fallback mode)
 
 - Expose native/fallback/off stream-fade mode metadata and clear fallback state on teardown.
 - Keep CSS.highlights fallback fail-open and reduced-motion safe.
 
-## [1.0.0] - Formal release
+## [1.0.0] - 2026-12-22 (Formal release)
 
-This release freezes the DSH Obsidian Prism port after preview.115. It includes the completed optical skin, Context Vial telemetry, native file preview, non-Git Diff, Side Stage review, conflict guards, and local preference persistence.
+- Freezes the DSH Obsidian Prism port after preview.115: completed optical skin, Context Vial telemetry & optional quota windows, native file preview, non-Git Diff, Side Stage review, universal appearance conflict guards, Wallpaper Engine coexistence, and local preference persistence (including periodic model grid toggle).
 
-## [1.0.0] - Formal release
-
-- Persists the existing Periodic Model Grid toggle locally with storage failure isolation; no model-selection protocol changes.
-
-## [1.0.0-preview.114] - Unreleased (Side Stage annotations)
+## [1.0.0-preview.114] - 2026-12-22 (Side Stage annotations)
 
 - Adds keyboard-accessible line annotations and panel discovery helpers while preserving default review text.
 
-## [1.0.0-preview.113] - Unreleased (Diff and preview optical feedback)
+## [1.0.0-preview.113] - 2026-12-22 (Diff and preview optical feedback)
 
 - Adds tone-aware inline diff accents and a transient Omni preview opened state with reduced-motion fallback.
 
-## [1.0.0-preview.112] - Unreleased (Context Vial quota layer)
+## [1.0.0-preview.112] - 2026-12-22 (Context Vial quota layer & Theme Gallery metadata)
 
 - Reads optional DSH quota projections (five-hour/weekly) with fail-open normalization and compact remaining bars.
-
-# Changelog
-
-All notable changes to dsh-obsidian-prism will be documented in this file.
-
-## [1.0.0-preview.112] - Unreleased (Theme Gallery presentation metadata)
-
 - Add local theme descriptions, mode tags, accessible titles, and a two-line gallery card preview without remote downloads or DLC.
 - Keep theme patches private to the existing click handler and expose only safe presentation metadata to renderers.
 

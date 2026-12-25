@@ -36,6 +36,81 @@ function scGetRect(node) {
   }
 }
 
+const SC_CLIP_OVERFLOW_RE = /(hidden|auto|scroll|clip|overlay)/i
+const SC_CLIP_CONTAIN_RE = /(paint|strict|content)/i
+
+function scVisibleClipRect(el, elRect, getStyleFn) {
+  if (!elRect || !(elRect.width > 0 && elRect.height > 0)) return null
+  let left = elRect.left
+  let top = elRect.top
+  let right = elRect.right
+  let bottom = elRect.bottom
+
+  const ownCs = getStyleFn ? getStyleFn(el) : null
+  if (ownCs) {
+    left += parseFloat(ownCs.borderLeftWidth) || 0
+    top += parseFloat(ownCs.borderTopWidth) || 0
+    right -= parseFloat(ownCs.borderRightWidth) || 0
+    bottom -= parseFloat(ownCs.borderBottomWidth) || 0
+  }
+
+  let cur = el && el.parentElement
+  let hops = 0
+  while (cur && cur.nodeType === 1 && hops < 32) {
+    hops += 1
+    const tag = String(cur.tagName || cur.nodeName || '').toUpperCase()
+    if (tag === 'HTML') break
+    const cs = getStyleFn ? getStyleFn(cur) : null
+    if (cs) {
+      const ov = String(cs.overflow || '')
+      const ovX = String(cs.overflowX || ov)
+      const ovY = String(cs.overflowY || ov)
+      const containClips = SC_CLIP_CONTAIN_RE.test(String(cs.contain || ''))
+      const clipsX = containClips || SC_CLIP_OVERFLOW_RE.test(ovX)
+      const clipsY = containClips || SC_CLIP_OVERFLOW_RE.test(ovY)
+      if (clipsX || clipsY) {
+        const cr = scGetRect(cur)
+        if (cr && cr.width > 0 && cr.height > 0) {
+          if (clipsX) {
+            left = Math.max(left, cr.left + (parseFloat(cs.borderLeftWidth) || 0))
+            right = Math.min(right, cr.right - (parseFloat(cs.borderRightWidth) || 0))
+          }
+          if (clipsY) {
+            top = Math.max(top, cr.top + (parseFloat(cs.borderTopWidth) || 0))
+            bottom = Math.min(bottom, cr.bottom - (parseFloat(cs.borderBottomWidth) || 0))
+          }
+        }
+      }
+    }
+    if (tag === 'BODY') break
+    cur = cur.parentElement
+  }
+
+  if (typeof window !== 'undefined' && window.innerWidth > 0 && window.innerHeight > 0) {
+    left = Math.max(left, 0)
+    top = Math.max(top, 0)
+    right = Math.min(right, window.innerWidth)
+    bottom = Math.min(bottom, window.innerHeight)
+  }
+
+  if (right <= left || bottom <= top) {
+    return { left, top, right, bottom, empty: true }
+  }
+  return { left, top, right, bottom, empty: false }
+}
+
+function scClampToClip(left, top, rawH, defaultH, clip) {
+  const h = Math.max(15, Math.min(24, Math.round(rawH || defaultH)))
+  if (!clip) return { left, top, height: h }
+  if (clip.empty) return null
+  if (left < clip.left - 2 || left > clip.right + 2) return null
+  const visTop = Math.max(top, clip.top)
+  const visBottom = Math.min(top + h, clip.bottom)
+  const visH = Math.round(visBottom - visTop)
+  if (visH < 6) return null
+  return { left, top: visTop, height: visH }
+}
+
 function scBlockLeft(container, ed, edRect, getStyleFn) {
   let cur = container && container.nodeType === 1 ? container : container?.parentElement || container?.parentNode
   while (cur && cur !== ed && cur.nodeType === 1) {
@@ -72,6 +147,7 @@ export function resolveContentEditableCaretBox(ed, sel, getStyleFn) {
   const fs = parseFloat(cs?.fontSize) || 14
   const lineHeight = parseFloat(cs?.lineHeight) || Math.round(fs * 1.45)
   const defaultH = Math.max(15, Math.min(24, Math.round(fs * 1.28)))
+  const clip = scVisibleClipRect(ed, edRect, getStyleFn)
 
   const rects = typeof range.getClientRects === 'function' ? range.getClientRects() : null
   const r0 = rects && rects.length ? rects[rects.length - 1] : scGetRect(range)
@@ -81,11 +157,7 @@ export function resolveContentEditableCaretBox(ed, sel, getStyleFn) {
   const scIsEl = Boolean(sc && sc.nodeType === 1)
   const scn = scIsEl && sc.childNodes ? sc.childNodes : null
 
-  const clampBox = (left, top, rawH) => {
-    const h = Math.max(15, Math.min(24, Math.round(rawH || defaultH)))
-    if (edRect.height > 0 && (top < edRect.top - 6 || top + h > edRect.bottom + 12)) return null
-    return { left, top, height: h }
-  }
+  const clampBox = (left, top, rawH) => scClampToClip(left, top, rawH, defaultH, clip)
 
   // 1. Shift+Enter / Lexical `<br>` line-break handling (must run BEFORE trusting Chromium's
   //    `range.getClientRects()`, which frequently stays stuck on the previous line's `<br>`!)
@@ -167,11 +239,11 @@ export function resolveContentEditableCaretBox(ed, sel, getStyleFn) {
   }
 
   // 5. Completely empty editor fallback
-  return {
-    left: edRect.left + (parseFloat(cs?.paddingLeft) || 8),
-    top: edRect.top + (parseFloat(cs?.paddingTop) || 8),
-    height: defaultH,
-  }
+  return clampBox(
+    edRect.left + (parseFloat(cs?.paddingLeft) || 8),
+    edRect.top + (parseFloat(cs?.paddingTop) || 8),
+    defaultH,
+  )
 }
 
 export function createSmoothCaretController(store) {
@@ -252,6 +324,18 @@ export function createSmoothCaretController(store) {
         if (!destroyed && activeEditor === ed) schedule(false)
       })
       editorRo.observe(ed)
+      // Also watch the nearest clipping/scrolling ancestor (e.g. Lexical composer wrapper)
+      let cur = ed.parentElement
+      for (let i = 0; i < 6 && cur && cur.nodeType === 1; i++) {
+        const tag = String(cur.tagName || '').toUpperCase()
+        if (tag === 'BODY' || tag === 'HTML') break
+        const cs = typeof getComputedStyle === 'function' ? getComputedStyle(cur) : null
+        if (cs && (SC_CLIP_OVERFLOW_RE.test(String(cs.overflowY || cs.overflow || '')) || SC_CLIP_CONTAIN_RE.test(String(cs.contain || '')))) {
+          editorRo.observe(cur)
+          break
+        }
+        cur = cur.parentElement
+      }
     } catch {
       editorRo = null
     }
@@ -295,9 +379,9 @@ export function createSmoothCaretController(store) {
     const caretH = Math.max(15, Math.min(24, Math.round(fontSize * 1.28)))
     const left = rect.left + marker.offsetLeft - ta.scrollLeft + (parseFloat(cs.borderLeftWidth) || 0)
     const top = rect.top + marker.offsetTop - ta.scrollTop + (parseFloat(cs.borderTopWidth) || 0)
+    const clip = scVisibleClipRect(ta, rect, typeof getComputedStyle === 'function' ? getComputedStyle : null)
 
-    if (top < rect.top - 6 || top + caretH > rect.bottom + 12) return null
-    return { left, top, height: caretH }
+    return scClampToClip(left, top, caretH, caretH, clip)
   }
 
   const measureContentEditableCaret = (ed) => {
@@ -369,8 +453,8 @@ export function createSmoothCaretController(store) {
     }
   }
 
-  const onInput = () => schedule(true, 1)
-  const onBeforeInput = () => schedule(true, 1)
+  const onInput = () => schedule(true, 2)
+  const onBeforeInput = () => schedule(true, 2)
   const onKey = (ev) => {
     const isLineBreakKey = ev && (ev.key === 'Enter' || ev.key === 'Backspace' || ev.key === 'Delete')
     schedule(true, isLineBreakKey ? 2 : 0)

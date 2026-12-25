@@ -1,5 +1,5 @@
 /**
- * dsh-obsidian-prism v1.0.7 — Built Browser Entry (do not edit directly; run `npm run build`)
+ * dsh-obsidian-prism v1.0.8 — Built Browser Entry (do not edit directly; run `npm run build`)
  * Community DeepSeek Harness (DSH) port inspired by Obsidian Prism (RMvdesi/obsidian-prism).
  * License: GPL-3.0-only — see LICENSE, NOTICE, and THIRD_PARTY_NOTICES.md.
  */
@@ -10,7 +10,7 @@ window.__ModuleLoader__.load({
     'use strict'
 
     const MODULE_ID = "dsh-obsidian-prism"
-    const VERSION = "1.0.7"
+    const VERSION = "1.0.8"
 
     let React = null
     try {
@@ -2119,6 +2119,81 @@ function scGetRect(node) {
   }
 }
 
+const SC_CLIP_OVERFLOW_RE = /(hidden|auto|scroll|clip|overlay)/i
+const SC_CLIP_CONTAIN_RE = /(paint|strict|content)/i
+
+function scVisibleClipRect(el, elRect, getStyleFn) {
+  if (!elRect || !(elRect.width > 0 && elRect.height > 0)) return null
+  let left = elRect.left
+  let top = elRect.top
+  let right = elRect.right
+  let bottom = elRect.bottom
+
+  const ownCs = getStyleFn ? getStyleFn(el) : null
+  if (ownCs) {
+    left += parseFloat(ownCs.borderLeftWidth) || 0
+    top += parseFloat(ownCs.borderTopWidth) || 0
+    right -= parseFloat(ownCs.borderRightWidth) || 0
+    bottom -= parseFloat(ownCs.borderBottomWidth) || 0
+  }
+
+  let cur = el && el.parentElement
+  let hops = 0
+  while (cur && cur.nodeType === 1 && hops < 32) {
+    hops += 1
+    const tag = String(cur.tagName || cur.nodeName || '').toUpperCase()
+    if (tag === 'HTML') break
+    const cs = getStyleFn ? getStyleFn(cur) : null
+    if (cs) {
+      const ov = String(cs.overflow || '')
+      const ovX = String(cs.overflowX || ov)
+      const ovY = String(cs.overflowY || ov)
+      const containClips = SC_CLIP_CONTAIN_RE.test(String(cs.contain || ''))
+      const clipsX = containClips || SC_CLIP_OVERFLOW_RE.test(ovX)
+      const clipsY = containClips || SC_CLIP_OVERFLOW_RE.test(ovY)
+      if (clipsX || clipsY) {
+        const cr = scGetRect(cur)
+        if (cr && cr.width > 0 && cr.height > 0) {
+          if (clipsX) {
+            left = Math.max(left, cr.left + (parseFloat(cs.borderLeftWidth) || 0))
+            right = Math.min(right, cr.right - (parseFloat(cs.borderRightWidth) || 0))
+          }
+          if (clipsY) {
+            top = Math.max(top, cr.top + (parseFloat(cs.borderTopWidth) || 0))
+            bottom = Math.min(bottom, cr.bottom - (parseFloat(cs.borderBottomWidth) || 0))
+          }
+        }
+      }
+    }
+    if (tag === 'BODY') break
+    cur = cur.parentElement
+  }
+
+  if (typeof window !== 'undefined' && window.innerWidth > 0 && window.innerHeight > 0) {
+    left = Math.max(left, 0)
+    top = Math.max(top, 0)
+    right = Math.min(right, window.innerWidth)
+    bottom = Math.min(bottom, window.innerHeight)
+  }
+
+  if (right <= left || bottom <= top) {
+    return { left, top, right, bottom, empty: true }
+  }
+  return { left, top, right, bottom, empty: false }
+}
+
+function scClampToClip(left, top, rawH, defaultH, clip) {
+  const h = Math.max(15, Math.min(24, Math.round(rawH || defaultH)))
+  if (!clip) return { left, top, height: h }
+  if (clip.empty) return null
+  if (left < clip.left - 2 || left > clip.right + 2) return null
+  const visTop = Math.max(top, clip.top)
+  const visBottom = Math.min(top + h, clip.bottom)
+  const visH = Math.round(visBottom - visTop)
+  if (visH < 6) return null
+  return { left, top: visTop, height: visH }
+}
+
 function scBlockLeft(container, ed, edRect, getStyleFn) {
   let cur = container && container.nodeType === 1 ? container : container?.parentElement || container?.parentNode
   while (cur && cur !== ed && cur.nodeType === 1) {
@@ -2155,6 +2230,7 @@ function resolveContentEditableCaretBox(ed, sel, getStyleFn) {
   const fs = parseFloat(cs?.fontSize) || 14
   const lineHeight = parseFloat(cs?.lineHeight) || Math.round(fs * 1.45)
   const defaultH = Math.max(15, Math.min(24, Math.round(fs * 1.28)))
+  const clip = scVisibleClipRect(ed, edRect, getStyleFn)
 
   const rects = typeof range.getClientRects === 'function' ? range.getClientRects() : null
   const r0 = rects && rects.length ? rects[rects.length - 1] : scGetRect(range)
@@ -2164,11 +2240,7 @@ function resolveContentEditableCaretBox(ed, sel, getStyleFn) {
   const scIsEl = Boolean(sc && sc.nodeType === 1)
   const scn = scIsEl && sc.childNodes ? sc.childNodes : null
 
-  const clampBox = (left, top, rawH) => {
-    const h = Math.max(15, Math.min(24, Math.round(rawH || defaultH)))
-    if (edRect.height > 0 && (top < edRect.top - 6 || top + h > edRect.bottom + 12)) return null
-    return { left, top, height: h }
-  }
+  const clampBox = (left, top, rawH) => scClampToClip(left, top, rawH, defaultH, clip)
 
   // 1. Shift+Enter / Lexical `<br>` line-break handling (must run BEFORE trusting Chromium's
   //    `range.getClientRects()`, which frequently stays stuck on the previous line's `<br>`!)
@@ -2250,11 +2322,11 @@ function resolveContentEditableCaretBox(ed, sel, getStyleFn) {
   }
 
   // 5. Completely empty editor fallback
-  return {
-    left: edRect.left + (parseFloat(cs?.paddingLeft) || 8),
-    top: edRect.top + (parseFloat(cs?.paddingTop) || 8),
-    height: defaultH,
-  }
+  return clampBox(
+    edRect.left + (parseFloat(cs?.paddingLeft) || 8),
+    edRect.top + (parseFloat(cs?.paddingTop) || 8),
+    defaultH,
+  )
 }
 
 function createSmoothCaretController(store) {
@@ -2335,6 +2407,18 @@ function createSmoothCaretController(store) {
         if (!destroyed && activeEditor === ed) schedule(false)
       })
       editorRo.observe(ed)
+      // Also watch the nearest clipping/scrolling ancestor (e.g. Lexical composer wrapper)
+      let cur = ed.parentElement
+      for (let i = 0; i < 6 && cur && cur.nodeType === 1; i++) {
+        const tag = String(cur.tagName || '').toUpperCase()
+        if (tag === 'BODY' || tag === 'HTML') break
+        const cs = typeof getComputedStyle === 'function' ? getComputedStyle(cur) : null
+        if (cs && (SC_CLIP_OVERFLOW_RE.test(String(cs.overflowY || cs.overflow || '')) || SC_CLIP_CONTAIN_RE.test(String(cs.contain || '')))) {
+          editorRo.observe(cur)
+          break
+        }
+        cur = cur.parentElement
+      }
     } catch {
       editorRo = null
     }
@@ -2378,9 +2462,9 @@ function createSmoothCaretController(store) {
     const caretH = Math.max(15, Math.min(24, Math.round(fontSize * 1.28)))
     const left = rect.left + marker.offsetLeft - ta.scrollLeft + (parseFloat(cs.borderLeftWidth) || 0)
     const top = rect.top + marker.offsetTop - ta.scrollTop + (parseFloat(cs.borderTopWidth) || 0)
+    const clip = scVisibleClipRect(ta, rect, typeof getComputedStyle === 'function' ? getComputedStyle : null)
 
-    if (top < rect.top - 6 || top + caretH > rect.bottom + 12) return null
-    return { left, top, height: caretH }
+    return scClampToClip(left, top, caretH, caretH, clip)
   }
 
   const measureContentEditableCaret = (ed) => {
@@ -2452,8 +2536,8 @@ function createSmoothCaretController(store) {
     }
   }
 
-  const onInput = () => schedule(true, 1)
-  const onBeforeInput = () => schedule(true, 1)
+  const onInput = () => schedule(true, 2)
+  const onBeforeInput = () => schedule(true, 2)
   const onKey = (ev) => {
     const isLineBreakKey = ev && (ev.key === 'Enter' || ev.key === 'Backspace' || ev.key === 'Delete')
     schedule(true, isLineBreakKey ? 2 : 0)
@@ -10097,28 +10181,28 @@ const MAX_LINE_CHARS = 240
 
 const SENSITIVE_PATH_RE = /(?:^|[\\/])(?:\.env(?:\.[^\\/]*)?|id_(?:rsa|ed25519|dsa|ecdsa)(?:\.pub)?|credentials(?:\.json)?|secrets?(?:\.(?:json|ya?ml|toml|env))?|\.npmrc|\.netrc|\.pypirc|state\.vscdb(?:-wal|-shm)?)(?:$|[\\/])|\.(?:pem|key|p12|pfx|jks|keystore)$|(?:^|[\\/])\.(?:ssh|aws|kube|gnupg)(?:[\\/]|$)|[\\/]conversations[\\/][^\\/]+\.db(?:-wal|-shm)?$/i
 
-function str(value) {
+function ngdStr(value) {
   return typeof value === 'string' ? value.trim() : ''
 }
 
-function attr(node, names) {
+function ngdAttr(node, names) {
   if (!node || typeof node.getAttribute !== 'function') return ''
   for (const name of names) {
-    const value = str(node.getAttribute(name))
+    const value = ngdStr(node.getAttribute(name))
     if (value) return value
   }
   return ''
 }
 
 function numberAttr(node, names) {
-  const value = attr(node, names)
+  const value = ngdAttr(node, names)
   if (!value || !/^-?\d+$/.test(value)) return null
   const number = Number(value)
   return Number.isSafeInteger(number) && number >= 0 ? number : null
 }
 
 function isSensitiveDiffPath(raw) {
-  let value = str(raw)
+  let value = ngdStr(raw)
   if (!value) return false
   try { value = decodeURIComponent(value) } catch { /* keep the raw value */ }
   value = value.replace(/^file:\/\//i, '')
@@ -10148,22 +10232,22 @@ function extractNonGitDiffPayload(badge, row, win = globalThis) {
     try {
       const meta = bridge.readStepMeta(badge) || bridge.readStepMeta(row)
       if (meta && typeof meta === 'object') {
-        cascadeId = str(meta.cascadeId || meta.conversationId)
+        cascadeId = ngdStr(meta.cascadeId || meta.conversationId)
         if (Number.isSafeInteger(Number(meta.stepIndex)) && Number(meta.stepIndex) >= 0) stepIndex = Number(meta.stepIndex)
-        uri = str(meta.uri || meta.filePath || meta.path)
-        workspaceRoot = str(meta.workspaceRoot || meta.cwd)
-        sessionId = str(meta.sessionId || meta.conversationId)
+        uri = ngdStr(meta.uri || meta.filePath || meta.path)
+        workspaceRoot = ngdStr(meta.workspaceRoot || meta.cwd)
+        sessionId = ngdStr(meta.sessionId || meta.conversationId)
       }
     } catch { /* host metadata is optional */ }
     if (cascadeId && stepIndex !== null) break
   }
   for (const node of nodes) {
-    cascadeId ||= attr(node, ['data-cascade-id', 'data-cascade', 'data-conversation-id'])
+    cascadeId ||= ngdAttr(node, ['data-cascade-id', 'data-cascade', 'data-conversation-id'])
     if (stepIndex === null) stepIndex = numberAttr(node, ['data-step-index', 'data-step', 'data-cascade-step'])
-    uri ||= attr(node, ['data-ag-diff-uri', 'data-file-path', 'data-uri', 'data-path', 'data-file'])
-    workspaceRoot ||= attr(node, ['data-workspace-root', 'data-cwd'])
-    sessionId ||= attr(node, ['data-session-id', 'data-cascade-session', 'data-conversation-id'])
-    fileName ||= attr(node, ['data-file-name', 'data-filename'])
+    uri ||= ngdAttr(node, ['data-ag-diff-uri', 'data-file-path', 'data-uri', 'data-path', 'data-file'])
+    workspaceRoot ||= ngdAttr(node, ['data-workspace-root', 'data-cwd'])
+    sessionId ||= ngdAttr(node, ['data-session-id', 'data-cascade-session', 'data-conversation-id'])
+    fileName ||= ngdAttr(node, ['data-file-name', 'data-filename'])
   }
   if (!fileName && uri) fileName = uri.split(/[\\/]/).pop() || ''
   return { cascadeId, stepIndex, uri, fileName, workspaceRoot, sessionId }
@@ -10262,18 +10346,18 @@ function normalizeNonGitDiffResponse(raw) {
     isNewFile: Boolean(isNewFile || (additions > 0 && deletions === 0)),
     totalLines: Number.isFinite(Number(payload?.totalLines)) ? Number(payload.totalLines) : lines.length,
     truncated: lines.length >= MAX_LINES || String(text).length > MAX_BYTES,
-    fileName: str(payload?.fileName),
-    mode: str(payload?.mode) || 'ls-step-diff',
+    fileName: ngdStr(payload?.fileName),
+    mode: ngdStr(payload?.mode) || 'ls-step-diff',
   }
 }
 
-function getService(get, name) {
+function ngdGetService(get, name) {
   try { return typeof get === 'function' ? get(name) : undefined } catch { return undefined }
 }
 
 function findNonGitDiffProvider(get, win = globalThis) {
   for (const name of ['languageServer', 'languageService', 'ls', 'codeActions', 'codeAction']) {
-    const service = getService(get, name)
+    const service = ngdGetService(get, name)
     if (typeof service?.getCodeActionDiff === 'function') return { kind: 'service', target: service }
     if (typeof service?.callLs === 'function') return { kind: 'bridge', target: service }
   }
@@ -10298,13 +10382,13 @@ async function callNonGitDiff(provider, payload) {
 }
 
 function localPreviewPath(raw) {
-  let value = str(raw).replace(/^file:\/\//i, '')
+  let value = ngdStr(raw).replace(/^file:\/\//i, '')
   if (/^\/[A-Za-z]:/.test(value)) value = value.slice(1)
   return /^(?:[A-Za-z]:[\\/]|\/(?!\/))/.test(value) ? value : ''
 }
 
 function findNonGitNativePreview(get) {
-  const sidebar = getService(get, 'betterSidebar')
+  const sidebar = ngdGetService(get, 'betterSidebar')
   return typeof sidebar?.openFile === 'function' ? { kind: 'betterSidebar', target: sidebar } : null
 }
 
@@ -10511,20 +10595,20 @@ const OMNI_FORMATS = new Map([
 ])
 const OMNI_SENSITIVE_PATH_RE = /(?:^|[\\/])(?:\.env(?:\.[^\\/]*)?|id_(?:rsa|ed25519|dsa|ecdsa)(?:\.pub)?|credentials(?:\.json)?|secrets?(?:\.(?:json|ya?ml|toml|env))?|\.npmrc|\.netrc|\.pypirc|state\.vscdb(?:-wal|-shm)?)(?:$|[\\/])|\.(?:pem|key|p12|pfx|jks|keystore)$|(?:^|[\\/])\.(?:ssh|aws|kube|gnupg)(?:[\\/]|$)|[\\/]conversations[\\/][^\\/]+\.db(?:-wal|-shm)?$/i
 
-function str(value) { return typeof value === 'string' ? value.trim() : '' }
+function opvStr(value) { return typeof value === 'string' ? value.trim() : '' }
 
 function parseByteSize(value) {
   if (typeof value === 'number' && Number.isFinite(value) && value >= 0) return value
-  const text = str(value).replace(/,/g, '')
+  const text = opvStr(value).replace(/,/g, '')
   if (!/^\d+(?:\.\d+)?$/.test(text)) return null
   const bytes = Number(text)
   return Number.isFinite(bytes) && bytes >= 0 ? bytes : null
 }
 
-function attr(node, names) {
+function opvAttr(node, names) {
   if (!node || typeof node.getAttribute !== 'function') return ''
   for (const name of names) {
-    const value = str(node.getAttribute(name))
+    const value = opvStr(node.getAttribute(name))
     if (value) return value
   }
   return ''
@@ -10538,7 +10622,7 @@ function parents(node, limit = 10) {
 }
 
 function normalizeOmniLocalPath(raw) {
-  let value = str(raw)
+  let value = opvStr(raw)
   if (!value || value.length > MAX_PATH) return ''
   try { value = decodeURIComponent(value) } catch { /* keep original */ }
   value = value.replace(/^file:\/\//i, '')
@@ -10577,31 +10661,31 @@ function extractOmniPreviewPayload(node, win = globalThis) {
   let sizeBytes = null
   let mimeType = ''
   for (const item of nodes) {
-    uri ||= attr(item, ['data-file-path', 'data-file', 'data-uri', 'data-path', 'data-omni-file'])
-    sessionId ||= attr(item, ['data-session-id', 'data-cascade-session', 'data-conversation-id'])
-    workspaceRoot ||= attr(item, ['data-workspace-root', 'data-cwd'])
-    sizeBytes ??= parseByteSize(attr(item, ['data-file-size', 'data-size-bytes', 'data-size']))
-    mimeType ||= attr(item, ['data-file-type', 'data-mime-type', 'type'])
+    uri ||= opvAttr(item, ['data-file-path', 'data-file', 'data-uri', 'data-path', 'data-omni-file'])
+    sessionId ||= opvAttr(item, ['data-session-id', 'data-cascade-session', 'data-conversation-id'])
+    workspaceRoot ||= opvAttr(item, ['data-workspace-root', 'data-cwd'])
+    sizeBytes ??= parseByteSize(opvAttr(item, ['data-file-size', 'data-size-bytes', 'data-size']))
+    mimeType ||= opvAttr(item, ['data-file-type', 'data-mime-type', 'type'])
   }
   if (!uri) {
     for (const item of nodes) {
-      if (String(item.tagName || '').toUpperCase() === 'A') { uri = attr(item, ['href']); if (uri) break }
+      if (String(item.tagName || '').toUpperCase() === 'A') { uri = opvAttr(item, ['href']); if (uri) break }
     }
   }
   const bridge = win?.__agPrismHostLsBridge || win?.__dshPrismHostLsBridge || win?.__dshHostLsBridge
   if (bridge && typeof bridge.readWorkspaceRoot === 'function' && !workspaceRoot) {
-    try { workspaceRoot = str(bridge.readWorkspaceRoot()) } catch { /* optional host metadata */ }
+    try { workspaceRoot = opvStr(bridge.readWorkspaceRoot()) } catch { /* optional host metadata */ }
   }
   const normalized = normalizeOmniLocalPath(uri)
   return { uri: normalized, sessionId, workspaceRoot, sizeBytes, mimeType, descriptor: getOmniPreviewDescriptor(normalized) }
 }
 
-function getService(get, name) {
+function opvGetService(get, name) {
   try { return typeof get === 'function' ? get(name) : undefined } catch { return undefined }
 }
 
 function findOmniPreviewProvider(get) {
-  const sidebar = getService(get, 'betterSidebar')
+  const sidebar = opvGetService(get, 'betterSidebar')
   return typeof sidebar?.openFile === 'function' ? { kind: 'betterSidebar', target: sidebar } : null
 }
 

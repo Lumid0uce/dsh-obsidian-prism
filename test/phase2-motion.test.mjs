@@ -153,3 +153,66 @@ test('resolveContentEditableCaretBox drops down to the new line after Shift+Ente
   assert.equal(boxEmpty2.left, 20)
   assert.equal(boxEmpty2.top, 430)
 })
+
+test('resolveContentEditableCaretBox clips caret to ancestor scroll viewport so it never floats outside composer', () => {
+  const scrollWrapper = {
+    nodeType: 1,
+    tagName: 'DIV',
+    parentElement: null,
+    getBoundingClientRect: () => ({ left: 320, top: 410, right: 980, bottom: 650, width: 660, height: 240 }),
+  }
+  // Inner Lexical contenteditable grows taller than its overflow-y:auto wrapper when long text is pasted
+  const ed = {
+    nodeType: 1,
+    tagName: 'DIV',
+    parentElement: scrollWrapper,
+    contains: () => true,
+    getBoundingClientRect: () => ({ left: 320, top: 280, right: 980, bottom: 820, width: 660, height: 540 }),
+  }
+  const getStyle = (node) => {
+    if (node === scrollWrapper) {
+      return { overflowY: 'auto', overflowX: 'hidden', borderTopWidth: '1px', borderBottomWidth: '1px', borderLeftWidth: '1px', borderRightWidth: '1px' }
+    }
+    return { fontSize: '14px', lineHeight: '22px', paddingLeft: '0px', paddingTop: '0px', overflow: 'visible' }
+  }
+  const makeSel = (rect) => ({
+    rangeCount: 1,
+    isCollapsed: true,
+    anchorNode: ed,
+    anchorOffset: 0,
+    getRangeAt: () => ({
+      startContainer: ed,
+      startOffset: 0,
+      cloneRange() { return this },
+      collapse() {},
+      getClientRects: () => [rect],
+      getBoundingClientRect: () => rect,
+    }),
+  })
+
+  // 1. Caret scrolled below scroll wrapper (would previously float on top of Cyrene watermark) -> hidden (null)
+  assert.equal(
+    resolveContentEditableCaretBox(ed, makeSel({ left: 520, top: 770, right: 520, bottom: 788, width: 0, height: 18 }), getStyle),
+    null,
+  )
+
+  // 2. Caret scrolled above scroll wrapper -> hidden (null)
+  assert.equal(
+    resolveContentEditableCaretBox(ed, makeSel({ left: 520, top: 360, right: 520, bottom: 378, width: 0, height: 18 }), getStyle),
+    null,
+  )
+
+  // 3. Caret partially clipped at the bottom edge of the scroll wrapper -> trimmed cleanly to clip.bottom (649)
+  const partial = resolveContentEditableCaretBox(ed, makeSel({ left: 520, top: 638, right: 520, bottom: 656, width: 0, height: 18 }), getStyle)
+  assert.deepEqual(partial, { left: 520, top: 638, height: 11 })
+
+  // 4. Caret clearly inside visible scroll viewport -> untouched
+  const inside = resolveContentEditableCaretBox(ed, makeSel({ left: 520, top: 500, right: 520, bottom: 518, width: 0, height: 18 }), getStyle)
+  assert.deepEqual(inside, { left: 520, top: 500, height: 18 })
+
+  // 5. Caret horizontally clipped outside overflow-x:hidden wrapper -> hidden (null)
+  assert.equal(
+    resolveContentEditableCaretBox(ed, makeSel({ left: 1020, top: 500, right: 1020, bottom: 518, width: 0, height: 18 }), getStyle),
+    null,
+  )
+})

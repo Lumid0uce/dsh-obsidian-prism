@@ -209,7 +209,7 @@ test('createOverviewCardController mounts, reacts to subagents, collapses, yield
     assert.equal(registeredSlot.opts.name, 'conversation.session.header.utilities')
     assert.equal(ctrl.getHeaderState().showButton, false)
 
-    // Spawn a running subagent under s1 -> card and native header toggle button appear
+    // Spawn a running subagent under s1 -> native header toggle appears (auto mode starts collapsed so it doesn't cover chat)
     sessState = {
       byId: {
         s1: { id: 's1', displayTitle: 'Chat 1', running: true },
@@ -217,31 +217,37 @@ test('createOverviewCardController mounts, reacts to subagents, collapses, yield
       },
     }
     for (const fn of sessListeners) fn()
-    assert.equal(card.getAttribute('data-visible'), '1')
+    assert.equal(card.getAttribute('data-collapsed'), '1')
+    assert.equal(card.getAttribute('data-visible'), '0')
     assert.equal(card.getAttribute('data-running'), '1')
     assert.equal(ctrl.getHeaderState().showButton, true)
+    assert.equal(ctrl.getHeaderState().open, false)
+
+    // Click native top-bar toggle button to slide Overview card in from right to left
+    reactState = ctrl.getHeaderState()
+    const btnClosedVNode = registeredSlot.Comp()
+    assert.equal(btnClosedVNode.props['data-op-ov-header-toggle'], '1')
+    assert.equal(btnClosedVNode.props['data-active'], '0')
+    assert.equal(btnClosedVNode.props['data-running'], '1')
+    btnClosedVNode.props.onClick({ stopPropagation() {} })
+    assert.equal(card.getAttribute('data-collapsed'), '0')
+    assert.equal(card.getAttribute('data-visible'), '1', 'Card slides in from right to left when opened from top bar')
     assert.equal(ctrl.getHeaderState().open, true)
 
-    // Render native top-bar toggle button and click it to close the Overview card
+    // Click native top-bar toggle button again to close the Overview card
     reactState = ctrl.getHeaderState()
     const btnOpenVNode = registeredSlot.Comp()
-    assert.equal(btnOpenVNode.props['data-op-ov-header-toggle'], '1')
     assert.equal(btnOpenVNode.props['data-active'], '1')
-    assert.equal(btnOpenVNode.props['data-running'], '1')
     btnOpenVNode.props.onClick({ stopPropagation() {} })
     assert.equal(card.getAttribute('data-collapsed'), '1')
     assert.equal(card.getAttribute('data-visible'), '0', 'Card slides out to right when closed from top bar')
     assert.equal(ctrl.getHeaderState().showButton, true, 'Top-bar toggle stays visible to reopen card')
     assert.equal(ctrl.getHeaderState().open, false)
 
-    // Click native top-bar toggle button again to slide Overview card back in from right to left
+    // Reopen before checking right-sidebar auto-yield
     reactState = ctrl.getHeaderState()
-    const btnClosedVNode = registeredSlot.Comp()
-    assert.equal(btnClosedVNode.props['data-active'], '0')
-    btnClosedVNode.props.onClick({ stopPropagation() {} })
-    assert.equal(card.getAttribute('data-collapsed'), '0')
-    assert.equal(card.getAttribute('data-visible'), '1', 'Card slides back in from right to left')
-    assert.equal(ctrl.getHeaderState().open, true)
+    registeredSlot.Comp().props.onClick({ stopPropagation() {} })
+    assert.equal(card.getAttribute('data-visible'), '1')
 
     // Expand right sidebar -> both card and top-bar toggle yield automatically
     rightExpanded = true
