@@ -13,3 +13,11 @@ test('Session Outline uses Prism optical surface classes and layered focus styli
   assert.match(outline, /op-outline-item/)
   assert.match(outline, /op-outline-index/)
 })
+
+test('Session Outline glass surface keeps the optical rim and content above the sheen', () => {
+  assert.match(css, /#op-prism-outline::before\s*\{[\s\S]*?pointer-events:\s*none/i)
+  assert.match(css, /#op-prism-outline::after\s*\{[\s\S]*?pointer-events:\s*none/i)
+  assert.match(css, /backdrop-filter:\s*blur\(24px\)\s+saturate\(150%\)/i)
+  assert.match(css, /#op-prism-outline\s*>\s*\.op-outline-head,[\s\S]*?z-index:\s*1/i)
+  assert.match(css, /background-clip:\s*padding-box/i)
+})
