@@ -36,7 +36,7 @@ test('Wallpaper Engine with an active wallpaper keeps the duplicate guard and gl
 
 test('Prism yields its page layer and Mica when Wallpaper Engine owns the background', () => {
   assert.match(workbench, /data-dsh-prism-ext-wallpaper="1"\]/)
-  assert.match(workbench, /#dsh-prism-wallpaper-layer \{\n  display: none !important;/)
+  assert.match(workbench, /#dsh-prism-wallpaper-layer \{\r?\n  display: none !important;/)
   assert.match(surfaces, /data-dsh-prism-ext-wallpaper="1"\]\)/)
 })
 

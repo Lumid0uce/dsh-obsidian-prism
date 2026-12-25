@@ -8,6 +8,8 @@ import { attachModelPickerController } from '../src/client/features/model-picker
 import { attachSessionTelemetryController, extractSessionMetrics } from '../src/client/features/session-telemetry.js'
 import { analyzePluginConflicts } from '../src/client/features/conflict-guard.js'
 import { createOverviewCardController } from '../src/client/features/overview-card.js'
+import { evaluateContextGuard } from '../src/client/features/session-guards.js'
+import { evaluateBatterySaving } from '../src/client/features/ux-enhancements.js'
 import { DEFAULT_CONFIG } from '../src/shared/config-schema.js'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
@@ -272,4 +274,43 @@ test('preview.28 regressions: overview artifact SVG sizing, external code-fold m
   assert.equal(/pre\.appendChild\(btn\)/.test(wbJs), false, 'Code fold button must never be appended inside <pre>')
   assert.equal(/observer\.observe\(document\.body,\s*\{[^}]*characterData:\s*true/s.test(wbJs), false, 'Must not observe characterData on document.body')
   assert.match(surfCss, /\[data-row-key\]\[class\*="_selected_"\]/)
+})
+
+test('preview.109 hardening: built client.js has zero duplicate factory-scope function declarations', () => {
+  const clientCode = fs.readFileSync(path.join(ROOT, 'client.js'), 'utf8')
+  const fnMap = new Map()
+  let curMod = '(header)'
+  for (const [idx, line] of clientCode.split(/\r?\n/).entries()) {
+    const modM = line.match(/^\s*\/\/ === (src\/.+?) ===/)
+    if (modM) { curMod = modM[1]; continue }
+    const fnM = line.match(/^(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(/)
+    if (fnM) {
+      const name = fnM[1]
+      if (!fnMap.has(name)) fnMap.set(name, [])
+      fnMap.get(name).push(`${curMod}:L${idx + 1}`)
+    }
+  }
+  const collisions = [...fnMap.entries()].filter(([, locs]) => locs.length > 1)
+  assert.deepEqual(collisions, [], `Duplicate factory-scope functions found: ${JSON.stringify(collisions)}`)
+})
+
+test('preview.109 hardening: custom contextGuardThreshold and batterySaver boundaries (zero-dep)', () => {
+  const dismissed = new Set(['s-dismissed'])
+  for (const [threshold, below, at] of [
+    [75, 0.749, 0.75],
+    [82, 0.819, 0.82],
+    [85, 0.849, 0.85],
+    [90, 0.899, 0.90],
+  ]) {
+    assert.equal(evaluateContextGuard({ enabled: true, contextGuard: true, sessionId: 's1', usedFraction: below, threshold, dismissedSessions: dismissed }), false)
+    assert.equal(evaluateContextGuard({ enabled: true, contextGuard: true, sessionId: 's1', usedFraction: at, threshold, dismissedSessions: dismissed }), true)
+  }
+  assert.equal(evaluateContextGuard({ enabled: true, contextGuard: true, sessionId: 's-dismissed', usedFraction: 0.95, threshold: 75, dismissedSessions: dismissed }), false)
+  assert.equal(evaluateContextGuard({ enabled: true, contextGuard: false, sessionId: 's1', usedFraction: 0.95, threshold: 75, dismissedSessions: dismissed }), false)
+
+  assert.equal(evaluateBatterySaving({ enabled: true, batterySaver: true, charging: false, level: 0.36 }), false)
+  assert.equal(evaluateBatterySaving({ enabled: true, batterySaver: true, charging: false, level: 0.35 }), true)
+  assert.equal(evaluateBatterySaving({ enabled: true, batterySaver: true, charging: true, level: 0.2 }), false)
+  assert.equal(evaluateBatterySaving({ enabled: true, batterySaver: true, charging: false, level: Number.NaN }), true)
+  assert.equal(evaluateBatterySaving({ enabled: true, batterySaver: false, charging: false, level: 0.1 }), false)
 })

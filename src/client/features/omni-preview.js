@@ -27,20 +27,20 @@ const OMNI_FORMATS = new Map([
 ])
 const OMNI_SENSITIVE_PATH_RE = /(?:^|[\\/])(?:\.env(?:\.[^\\/]*)?|id_(?:rsa|ed25519|dsa|ecdsa)(?:\.pub)?|credentials(?:\.json)?|secrets?(?:\.(?:json|ya?ml|toml|env))?|\.npmrc|\.netrc|\.pypirc|state\.vscdb(?:-wal|-shm)?)(?:$|[\\/])|\.(?:pem|key|p12|pfx|jks|keystore)$|(?:^|[\\/])\.(?:ssh|aws|kube|gnupg)(?:[\\/]|$)|[\\/]conversations[\\/][^\\/]+\.db(?:-wal|-shm)?$/i
 
-function str(value) { return typeof value === 'string' ? value.trim() : '' }
+function opvStr(value) { return typeof value === 'string' ? value.trim() : '' }
 
 function parseByteSize(value) {
   if (typeof value === 'number' && Number.isFinite(value) && value >= 0) return value
-  const text = str(value).replace(/,/g, '')
+  const text = opvStr(value).replace(/,/g, '')
   if (!/^\d+(?:\.\d+)?$/.test(text)) return null
   const bytes = Number(text)
   return Number.isFinite(bytes) && bytes >= 0 ? bytes : null
 }
 
-function attr(node, names) {
+function opvAttr(node, names) {
   if (!node || typeof node.getAttribute !== 'function') return ''
   for (const name of names) {
-    const value = str(node.getAttribute(name))
+    const value = opvStr(node.getAttribute(name))
     if (value) return value
   }
   return ''
@@ -54,7 +54,7 @@ function parents(node, limit = 10) {
 }
 
 export function normalizeOmniLocalPath(raw) {
-  let value = str(raw)
+  let value = opvStr(raw)
   if (!value || value.length > MAX_PATH) return ''
   try { value = decodeURIComponent(value) } catch { /* keep original */ }
   value = value.replace(/^file:\/\//i, '')
@@ -93,31 +93,31 @@ export function extractOmniPreviewPayload(node, win = globalThis) {
   let sizeBytes = null
   let mimeType = ''
   for (const item of nodes) {
-    uri ||= attr(item, ['data-file-path', 'data-file', 'data-uri', 'data-path', 'data-omni-file'])
-    sessionId ||= attr(item, ['data-session-id', 'data-cascade-session', 'data-conversation-id'])
-    workspaceRoot ||= attr(item, ['data-workspace-root', 'data-cwd'])
-    sizeBytes ??= parseByteSize(attr(item, ['data-file-size', 'data-size-bytes', 'data-size']))
-    mimeType ||= attr(item, ['data-file-type', 'data-mime-type', 'type'])
+    uri ||= opvAttr(item, ['data-file-path', 'data-file', 'data-uri', 'data-path', 'data-omni-file'])
+    sessionId ||= opvAttr(item, ['data-session-id', 'data-cascade-session', 'data-conversation-id'])
+    workspaceRoot ||= opvAttr(item, ['data-workspace-root', 'data-cwd'])
+    sizeBytes ??= parseByteSize(opvAttr(item, ['data-file-size', 'data-size-bytes', 'data-size']))
+    mimeType ||= opvAttr(item, ['data-file-type', 'data-mime-type', 'type'])
   }
   if (!uri) {
     for (const item of nodes) {
-      if (String(item.tagName || '').toUpperCase() === 'A') { uri = attr(item, ['href']); if (uri) break }
+      if (String(item.tagName || '').toUpperCase() === 'A') { uri = opvAttr(item, ['href']); if (uri) break }
     }
   }
   const bridge = win?.__agPrismHostLsBridge || win?.__dshPrismHostLsBridge || win?.__dshHostLsBridge
   if (bridge && typeof bridge.readWorkspaceRoot === 'function' && !workspaceRoot) {
-    try { workspaceRoot = str(bridge.readWorkspaceRoot()) } catch { /* optional host metadata */ }
+    try { workspaceRoot = opvStr(bridge.readWorkspaceRoot()) } catch { /* optional host metadata */ }
   }
   const normalized = normalizeOmniLocalPath(uri)
   return { uri: normalized, sessionId, workspaceRoot, sizeBytes, mimeType, descriptor: getOmniPreviewDescriptor(normalized) }
 }
 
-function getService(get, name) {
+function opvGetService(get, name) {
   try { return typeof get === 'function' ? get(name) : undefined } catch { return undefined }
 }
 
 export function findOmniPreviewProvider(get) {
-  const sidebar = getService(get, 'betterSidebar')
+  const sidebar = opvGetService(get, 'betterSidebar')
   return typeof sidebar?.openFile === 'function' ? { kind: 'betterSidebar', target: sidebar } : null
 }
 

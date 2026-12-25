@@ -31,28 +31,28 @@ const MAX_LINE_CHARS = 240
 
 const SENSITIVE_PATH_RE = /(?:^|[\\/])(?:\.env(?:\.[^\\/]*)?|id_(?:rsa|ed25519|dsa|ecdsa)(?:\.pub)?|credentials(?:\.json)?|secrets?(?:\.(?:json|ya?ml|toml|env))?|\.npmrc|\.netrc|\.pypirc|state\.vscdb(?:-wal|-shm)?)(?:$|[\\/])|\.(?:pem|key|p12|pfx|jks|keystore)$|(?:^|[\\/])\.(?:ssh|aws|kube|gnupg)(?:[\\/]|$)|[\\/]conversations[\\/][^\\/]+\.db(?:-wal|-shm)?$/i
 
-function str(value) {
+function ngdStr(value) {
   return typeof value === 'string' ? value.trim() : ''
 }
 
-function attr(node, names) {
+function ngdAttr(node, names) {
   if (!node || typeof node.getAttribute !== 'function') return ''
   for (const name of names) {
-    const value = str(node.getAttribute(name))
+    const value = ngdStr(node.getAttribute(name))
     if (value) return value
   }
   return ''
 }
 
 function numberAttr(node, names) {
-  const value = attr(node, names)
+  const value = ngdAttr(node, names)
   if (!value || !/^-?\d+$/.test(value)) return null
   const number = Number(value)
   return Number.isSafeInteger(number) && number >= 0 ? number : null
 }
 
 export function isSensitiveDiffPath(raw) {
-  let value = str(raw)
+  let value = ngdStr(raw)
   if (!value) return false
   try { value = decodeURIComponent(value) } catch { /* keep the raw value */ }
   value = value.replace(/^file:\/\//i, '')
@@ -82,22 +82,22 @@ export function extractNonGitDiffPayload(badge, row, win = globalThis) {
     try {
       const meta = bridge.readStepMeta(badge) || bridge.readStepMeta(row)
       if (meta && typeof meta === 'object') {
-        cascadeId = str(meta.cascadeId || meta.conversationId)
+        cascadeId = ngdStr(meta.cascadeId || meta.conversationId)
         if (Number.isSafeInteger(Number(meta.stepIndex)) && Number(meta.stepIndex) >= 0) stepIndex = Number(meta.stepIndex)
-        uri = str(meta.uri || meta.filePath || meta.path)
-        workspaceRoot = str(meta.workspaceRoot || meta.cwd)
-        sessionId = str(meta.sessionId || meta.conversationId)
+        uri = ngdStr(meta.uri || meta.filePath || meta.path)
+        workspaceRoot = ngdStr(meta.workspaceRoot || meta.cwd)
+        sessionId = ngdStr(meta.sessionId || meta.conversationId)
       }
     } catch { /* host metadata is optional */ }
     if (cascadeId && stepIndex !== null) break
   }
   for (const node of nodes) {
-    cascadeId ||= attr(node, ['data-cascade-id', 'data-cascade', 'data-conversation-id'])
+    cascadeId ||= ngdAttr(node, ['data-cascade-id', 'data-cascade', 'data-conversation-id'])
     if (stepIndex === null) stepIndex = numberAttr(node, ['data-step-index', 'data-step', 'data-cascade-step'])
-    uri ||= attr(node, ['data-ag-diff-uri', 'data-file-path', 'data-uri', 'data-path', 'data-file'])
-    workspaceRoot ||= attr(node, ['data-workspace-root', 'data-cwd'])
-    sessionId ||= attr(node, ['data-session-id', 'data-cascade-session', 'data-conversation-id'])
-    fileName ||= attr(node, ['data-file-name', 'data-filename'])
+    uri ||= ngdAttr(node, ['data-ag-diff-uri', 'data-file-path', 'data-uri', 'data-path', 'data-file'])
+    workspaceRoot ||= ngdAttr(node, ['data-workspace-root', 'data-cwd'])
+    sessionId ||= ngdAttr(node, ['data-session-id', 'data-cascade-session', 'data-conversation-id'])
+    fileName ||= ngdAttr(node, ['data-file-name', 'data-filename'])
   }
   if (!fileName && uri) fileName = uri.split(/[\\/]/).pop() || ''
   return { cascadeId, stepIndex, uri, fileName, workspaceRoot, sessionId }
@@ -196,18 +196,18 @@ export function normalizeNonGitDiffResponse(raw) {
     isNewFile: Boolean(isNewFile || (additions > 0 && deletions === 0)),
     totalLines: Number.isFinite(Number(payload?.totalLines)) ? Number(payload.totalLines) : lines.length,
     truncated: lines.length >= MAX_LINES || String(text).length > MAX_BYTES,
-    fileName: str(payload?.fileName),
-    mode: str(payload?.mode) || 'ls-step-diff',
+    fileName: ngdStr(payload?.fileName),
+    mode: ngdStr(payload?.mode) || 'ls-step-diff',
   }
 }
 
-function getService(get, name) {
+function ngdGetService(get, name) {
   try { return typeof get === 'function' ? get(name) : undefined } catch { return undefined }
 }
 
 export function findNonGitDiffProvider(get, win = globalThis) {
   for (const name of ['languageServer', 'languageService', 'ls', 'codeActions', 'codeAction']) {
-    const service = getService(get, name)
+    const service = ngdGetService(get, name)
     if (typeof service?.getCodeActionDiff === 'function') return { kind: 'service', target: service }
     if (typeof service?.callLs === 'function') return { kind: 'bridge', target: service }
   }
@@ -232,13 +232,13 @@ export async function callNonGitDiff(provider, payload) {
 }
 
 function localPreviewPath(raw) {
-  let value = str(raw).replace(/^file:\/\//i, '')
+  let value = ngdStr(raw).replace(/^file:\/\//i, '')
   if (/^\/[A-Za-z]:/.test(value)) value = value.slice(1)
   return /^(?:[A-Za-z]:[\\/]|\/(?!\/))/.test(value) ? value : ''
 }
 
 export function findNonGitNativePreview(get) {
-  const sidebar = getService(get, 'betterSidebar')
+  const sidebar = ngdGetService(get, 'betterSidebar')
   return typeof sidebar?.openFile === 'function' ? { kind: 'betterSidebar', target: sidebar } : null
 }
 
