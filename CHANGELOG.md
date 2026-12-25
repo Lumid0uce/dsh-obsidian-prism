@@ -1,3 +1,8 @@
+## [1.0.6] - Unreleased (Session Outline Chromium fallback)
+
+- Add non-color-mix() rgba/gradient fallbacks so the Prism outline glass surface remains visible in embedded DSH Chromium builds.
+- Preserve the existing optical theme override when color-mix() is available.
+
 ## [1.0.5] - Unreleased (Prism session outline surface cohesion)
 
 - Align the Session Outline dialog with the rest of Prism's optical surfaces: themed glass layers, visible accent rim, backdrop tint, and clearer row depth.
