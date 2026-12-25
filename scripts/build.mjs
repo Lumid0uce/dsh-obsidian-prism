@@ -84,6 +84,7 @@ function buildClient() {
     'src/client/dock-tools.js',
     'src/client/studio-panel.js',
     'src/client/settings-rows.js',
+    'src/client/hot-reload.js',
     'src/client/main.js',
   ]
 

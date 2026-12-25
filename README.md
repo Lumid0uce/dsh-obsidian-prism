@@ -106,7 +106,11 @@ dsh plugin --profile desktop add github:Lumid0uce/dsh-obsidian-prism
 dsh plugin --profile desktop add <你的本地路径>/dsh-obsidian-prism
 ```
 
-重启 DSH Desktop（或点击 `dsh-unlag` 刷新按钮）即可生效。
+修改本地源码后，刷新 DSH 页面（`Ctrl+R`）即可完整重载 Prism 客户端，无需重启 DSH；Prism
+会先请求宿主热替换，成功后再刷新页面。
+页面离开时会先清理 Prism 的监听器与浮层，再在新页面重新挂载全部模块。需要替换宿主端
+Cordis 路由或运行时插件时，打开 Prism Dock → **系统** → **热重载 DSH 插件**（或点击
+`dsh-unlag` 刷新按钮）；若宿主报告仍有待重启插件，则仅这些插件需要重新打开应用。
 
 ---
 
