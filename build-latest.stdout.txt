@@ -1,0 +1,5 @@
+
+> dsh-obsidian-prism@1.0.7 build
+> node scripts/build.mjs
+
+[build] dsh-obsidian-prism@1.0.7 built successfully (CSS: 175724 B, client.js: 989230 B)

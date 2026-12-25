@@ -1,0 +1,18 @@
+POST_JUNCTION_BASELINE_TARGET=C:\Users\Lumidouce\.gemini\antigravity\scratch\dsh-obsidian-prism
+POST_JUNCTION_MODIFIED_TARGET=E:\Develop\Project\test1\prism-audit-f1c88ba\preview-121\dsh-obsidian-prism
+POST_JUNCTION_BACKUP=C:\Users\Lumidouce\.dsh\profiles\desktop\node_modules\dsh-obsidian-prism.post-rebuild-old
+POST_JUNCTION_BASELINE_PROBE_EXIT=1
+POST_JUNCTION_MODIFIED_PROBE_EXIT=0
+POST_JUNCTION_LIVE_PROBE_EXIT=0
+POST_JUNCTION_ROLLBACK_SCRIPT_EXIT=0
+POST_JUNCTION_ROLLBACK_RESOLVED=C:\Users\Lumidouce\.gemini\antigravity\scratch\dsh-obsidian-prism
+POST_JUNCTION_REAPPLY_STATE=live Junction remains preview-121 after isolated rollback rehearsal
+LIVE_STDOUT:
+package.json d5b93841282ee9972b14fbcf77c91e05e541e7eadddba23133ea11e09e64c36a
+pnpm-lock.yaml 5ec08e33b46f7a3d37e067c1a026af4aa70b6587448c060f6ea44179838cbbe0
+node_modules/.pnpm/lock.yaml 5ec08e33b46f7a3d37e067c1a026af4aa70b6587448c060f6ea44179838cbbe0
+source E:\Develop\Project\test1\prism-audit-f1c88ba\preview-121\dsh-obsidian-prism
+version 1.0.7 locks_match True bundle_sha256 6c0cf1646db2a73babcc1f8d1454f15c535d93f074bf8383bccac69c61da6629
+outline_dom True outline_css True hot_reload True
+link E:\Develop\Project\test1\prism-audit-f1c88ba\preview-121\dsh-obsidian-prism link_matches_config True
+

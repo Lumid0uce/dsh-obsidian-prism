@@ -1,0 +1,187 @@
+TARGET=C:\Users\Lumidouce\.dsh\profiles\desktop
+GOAL=Switch dsh-obsidian-prism to preview-121 / 1.0.7
+DSH_RESTART=not performed
+DESKTOP_OPERATION=One authorized "解除卡顿" press occurred before the no-desktop follow-up; no app restart.
+BASELINE_COMMAND=python probe.py baseline-profile
+BASELINE_EXIT=0
+MODIFIED_COMMAND=python probe.py modified-profile
+MODIFIED_EXIT=0
+LIVE_MODIFIED_COMMAND=python probe.py live profile and installed link
+LIVE_MODIFIED_EXIT=0
+PATCH_RECONSTRUCT_COMMAND=git apply --check/apply -p1 in isolated copy
+PATCH_RECONSTRUCT_EXIT=0
+PATCH_RECONSTRUCT_EQUALS_MODIFIED=True
+ROLLBACK_COMMAND=ROLLBACK.sh rollback-work/profile baseline-profile
+ROLLBACK_SHELL_EXIT=0
+ROLLBACK_PROBE_EXIT=0
+ROLLBACK_HASH_EQUALS_BASELINE=True
+REAPPLY_COMMAND=copy modified-profile files over rollback-work/profile
+REAPPLY_EXIT=0
+REAPPLY_HASH_EQUALS_MODIFIED=True
+BUILD_COMMAND=npm run build
+BUILD_EXIT=0
+FOCUSED_TEST_COMMAND=node --test test/preview118-outline-style.test.mjs
+FOCUSED_TEST_EXIT=0
+FULL_TEST_COMMAND=npm test
+FULL_TEST_EXIT=1
+FULL_TEST_NOTE=179 passed, 2 known failures: horizon-overview auto expectation and missing jsdom in preview35-battery.
+CHANGED_FIELD=profile dependency dsh-obsidian-prism plus matching pnpm-lock importer/specifier/version.
+STATE_TRANSITIONS=preview-108/1.0.0-preview.108 -> preview-121/1.0.7 -> rollback preview-108/1.0.0-preview.108 -> reapply preview-121/1.0.7.
+
+BASELINE_STDOUT:package.json ed1c9a32ed3ccae4336e2affb1e9b25f0908b70d887ecbfdc7065b988cd5d89e
+pnpm-lock.yaml fb778e90692798be6c2b4b7e88d5837f16b4bd4249837d53df1d7df6e265c265
+node_modules/.pnpm/lock.yaml fb778e90692798be6c2b4b7e88d5837f16b4bd4249837d53df1d7df6e265c265
+source E:\Develop\Project\test1\prism-audit-f1c88ba\preview-108\dsh-obsidian-prism
+version 1.0.0-preview.108 locks_match True bundle_sha256 ed56c428a5535feb2300e2fbd8079d4124254db914e2d4a336490905329711fb
+outline_dom False outline_css False hot_reload False
+
+MODIFIED_STDOUT:
+package.json d5b93841282ee9972b14fbcf77c91e05e541e7eadddba23133ea11e09e64c36a
+pnpm-lock.yaml 5ec08e33b46f7a3d37e067c1a026af4aa70b6587448c060f6ea44179838cbbe0
+node_modules/.pnpm/lock.yaml 5ec08e33b46f7a3d37e067c1a026af4aa70b6587448c060f6ea44179838cbbe0
+source E:\Develop\Project\test1\prism-audit-f1c88ba\preview-121\dsh-obsidian-prism
+version 1.0.7 locks_match True bundle_sha256 6c0cf1646db2a73babcc1f8d1454f15c535d93f074bf8383bccac69c61da6629
+outline_dom True outline_css True hot_reload True
+
+LIVE_MODIFIED_STDOUT:
+package.json d5b93841282ee9972b14fbcf77c91e05e541e7eadddba23133ea11e09e64c36a
+pnpm-lock.yaml 5ec08e33b46f7a3d37e067c1a026af4aa70b6587448c060f6ea44179838cbbe0
+node_modules/.pnpm/lock.yaml 5ec08e33b46f7a3d37e067c1a026af4aa70b6587448c060f6ea44179838cbbe0
+source E:\Develop\Project\test1\prism-audit-f1c88ba\preview-121\dsh-obsidian-prism
+version 1.0.7 locks_match True bundle_sha256 6c0cf1646db2a73babcc1f8d1454f15c535d93f074bf8383bccac69c61da6629
+outline_dom True outline_css True hot_reload True
+link E:\Develop\Project\test1\prism-audit-f1c88ba\preview-121\dsh-obsidian-prism link_matches_config True
+
+ROLLBACK_STDOUT:
+rollback restored E:\Develop\Project\test1\prism-audit-f1c88ba\preview-121\dsh-obsidian-prism\install-preview121\rollback-work\profile from E:\Develop\Project\test1\prism-audit-f1c88ba\preview-121\dsh-obsidian-prism\install-preview121\baseline-profile
+
+ROLLBACK_PROBE_STDOUT:
+package.json ed1c9a32ed3ccae4336e2affb1e9b25f0908b70d887ecbfdc7065b988cd5d89e
+pnpm-lock.yaml fb778e90692798be6c2b4b7e88d5837f16b4bd4249837d53df1d7df6e265c265
+node_modules/.pnpm/lock.yaml fb778e90692798be6c2b4b7e88d5837f16b4bd4249837d53df1d7df6e265c265
+source E:\Develop\Project\test1\prism-audit-f1c88ba\preview-108\dsh-obsidian-prism
+version 1.0.0-preview.108 locks_match True bundle_sha256 ed56c428a5535feb2300e2fbd8079d4124254db914e2d4a336490905329711fb
+outline_dom False outline_css False hot_reload False
+
+REAPPLY_STDOUT:
+package.json d5b93841282ee9972b14fbcf77c91e05e541e7eadddba23133ea11e09e64c36a
+pnpm-lock.yaml 5ec08e33b46f7a3d37e067c1a026af4aa70b6587448c060f6ea44179838cbbe0
+node_modules/.pnpm/lock.yaml 5ec08e33b46f7a3d37e067c1a026af4aa70b6587448c060f6ea44179838cbbe0
+source E:\Develop\Project\test1\prism-audit-f1c88ba\preview-121\dsh-obsidian-prism
+version 1.0.7 locks_match True bundle_sha256 6c0cf1646db2a73babcc1f8d1454f15c535d93f074bf8383bccac69c61da6629
+outline_dom True outline_css True hot_reload True
+
+BUILD_STDOUT:
+
+> dsh-obsidian-prism@1.0.7 build
+> node scripts/build.mjs
+
+[build] dsh-obsidian-prism@1.0.7 built successfully (CSS: 175724 B, client.js: 989230 B)
+
+FOCUSED_STDOUT:
+✔ Session Outline uses Prism optical surface classes and layered focus styling (0.6024ms)
+✔ Session Outline glass surface keeps the optical rim and content above the sheen (0.3852ms)
+✔ Session Outline keeps a visible fallback when color-mix is unavailable (0.2297ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 104.2316
+
+FULL_TEST_TAIL:
+✔ composer drafts save, load, prune whitespace, and clear per session cleanly (0.2163ms)
+✔ context guard triggers at >= 85% and respects per-session dismissal (0.1122ms)
+✔ custom CSS persistence, middle autoscroll velocity curve, and low-battery saver work reliably (0.1807ms)
+✔ v1.1.0 parity config flags exist with safe boolean defaults (0.4905ms)
+✔ computeMicaVarsFromRgba produces APCA-safe dark and light 5-zone Mica variables (0.3263ms)
+✔ formatAnnotationBasketPrompt builds circled-number revision instructions cleanly (0.1569ms)
+✔ renderShareCardToCanvas renders 2x HiDPI Obsidian/Alabaster/Porcelain cards without DOM dependencies (11.0551ms)
+✔ extractSessionMetrics exposes TTFT, LLM wall time, and tool wall time from DSH 0.3.0 sessionStats (0.3477ms)
+✔ v1.1.0 upgraded CSS stylesheets contain zero :has() and cover Ch29 native skin, capsule, and annotations (0.6747ms)
+ℹ tests 181
+ℹ suites 0
+ℹ pass 179
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1528.9993
+
+✖ failing tests:
+
+test at test\horizon-overview.test.mjs:82:1
+✖ createOverviewCardController mounts, reacts to subagents, collapses, yields, and tears down cleanly (3.0078ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  '0' !== '1'
+  
+      at TestContext.<anonymous> (file:///E:/Develop/Project/test1/prism-audit-f1c88ba/preview-121/dsh-obsidian-prism/test/horizon-overview.test.mjs:220:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '0',
+    expected: '1',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\preview35-battery.test.mjs:1:1
+✖ test\preview35-battery.test.mjs (583.317ms)
+  'test failed'
+
+
+
+HASHES:
+BASELINE package.json ED1C9A32ED3CCAE4336E2AFFB1E9B25F0908B70D887ECBFDC7065B988CD5D89E
+MODIFIED package.json D5B93841282EE9972B14FBCF77C91E05E541E7EADDDBA23133EA11E09E64C36A
+ROLLBACK package.json ED1C9A32ED3CCAE4336E2AFFB1E9B25F0908B70D887ECBFDC7065B988CD5D89E
+REAPPLY package.json D5B93841282EE9972B14FBCF77C91E05E541E7EADDDBA23133EA11E09E64C36A
+LIVE package.json C8044CDFD24B2E43CD778141FC4E62C1FE0B005BE7F1274B22238A1869D3E486
+BASELINE pnpm-lock.yaml FB778E90692798BE6C2B4B7E88D5837F16B4BD4249837D53DF1D7DF6E265C265
+MODIFIED pnpm-lock.yaml 5EC08E33B46F7A3D37E067C1A026AF4AA70B6587448C060F6EA44179838CBBE0
+ROLLBACK pnpm-lock.yaml FB778E90692798BE6C2B4B7E88D5837F16B4BD4249837D53DF1D7DF6E265C265
+REAPPLY pnpm-lock.yaml 5EC08E33B46F7A3D37E067C1A026AF4AA70B6587448C060F6EA44179838CBBE0
+LIVE pnpm-lock.yaml 5EC08E33B46F7A3D37E067C1A026AF4AA70B6587448C060F6EA44179838CBBE0
+BASELINE node_modules\.pnpm\lock.yaml FB778E90692798BE6C2B4B7E88D5837F16B4BD4249837D53DF1D7DF6E265C265
+MODIFIED node_modules\.pnpm\lock.yaml 5EC08E33B46F7A3D37E067C1A026AF4AA70B6587448C060F6EA44179838CBBE0
+ROLLBACK node_modules\.pnpm\lock.yaml FB778E90692798BE6C2B4B7E88D5837F16B4BD4249837D53DF1D7DF6E265C265
+REAPPLY node_modules\.pnpm\lock.yaml 5EC08E33B46F7A3D37E067C1A026AF4AA70B6587448C060F6EA44179838CBBE0
+LIVE node_modules\.pnpm\lock.yaml 5EC08E33B46F7A3D37E067C1A026AF4AA70B6587448C060F6EA44179838CBBE0
+CLIENT_JS 6C0CF1646DB2A73BABCC1F8D1454F15C535D93F074BF8383BCCAC69C61DA6629
+DIFF_FILE 8DC399D8D3A461AD66A5F9E6128D2C3E7C4BA30796384B9A49FDB8F5406671F0
+
+POST-REBUILD HOST WRITEBACK (supplemental record)
+Observed after the authorized rebuild: package.json and node_modules Junction had reverted to C:\Users\Lumidouce\.gemini\antigravity\scratch\dsh-obsidian-prism while pnpm locks still named preview-121. This partial state explained the stale UI.
+POST_REBUILD_BASELINE_COMMAND=python probe.py post-rebuild-baseline old-link
+POST_REBUILD_BASELINE_EXIT=1 (literal failure: lock importer still preview-121 while package.json source was .gemini)
+POST_REBUILD_MODIFIED_COMMAND=python probe.py post-rebuild-modified
+POST_REBUILD_MODIFIED_EXIT=0
+POST_JUNCTION_BASELINE_COMMAND=python probe.py post-rebuild-baseline old Junction
+POST_JUNCTION_BASELINE_EXIT=1 (same literal partial-write consistency failure)
+POST_JUNCTION_MODIFIED_COMMAND=python probe.py post-rebuild-modified
+POST_JUNCTION_MODIFIED_EXIT=0
+POST_JUNCTION_LIVE_COMMAND=python probe.py desktop profile installed link
+POST_JUNCTION_LIVE_EXIT=0
+POST_JUNCTION_LIVE_STDOUT:
+package.json d5b93841282ee9972b14fbcf77c91e05e541e7eadddba23133ea11e09e64c36a
+pnpm-lock.yaml 5ec08e33b46f7a3d37e067c1a026af4aa70b6587448c060f6ea44179838cbbe0
+node_modules/.pnpm/lock.yaml 5ec08e33b46f7a3d37e067c1a026af4aa70b6587448c060f6ea44179838cbbe0
+source E:\Develop\Project\test1\prism-audit-f1c88ba\preview-121\dsh-obsidian-prism
+version 1.0.7 locks_match True bundle_sha256 6c0cf1646db2a73babcc1f8d1454f15c535d93f074bf8383bccac69c61da6629
+outline_dom True outline_css True hot_reload True
+link E:\Develop\Project\test1\prism-audit-f1c88ba\preview-121\dsh-obsidian-prism link_matches_config True
+
+POST_JUNCTION_ROLLBACK_SCRIPT_EXIT=0
+POST_JUNCTION_ROLLBACK_RESOLVED=C:\Users\Lumidouce\.gemini\antigravity\scratch\dsh-obsidian-prism
+POST_JUNCTION_REAPPLY=live Junction remains preview-121 after isolated rollback rehearsal
+CURRENT_LIVE_LINK=E:\Develop\Project\test1\prism-audit-f1c88ba\preview-121\dsh-obsidian-prism
+OLD_JUNCTION_BACKUP=C:\Users\Lumidouce\.dsh\profiles\desktop\node_modules\dsh-obsidian-prism.post-rebuild-old
+DESKTOP_AFTER_FOLLOWUP=none; no further UI action or refresh performed

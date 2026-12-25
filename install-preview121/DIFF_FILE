@@ -1,0 +1,37 @@
+--- a/package.json
++++ b/package.json
+@@ -26,7 +26,7 @@
+     "dsh-game-daily": "link:C:/Users/Lumidouce/.dsh/plugin-sources/dsh-game-daily",
+     "dsh-homepage": "0.1.15",
+     "dsh-llm-probe": "link:C:/Users/Lumidouce/.dsh/plugin-sources/dsh-llm-probe",
+-    "dsh-obsidian-prism": "link:E:/Develop/Project/test1/prism-audit-f1c88ba/preview-108/dsh-obsidian-prism",
++    "dsh-obsidian-prism": "link:E:/Develop/Project/test1/prism-audit-f1c88ba/preview-121/dsh-obsidian-prism",
+     "dsh-ops": "file:E:/Develop/Project/test1/_dsh_ops_update/dsh-ops-0.5.11.tgz",
+     "dsh-our-free-model": "link:C:/Users/Lumidouce/.dsh/plugin-sources/dsh-our-free-model",
+     "dsh-pet": "0.4.14",
+--- a/pnpm-lock.yaml
++++ b/pnpm-lock.yaml
+@@ -85,8 +85,8 @@
+         specifier: link:C:/Users/Lumidouce/.dsh/plugin-sources/dsh-llm-probe
+         version: link:../../plugin-sources/dsh-llm-probe
+       dsh-obsidian-prism:
+-        specifier: link:E:/Develop/Project/test1/prism-audit-f1c88ba/preview-108/dsh-obsidian-prism
+-        version: link:E:/Develop/Project/test1/prism-audit-f1c88ba/preview-108/dsh-obsidian-prism
++        specifier: link:E:/Develop/Project/test1/prism-audit-f1c88ba/preview-121/dsh-obsidian-prism
++        version: link:E:/Develop/Project/test1/prism-audit-f1c88ba/preview-121/dsh-obsidian-prism
+       dsh-ops:
+         specifier: file:E:/Develop/Project/test1/_dsh_ops_update/dsh-ops-0.5.11.tgz
+         version: file:E:/Develop/Project/test1/_dsh_ops_update/dsh-ops-0.5.11.tgz
+--- a/node_modules/.pnpm/lock.yaml
++++ b/node_modules/.pnpm/lock.yaml
+@@ -85,8 +85,8 @@
+         specifier: link:C:/Users/Lumidouce/.dsh/plugin-sources/dsh-llm-probe
+         version: link:../../plugin-sources/dsh-llm-probe
+       dsh-obsidian-prism:
+-        specifier: link:E:/Develop/Project/test1/prism-audit-f1c88ba/preview-108/dsh-obsidian-prism
+-        version: link:E:/Develop/Project/test1/prism-audit-f1c88ba/preview-108/dsh-obsidian-prism
++        specifier: link:E:/Develop/Project/test1/prism-audit-f1c88ba/preview-121/dsh-obsidian-prism
++        version: link:E:/Develop/Project/test1/prism-audit-f1c88ba/preview-121/dsh-obsidian-prism
+       dsh-ops:
+         specifier: file:E:/Develop/Project/test1/_dsh_ops_update/dsh-ops-0.5.11.tgz
+         version: file:E:/Develop/Project/test1/_dsh_ops_update/dsh-ops-0.5.11.tgz

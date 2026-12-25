@@ -1,0 +1,11 @@
+{
+  "source": "E:\\Develop\\Project\\test1\\prism-audit-f1c88ba\\preview-121\\dsh-obsidian-prism",
+  "target": "C:\\Users\\Lumidouce\\.dsh\\profiles\\desktop",
+  "state": "after",
+  "version": "1.0.7",
+  "config_files": {
+    "pnpm-lock.yaml": "5EC08E33B46F7A3D37E067C1A026AF4AA70B6587448C060F6EA44179838CBBE0",
+    "node_modules\\.pnpm\\lock.yaml": "5EC08E33B46F7A3D37E067C1A026AF4AA70B6587448C060F6EA44179838CBBE0",
+    "package.json": "D5B93841282EE9972B14FBCF77C91E05E541E7EADDDBA23133EA11E09E64C36A"
+  }
+}

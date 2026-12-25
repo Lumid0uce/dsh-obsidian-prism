@@ -1,0 +1,6 @@
+package.json ed1c9a32ed3ccae4336e2affb1e9b25f0908b70d887ecbfdc7065b988cd5d89e
+pnpm-lock.yaml fb778e90692798be6c2b4b7e88d5837f16b4bd4249837d53df1d7df6e265c265
+node_modules/.pnpm/lock.yaml fb778e90692798be6c2b4b7e88d5837f16b4bd4249837d53df1d7df6e265c265
+source E:\Develop\Project\test1\prism-audit-f1c88ba\preview-108\dsh-obsidian-prism
+version 1.0.0-preview.108 locks_match True bundle_sha256 ed56c428a5535feb2300e2fbd8079d4124254db914e2d4a336490905329711fb
+outline_dom False outline_css False hot_reload False

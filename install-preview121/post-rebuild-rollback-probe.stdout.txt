@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "E:\Develop\Project\test1\prism-audit-f1c88ba\preview-121\dsh-obsidian-prism\install-preview121\probe.py", line 18, in <module>
+    path,data=inspect(base)
+              ^^^^^^^^^^^^^
+  File "E:\Develop\Project\test1\prism-audit-f1c88ba\preview-121\dsh-obsidian-prism\install-preview121\probe.py", line 12, in inspect
+    assert block==[(source,source)], block
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: [('link:E:/Develop/Project/test1/prism-audit-f1c88ba/preview-121/dsh-obsidian-prism', 'link:E:/Develop/Project/test1/prism-audit-f1c88ba/preview-121/dsh-obsidian-prism')]

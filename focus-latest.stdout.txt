@@ -1,0 +1,11 @@
+✔ Session Outline uses Prism optical surface classes and layered focus styling (0.6024ms)
+✔ Session Outline glass surface keeps the optical rim and content above the sheen (0.3852ms)
+✔ Session Outline keeps a visible fallback when color-mix is unavailable (0.2297ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 104.2316
