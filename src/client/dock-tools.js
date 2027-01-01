@@ -6,7 +6,7 @@ const DOCK_INDEX = {
   appearance: 'lblPalette lblLightPreset lblAccentTone lblThemeGallery lblBorealisGallery lblNativeSkin lblChromeMatch lblPermissionIconTone lblGlassSurfaces lblBubbleStyle lblSpinnerTone lblCornerStyle lblChatFont lblChatFontSize lblChatFontWeight lblCodeFont lblCodeLigatures lblCjkReading lblLanguage',
   wallpaper: 'secWallpaper lblWallpaperEnabled lblWallpaperAdaptiveTint lblWallpaperDirectorMood lblWallpaperBuiltin lblWallpaperFit lblWallpaperHomePlaque lblWallpaperMica lblWallpaperParallax lblWallpaperFilmGrain lblWallpaperOpacity lblWallpaperCohesion lblWallpaperBlur lblWallpaperScrim lblWallpaperConvOverlay weZoneTitle',
   motion: 'lblMotionLevel lblAnimatedIcons lblStreamFade lblConvAura lblRippleMode lblAmbientIntensity lblPrismRim lblPrismRimTone lblSmoothCaret lblSpringMotion lblBatterySaver',
-  workbench: 'lblUnifiedModelPicker lblHomeDashboardMode lblOverviewCardMode lblOverviewLayoutPush lblOverlayScrollbar lblAgHeader lblTitlebarIconBlend lblNavRail lblConvReorder lblContextTools lblInlineDiff lblOmniPreview lblChatFileChips lblSideStage lblCodexFlow lblThinkingFlowStyle lblTodoDisplayMode lblSidePanelVtabs lblPromptEnhancer lblPromptEnhancerMode lblPromptHints turnOutline readingReturn lblCodeFold lblStudioComposer lblComposerDrafts lblContextGuard lblContextGuardThreshold lblTelemetryOrder lblHideTelemetrySpeed lblHideTelemetryLatency lblHideTelemetryCache lblMiddleAutoscroll lblStrictInputFocus lblSingleTildeGuard',
+  workbench: 'lblUnifiedModelPicker lblHomeDashboardMode lblOverviewCardMode lblOverviewLayoutPush lblCalmBackgroundJobs lblOverlayScrollbar lblAgHeader lblTitlebarIconBlend lblNavRail lblConvReorder lblContextTools lblInlineDiff lblOmniPreview lblChatFileChips lblSideStage lblCodexFlow lblThinkingFlowStyle lblTodoDisplayMode lblSidePanelVtabs lblPromptEnhancer lblPromptEnhancerMode lblPromptHints turnOutline readingReturn lblCodeFold lblStudioComposer lblComposerDrafts lblContextGuard lblContextGuardThreshold lblTelemetryOrder lblHideTelemetrySpeed lblHideTelemetryLatency lblHideTelemetryCache lblMiddleAutoscroll lblStrictInputFocus lblSingleTildeGuard',
   companions: 'lblVialEnabled lblCapsuleSkin lblVialCeiling lblMascot lblMascotWinter lblMascotHabitat lblMascotCodex masTavernTitle',
   system: 'dockPlace lblStudioPinned lblConflictMode lblCustomCss shortcutPanelLabel shortcutToggleLabel secConfig secAbout lblEnabled btnHotReloadHost',
 }
@@ -24,6 +24,7 @@ const DOCK_TERMS = {
   lblTitlebarIconBlend: '顶栏 插件 图标 和谐 原色 关闭 柔和 柔和降噪 降噪 单色 纯色 纯色和谐 titlebar topbar header icon blend plugin original off soft subtle mono monochrome',
   lblHomeDashboardMode: '首页 仪表板 热力图 用量 统计 底置 home dashboard heatmap usage hero antigravity',
   lblOverviewLayoutPush: '让路 列宽 拖拽条 居中 概览 width handle push aside layout center',
+  lblCalmBackgroundJobs: '后台 命令 任务管理器 弹窗 侧边栏 概览 胶囊 静默 background job task manager sidebar auto open suppress glance',
   lblOverlayScrollbar: '滚动条 悬浮 右侧 scrollbar overlay hover antigravity',
   lblPermissionIconTone: '权限 双色 图标 盾牌 闪电 permission duotone shield bolt',
   lblAnimatedIcons: '动态图标 微动效 悬停 齿轮 复制 animated icons hover spring',

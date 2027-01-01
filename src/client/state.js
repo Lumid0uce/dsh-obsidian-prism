@@ -57,6 +57,7 @@ const HTML_ATTRS = [
   'data-dsh-prism-home-dash',
   'data-dsh-prism-hero-active',
   'data-dsh-prism-ov-push',
+  'data-dsh-prism-calm-bg-jobs',
   'data-dsh-prism-ov-open',
   'data-dsh-prism-ov-animating',
   'data-dsh-prism-dock-open',
@@ -224,6 +225,7 @@ export function syncHtmlAttributes(cfg) {
   setAttrIfChanged(root, 'data-dsh-prism-overview', cfg.overviewCardMode || 'auto')
   setAttrIfChanged(root, 'data-dsh-prism-home-dash', cfg.homeDashboardMode || 'antigravity')
   setAttrIfChanged(root, 'data-dsh-prism-ov-push', cfg.overviewLayoutPush !== false ? '1' : '0')
+  setAttrIfChanged(root, 'data-dsh-prism-calm-bg-jobs', cfg.calmBackgroundJobs !== false ? '1' : '0')
   setAttrIfChanged(root, 'data-dsh-prism-overlay-scroll', cfg.overlayScrollbar !== false ? '1' : '0')
   setAttrIfChanged(root, 'data-dsh-prism-ag-header', cfg.antigravityHeader !== false ? '1' : '0')
   if (cfg.titlebarIconBlend && cfg.titlebarIconBlend !== 'off') {

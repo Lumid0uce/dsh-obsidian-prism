@@ -115,6 +115,7 @@ const STUDIO_MOD_LABEL_KEYS = Object.freeze({
   overviewCardMode: 'lblOverviewCardMode',
   homeDashboardMode: 'lblHomeDashboardMode',
   overviewLayoutPush: 'lblOverviewLayoutPush',
+  calmBackgroundJobs: 'lblCalmBackgroundJobs',
   overlayScrollbar: 'lblOverlayScrollbar',
   antigravityHeader: 'lblAgHeader',
   titlebarIconBlend: 'lblTitlebarIconBlend',
@@ -4678,6 +4679,7 @@ export function createStudioPanel(store, services = {}) {
             ['off', t('optOverviewOff')],
           ], (v) => store.update({ overviewCardMode: v })),
           renderToggle(t('lblOverviewLayoutPush'), t('descOverviewLayoutPush'), cfg.overviewLayoutPush !== false, (v) => store.update({ overviewLayoutPush: v })),
+          renderToggle(t('lblCalmBackgroundJobs'), t('descCalmBackgroundJobs'), cfg.calmBackgroundJobs !== false, (v) => store.update({ calmBackgroundJobs: v })),
           renderToggle(t('lblOverlayScrollbar'), t('descOverlayScrollbar'), cfg.overlayScrollbar !== false, (v) => store.update({ overlayScrollbar: v })),
           renderToggle(t('lblAgHeader'), t('descAgHeader'), cfg.antigravityHeader !== false, (v) => store.update({ antigravityHeader: v })),
           renderSegmented(t('lblTitlebarIconBlend'), t('descTitlebarIconBlend'), cfg.titlebarIconBlend || 'off', [

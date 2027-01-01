@@ -206,3 +206,46 @@ test('Hero composer overlay (+) menu stacks strictly above _heroWorkspaceRow and
   assert.match(mc, /#dsh-prism-mascot-stage\.ag-cs-crab\[data-ag-mascot-trigger-yield="1"\]\s*\{[^}]*opacity:\s*0\s*!important;[^}]*transition:\s*none\s*!important;/)
   assert.match(pmJs, /setAttribute\('data-ag-mascot-trigger-yield',\s*'1'\)/)
 })
+
+test('Question Composer, Plan Review, Approval, and Action Cards match global optical glass, wallpaper tint, and tactile motion', () => {
+  const surfaces = stripCssComments(readCss('surfaces.css'))
+  const wp = stripCssComments(readCss('wallpaper-optics.css'))
+  const controls = stripCssComments(readCss('controls.css'))
+  const rimJs = fs.readFileSync(path.join(ROOT, 'src/client/features/prism-rim.js'), 'utf8')
+
+  for (const sel of [
+    '[data-question-key] > section',
+    '[data-plan-review-key] > section',
+    '[data-approval-key] > [class*="_card"]',
+    'section[data-action-card]',
+  ]) {
+    assert.ok(surfaces.includes(sel), `surfaces.css must style ${sel}`)
+    assert.ok(wp.includes(sel), `wallpaper-optics.css must adapt ${sel} to wallpaper glass`)
+  }
+
+  // Approval card targets inner _card (never the outer padding wrapper [data-approval-key])
+  assert.equal(/\[data-approval-key\]\s*\{/.test(surfaces), false, 'surfaces.css must style [data-approval-key] > [class*="_card"] rather than the outer flex frame')
+
+  // Question Composer inner rows, keycaps, recommended badge, custom field, and footer buttons
+  for (const innerSel of [
+    '[data-question-key] [data-option-row][class*="_optionSelected"]',
+    '[data-question-key] [class*="_number"]',
+    '[data-question-key] [class*="_badge"]',
+    '[data-question-key] [class*="_customBlock"]',
+    'button[class*="_outline"]',
+    'button[class*="_primary"]:not(:disabled)',
+  ]) {
+    assert.ok(surfaces.includes(innerSel), `surfaces.css must harmonize ${innerSel}`)
+    assert.ok(wp.includes(innerSel), `wallpaper-optics.css must adapt ${innerSel}`)
+  }
+
+  // Unified press-rebound choreography covers takeover buttons & interactive question rows
+  assert.ok(controls.includes('[data-question-key] :is(footer button, [class*="_iconButton"])'))
+  assert.ok(controls.includes('[data-question-key] [data-option-row][class*="_optionRowInteractive"]'))
+  assert.ok(controls.includes('[data-plan-review-key] footer button'))
+  assert.ok(controls.includes('[data-approval-key] [class*="_actionRow"] button'))
+
+  // Prism rim tracks composer-seat takeover cards with non-clipped takeover kind
+  assert.match(rimJs, /RIM_TAKEOVER_SEL\s*=\s*'\[data-question-key\] > section, \[data-plan-review-key\] > section, \[data-approval-key\] > \[class\*="_card"\]'/)
+  assert.match(rimJs, /addBox\(takeovers\[i\],\s*14,\s*'takeover'\)/)
+})

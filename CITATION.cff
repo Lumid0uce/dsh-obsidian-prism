@@ -10,11 +10,11 @@ abstract: >-
 authors:
   - alias: "Lumid0uce"
     website: "https://github.com/Lumid0uce"
-version: 1.2.21
-date-released: "2027-01-01"
+version: 1.2.22
+date-released: "2027-01-02"
 license: GPL-3.0-only
 repository-code: "https://github.com/Lumid0uce/dsh-obsidian-prism"
-url: "https://github.com/Lumid0uce/dsh-obsidian-prism/releases/tag/v1.2.21"
+url: "https://github.com/Lumid0uce/dsh-obsidian-prism/releases/tag/v1.2.22"
 keywords:
   - deepseek-harness
   - dsh

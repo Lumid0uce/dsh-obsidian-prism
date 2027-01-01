@@ -24,6 +24,7 @@ const RIM_CAUSTIC_ATTR = 'data-op-caustic'
 const COMPOSER_GLASS_CLASS = 'op-composer-glass-bg'
 const COMPOSER_GLASS_ATTR = 'data-op-glass-host'
 const RIM_MENU_SEL = '[data-trigger-menu], [data-menu-popup]:not([data-op-mp-enhanced="1"]), [data-context-menu], [data-model-menu]:not([data-op-mp-enhanced="1"]), [role="menu"]:not([data-op-mp-enhanced="1"]), .wcu-composer-menu'
+const RIM_TAKEOVER_SEL = '[data-question-key] > section, [data-plan-review-key] > section, [data-approval-key] > [class*="_card"]'
 
 const RIM_VALID_CAMPS = new Set([
   'deepseek', 'claude', 'gemini', 'openai', 'qwen', 'xiaomi', 'kimi', 'zcode',
@@ -1142,6 +1143,11 @@ export function createPrismRimController(store) {
       if (cards.length > 0 && glassOn) ensureComposerGlassBg(seats[i])
     }
 
+    const takeovers = document.querySelectorAll(RIM_TAKEOVER_SEL)
+    for (let i = 0; i < takeovers.length && next.length < 4; i++) {
+      addBox(takeovers[i], 14, 'takeover')
+    }
+
     const popups = document.querySelectorAll(RIM_MENU_SEL)
     for (let i = 0; i < popups.length && next.length < 5; i++) {
       const popup = popups[i]
@@ -1347,6 +1353,7 @@ export function createPrismRimController(store) {
     for (let i = 0; i < boxes.length; i++) {
       const b = boxes[i]
       const isComposer = b.kind === 'composer'
+      const isTakeover = b.kind === 'takeover'
       const isMenu = b.kind === 'menu'
 
       let ptrStrength = 0
@@ -1356,7 +1363,7 @@ export function createPrismRimController(store) {
           ptrStrength = profile.menuGain
           strokeRadius = menuRadius
         }
-      } else if (isComposer && !hoveredMenuEl && !isPointerOnForeignChrome(ptrTarget, b.el)) {
+      } else if ((isComposer || isTakeover) && !hoveredMenuEl && !isPointerOnForeignChrome(ptrTarget, b.el)) {
         const cx = Math.max(b.x, Math.min(ptrX, b.x + b.w))
         const cy = Math.max(b.y, Math.min(ptrY, b.y + b.h))
         const dist = Math.hypot(ptrX - cx, ptrY - cy)
@@ -1605,8 +1612,8 @@ export function createPrismRimController(store) {
     moveSeq += 1
     if (nextTarget && typeof nextTarget.closest === 'function') {
       try {
-        const menuHost = nextTarget.closest(RIM_MENU_SEL)
-        if (menuHost && !boxesCache.some((b) => b.el === menuHost)) {
+        const dynamicHost = nextTarget.closest(RIM_MENU_SEL) || nextTarget.closest(RIM_TAKEOVER_SEL)
+        if (dynamicHost && !boxesCache.some((b) => b.el === dynamicHost)) {
           invalidateCache()
         }
       } catch { /* ignore */ }

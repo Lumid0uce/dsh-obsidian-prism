@@ -163,6 +163,9 @@ function createFakeDom({ dark = true, wallpaper = true } = {}) {
       matches(sel) {
         return sel.split(',').map((s) => s.trim()).some((part) => {
           if (part === '[data-composer-card]') return el.hasAttribute('data-composer-card')
+          if (part === '[data-question-key] > section') return el.tagName === 'SECTION' && Boolean(el.parentNode?.hasAttribute?.('data-question-key'))
+          if (part === '[data-plan-review-key] > section') return el.tagName === 'SECTION' && Boolean(el.parentNode?.hasAttribute?.('data-plan-review-key'))
+          if (part === '[data-approval-key] > [class*="_card"]') return el.className.includes('_card') && Boolean(el.parentNode?.hasAttribute?.('data-approval-key'))
           if (part === '[data-trigger-menu]') return el.hasAttribute('data-trigger-menu')
           if (part === '[data-menu-popup]:not([data-op-mp-enhanced="1"])') {
             return el.hasAttribute('data-menu-popup') && el.getAttribute('data-op-mp-enhanced') !== '1'
@@ -542,6 +545,46 @@ test('prism-rim: docked subagent composer illuminates only inside its own pane a
     assert.equal(isRimLit(mainComposer), true, 'Main composer illuminates when hovered in main conversation')
     assert.equal(isRimLit(subComposer), false, 'Subagent composer does not bleed glow when pointer is in main conversation')
     assert.equal(env.rimEvents[env.rimEvents.length - 1]?.cardEl, mainComposer, 'Rim light event targets the hovered main card')
+  } finally {
+    ctrl?.dispose()
+    restore()
+  }
+})
+
+test('question composer takeover card illuminates prism rim on pointer hover and disposes cleanly', () => {
+  const env = createFakeDom({ dark: true, wallpaper: true })
+  const restore = env.install()
+  let ctrl
+  try {
+    const frame = env.makeEl('div', {
+      attrs: { 'data-question-key': 'q-1' },
+      rect: { left: 260, top: 620, width: 760, height: 320 },
+    })
+    const card = env.makeEl('section', {
+      className: 'wnLwla_card',
+      rect: { left: 276, top: 626, width: 728, height: 304 },
+    })
+    frame.appendChild(card)
+    env.body.appendChild(frame)
+
+    ctrl = createPrismRimController(makeStore())
+
+    // Resting before pointer arrival: zero canvas lit
+    assert.equal(isRimLit(card), false)
+
+    // Pointer hovers question card: illuminates with kind="takeover" (inset: 0, zero clipping) and emits no mascot event
+    env.fireDoc('pointermove', { clientX: 520, clientY: 740, target: card })
+    env.flushRaf()
+    assert.equal(isRimLit(card), true, 'Question card must illuminate optical prism rim when hovered')
+    const cv = card.querySelector(':scope > .op-prism-rim-cv')
+    assert.equal(cv?.getAttribute('data-op-rim-kind'), 'takeover')
+    assert.equal(env.rimEvents.filter((e) => e.active).length, 0, 'Takeover card should not emit composer mascot light events')
+
+    // Dispose tears down canvas and marker attribute cleanly
+    ctrl.dispose()
+    ctrl = null
+    assert.equal(card.querySelector(':scope > .op-prism-rim-cv'), null)
+    assert.equal(card.hasAttribute('data-op-prism-cv'), false)
   } finally {
     ctrl?.dispose()
     restore()

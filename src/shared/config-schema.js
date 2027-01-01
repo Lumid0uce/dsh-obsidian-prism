@@ -80,6 +80,7 @@ export const CONFIG_SCHEMA = Object.freeze({
   overviewCardMode: Object.freeze({ type: 'enum', values: Object.freeze(['auto', 'always', 'off']), default: 'auto' }),
   homeDashboardMode: Object.freeze({ type: 'enum', values: Object.freeze(['antigravity', 'above', 'off']), default: 'antigravity' }),
   overviewLayoutPush: Object.freeze({ type: 'boolean', default: true }),
+  calmBackgroundJobs: Object.freeze({ type: 'boolean', default: true }),
   overlayScrollbar: Object.freeze({ type: 'boolean', default: true }),
   antigravityHeader: Object.freeze({ type: 'boolean', default: true }),
   titlebarIconBlend: Object.freeze({ type: 'enum', values: Object.freeze(['off', 'subtle', 'mono']), default: 'off' }),

@@ -1314,7 +1314,8 @@ html[data-dsh-prism="on"][data-dsh-prism-ov-push="1"][data-dsh-prism-ov-animatin
  *   full height from titlebar to bottom on the right edge.
  * - Automatically yields `#dsh-prism-overview-card` while the right dock is open.
  * ========================================================================== */
-html[data-dsh-prism-dock-open="1"] #dsh-prism-overview-card {
+html[data-dsh-prism-dock-open="1"] #dsh-prism-overview-card,
+html[data-dsh-prism-dock-open="1"] #dsh-prism-bg-job-pill {
   opacity: 0 !important;
   pointer-events: none !important;
   visibility: hidden !important;
@@ -1464,4 +1465,215 @@ body:not([data-ds-dark-theme]) #dsh-prism-overlay-scrollbar[data-dragging="1"] .
   line-height: 1.5;
   text-align: center;
   user-select: none;
+}
+
+/* ============================================================================
+ * Calm Background Command Glance Pill (`#dsh-prism-bg-job-pill`)
+ * Replaces unsolicited half-screen Task Manager auto-pops with a compact,
+ * frosted top-right overview card matching `#dsh-prism-overview-card`.
+ * ========================================================================== */
+#dsh-prism-bg-job-pill {
+  position: fixed;
+  top: var(--op-ov-top, 56px);
+  right: var(--op-ov-right, 16px);
+  z-index: 43;
+  width: 264px;
+  max-width: calc(100vw - 32px);
+  padding: 10px 12px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-sizing: border-box;
+  contain: layout style;
+  border-radius: var(--op-radius-md, var(--dsw-radius-md, 12px));
+  border: 1px solid var(--op-line-2, var(--dsw-alias-border-l2, rgba(218, 228, 255, 0.14)));
+  background-color: color-mix(in srgb, var(--op-surface-1, var(--dsw-alias-bg-layer-1, #141418)) 86%, transparent);
+  background-image:
+    radial-gradient(120% 42px at 50% -10px, color-mix(in srgb, var(--op-accent, #669DF6) 14%, transparent), transparent 76%),
+    linear-gradient(176deg, rgba(255, 255, 255, 0.055), rgba(160, 185, 245, 0.02) 38%, rgba(10, 11, 16, 0.12));
+  backdrop-filter: var(--op-blur-float, blur(20px) saturate(138%));
+  -webkit-backdrop-filter: var(--op-blur-float, blur(20px) saturate(138%));
+  color: var(--op-ink-1, var(--dsw-alias-label-primary, #F2F2F5));
+  box-shadow:
+    inset 0 1px 0 var(--op-specular, rgba(255, 255, 255, 0.14)),
+    0 12px 30px -12px rgba(0, 0, 0, 0.56),
+    0 2px 6px rgba(0, 0, 0, 0.24);
+  font-family: var(--op-font-sans, 'Inter', 'Segoe UI Variable', 'PingFang SC', 'Microsoft YaHei UI', system-ui, sans-serif);
+  font-size: 12.5px;
+  line-height: 1.38;
+  cursor: pointer;
+  user-select: none;
+  opacity: 1;
+  visibility: visible;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    opacity var(--op-motion-modal, 240ms) var(--op-ease-decel, cubic-bezier(0.22, 1, 0.36, 1)),
+    transform var(--op-motion-modal, 240ms) var(--op-ease-decel, cubic-bezier(0.22, 1, 0.36, 1)),
+    visibility 0ms linear 0ms,
+    border-color var(--op-motion-fast, 140ms) ease;
+}
+
+#dsh-prism-bg-job-pill:hover {
+  border-color: color-mix(in srgb, var(--op-accent, #669DF6) 36%, var(--op-line-2, rgba(218, 228, 255, 0.20)));
+}
+
+body:not([data-ds-dark-theme]) #dsh-prism-bg-job-pill {
+  background-color: color-mix(in srgb, var(--op-surface-1, #FFFFFF) 92%, transparent);
+  background-image:
+    radial-gradient(120% 42px at 50% -10px, color-mix(in srgb, var(--op-accent, #2563EB) 10%, transparent), transparent 76%),
+    linear-gradient(178deg, rgba(255, 255, 255, 0.94), rgba(246, 249, 255, 0.62) 55%, rgba(240, 245, 252, 0.42));
+  border-color: var(--op-line-2, rgba(15, 23, 42, 0.12));
+  color: var(--op-ink-1, #0F172A);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 10px 28px -12px rgba(30, 58, 138, 0.16),
+    0 2px 6px rgba(15, 23, 42, 0.06);
+}
+
+html[data-dsh-prism="on"][data-cyrene="on"][data-dsh-prism-palette] #dsh-prism-bg-job-pill {
+  background-color: color-mix(in srgb, var(--cy-surface-1, var(--cy-menu, #16131D)) 84%, transparent);
+  border-color: color-mix(in srgb, var(--cy-accent, #E091C0) 30%, var(--cy-line-2, rgba(220, 200, 235, 0.14)));
+}
+
+html[data-dsh-prism-glass="0"] #dsh-prism-bg-job-pill,
+html[data-dsh-prism-ext-glass="1"] #dsh-prism-bg-job-pill {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background-color: var(--op-surface-1, var(--dsw-alias-bg-layer-1, #141418));
+}
+
+#dsh-prism-bg-job-pill[data-visible="0"],
+html[data-dsh-prism="off"] #dsh-prism-bg-job-pill,
+html[data-dsh-prism-calm-bg-jobs="0"] #dsh-prism-bg-job-pill {
+  opacity: 0;
+  transform: translate3d(calc(100% + 22px), 0, 0) scale(0.97);
+  pointer-events: none;
+  visibility: hidden;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  transition:
+    opacity var(--op-motion-exit, 150ms) var(--op-ease-accel, cubic-bezier(0.4, 0, 1, 1)),
+    transform var(--op-motion-pop, 190ms) var(--op-ease-accel, cubic-bezier(0.4, 0, 1, 1)),
+    visibility 0ms linear var(--op-motion-pop, 190ms);
+}
+
+#dsh-prism-bg-job-pill .op-bgjob-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+#dsh-prism-bg-job-pill .op-bgjob-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  corner-shape: round !important;
+  background: var(--op-accent, #669DF6);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--op-accent, #669DF6) 65%, transparent);
+  animation: op-ov-pulse 1.8s ease-in-out infinite;
+}
+
+#dsh-prism-bg-job-pill[data-state="done"] .op-bgjob-dot {
+  background: var(--dsw-alias-state-success-primary, #34D399);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--dsw-alias-state-success-primary, #34D399) 55%, transparent);
+  animation: none;
+}
+
+#dsh-prism-bg-job-pill .op-bgjob-ico {
+  flex: none;
+  color: var(--op-ink-2, var(--dsw-alias-label-secondary, rgba(226, 232, 244, 0.72)));
+}
+
+#dsh-prism-bg-job-pill .op-bgjob-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+#dsh-prism-bg-job-pill .op-bgjob-close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--op-ink-3, var(--dsw-alias-label-tertiary, rgba(164, 172, 188, 0.76)));
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+#dsh-prism-bg-job-pill .op-bgjob-close:hover {
+  background: color-mix(in srgb, var(--op-surface-2, rgba(255, 255, 255, 0.12)) 78%, transparent);
+  color: var(--op-ink-1, inherit);
+}
+
+#dsh-prism-bg-job-pill .op-bgjob-cmd {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-family: var(--op-font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  font-size: 11.5px;
+  line-height: 1.42;
+  color: var(--op-ink-2, var(--dsw-alias-label-secondary, rgba(226, 232, 244, 0.74)));
+  word-break: break-all;
+}
+
+#dsh-prism-bg-job-pill .op-bgjob-sub {
+  font-size: 11px;
+  color: var(--op-ink-3, var(--dsw-alias-label-tertiary, rgba(164, 172, 188, 0.76)));
+}
+
+#dsh-prism-bg-job-pill .op-bgjob-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+#dsh-prism-bg-job-pill .op-bgjob-btn {
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 7px;
+  border: 1px solid var(--op-line-2, rgba(218, 228, 255, 0.14));
+  background: color-mix(in srgb, var(--op-surface-2, rgba(255, 255, 255, 0.08)) 64%, transparent);
+  color: var(--op-ink-1, inherit);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+}
+
+#dsh-prism-bg-job-pill .op-bgjob-btn:hover {
+  border-color: color-mix(in srgb, var(--op-accent, #669DF6) 40%, var(--op-line-2, transparent));
+  background: color-mix(in srgb, var(--op-accent, #669DF6) 16%, transparent);
+}
+
+html[data-dsh-prism-motion="off"] #dsh-prism-bg-job-pill,
+html[data-dsh-prism-battery-saver="1"] #dsh-prism-bg-job-pill,
+html[data-dsh-prism-motion="off"] #dsh-prism-bg-job-pill .op-bgjob-dot,
+html[data-dsh-prism-battery-saver="1"] #dsh-prism-bg-job-pill .op-bgjob-dot {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #dsh-prism-bg-job-pill,
+  #dsh-prism-bg-job-pill .op-bgjob-dot {
+    animation: none !important;
+    transition: none !important;
+  }
 }

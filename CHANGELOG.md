@@ -2,6 +2,15 @@
 
 All notable changes to dsh-obsidian-prism will be documented in this file.
 
+## [1.2.22] - 2027-01-02 (提问/审核/审批卡片全局材质光边统一、后台命令轻概览胶囊与任务管理器自动弹出抑制)
+
+- **提问 / 计划审核 / 权限审批与 Action 卡片材质与动效全局统一（`surfaces.css`, `wallpaper-optics.css`, `controls.css`, `prism-rim.js`, `test/ui-material-motion-unity.test.mjs`, `test/prism-rim.test.mjs`）**：
+  - 将 DSH 原生提问卡片（`[data-question-key] > section`）、计划审核卡（`[data-plan-review-key] > section`）、权限审批卡（`[data-approval-key] > [class*="_card"]`，同时修复原先误作用到外层留白容器的问题）以及对话内 Action Card（`section[data-action-card]`）全面对齐 `[data-composer-card]` 的半透磨砂玻璃、顶边高光发丝线、壁纸自适应提色（深浅双态）与昔涟协调。
+  - 统一提问卡片内部选项行悬停/选中态、数字键帽、`推荐` 徽章、多选复选框、自定义答案输入区、顶部警示条与底部主/描边按钮质感；接入 `RIM_TAKEOVER_SEL` 指针跟随无裁切光学棱镜光边与全站 `scale` 弹簧按压回弹动效。
+- **后台命令轻概览胶囊与任务管理器自动弹出抑制（`overview-card.js`, `overview-card.css`, `wallpaper-optics.css`, `controls.css`, `config-schema.js`, `state.js`, `studio-panel.js`, `dock-tools.js`, `i18n.js`, `test/calm-background-jobs.test.mjs`）**：
+  - 新增 `calmBackgroundJobs`（默认开启，位于 Prism Dock → **工作台**「后台命令轻概览（抑制任务管理器弹窗）」）：当后台命令或子代理触发非手动的右侧栏「任务管理」自动弹出时即时收起（保留所有手动点击打开、文件预览/终端及其他已展开侧栏会话不受影响），改为在右上角平滑滑出 `264px` 紧凑磨砂胶囊（`#dsh-prism-bg-job-pill`）展示实时运行命令与条数。
+  - 支持点击卡片/「查看概览」展开轻量概览卡、点「任务管理」按需显式打开右侧栏、点 `×` 静音本批任务（有新后台命令启动时自动再次唤醒），命令完成后短暂显示绿点完成态 `2.8s` 自动收起，并在概览卡、右侧栏或 Prism Dock 打开时自动礼让隐藏。
+
 ## [1.2.21] - 2027-01-01 (对话文件芯片跨目录解析、MSYS2 路径与 `.gitignore` 构建产物回退修复)
 
 - **对话文件芯片跨工作区与构建产物解析修复（`chat-file-chips.js`, `test/chat-file-chips.test.mjs`）**：

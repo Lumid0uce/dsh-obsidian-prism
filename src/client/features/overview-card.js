@@ -19,11 +19,29 @@ import { prismSessionId, prismOwnsNode, explicitPrismPath, createArtifactPicker 
 import { nativeArtifactActions, nativeTabPath, nativeSessionScope } from './native-artifacts.js'
 
 const OV_CARD_ID = 'dsh-prism-overview-card'
+const OV_BG_JOB_PILL_ID = 'dsh-prism-bg-job-pill'
 const OV_HEADER_SLOT_NAME = 'conversation.session.header.utilities'
 const OV_HEADER_SLOT_ID = 'dsh-obsidian-prism:overview-toggle'
 const OV_TRAJECTORY_TAB_ID = 'dsh-obsidian-prism:trajectory'
 const OV_TRAJECTORY_TAB_KIND = 'prism-trajectory'
 const OV_SVG_NS = 'http://www.w3.org/2000/svg'
+const OV_MANUAL_SIDEBAR_GESTURE_SEL = [
+  '[data-sidebar-right-panel]',
+  '[data-sidebar-right-expand]',
+  '[data-sidebar-right-toggle]',
+  '[data-conversation-header-corner]',
+  '[data-slot="conversation.session.header.utilities"]',
+  '[data-session-panel]',
+  '#dsh-prism-overview-card',
+  '#dsh-prism-bg-job-pill',
+  '[data-dockkit-pane]',
+  '[data-dockkit-tab]',
+  '[data-dockkit-rail]',
+  '[data-menu-material]',
+  '[role="menu"]',
+  '[data-subagent]',
+  '[data-job-id]',
+].join(',')
 
 function ovIsSideThread(summary) {
   if (!summary || typeof summary !== 'object') return false
@@ -155,6 +173,78 @@ export function shouldShowOverviewCard({
 
 export function shouldStartOverviewCollapsed(mode) {
   return String(mode || '').toLowerCase() === 'auto'
+}
+
+/**
+ * Pure decision guard for unsolicited half-screen Task Manager (`subagent` tab) auto-opens
+ * triggered by background commands / subagents (e.g. `dsh-better-sidebar` defaults).
+ * Returns `true` ONLY on a `false -> true` right-sidebar transition onto `kind === 'subagent'`
+ * with no recent manual sidebar/header/overview user gesture.
+ */
+export function shouldSuppressAutoTaskSidebar({
+  enabled = true,
+  calmBackgroundJobs = true,
+  sessionChanged = false,
+  prevExpanded = null,
+  nowExpanded = false,
+  activeTabKind = '',
+  nowMs = Date.now(),
+  lastSidebarGestureAt = 0,
+  manualOpenUntilMs = 0,
+  gestureGraceMs = 850,
+} = {}) {
+  if (!enabled || !calmBackgroundJobs || sessionChanged) return false
+  if (prevExpanded !== false || nowExpanded !== true) return false
+  if (String(activeTabKind || '').trim().toLowerCase() !== 'subagent') return false
+  if (nowMs <= manualOpenUntilMs) return false
+  if (lastSidebarGestureAt > 0 && nowMs - lastSidebarGestureAt <= gestureGraceMs) return false
+  return true
+}
+
+/**
+ * Compute calm top-right Background Command Glance Pill presentation state.
+ */
+export function computeBgJobGlanceState({
+  enabled = true,
+  calmBackgroundJobs = true,
+  inConversation = false,
+  rightSidebarOpen = false,
+  overviewCardOpen = false,
+  runningJobs = [],
+  suppressedActive = false,
+  dismissedSig = '',
+  doneUntilMs = 0,
+  nowMs = Date.now(),
+} = {}) {
+  if (!enabled || !calmBackgroundJobs || !inConversation || rightSidebarOpen || overviewCardOpen) {
+    return { visible: false, mode: 'hidden', sig: '', runningCount: 0, primaryLabel: '', extraCount: 0 }
+  }
+  const active = Array.isArray(runningJobs) ? runningJobs.filter((j) => j && j.running) : []
+  if (active.length > 0) {
+    const sig = active.map((j) => String(j.id ?? j.label ?? '')).sort().join('|')
+    if (dismissedSig && dismissedSig === sig) {
+      return { visible: false, mode: 'dismissed', sig, runningCount: active.length, primaryLabel: '', extraCount: 0 }
+    }
+    return {
+      visible: true,
+      mode: 'running',
+      sig,
+      runningCount: active.length,
+      primaryLabel: String(active[0]?.label || '').trim(),
+      extraCount: Math.max(0, active.length - 1),
+    }
+  }
+  if (suppressedActive) {
+    const sig = '__suppressed__'
+    if (dismissedSig === sig) {
+      return { visible: false, mode: 'dismissed', sig, runningCount: 0, primaryLabel: '', extraCount: 0 }
+    }
+    return { visible: true, mode: 'suppressed', sig, runningCount: 0, primaryLabel: '', extraCount: 0 }
+  }
+  if (doneUntilMs > nowMs) {
+    return { visible: true, mode: 'done', sig: '__done__', runningCount: 0, primaryLabel: '', extraCount: 0 }
+  }
+  return { visible: false, mode: 'hidden', sig: '', runningCount: 0, primaryLabel: '', extraCount: 0 }
 }
 
 export function shouldPushOverviewLayout({
@@ -752,16 +842,36 @@ export function createOverviewCardController(store, ctx, deps = {}) {
   }
 
   let trajectoryTabRegistered = false
+  let lastSidebarGestureAt = 0
+  let manualOpenUntilMs = 0
+  let lastGuardSessionId = null
+  let lastGuardExpanded = null
+  let suppressedUntilMs = 0
+  let suppressedClearTimer = null
+  let dismissedBgJobSig = ''
+  let lastBgRunningCount = 0
+  let lastBgPrimaryLabel = ''
+  let bgJobDoneUntilMs = 0
+  let bgJobDoneTimer = null
+  let srPanelObservedEl = null
+  let srPanelObserver = null
 
-  const openSidebarTab = (type, fallbackLabel, dshTabKinds = [type]) => invokeSidebarTabOpen({
-    sidebarRight: getService('sidebarRight'),
-    betterSidebar: getService('betterSidebar'),
-    querySelector: (sel) => document.querySelector(sel),
-    activeSessionId: readActiveSessionId(),
-    type,
-    fallbackLabel,
-    dshTabKinds,
-  })
+  const markManualSidebarOpen = (graceMs = 1600) => {
+    manualOpenUntilMs = Math.max(manualOpenUntilMs, Date.now() + graceMs)
+  }
+
+  const openSidebarTab = (type, fallbackLabel, dshTabKinds = [type]) => {
+    markManualSidebarOpen()
+    return invokeSidebarTabOpen({
+      sidebarRight: getService('sidebarRight'),
+      betterSidebar: getService('betterSidebar'),
+      querySelector: (sel) => document.querySelector(sel),
+      activeSessionId: readActiveSessionId(),
+      type,
+      fallbackLabel,
+      dshTabKinds,
+    })
+  }
 
   const clickMainTrajectoryTab = () => {
     if (typeof document === 'undefined' || typeof document.querySelectorAll !== 'function') return false
@@ -1147,6 +1257,274 @@ export function createOverviewCardController(store, ctx, deps = {}) {
   card.addEventListener('pointercancel', onPointerLeave, { passive: true })
 
   document.body.appendChild(card)
+
+  // Compact top-right Background Command Glance Pill (`#dsh-prism-bg-job-pill`),
+  // lazily appended to `document.body` only when a background command runs or an
+  // unsolicited Task Manager auto-pop is suppressed. Pure DOM creation, zero HTML injection.
+  const bgJobPill = document.createElement('aside')
+  bgJobPill.id = OV_BG_JOB_PILL_ID
+  bgJobPill.setAttribute('role', 'status')
+  bgJobPill.setAttribute('aria-live', 'polite')
+  bgJobPill.setAttribute('data-visible', '0')
+  bgJobPill.setAttribute('data-state', 'running')
+
+  const bgJobHead = document.createElement('div')
+  bgJobHead.className = 'op-bgjob-head'
+  const bgJobDot = document.createElement('span')
+  bgJobDot.className = 'op-bgjob-dot'
+  bgJobDot.setAttribute('aria-hidden', 'true')
+  const bgJobIco = ovCreateSvgIcon(OV_ICONS.terminal, 'op-bgjob-ico', 14)
+  const bgJobTitle = document.createElement('span')
+  bgJobTitle.className = 'op-bgjob-title'
+  const bgJobClose = document.createElement('button')
+  bgJobClose.type = 'button'
+  bgJobClose.className = 'op-bgjob-close'
+  bgJobClose.textContent = '×'
+  bgJobHead.appendChild(bgJobDot)
+  bgJobHead.appendChild(bgJobIco)
+  bgJobHead.appendChild(bgJobTitle)
+  bgJobHead.appendChild(bgJobClose)
+
+  const bgJobCmd = document.createElement('div')
+  bgJobCmd.className = 'op-bgjob-cmd'
+  const bgJobSub = document.createElement('div')
+  bgJobSub.className = 'op-bgjob-sub'
+  bgJobSub.hidden = true
+
+  const bgJobActions = document.createElement('div')
+  bgJobActions.className = 'op-bgjob-actions'
+  const bgJobOvBtn = document.createElement('button')
+  bgJobOvBtn.type = 'button'
+  bgJobOvBtn.className = 'op-bgjob-btn op-bgjob-btn-ov'
+  const bgJobTasksBtn = document.createElement('button')
+  bgJobTasksBtn.type = 'button'
+  bgJobTasksBtn.className = 'op-bgjob-btn op-bgjob-btn-tasks'
+  bgJobActions.appendChild(bgJobOvBtn)
+  bgJobActions.appendChild(bgJobTasksBtn)
+
+  bgJobPill.appendChild(bgJobHead)
+  bgJobPill.appendChild(bgJobCmd)
+  bgJobPill.appendChild(bgJobSub)
+  bgJobPill.appendChild(bgJobActions)
+
+  let activeBgJobSig = ''
+  const hideBgJobPill = () => {
+    if (bgJobPill.getAttribute('data-visible') !== '0') {
+      bgJobPill.setAttribute('data-visible', '0')
+    }
+    if (bgJobPill.inert !== true) bgJobPill.inert = true
+  }
+
+  const openOverviewForTasks = () => {
+    const cfg = store.get()
+    if (cfg.overviewCardMode === 'off') {
+      openSidebarTab('subagent', createTranslator(cfg.language).t('ovTasks'))
+      return
+    }
+    taskUserToggled = true
+    taskExpanded = true
+    setAccordionState(secTasks, true, false)
+    if (collapsed) toggleCollapsed()
+    else render()
+  }
+
+  bgJobClose.addEventListener('click', (e) => {
+    e.stopPropagation()
+    dismissedBgJobSig = activeBgJobSig || '__dismissed__'
+    bgJobDoneUntilMs = 0
+    suppressedUntilMs = 0
+    hideBgJobPill()
+  })
+  bgJobOvBtn.addEventListener('click', (e) => {
+    e.stopPropagation()
+    openOverviewForTasks()
+  })
+  bgJobTasksBtn.addEventListener('click', (e) => {
+    e.stopPropagation()
+    dismissedBgJobSig = activeBgJobSig || dismissedBgJobSig
+    hideBgJobPill()
+    openSidebarTab('subagent', createTranslator(store.get().language).t('ovTasks'))
+  })
+  bgJobPill.addEventListener('click', (e) => {
+    if (e.target && typeof e.target.closest === 'function' && e.target.closest('button')) return
+    openOverviewForTasks()
+  })
+
+  const onManualSidebarPointer = (ev) => {
+    if (disposed || !ev) return
+    const tgt = ev.target
+    if (!tgt || typeof tgt.closest !== 'function') return
+    try {
+      if (tgt.closest(OV_MANUAL_SIDEBAR_GESTURE_SEL)) {
+        lastSidebarGestureAt = Date.now()
+      }
+    } catch { /* ignore */ }
+  }
+  const onManualSidebarKey = (ev) => {
+    if (disposed || !ev) return
+    if (ev.ctrlKey || ev.metaKey || ev.altKey) {
+      lastSidebarGestureAt = Date.now()
+      return
+    }
+    const tgt = ev.target
+    if (tgt && typeof tgt.closest === 'function') {
+      try {
+        if (tgt.closest(OV_MANUAL_SIDEBAR_GESTURE_SEL)) lastSidebarGestureAt = Date.now()
+      } catch { /* ignore */ }
+    }
+  }
+  document.addEventListener('pointerdown', onManualSidebarPointer, { capture: true, passive: true })
+  document.addEventListener('keydown', onManualSidebarKey, { capture: true, passive: true })
+
+  const syncSidebarPanelObserver = () => {
+    if (disposed || typeof MutationObserver !== 'function') return
+    const panel = document.querySelector('[data-sidebar-right-panel]')
+    if (panel === srPanelObservedEl) return
+    if (srPanelObserver) {
+      try { srPanelObserver.disconnect() } catch { /* ignore */ }
+      srPanelObserver = null
+    }
+    srPanelObservedEl = panel || null
+    if (!panel) return
+    try {
+      srPanelObserver = new MutationObserver(() => {
+        if (!disposed) render()
+      })
+      srPanelObserver.observe(panel, { attributes: true, attributeFilter: ['data-sidebar-right-open'] })
+    } catch {
+      srPanelObserver = null
+    }
+  }
+
+  const checkAutoTaskSidebarGuard = (cfg, activeSessionId) => {
+    const sr = getService('sidebarRight')
+    const nowExpanded = readRightSidebarOpen()
+    const sessionChanged = activeSessionId !== lastGuardSessionId
+    const prevExpanded = sessionChanged ? null : lastGuardExpanded
+    let activeTabKind = ''
+    try { activeTabKind = String(sr?.active?.()?.kind || '') } catch { activeTabKind = '' }
+    const nowMs = Date.now()
+    const suppress = shouldSuppressAutoTaskSidebar({
+      enabled: Boolean(cfg?.enabled),
+      calmBackgroundJobs: cfg?.calmBackgroundJobs !== false,
+      sessionChanged,
+      prevExpanded,
+      nowExpanded,
+      activeTabKind,
+      nowMs,
+      lastSidebarGestureAt,
+      manualOpenUntilMs,
+    })
+    lastGuardSessionId = activeSessionId
+    if (suppress && typeof sr?.toggleExpanded === 'function') {
+      try {
+        sr.toggleExpanded()
+        lastGuardExpanded = false
+        suppressedUntilMs = nowMs + 5500
+        if (dismissedBgJobSig === '__suppressed__') dismissedBgJobSig = ''
+        if (suppressedClearTimer) clearTimeout(suppressedClearTimer)
+        suppressedClearTimer = setTimeout(() => {
+          suppressedClearTimer = null
+          if (!disposed) scheduleRender()
+        }, 5600)
+        return { rightOpen: false, suppressed: true }
+      } catch { /* fail-open if toggle throws */ }
+    }
+    lastGuardExpanded = nowExpanded
+    return { rightOpen: nowExpanded, suppressed: false }
+  }
+
+  const syncBgJobPill = ({ cfg, t, inConversation, rightOpen, overviewOpen, jobData, nativePanelRect }) => {
+    const nowMs = Date.now()
+    const runningJobs = Array.isArray(jobData?.items) ? jobData.items.filter((j) => j.running) : []
+    const prevRunning = lastBgRunningCount
+    if (runningJobs.length > 0) {
+      lastBgPrimaryLabel = String(runningJobs[0]?.label || '').trim() || lastBgPrimaryLabel
+      bgJobDoneUntilMs = 0
+      if (bgJobDoneTimer) {
+        clearTimeout(bgJobDoneTimer)
+        bgJobDoneTimer = null
+      }
+    } else if (prevRunning > 0 && cfg.enabled && cfg.calmBackgroundJobs !== false && inConversation && !rightOpen && !overviewOpen) {
+      const wasDismissed = Boolean(dismissedBgJobSig && dismissedBgJobSig === activeBgJobSig)
+      if (!wasDismissed) {
+        bgJobDoneUntilMs = nowMs + 2800
+        if (bgJobDoneTimer) clearTimeout(bgJobDoneTimer)
+        bgJobDoneTimer = setTimeout(() => {
+          bgJobDoneTimer = null
+          bgJobDoneUntilMs = 0
+          if (!disposed) scheduleRender()
+        }, 2900)
+      }
+    }
+    lastBgRunningCount = runningJobs.length
+
+    const state = computeBgJobGlanceState({
+      enabled: Boolean(cfg.enabled),
+      calmBackgroundJobs: cfg.calmBackgroundJobs !== false,
+      inConversation,
+      rightSidebarOpen: rightOpen,
+      overviewCardOpen: overviewOpen,
+      runningJobs,
+      suppressedActive: suppressedUntilMs > nowMs,
+      dismissedSig: dismissedBgJobSig,
+      doneUntilMs: bgJobDoneUntilMs,
+      nowMs,
+    })
+
+    if (state.sig && state.mode === 'running' && state.sig !== dismissedBgJobSig) {
+      activeBgJobSig = state.sig
+    } else if (state.mode === 'suppressed') {
+      activeBgJobSig = '__suppressed__'
+    }
+
+    if (!state.visible) {
+      hideBgJobPill()
+      return
+    }
+
+    if (!bgJobPill.parentNode && document.body) {
+      document.body.appendChild(bgJobPill)
+    }
+
+    const baseTop = nativePanelRect && nativePanelRect.bottom > 0
+      ? Math.round(nativePanelRect.bottom + 10)
+      : Math.round(readHeaderBottom() + 10)
+    const rightPx = lastRightPx >= 0 ? lastRightPx : 16
+    bgJobPill.style.top = `${baseTop}px`
+    bgJobPill.style.right = `${rightPx}px`
+    bgJobPill.setAttribute('data-state', state.mode === 'done' ? 'done' : 'running')
+    bgJobPill.setAttribute('aria-label', state.mode === 'done' ? t('bgJobDoneTitle') : t('bgJobRunningTitle'))
+    bgJobClose.setAttribute('aria-label', t('bgJobDismiss'))
+    bgJobClose.title = t('bgJobDismiss')
+    bgJobOvBtn.textContent = t('bgJobOpenOverview')
+    bgJobOvBtn.hidden = cfg.overviewCardMode === 'off'
+    bgJobTasksBtn.textContent = t('bgJobOpenTasks')
+
+    if (state.mode === 'done') {
+      bgJobTitle.textContent = t('bgJobDoneTitle')
+      bgJobCmd.textContent = lastBgPrimaryLabel || t('bgJobFallbackDesc')
+      bgJobSub.hidden = true
+    } else if (state.mode === 'running') {
+      bgJobTitle.textContent = state.runningCount > 1
+        ? t('bgJobRunningMulti').replace('{n}', String(state.runningCount))
+        : t('bgJobRunningTitle')
+      bgJobCmd.textContent = state.primaryLabel || t('bgJobFallbackDesc')
+      if (state.extraCount > 0) {
+        bgJobSub.textContent = t('bgJobMore').replace('{n}', String(state.extraCount))
+        bgJobSub.hidden = false
+      } else {
+        bgJobSub.hidden = true
+      }
+    } else {
+      bgJobTitle.textContent = t('bgJobSubagentTitle')
+      bgJobCmd.textContent = t('bgJobFallbackDesc')
+      bgJobSub.hidden = true
+    }
+
+    if (bgJobPill.inert !== false) bgJobPill.inert = false
+    bgJobPill.setAttribute('data-visible', '1')
+  }
 
   // Integrate toggle button directly into DSH's native top-right session header bar
   const React = deps.React || null
@@ -1702,16 +2080,19 @@ export function createOverviewCardController(store, ctx, deps = {}) {
     const cfg = store.get()
     const { t } = createTranslator(cfg.language)
 
-    if (!cfg.enabled || cfg.overviewCardMode === 'off' || document.hidden) {
+    const calmBgOn = cfg.calmBackgroundJobs !== false
+    if (!cfg.enabled || (cfg.overviewCardMode === 'off' && !calmBgOn) || document.hidden) {
       picker.sync()
       if (pollTimer) clearInterval(pollTimer)
       clearLayoutPush()
       pollTimer = null
       syncJobWatcher(null, false)
       setCardVisible(false)
+      hideBgJobPill()
       publishHeaderSnap({ showButton: false, open: false, running: false, totalCount: 0, label: t('ovToggleOpen') })
       return
     }
+    syncSidebarPanelObserver()
     if (!pollTimer) {
       pollTimer = setInterval(() => {
         if (disposed || document.hidden) return
@@ -1721,12 +2102,13 @@ export function createOverviewCardController(store, ctx, deps = {}) {
         if (!winBlurred) render()
       }, 2000)
     }
-    const rightOpen = readRightSidebarOpen()
+    const activeSessionId = readActiveSessionId()
+    const guardOutcome = checkAutoTaskSidebarGuard(cfg, activeSessionId)
+    const rightOpen = guardOutcome.rightOpen
     const nativePanelRect = readNativeSessionPanelRect()
     const nativePanelOpen = Boolean(nativePanelRect)
     const nativePanelChanged = nativePanelOpen !== lastNativePanelOpen
     lastNativePanelOpen = nativePanelOpen
-    const activeSessionId = readActiveSessionId()
     const inConversation = detectInConversation(activeSessionId)
 
     const sessSvc = getService('sessions')
@@ -1758,6 +2140,14 @@ export function createOverviewCardController(store, ctx, deps = {}) {
       subExpanded = false
       taskExpanded = false
       artExpanded = true
+      if (sessionChanged) {
+        dismissedBgJobSig = ''
+        activeBgJobSig = ''
+        lastBgRunningCount = 0
+        lastBgPrimaryLabel = ''
+        bgJobDoneUntilMs = 0
+        suppressedUntilMs = 0
+      }
       setAccordionState(secSubagents, false, false)
       setAccordionState(secTasks, false, false)
       setAccordionState(secArtifacts, true, false)
@@ -1812,9 +2202,18 @@ export function createOverviewCardController(store, ctx, deps = {}) {
     const isRunning = Boolean(activeRow?.running) || subData.runningCount > 0 || jobData.runningCount > 0
     const totalCount = subagentCount + taskCount + artifactCount
 
-    syncJobWatcher(activeSessionId, eligible || allowStackWithNative)
+    syncJobWatcher(activeSessionId, eligible || allowStackWithNative || (calmBgOn && inConversation))
     if (!eligible && !allowStackWithNative) {
       setCardVisible(false)
+      syncBgJobPill({
+        cfg,
+        t,
+        inConversation,
+        rightOpen,
+        overviewOpen: false,
+        jobData,
+        nativePanelRect: nativePanelOpen ? nativePanelRect : null,
+      })
       // Keep the native topbar toggle button accessible when only DSH's Session Panel is occupying top-right.
       const keepToggleForNative = baseEligible && nativePanelOpen
       if (keepToggleForNative) collapsed = true
@@ -1862,6 +2261,15 @@ export function createOverviewCardController(store, ctx, deps = {}) {
 
     card.setAttribute('data-running', isRunning ? '1' : '0')
     const isOpen = !collapsed
+    syncBgJobPill({
+      cfg,
+      t,
+      inConversation,
+      rightOpen,
+      overviewOpen: isOpen,
+      jobData,
+      nativePanelRect: nativePanelOpen ? nativePanelRect : null,
+    })
 
     publishHeaderSnap({
       showButton: true,
@@ -2121,9 +2529,21 @@ export function createOverviewCardController(store, ctx, deps = {}) {
     toggle: toggleCollapsed,
     getHeaderState: () => headerSnap,
     dispose() {
+      if (disposed) return
       disposed = true
       if (renderRaf && typeof cancelAnimationFrame === 'function') { cancelAnimationFrame(renderRaf); renderRaf = 0 }
       if (cardHoverRaf && typeof cancelAnimationFrame === 'function') { cancelAnimationFrame(cardHoverRaf); cardHoverRaf = 0 }
+      if (bgJobDoneTimer) { clearTimeout(bgJobDoneTimer); bgJobDoneTimer = null }
+      if (suppressedClearTimer) { clearTimeout(suppressedClearTimer); suppressedClearTimer = null }
+      if (srPanelObserver) {
+        try { srPanelObserver.disconnect() } catch { /* ignore */ }
+        srPanelObserver = null
+      }
+      srPanelObservedEl = null
+      if (typeof document !== 'undefined' && typeof document.removeEventListener === 'function') {
+        document.removeEventListener('pointerdown', onManualSidebarPointer, true)
+        document.removeEventListener('keydown', onManualSidebarKey, true)
+      }
       window.removeEventListener('focus', onWinFocus)
       closeCustomizeMenu()
       for (const tid of secAnimTimers) clearTimeout(tid)
@@ -2174,6 +2594,9 @@ export function createOverviewCardController(store, ctx, deps = {}) {
       }
       try {
         if (card.parentNode) card.parentNode.removeChild(card)
+      } catch { /* ignore */ }
+      try {
+        if (bgJobPill.parentNode) bgJobPill.parentNode.removeChild(bgJobPill)
       } catch { /* ignore */ }
     },
   }
