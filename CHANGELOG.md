@@ -2,6 +2,16 @@
 
 All notable changes to dsh-obsidian-prism will be documented in this file.
 
+## [1.2.20] - 2027-01-01 (平滑光标居中与软换行精修、全仓库安全/生命周期/WebGL/C# WGC 桥接深度审查加固)
+
+- **输入框平滑光标与软换行精准对齐（`smooth-caret.js`, `test/phase2-motion.test.mjs`，感谢 `@G0dAlex` 贡献 PR #20）**：
+  - 修复空输入框与空段落光标偏高 3px 与零内边距错位问题，按首行行高垂直居中并正确计入边框与 `currentCSSZoom` 缩放换算；限制光标高度时先保持文字中心再按滚动容器裁剪。
+  - 针对 Chromium 拆分的独立 `\n` 文本节点读取独立 Range，修复连续 `Shift+Enter` 软换行后光标卡在上一行或重复下移问题。
+- **全仓库安全、宿主生命周期、Cordis 4.3 兼容与 WebGL/CSS 竞态修复（`src/host/*`, `src/client/*`, `tools/wgc-scene-bridge/*.cs`, `test/review-regressions.test.mjs`）**：
+  - **AI 提示词优化器与 SSRF 加固**：修复吐司插值占位符（`{sec}` / `{reason}` / `{err}`）未替换问题；拦截 IPv4-mapped IPv6 十六进制写法、完整 `fe80::/10` 链路本地、组播及非 `.1` 回环地址；响应流断开时及时中止上游 LLM 请求，设置卡片拆分状态刷新与保存/测速中止槽位防止竞态，配置写入改走 `writeFileAtomicSync`。
+  - **Wallpaper Engine 宿主运行器与 C# WGC 桥接器**：替换/导入 DLC 前自动停止运行中桥接进程防止文件锁冲突；修复 `stop()` 死等 `waitBridgeReady()`、`connectLoopbackWebSocket` 远端 Close 帧回调、并发 `bake()` 竞态、`target_closed` 清理以及 `wallpaper-we-ui.js` 状态事件异常；C# 桥接器修复 `BakeRecorder` 失败残留 `.part.mp4`、`CaptureSourceRouter` 切源失败清理、`MediaFoundationEncoder` D3D11 设备代际重绑与释放锁竞态、`Program.cs` 切场景 CTS 释放顺序及 `WgcCapturer.ResetFrameState()` 时间戳重置（已通过 `.NET 8` Windows Actions 实编译校验）。
+  - **Cordis 4.3 严格代理兼容与渲染/安全修复**：`todo-inline`、`header-bar`、`overview-card`、`model-picker`、`session-telemetry`、`settings-rows` 安全兜底 Cordis 4.3 `ctx.slots` 抛错并正确释放 `ForkScope`；修复 `tokens.css` 失效选择器 `motion="expressive"` → `ultra` 及 `wallpaper-optics.css` 无效 `:is(... ::after)` 规则；修复远程 `file://host/share` UNC 拦截、`dsh-client-ui-aqua` 冲突识别、WebGL `contextlost`/`contextrestored`、省电/降动效清理、壁纸鉴赏模式同点击误退出等 22 项回归缺陷。
+
 ## [1.2.19] - 2027-01-01 (AI 极速上下文提示词优化、原地镜像流式改写与草稿/密钥安全加固)
 
 - **AI 极速提示词优化与双层上下文感知（`src/host/prompt-enhancer.js`, `src/host/index.js`, `src/client/features/prompt-enhancer.js`, `prompt-enhancer-ui.js`, `prompt-enhancer.css`, `studio-panel.js`, `config-schema.js`, `i18n.js`）**：
