@@ -652,6 +652,15 @@ export function createPromptEnhancerController(store, options = {}) {
     return true
   }
 
+  const peFmt = (tpl, vars) => {
+    let out = String(tpl || '')
+    if (!vars) return out
+    for (const [k, v] of Object.entries(vars)) {
+      out = out.replace(`{${k}}`, () => String(v ?? ''))
+    }
+    return out
+  }
+
   const applyLocalEnhance = (editor, key, orig, ctxData, fallbackReason = '') => {
     const t = tr()
     const saved = savedDraft(key)
@@ -662,7 +671,7 @@ export function createPromptEnhancerController(store, options = {}) {
       const written = peReadEditorText(editor)
       rememberDraft(key, source, written, true)
       syncDraftAndUndoUi()
-      showToast(fallbackReason ? t('peReplacedFallback', { reason: fallbackReason }) : t('peReplaced'), fallbackReason ? 3400 : 2200)
+      showToast(fallbackReason ? peFmt(t('peReplacedFallback'), { reason: fallbackReason }) : t('peReplaced'), fallbackReason ? 3400 : 2200)
       return true
     }
     return false
@@ -923,7 +932,7 @@ export function createPromptEnhancerController(store, options = {}) {
           const ms = Number(donePayload.latencyMs) || Math.max(1, Date.now() - req.startedAt)
           const sec = (ms / 1000).toFixed(1)
           const shortModel = peShortModelLabel(donePayload.model || req.model)
-          const baseMsg = donePayload.cached ? t('peReplacedAiCached') : t('peReplacedAi', { sec })
+          const baseMsg = donePayload.cached ? t('peReplacedAiCached') : peFmt(t('peReplacedAi'), { sec })
           showToast(shortModel ? `${baseMsg} · ${shortModel}` : baseMsg, 2800)
           return
         }
@@ -946,7 +955,7 @@ export function createPromptEnhancerController(store, options = {}) {
       if (config.autoFallbackLocal && !req.streamRaw && streamError?.code !== 'empty_prompt' && streamError?.code !== 'prompt_too_long') {
         if (!applyLocalEnhance(editor, key, orig, ctxData, reasonShort)) hideToast()
       } else {
-        showToast(t('peErrorPrefix', { err: reasonShort }), 3600)
+        showToast(peFmt(t('peErrorPrefix'), { err: reasonShort }), 3600)
       }
     })()
 

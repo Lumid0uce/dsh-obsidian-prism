@@ -43,7 +43,7 @@ internal sealed unsafe class MediaFoundationEncoder : IVideoStreamEncoder
     private bool _providesSamples;
     private uint _outputBufferSize;
     private bool _initialized;
-    private bool _useFallback;
+    private volatile bool _useFallback;
     private bool _disposed;
     private int _needInputCount;
     private IntPtr _pendingSample;
@@ -155,6 +155,7 @@ internal sealed unsafe class MediaFoundationEncoder : IVideoStreamEncoder
 
     public byte[]? GetLatestKeyframePacket()
     {
+        if (_useFallback) return _fallback.GetLatestKeyframePacket();
         lock (_cacheLock)
         {
             return _latestKeyframePacket ?? _fallback.GetLatestKeyframePacket();
@@ -168,6 +169,10 @@ internal sealed unsafe class MediaFoundationEncoder : IVideoStreamEncoder
             if (_disposed) return false;
             if (_useFallback) return _fallback.TryWriteFrame(bgraFrame);
             if (CheckRuntimeStallLocked()) return _fallback.TryWriteFrame(bgraFrame);
+            if (_captureSource.D3D11Device != _boundD3dDevice || _captureSource.DeviceGeneration != _boundDeviceGeneration)
+            {
+                if (!RebindDeviceLocked(_captureSource)) return _fallback.TryWriteFrame(bgraFrame);
+            }
             if (_converter is null || _captureSource.D3D11Context == IntPtr.Zero || bgraFrame.Length < _width * _height * 4)
             {
                 return false;
@@ -274,7 +279,7 @@ internal sealed unsafe class MediaFoundationEncoder : IVideoStreamEncoder
             var prev = Interlocked.Exchange(ref _pendingSample, nv12Sample);
             if (prev != IntPtr.Zero) MediaFoundationInterop.Release(ref prev);
             Volatile.Write(ref _pendingFrameSeq, frameSeq);
-            _wakeSignal.Set();
+            if (Volatile.Read(ref _mfCleaned) == 0) _wakeSignal.Set();
             return true;
         }
 
@@ -474,96 +479,101 @@ internal sealed unsafe class MediaFoundationEncoder : IVideoStreamEncoder
         var outputErrors = 0;
         try
         {
-            while (!ct.IsCancellationRequested && !_disposed && !_useFallback)
+            while (!ct.IsCancellationRequested)
             {
                 var progressed = false;
 
-                while (!ct.IsCancellationRequested && !_disposed && !_useFallback)
+                lock (_sync)
                 {
-                    var hr = MediaFoundationInterop.GetEvent(_eventGenerator, MediaFoundationInterop.MF_EVENT_FLAG_NO_WAIT, out var ev);
-                    if (hr < 0 || ev == IntPtr.Zero) break;
-                    progressed = true;
-                    uint evType = 0;
-                    int evStatus = 0;
-                    MediaFoundationInterop.GetEventType(ev, out evType);
-                    MediaFoundationInterop.GetEventStatus(ev, out evStatus);
-                    MediaFoundationInterop.Release(ref ev);
+                    if (_disposed || _useFallback || _transform == IntPtr.Zero || _eventGenerator == IntPtr.Zero) return;
 
-                    if (evStatus < 0 || evType == MediaFoundationInterop.MEError)
+                    while (!ct.IsCancellationRequested && !_disposed && !_useFallback)
                     {
-                        lock (_sync) ActivateFallbackLocked($"async_event_err_0x{evStatus:X8}_t{evType}", _parentCt);
-                        return;
-                    }
-                    if (evType == MediaFoundationInterop.METransformNeedInput)
-                    {
-                        _needInputCount++;
-                    }
-                    else if (evType == MediaFoundationInterop.METransformHaveOutput)
-                    {
-                        var st = PullOneOutput();
-                        if (st == -2)
+                        var hr = MediaFoundationInterop.GetEvent(_eventGenerator, MediaFoundationInterop.MF_EVENT_FLAG_NO_WAIT, out var ev);
+                        if (hr < 0 || ev == IntPtr.Zero) break;
+                        progressed = true;
+                        uint evType = 0;
+                        int evStatus = 0;
+                        MediaFoundationInterop.GetEventType(ev, out evType);
+                        MediaFoundationInterop.GetEventStatus(ev, out evStatus);
+                        MediaFoundationInterop.Release(ref ev);
+
+                        if (evStatus < 0 || evType == MediaFoundationInterop.MEError)
                         {
-                            lock (_sync) ActivateFallbackLocked("async_stream_change", _parentCt);
+                            ActivateFallbackLocked($"async_event_err_0x{evStatus:X8}_t{evType}", _parentCt);
                             return;
                         }
-                        if (st < 0)
+                        if (evType == MediaFoundationInterop.METransformNeedInput)
                         {
-                            if (++outputErrors >= 3)
+                            _needInputCount++;
+                        }
+                        else if (evType == MediaFoundationInterop.METransformHaveOutput)
+                        {
+                            var st = PullOneOutput();
+                            if (st == -2)
                             {
-                                lock (_sync) ActivateFallbackLocked("async_output_failed", _parentCt);
+                                ActivateFallbackLocked("async_stream_change", _parentCt);
                                 return;
                             }
-                        }
-                        else if (st > 0)
-                        {
-                            outputErrors = 0;
+                            if (st < 0)
+                            {
+                                if (++outputErrors >= 3)
+                                {
+                                    ActivateFallbackLocked("async_output_failed", _parentCt);
+                                    return;
+                                }
+                            }
+                            else if (st > 0)
+                            {
+                                outputErrors = 0;
+                            }
                         }
                     }
-                }
 
-                if (_firstSubmitTickMs > 0 && Interlocked.Read(ref _accessUnitsEmitted) == 0 && Environment.TickCount64 - _firstSubmitTickMs > 2500)
-                {
-                    lock (_sync) ActivateFallbackLocked("async_first_keyframe_deadline", _parentCt);
-                    return;
-                }
-                var nowTick = Environment.TickCount64;
-                var winStart = Volatile.Read(ref _activeFeedWindowStartMs);
-                var lastFeed = Volatile.Read(ref _lastFeedTickMs);
-                if (winStart > 0 && lastFeed > 0 && nowTick - lastFeed <= 500
-                    && nowTick - winStart >= 3000
-                    && Interlocked.Read(ref _accessUnitsEmitted) == Volatile.Read(ref _activeFeedAuBaseline))
-                {
-                    lock (_sync) ActivateFallbackLocked("async_runtime_au_stall_3s", _parentCt);
-                    return;
-                }
-
-                if (_needInputCount > 0 && !_useFallback)
-                {
-                    var smp = Interlocked.Exchange(ref _pendingSample, IntPtr.Zero);
-                    if (smp != IntPtr.Zero)
+                    if (_firstSubmitTickMs > 0 && Interlocked.Read(ref _accessUnitsEmitted) == 0 && Environment.TickCount64 - _firstSubmitTickMs > 2500)
                     {
-                        progressed = true;
-                        try
+                        ActivateFallbackLocked("async_first_keyframe_deadline", _parentCt);
+                        return;
+                    }
+                    var nowTick = Environment.TickCount64;
+                    var winStart = Volatile.Read(ref _activeFeedWindowStartMs);
+                    var lastFeed = Volatile.Read(ref _lastFeedTickMs);
+                    if (winStart > 0 && lastFeed > 0 && nowTick - lastFeed <= 500
+                        && nowTick - winStart >= 3000
+                        && Interlocked.Read(ref _accessUnitsEmitted) == Volatile.Read(ref _activeFeedAuBaseline))
+                    {
+                        ActivateFallbackLocked("async_runtime_au_stall_3s", _parentCt);
+                        return;
+                    }
+
+                    if (_needInputCount > 0 && !_useFallback && _transform != IntPtr.Zero)
+                    {
+                        var smp = Interlocked.Exchange(ref _pendingSample, IntPtr.Zero);
+                        if (smp != IntPtr.Zero)
                         {
-                            var hr = MediaFoundationInterop.ProcessInput(_transform, smp);
-                            if (hr >= 0)
+                            progressed = true;
+                            try
                             {
-                                _needInputCount--;
+                                var hr = MediaFoundationInterop.ProcessInput(_transform, smp);
+                                if (hr >= 0)
+                                {
+                                    _needInputCount--;
+                                }
+                                else if (hr != MediaFoundationInterop.MF_E_NOTACCEPTING)
+                                {
+                                    ActivateFallbackLocked($"async_process_input_0x{hr:X8}", _parentCt);
+                                    return;
+                                }
                             }
-                            else if (hr != MediaFoundationInterop.MF_E_NOTACCEPTING)
+                            finally
                             {
-                                lock (_sync) ActivateFallbackLocked($"async_process_input_0x{hr:X8}", _parentCt);
-                                return;
+                                MediaFoundationInterop.Release(ref smp);
                             }
-                        }
-                        finally
-                        {
-                            MediaFoundationInterop.Release(ref smp);
                         }
                     }
                 }
 
-                if (!progressed && !_useFallback)
+                if (!progressed && !_useFallback && !_disposed)
                 {
                     _wakeSignal.WaitOne(1);
                 }
@@ -741,6 +751,12 @@ internal sealed unsafe class MediaFoundationEncoder : IVideoStreamEncoder
     {
         if (_useFallback) return;
         _useFallback = true;
+        lock (_cacheLock)
+        {
+            _latestKeyframePacket = null;
+            _lastSps = null;
+            _lastPps = null;
+        }
         ActiveEncoder = _preferredEncoder;
         Console.Error.WriteLine($"[wgc-diag] mf_hw_mft fallback=ffmpeg-ull reason={reason}");
         try { _fallback.Start(ct); } catch { }
@@ -748,23 +764,26 @@ internal sealed unsafe class MediaFoundationEncoder : IVideoStreamEncoder
 
     private void CleanupMfResources()
     {
-        if (Interlocked.Exchange(ref _mfCleaned, 1) != 0) return;
-        var pend = Interlocked.Exchange(ref _pendingSample, IntPtr.Zero);
-        if (pend != IntPtr.Zero) MediaFoundationInterop.Release(ref pend);
-
-        _loopCts?.Dispose();
-        _loopCts = null;
-        _wakeSignal.Dispose();
-        _converter?.Dispose();
-        _converter = null;
-        MediaFoundationInterop.Release(ref _eventGenerator);
-        MediaFoundationInterop.Release(ref _transformAttributes);
-        MediaFoundationInterop.Release(ref _transform);
-        MediaFoundationInterop.Release(ref _dxgiManager);
-        if (_mfStarted)
+        lock (_sync)
         {
-            MediaFoundationInterop.MFShutdown();
-            _mfStarted = false;
+            if (Interlocked.Exchange(ref _mfCleaned, 1) != 0) return;
+            var pend = Interlocked.Exchange(ref _pendingSample, IntPtr.Zero);
+            if (pend != IntPtr.Zero) MediaFoundationInterop.Release(ref pend);
+
+            _loopCts?.Dispose();
+            _loopCts = null;
+            _wakeSignal.Dispose();
+            _converter?.Dispose();
+            _converter = null;
+            MediaFoundationInterop.Release(ref _eventGenerator);
+            MediaFoundationInterop.Release(ref _transformAttributes);
+            MediaFoundationInterop.Release(ref _transform);
+            MediaFoundationInterop.Release(ref _dxgiManager);
+            if (_mfStarted)
+            {
+                MediaFoundationInterop.MFShutdown();
+                _mfStarted = false;
+            }
         }
     }
 

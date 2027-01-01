@@ -57,14 +57,19 @@ export function createHostHotReloadBridge({
 } = {}) {
   let disposed = false
   let inFlight = null
+  let wantRefresh = false
 
   const reloadHost = ({ refresh = true } = {}) => {
     if (disposed) return Promise.resolve({ ok: false, status: 'disposed' })
-    if (inFlight) return inFlight
+    if (inFlight) {
+      wantRefresh = wantRefresh || Boolean(refresh)
+      return inFlight
+    }
     if (typeof fetchImpl !== 'function') {
       return Promise.resolve({ ok: false, status: 'unavailable', reason: 'fetch-unavailable' })
     }
 
+    wantRefresh = Boolean(refresh)
     const url = `${reloadPath}?requestId=${encodeURIComponent(requestId(now))}`
     inFlight = (async () => {
       try {
@@ -99,7 +104,7 @@ export function createHostHotReloadBridge({
         const replaceable = pending.length === 0 && restartReason === ''
           && (status === 'done' || status === 'ok')
         let reloaded = false
-        if (replaceable && refresh) reloaded = refreshPage(locationLike)
+        if (!disposed && replaceable && wantRefresh) reloaded = refreshPage(locationLike)
         return {
           ok: true,
           status,
@@ -114,6 +119,7 @@ export function createHostHotReloadBridge({
         return { ok: false, status: 'lost', error: error?.message || String(error) }
       } finally {
         inFlight = null
+        wantRefresh = false
       }
     })()
     return inFlight

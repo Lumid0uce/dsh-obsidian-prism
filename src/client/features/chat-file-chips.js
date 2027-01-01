@@ -195,7 +195,8 @@ export function parseChipFileTarget(raw) {
     if (/^\/[A-Za-z]:[\\/]/.test(rest)) {
       s = rest.slice(1)
     } else if (!rest.startsWith('/') && !/^[A-Za-z]:[\\/]/.test(rest)) {
-      s = '/' + rest
+      // Preserve non-localhost authority (file://host/share/...) as UNC so security gates reject it
+      s = '//' + rest
     } else {
       s = rest
     }
@@ -2085,85 +2086,101 @@ export function createChatFileChipsController(store, options = {}) {
     let hasStatApi = false
     try { hasStatApi = typeof workspaceFiles?.stat === 'function' } catch { hasStatApi = false }
 
-    // Tier 0: Already absolute path (including expanded `~/...`) or previously cached workspace path
-    if (isAbsoluteWorkspacePath(cleanPath)) {
-      if (hasStatApi) {
-        const ok = await statRegularFile(workspaceFiles, sessionId, cleanPath, hostId)
-        if (!stillCurrent()) return false
-        if (ok === false) return flashMissingChip(chipEl, rawTarget, 'missing')
-      }
-      if (openResolvedFileInSidebar({ sessionId, resolvedPath: cleanPath, cwd, hostId, line })) return true
-      return stillCurrent() ? flashMissingChip(chipEl, rawTarget, 'unavailable') : false
+    const abortCtrl = typeof AbortController === 'function' ? new AbortController() : null
+    let timeoutId = null
+    let timedOut = false
+    if (abortCtrl) {
+      inflightAborts.add(abortCtrl)
+      timeoutId = setTimeout(() => {
+        timedOut = true
+        try { abortCtrl.abort() } catch { /* ignore */ }
+      }, CFC_REMOTE_TIMEOUT_MS)
     }
-    const connGen = readConnectionGeneration()
-    const cwdKey = String(cwd || '').replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase()
-    const cacheKey = `${sessionId}\0${cwdKey}\0${hostId || ''}\0${connGen}\0${cleanPath.toLowerCase()}`
-    const failedStatPaths = new Set()
-    const cachedEntry = resolvedCache.get(cacheKey)
-    const cached = typeof cachedEntry === 'string' ? cachedEntry : cachedEntry?.path
-    const cachedStatVerified = Boolean(cachedEntry && typeof cachedEntry === 'object' && cachedEntry.statVerified)
-    if (cached && isSafeChipPath(cached)) {
-      let cacheValid = true
-      if (hasStatApi && cachedStatVerified) {
-        const ok = await statRegularFile(workspaceFiles, sessionId, cached, hostId)
+    const statBounded = async (targetPath) => {
+      const ok = await raceWithSignal(
+        statRegularFile(workspaceFiles, sessionId, targetPath, hostId, abortCtrl?.signal),
+        abortCtrl?.signal
+      )
+      return ok
+    }
+    chipEl.setAttribute(CFC_BUSY_ATTR, '1')
+    try {
+      // Tier 0: Already absolute path (including expanded `~/...`) or previously cached workspace path
+      if (isAbsoluteWorkspacePath(cleanPath)) {
+        if (hasStatApi) {
+          const ok = await statBounded(cleanPath)
+          if (!stillCurrent()) return false
+          if (abortCtrl?.signal?.aborted) {
+            return timedOut ? flashMissingChip(chipEl, rawTarget, 'timeout') : false
+          }
+          if (ok === false) return flashMissingChip(chipEl, rawTarget, 'missing')
+        }
+        if (openResolvedFileInSidebar({ sessionId, resolvedPath: cleanPath, cwd, hostId, line })) return true
+        return stillCurrent() ? flashMissingChip(chipEl, rawTarget, 'unavailable') : false
+      }
+      const connGen = readConnectionGeneration()
+      const cwdKey = String(cwd || '').replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase()
+      const cacheKey = `${sessionId}\0${cwdKey}\0${hostId || ''}\0${connGen}\0${cleanPath.toLowerCase()}`
+      const failedStatPaths = new Set()
+      const cachedEntry = resolvedCache.get(cacheKey)
+      const cached = typeof cachedEntry === 'string' ? cachedEntry : cachedEntry?.path
+      const cachedStatVerified = Boolean(cachedEntry && typeof cachedEntry === 'object' && cachedEntry.statVerified)
+      if (cached && isSafeChipPath(cached)) {
+        let cacheValid = true
+        if (hasStatApi && cachedStatVerified) {
+          const ok = await statBounded(cached)
+          if (!stillCurrent()) return false
+          if (abortCtrl?.signal?.aborted) {
+            return timedOut ? flashMissingChip(chipEl, rawTarget, 'timeout') : false
+          }
+          if (ok === false) {
+            cacheValid = false
+            failedStatPaths.add(cached.replace(/\\/g, '/').toLowerCase())
+          }
+        }
+        if (cacheValid) {
+          try {
+            if (openResolvedFileInSidebar({ sessionId, resolvedPath: cached, cwd, hostId, line })) {
+              return true
+            }
+          } catch { /* stale cached target; evict and fall through to re-resolve */ }
+        }
+        resolvedCache.delete(cacheKey)
+      }
+
+      // Tier 1: Synchronous match against explicit file mentions/links/tool rows/openTabs in the same session
+      const domMatch = findKnownPathInSessionContext(doc, chipEl, cleanPath, sessionId, cwd, homeDir, getService)
+      if (domMatch && isSafeChipPath(domMatch)) {
+        const domNorm = domMatch.replace(/\\/g, '/').toLowerCase()
+        const domStat = failedStatPaths.has(domNorm)
+          ? false
+          : (hasStatApi ? await statBounded(domMatch) : null)
         if (!stillCurrent()) return false
-        if (ok === false) {
-          cacheValid = false
-          failedStatPaths.add(cached.replace(/\\/g, '/').toLowerCase())
+        if (abortCtrl?.signal?.aborted) {
+          return timedOut ? flashMissingChip(chipEl, rawTarget, 'timeout') : false
+        }
+        if (domStat === false) {
+          failedStatPaths.add(domNorm)
+        } else {
+          cachePut(cacheKey, domMatch, domStat === true)
+          if (openResolvedFileInSidebar({ sessionId, resolvedPath: domMatch, cwd, hostId, line })) return true
         }
       }
-      if (cacheValid) {
-        try {
-          if (openResolvedFileInSidebar({ sessionId, resolvedPath: cached, cwd, hostId, line })) {
-            return true
-          }
-        } catch { /* stale cached target; evict and fall through to re-resolve */ }
-      }
-      resolvedCache.delete(cacheKey)
-    }
 
-    // Tier 1: Synchronous match against explicit file mentions/links/tool rows/openTabs in the same session
-    const domMatch = findKnownPathInSessionContext(doc, chipEl, cleanPath, sessionId, cwd, homeDir, getService)
-    if (domMatch && isSafeChipPath(domMatch)) {
-      const domNorm = domMatch.replace(/\\/g, '/').toLowerCase()
-      const domStat = failedStatPaths.has(domNorm)
-        ? false
-        : (hasStatApi ? await statRegularFile(workspaceFiles, sessionId, domMatch, hostId) : null)
-      if (domStat === false) {
-        failedStatPaths.add(domNorm)
-      } else {
-        if (!stillCurrent()) return false
-        cachePut(cacheKey, domMatch, domStat === true)
-        if (openResolvedFileInSidebar({ sessionId, resolvedPath: domMatch, cwd, hostId, line })) return true
-      }
-    }
-
-    // Tier 2: Official DSH 0.4.0 `remote:workspaceFiles` (fast O(1) `stat` probes -> ripgrep `search` fallback) & `remote:fileReferences` + `uiConversation` memory
-    let canQueryRemote = false
-    try {
-      canQueryRemote = Boolean(
-        hasStatApi || typeof workspaceFiles?.search === 'function' || typeof fileReferences?.list === 'function'
-      )
-    } catch {
-      canQueryRemote = false
-    }
-    let confirmedMissing = false
-    let timedOut = false
-    if (canQueryRemote) {
-      const turnRoot = chipEl?.closest?.('[data-message-bubble], [data-chat-turn], article')
-      const turnDirs = collectTurnDirectoryHints(turnRoot, chipEl, sessionId, homeDir)
-      const memoryHints = extractSessionMemoryHints(getService, doc, chipEl, sessionId, homeDir)
-      const abortCtrl = typeof AbortController === 'function' ? new AbortController() : null
-      let timeoutId = null
-      if (abortCtrl) {
-        inflightAborts.add(abortCtrl)
-        timeoutId = setTimeout(() => {
-          timedOut = true
-          try { abortCtrl.abort() } catch { /* ignore */ }
-        }, CFC_REMOTE_TIMEOUT_MS)
-      }
+      // Tier 2: Official DSH 0.4.0 `remote:workspaceFiles` (fast O(1) `stat` probes -> ripgrep `search` fallback) & `remote:fileReferences` + `uiConversation` memory
+      let canQueryRemote = false
       try {
-        chipEl.setAttribute(CFC_BUSY_ATTR, '1')
+        canQueryRemote = Boolean(
+          hasStatApi || typeof workspaceFiles?.search === 'function' || typeof fileReferences?.list === 'function'
+        )
+      } catch {
+        canQueryRemote = false
+      }
+      let confirmedMissing = false
+      if (canQueryRemote) {
+        const turnRoot = chipEl?.closest?.('[data-message-bubble], [data-chat-turn], article')
+        const turnDirs = collectTurnDirectoryHints(turnRoot, chipEl, sessionId, homeDir)
+        const memoryHints = extractSessionMemoryHints(getService, doc, chipEl, sessionId, homeDir)
         const remoteRes = await raceWithSignal(resolveViaRemote({
           workspaceFiles,
           fileReferences,
@@ -2187,16 +2204,16 @@ export function createChatFileChipsController(store, options = {}) {
           if (openResolvedFileInSidebar({ sessionId, resolvedPath: remoteRes.path, cwd, hostId, line })) return true
           return stillCurrent() ? flashMissingChip(chipEl, rawTarget, 'unavailable') : false
         }
-      } finally {
-        if (timeoutId !== null) clearTimeout(timeoutId)
-        if (abortCtrl) inflightAborts.delete(abortCtrl)
-        try { chipEl.removeAttribute(CFC_BUSY_ATTR) } catch { /* ignore */ }
       }
-    }
 
-    // Never slam open a broken red "File not found" sidebar tab when `workspaceFiles.stat`/`search` already proved the file doesn't exist!
-    if (confirmedMissing) {
-      return flashMissingChip(chipEl, rawTarget, 'missing')
+      // Never slam open a broken red "File not found" sidebar tab when `workspaceFiles.stat`/`search` already proved the file doesn't exist!
+      if (confirmedMissing) {
+        return flashMissingChip(chipEl, rawTarget, 'missing')
+      }
+    } finally {
+      if (timeoutId !== null) clearTimeout(timeoutId)
+      if (abortCtrl) inflightAborts.delete(abortCtrl)
+      try { chipEl.removeAttribute(CFC_BUSY_ATTR) } catch { /* ignore */ }
     }
 
     // Tier 3: Direct workspace `cwd` join fallback (for DSH 0.2.x / hosts without `workspaceFiles.stat`)

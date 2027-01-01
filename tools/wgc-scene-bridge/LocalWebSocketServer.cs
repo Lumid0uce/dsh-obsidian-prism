@@ -581,7 +581,7 @@ internal sealed class LocalWebSocketServer : IDisposable
                     }
                     else
                     {
-                        if (!isKey) return;
+                        if (!isKey) { _waitForKey = true; return; }
                         _videoQueue.RemoveAt(0);
                     }
                 }

@@ -1626,6 +1626,7 @@ export function createHomeDashboardController(store, ctx) {
     lastCardYield = ''
     modelsFocusCtl = null
     if (feedbackTimer) { clearTimeout(feedbackTimer); feedbackTimer = 0 }
+    exportFeedback = ''
     if (cardEl && cardEl.parentNode) cardEl.parentNode.removeChild(cardEl)
     cardEl = null
     bodyWrapEl = null

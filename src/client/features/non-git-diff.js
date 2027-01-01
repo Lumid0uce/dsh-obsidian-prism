@@ -763,6 +763,16 @@ export function createNonGitDiffController(ctx, store, options = {}) {
   let observer = null
   const listeners = new Set()
   const pendingTimers = new Set()
+  const buttonResetTimers = new WeakMap()
+
+  const clearButtonTimer = (btn) => {
+    const prev = buttonResetTimers.get(btn)
+    if (prev !== undefined) {
+      clearTimeout(prev)
+      pendingTimers.delete(prev)
+      buttonResetTimers.delete(btn)
+    }
+  }
 
   const clearPendingTimers = () => {
     for (const tid of pendingTimers) clearTimeout(tid)
@@ -771,6 +781,8 @@ export function createNonGitDiffController(ctx, store, options = {}) {
 
   const translate = () => createTranslator(store?.get?.().language || 'auto').t
   const cleanup = () => {
+    clearPendingTimers()
+    listeners.clear()
     removeOwned(doc, OWN_BUTTON)
     removeOwned(doc, OWN_PANEL)
   }
@@ -905,11 +917,14 @@ export function createNonGitDiffController(ctx, store, options = {}) {
         button.textContent = error?.message === 'inlineDiffSensitive'
           ? translate()('inlineDiffSensitive')
           : error?.message === 'inlineDiffStale' ? translate()('inlineDiffStale') : translate()('inlineDiffError')
+        clearButtonTimer(button)
         const tid = setTimeout(() => {
           if (button.isConnected) button.textContent = translate()('inlineDiffOpen')
           pendingTimers.delete(tid)
+          if (buttonResetTimers.get(button) === tid) buttonResetTimers.delete(button)
         }, 1800)
         pendingTimers.add(tid)
+        buttonResetTimers.set(button, tid)
       } finally {
         if (!destroyed && button.isConnected) button.disabled = false
       }
@@ -927,15 +942,21 @@ export function createNonGitDiffController(ctx, store, options = {}) {
       preview.addEventListener('click', event => {
         event.preventDefault()
         event.stopPropagation()
+        if (destroyed || !isActive() || !row.isConnected || !preview.isConnected) return
         try {
-          openNonGitNativePreview(native, payload)
+          const freshPayload = extractNonGitDiffPayload(badge, row, win)
+          openNonGitNativePreview(native, freshPayload.uri ? freshPayload : payload)
           preview.textContent = translate()('inlineDiffNativeOpened')
-          const tid = setTimeout(() => { if (preview.isConnected) preview.textContent = translate()('inlineDiffNativePreview'); pendingTimers.delete(tid) }, 900)
+          clearButtonTimer(preview)
+          const tid = setTimeout(() => { if (preview.isConnected) preview.textContent = translate()('inlineDiffNativePreview'); pendingTimers.delete(tid); if (buttonResetTimers.get(preview) === tid) buttonResetTimers.delete(preview) }, 900)
           pendingTimers.add(tid)
+          buttonResetTimers.set(preview, tid)
         } catch {
           preview.textContent = translate()('inlineDiffNativeFailed')
-          const tid = setTimeout(() => { if (preview.isConnected) preview.textContent = translate()('inlineDiffNativePreview'); pendingTimers.delete(tid) }, 1800)
+          clearButtonTimer(preview)
+          const tid = setTimeout(() => { if (preview.isConnected) preview.textContent = translate()('inlineDiffNativePreview'); pendingTimers.delete(tid); if (buttonResetTimers.get(preview) === tid) buttonResetTimers.delete(preview) }, 1800)
           pendingTimers.add(tid)
+          buttonResetTimers.set(preview, tid)
         }
       })
       row.appendChild(preview)
@@ -995,6 +1016,9 @@ export function createNonGitDiffController(ctx, store, options = {}) {
     if (destroyed) return
     if (!isActive()) { stopObserving(); cleanup(); return }
     startObserving()
+    for (const node of listeners) {
+      if (!node.isConnected) listeners.delete(node)
+    }
     if (!findNonGitDiffProvider(get, win)) return
     try { for (const badge of doc.querySelectorAll(DIFF_MARKER_SELECTOR)) attach(badge) } catch { /* host DOM may be transient */ }
   }

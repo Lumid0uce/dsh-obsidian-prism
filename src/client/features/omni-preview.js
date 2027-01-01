@@ -496,7 +496,7 @@ export function createOmniPreviewController(ctx, store, options = {}) {
   let toastTimer = null
   let toastHideTimer = null
   const mounted = new Map()
-  const boundWbBtns = new WeakMap()
+  const boundWbBtns = new Map()
   const translate = () => createTranslator(store?.get?.().language || 'auto').t
   const isZhLocale = () => {
     const lang = store?.get?.()?.language || 'auto'
@@ -741,6 +741,7 @@ export function createOmniPreviewController(ctx, store, options = {}) {
       for (const pre of doc.querySelectorAll(`[${OMNI_WB_BOUND_ATTR}]`)) pre.removeAttribute(OMNI_WB_BOUND_ATTR)
     } catch { /* optional DOM */ }
     mounted.clear()
+    boundWbBtns.clear()
   }
 
   const fileRow = (node) => {
@@ -840,6 +841,7 @@ export function createOmniPreviewController(ctx, store, options = {}) {
   const LANG_HINT_RE = /language-([a-z0-9_-]+)/i
 
   const attachWorkbenchTriggers = () => {
+    const livePres = new Set()
     const pres = doc.querySelectorAll('pre')
     for (let i = 0; i < pres.length; i += 1) {
       const pre = pres[i]
@@ -848,13 +850,28 @@ export function createOmniPreviewController(ctx, store, options = {}) {
       if (pre.closest?.('[data-streaming]:not([data-streaming="false"]):not([data-streaming="0"])')) continue
       const host = pre.parentElement
       if (!host) continue
-      const existingBtn = boundWbBtns.get(pre)
-      if (pre.getAttribute?.(OMNI_WB_BOUND_ATTR) === '1' && existingBtn && existingBtn.isConnected) continue
       const code = pre.querySelector?.('code') || pre
       const cls = String(code.className || pre.className || '')
       const rawText = String(code.textContent || '')
       const textHead = rawText.slice(0, 96)
       const textTail = rawText.length > 96 ? rawText.slice(-64) : ''
+      const existing = boundWbBtns.get(pre)
+      if (
+        pre.getAttribute?.(OMNI_WB_BOUND_ATTR) === '1'
+        && existing?.btn?.isConnected
+        && existing.cls === cls
+        && existing.len === rawText.length
+        && existing.head === textHead
+        && existing.tail === textTail
+      ) {
+        livePres.add(pre)
+        continue
+      }
+      if (existing?.btn) {
+        try { existing.btn.remove() } catch { /* ignore */ }
+        boundWbBtns.delete(pre)
+        try { pre.removeAttribute?.(OMNI_WB_BOUND_ATTR) } catch { /* ignore */ }
+      }
       const cachedNeg = negClassifyCache.get(pre)
       if (cachedNeg && cachedNeg.cls === cls && cachedNeg.len === rawText.length && cachedNeg.head === textHead && cachedNeg.tail === textTail) continue
       const lm = LANG_HINT_RE.exec(cls)
@@ -877,8 +894,11 @@ export function createOmniPreviewController(ctx, store, options = {}) {
         ev.stopPropagation()
         if (destroyed || !isActive() || !btn.isConnected || !pre.isConnected) return
         const liveCode = pre.querySelector?.('code') || pre
+        const liveCls = String(liveCode.className || pre.className || '')
+        const liveLm = LANG_HINT_RE.exec(liveCls)
+        const liveLangHint = liveLm ? liveLm[1] : langHint
         const liveText = String(liveCode.textContent || '')
-        const liveKind = omniClassifyCodeContent(langHint, liveText) || kind
+        const liveKind = omniClassifyCodeContent(liveLangHint, liveText) || kind
         openWorkbench({
           kind: liveKind,
           title: `${translate()('omniWorkbenchTitle')} · ${liveKind.toUpperCase()}`,
@@ -898,7 +918,15 @@ export function createOmniPreviewController(ctx, store, options = {}) {
       if (banner && typeof banner.appendChild === 'function') banner.appendChild(btn)
       else if (typeof host.insertBefore === 'function') host.insertBefore(btn, pre)
       pre.setAttribute?.(OMNI_WB_BOUND_ATTR, '1')
-      boundWbBtns.set(pre, btn)
+      boundWbBtns.set(pre, { btn, cls, len: rawText.length, head: textHead, tail: textTail, kind })
+      livePres.add(pre)
+    }
+    for (const [pre, entry] of boundWbBtns) {
+      if (!livePres.has(pre) || !pre.isConnected) {
+        try { entry.btn?.remove?.() } catch { /* ignore */ }
+        try { if (pre.isConnected) pre.removeAttribute?.(OMNI_WB_BOUND_ATTR) } catch { /* ignore */ }
+        boundWbBtns.delete(pre)
+      }
     }
   }
 

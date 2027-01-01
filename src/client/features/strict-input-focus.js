@@ -381,6 +381,9 @@ export function createStrictInputFocusGuard(options = {}) {
     const now = getNow()
     if (!sifIsComposerInputElement(target)) {
       inComposition = false
+      if (target && now <= authUntil && (sifIsSelectionAction(target) || sifIsSlashMenuTarget(target))) {
+        return
+      }
       if (winBlurEl && !tabNavPending && (!winResumeUntil || now <= winResumeUntil) && (!target || (!sifIsEditableControl(target) && !sifIsInteractiveEl(target)))) {
         return
       }

@@ -416,10 +416,15 @@ export function createSessionGuardsController(store, ctx) {
     if (createdNow || wasFresh || prevSid !== sid || textChanged || cardChanged) {
       positionGuardBanner()
     } else if (liveCard && typeof liveCard.getBoundingClientRect === 'function') {
-      // Re-align if the composer shifted horizontally/vertically (e.g. sidebar toggle / overview push) without resizing
+      // Re-align if the composer shifted horizontally/vertically (e.g. sidebar toggle / overview push / dock) without resizing
       const r = liveCard.getBoundingClientRect()
-      const nextLeft = `${Math.round(r.left + r.width / 2)}px`
-      if (guardNode.style.left !== nextLeft) positionGuardBanner()
+      const pos = computeComposerBannerPosition(r, { width: window.innerWidth, height: window.innerHeight })
+      if (pos) {
+        const margin = (guardNode.offsetWidth || 0) / 2 + 12
+        const nextLeft = `${Math.max(margin, Math.min(pos.left, window.innerWidth - margin))}px`
+        const nextBottom = `${Math.max(12, Math.min(pos.bottom, window.innerHeight - (guardNode.offsetHeight || 0) - 12))}px`
+        if (guardNode.style.left !== nextLeft || guardNode.style.bottom !== nextBottom) positionGuardBanner()
+      }
     }
   }
 

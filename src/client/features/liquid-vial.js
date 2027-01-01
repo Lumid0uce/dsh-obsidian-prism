@@ -122,6 +122,16 @@ export function createShallowWaterVialPhysics(initialFill = 0.16) {
     getFill: () => fill,
     getTilt: () => tiltAngle,
     setTargetFill: (v) => { targetFill = Math.max(0.06, Math.min(0.95, Number(v) || 0.06)) },
+    snapFillNow: (v) => {
+      const clamped = Math.max(0.06, Math.min(0.95, Number(v) || 0.06))
+      targetFill = clamped
+      fill = clamped
+      tiltAngle = 0
+      tiltVel = 0
+      waveH.fill(0)
+      waveV.fill(0)
+      bubbles.length = 0
+    },
     setStreaming: (v) => { streaming = Boolean(v) },
     isStreaming: () => streaming,
   }
@@ -174,6 +184,7 @@ export function createLiquidVialController(store) {
     hud.setAttribute('role', 'button')
     hud.setAttribute('aria-label', createTranslator(store.get().language).t('vialAriaLabel'))
     hud.addEventListener('click', () => {
+      if (reducedMotion() || store.get().motionLevel === 'off') return
       phys.injectSlosh((Math.random() > 0.5 ? 1 : -1) * 1.9)
       scheduleFrame()
     })
@@ -207,6 +218,12 @@ export function createLiquidVialController(store) {
   const draw = () => {
     if (!ctx || !canvas) return
     const dpr = Math.min(2, window.devicePixelRatio || 1)
+    const tw = Math.round(W * dpr)
+    const th = Math.round(H * dpr)
+    if (canvas.width !== tw || canvas.height !== th) {
+      canvas.width = tw
+      canvas.height = th
+    }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     ctx.clearRect(0, 0, W, H)
 
@@ -324,19 +341,25 @@ export function createLiquidVialController(store) {
     const fill = Math.max(0.08, Math.min(0.95, tokens / ceiling))
     const activeStream = Boolean(document.querySelector('[data-chat-running]'))
 
-    phys.setStreaming(activeStream)
+    const staticMode = reducedMotion() || cfg.motionLevel === 'off'
+    phys.setStreaming(staticMode ? false : activeStream)
     if (Math.abs(tokens - lastTokens) > 150) {
-      phys.injectSlosh(tokens > lastTokens ? 0.55 : -0.4)
+      if (!staticMode) phys.injectSlosh(tokens > lastTokens ? 0.55 : -0.4)
       lastTokens = tokens
     }
-    phys.setTargetFill(fill)
+    if (staticMode) {
+      phys.snapFillNow(fill)
+    } else {
+      phys.setTargetFill(fill)
+    }
     if (labelEl) labelEl.textContent = formatK(tokens)
     if (hud) {
       hud.title = createTranslator(cfg.language).t('pulseVialUsage')
         .replace('{used}', formatK(tokens))
         .replace('{max}', String(cfg.vialCeilingK))
     }
-    scheduleFrame()
+    if (staticMode) draw()
+    else scheduleFrame()
   }
 
   const sync = () => {
@@ -353,7 +376,7 @@ export function createLiquidVialController(store) {
   }
 
   const onInput = () => {
-    if (!isEnabled()) return
+    if (!isEnabled() || reducedMotion() || store.get().motionLevel === 'off') return
     phys.injectSlosh(0.35)
     scheduleFrame()
   }

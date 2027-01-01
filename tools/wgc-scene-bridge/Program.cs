@@ -153,18 +153,18 @@ internal static class Program
 
         async Task PerformRebindAsync(string reqTitle, long seq, string widSnapshot, string previewSnapshot, long rebindGenSnapshot)
         {
-            CancellationTokenSource linkedCts;
-            lock (rebindCancelLock)
-            {
-                activeRebindCts?.Dispose();
-                activeRebindCts = CancellationTokenSource.CreateLinkedTokenSource(cts.Token);
-                linkedCts = activeRebindCts;
-            }
-            var opCt = linkedCts.Token;
-
             await controlGate.WaitAsync(cts.Token).ConfigureAwait(false);
+            CancellationTokenSource? linkedCts = null;
             try
             {
+                lock (rebindCancelLock)
+                {
+                    try { activeRebindCts?.Cancel(); } catch { }
+                    activeRebindCts?.Dispose();
+                    activeRebindCts = CancellationTokenSource.CreateLinkedTokenSource(cts.Token);
+                    linkedCts = activeRebindCts;
+                }
+                var opCt = linkedCts.Token;
                 windowManager.CaptureHostForegroundWindow();
                 var targetTitle = !string.IsNullOrWhiteSpace(reqTitle) ? reqTitle.Trim() : Volatile.Read(ref activeWindowTitle);
                 var targetWid = !string.IsNullOrWhiteSpace(widSnapshot) ? widSnapshot : Volatile.Read(ref activeWorkshopId);
@@ -274,13 +274,16 @@ internal static class Program
             finally
             {
                 controlGate.Release();
-                lock (rebindCancelLock)
+                if (linkedCts is not null)
                 {
-                    if (ReferenceEquals(activeRebindCts, linkedCts))
+                    lock (rebindCancelLock)
                     {
-                        activeRebindCts = null;
+                        if (ReferenceEquals(activeRebindCts, linkedCts))
+                        {
+                            activeRebindCts = null;
+                        }
+                        linkedCts.Dispose();
                     }
-                    linkedCts.Dispose();
                 }
             }
         }
@@ -714,7 +717,7 @@ internal static class Program
                     && opts.CaptureMode == "auto"
                     && capturer.BackendName.StartsWith("wgc", StringComparison.Ordinal)
                     && capturer is CaptureSourceRouter stallRouter
-                    && (!capturer.HasRealFrame || stallRouter.IsWgcStalled(3000)))
+                    && stallRouter.IsWgcStalled(3000))
                 {
                     Console.Error.WriteLine("[wgc-diag] wgc_stalled switching=printwindow-renderfull");
                     if (stallRouter.TryUsePrintWindowFallback(windowManager.MainHwnd))

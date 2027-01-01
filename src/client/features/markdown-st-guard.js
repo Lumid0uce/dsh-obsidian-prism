@@ -179,16 +179,24 @@ export function createMarkdownSingleTildeController(store, options = {}) {
               continue
             }
             const added = rec.addedNodes || []
+            const removed = rec.removedNodes || []
+            const scheduleScan = () => {
+              if (!scanTimer) {
+                scanTimer = setTimeout(() => {
+                  scanTimer = 0
+                  if (!destroyed && isEnabled()) scanSingleTildeRoot(doc)
+                }, 80)
+              }
+            }
+            if (rec.target?.nodeType === 1 && (added.length > 0 || removed.length > 0) && rec.target.querySelector?.('del')) {
+              scheduleScan()
+              return
+            }
             for (let j = 0; j < added.length; j += 1) {
               const n = added[j]
               if (n && n.nodeType === 1) {
                 if (String(n.tagName || '').toUpperCase() === 'DEL' || (n.childElementCount > 0 && n.querySelector?.('del'))) {
-                  if (!scanTimer) {
-                    scanTimer = setTimeout(() => {
-                      scanTimer = 0
-                      if (!destroyed && isEnabled()) scanSingleTildeRoot(doc)
-                    }, 80)
-                  }
+                  scheduleScan()
                   return
                 }
               }

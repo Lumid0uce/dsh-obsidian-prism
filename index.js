@@ -35,6 +35,7 @@ import {
   MAX_DLC_ZIP_BYTES,
   downloadDlcFromUrl,
   inspectDlcStatus,
+  isAllowedDlcDownloadUrl,
   uninstallDlc,
   verifyAndInstallDlcZip,
 } from './src/host/we-dlc.js'
@@ -742,6 +743,10 @@ export function createWeApiHandler(opts = {}) {
       // 8. POST /api/dsh-obsidian-prism/we/dlc/download
       if (subPath === '/dlc/download' && method === 'POST') {
         const body = await readJsonRequestBody(req)
+        const targetUrl = (typeof body.url === 'string' && body.url.trim()) ? body.url.trim() : DEFAULT_DLC_DOWNLOAD_URL
+        if (fs.existsSync(dlcDir) && sceneRunner.getActiveScene() && isAllowedDlcDownloadUrl(targetUrl, { allowRedirectCdn: false })) {
+          await sceneRunner.stop()
+        }
         const dlRes = await downloadImpl(body.url || DEFAULT_DLC_DOWNLOAD_URL, dlcDir)
         if (!dlRes?.ok) {
           const status = dlRes?.error === 'untrusted_dlc_url' || dlRes?.error === 'untrusted_redirect_url' ? 400 : 502
@@ -758,6 +763,9 @@ export function createWeApiHandler(opts = {}) {
         if (!zipBuf || zipBuf.byteLength === 0) {
           sendJson(res, 400, { ok: false, error: 'empty_zip_upload' })
           return
+        }
+        if (fs.existsSync(dlcDir) && sceneRunner.getActiveScene()) {
+          await sceneRunner.stop()
         }
         const installRes = verifyAndInstallDlcZip(zipBuf, dlcDir)
         if (!installRes.ok) {

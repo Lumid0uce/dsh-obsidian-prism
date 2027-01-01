@@ -146,9 +146,21 @@ export function attachSettingsRows(ctx, React, store, studio) {
       }
     }
 
+    const pushDisposer = (d) => {
+      if (typeof d === 'function') disposers.push(d)
+      else if (d && typeof d.dispose === 'function') disposers.push(() => d.dispose())
+    }
+    const disposeNow = (d) => {
+      try {
+        if (typeof d === 'function') d()
+        else if (d && typeof d.dispose === 'function') d.dispose()
+      } catch { /* ignore */ }
+    }
+
+    let dDisplay = null
     try {
       // Preferred DSH 0.3.0+ Display settings group (`settings.general.group.display.item`)
-      const dDisplay = slots.inject('settings.general.group.display.item', () => {
+      dDisplay = slots.inject('settings.general.group.display.item', () => {
         if (disposed) return () => {}
         displayMounted = true
         for (const fn of fallbackCleanups) {
@@ -161,7 +173,6 @@ export function attachSettingsRows(ctx, React, store, studio) {
           clean()
         }
       })
-      if (typeof dDisplay === 'function') disposers.push(dDisplay)
 
       // Backwards-compatible fallback for DSH 0.2.x (`settings.general.item`); yields automatically if Display exists
       const dLegacy = slots.inject('settings.general.item', () => {
@@ -173,10 +184,12 @@ export function attachSettingsRows(ctx, React, store, studio) {
           clean()
         }
       })
-      if (typeof dLegacy === 'function') disposers.push(dLegacy)
+      pushDisposer(dDisplay)
+      pushDisposer(dLegacy)
 
       return true
     } catch {
+      disposeNow(dDisplay)
       registered = false
       return false
     }
@@ -188,6 +201,7 @@ export function attachSettingsRows(ctx, React, store, studio) {
         try { registerInto(child) } catch { /* ignore */ }
       })
       if (typeof dInject === 'function') disposers.push(dInject)
+      else if (dInject && typeof dInject.dispose === 'function') disposers.push(() => dInject.dispose())
     }
   } catch {
     // Non-fatal: users can still open the Control Studio via Ctrl+Alt+O.

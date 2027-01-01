@@ -1035,6 +1035,7 @@ export function createOverviewCardController(store, ctx, deps = {}) {
       watchPushTarget(null)
       syncLayoutPush(0, animateFromRight || lastPushOpen)
     }
+    if (nextVisible && !animateFromRight && (card.getAttribute('data-visible') === '1' || revealRafId)) return
     if (revealRafId && typeof cancelAnimationFrame === 'function') {
       cancelAnimationFrame(revealRafId)
       revealRafId = 0
@@ -1044,8 +1045,6 @@ export function createOverviewCardController(store, ctx, deps = {}) {
       try { card.style.setProperty('--op-ov-hover', '0') } catch { /* ignore */ }
       return
     }
-    const alreadyOpen = card.getAttribute('data-visible') === '1'
-    if (alreadyOpen && !animateFromRight) return
     if (typeof requestAnimationFrame === 'function' && (!hasAnimatedEntry || animateFromRight)) {
       hasAnimatedEntry = true
       card.setAttribute('data-visible', '0')
@@ -1154,7 +1153,12 @@ export function createOverviewCardController(store, ctx, deps = {}) {
   let disposeHeaderSlot = null
   const registerHeaderSlot = (scope) => {
     if (disposed || disposeHeaderSlot || !React || !scope) return false
-    const slots = typeof scope.get === 'function' ? (scope.get('slots') || scope.slots) : scope.slots
+    let slots = null
+    try {
+      slots = typeof scope.get === 'function' ? scope.get('slots') : scope.slots
+    } catch {
+      return false
+    }
     if (!slots || typeof slots.register !== 'function' || typeof slots.inject !== 'function') return false
     const h = React.createElement
     const OverviewHeaderToggle = () => {
@@ -1327,10 +1331,14 @@ export function createOverviewCardController(store, ctx, deps = {}) {
 
   const registerTrajectoryTab = (scope) => {
     if (disposed || trajectoryTabRegistered || !React || !scope) return false
-    const slots = typeof scope.get === 'function' ? (scope.get('slots') || scope.slots) : scope.slots
-    const sidebarRightTabs = typeof scope.get === 'function'
-      ? (scope.get('sidebarRightTabs') || scope.sidebarRightTabs)
-      : scope.sidebarRightTabs
+    let slots = null
+    let sidebarRightTabs = null
+    try {
+      slots = typeof scope.get === 'function' ? scope.get('slots') : scope.slots
+      sidebarRightTabs = typeof scope.get === 'function' ? scope.get('sidebarRightTabs') : scope.sidebarRightTabs
+    } catch {
+      return false
+    }
     if (
       !slots ||
       typeof slots.register !== 'function' ||
@@ -2128,12 +2136,12 @@ export function createOverviewCardController(store, ctx, deps = {}) {
         cancelAnimationFrame(revealRafId)
         revealRafId = 0
       }
-      if (typeof disposeHeaderSlot === 'function') {
-        try { disposeHeaderSlot() } catch { /* ignore */ }
+      if (disposeHeaderSlot) {
+        runDisposer(disposeHeaderSlot)
         disposeHeaderSlot = null
       }
-      if (typeof disposeHeaderInject === 'function') {
-        try { disposeHeaderInject() } catch { /* ignore */ }
+      if (disposeHeaderInject) {
+        runDisposer(disposeHeaderInject)
         disposeHeaderInject = null
       }
       if (disposeTrajectorySlot) {

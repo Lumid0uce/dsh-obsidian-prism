@@ -350,7 +350,10 @@ export function initMascotTavernStage(root = typeof globalThis !== "undefined" ?
     };
     const onWinBlur = () => syncWakeState(true);
     const onWinFocus = () => syncWakeState(false);
-    const onVisChange = () => syncWakeState(Boolean(doc?.hidden));
+    const onVisChange = () => {
+      if (!doc?.hidden && typeof doc?.hasFocus === 'function' && doc.hasFocus()) syncWakeState(false);
+      else syncWakeState();
+    };
 
     const dispose = (closeModalToo = false) => {
       if (disposed) return;

@@ -8,12 +8,16 @@ let __cached_initMascotTavernWebGL = null
 
 export function initMascotTavernWebGL(root = typeof globalThis !== "undefined" ? globalThis : window) {
   if (__cached_initMascotTavernWebGL) {
-  if (__cached_initMascotTavernWebGL) {
     try {
-      if (root && typeof root === "object") root.__agStarTavernStage = __cached_initMascotTavernWebGL
-      if (typeof window !== "undefined" && window && window !== root) window.__agStarTavernStage = __cached_initMascotTavernWebGL
+      if (root && typeof root === "object") {
+        root.__agStarTavernStageWebGL = __cached_initMascotTavernWebGL
+        root.__agStarTavernStage = __cached_initMascotTavernWebGL
+      }
+      if (typeof window !== "undefined" && window && window !== root) {
+        window.__agStarTavernStageWebGL = __cached_initMascotTavernWebGL
+        window.__agStarTavernStage = __cached_initMascotTavernWebGL
+      }
     } catch { /* ignore */ }
-  }
     return __cached_initMascotTavernWebGL
   }
   const prevMod = typeof module !== "undefined" ? module : undefined
@@ -1137,7 +1141,11 @@ void main() {
     const createMesh = (verts, strideFloats, layout) => {
       const vao = gl.createVertexArray();
       const vbo = gl.createBuffer();
-      if (!vao || !vbo) return null;
+      if (!vao || !vbo) {
+        if (vao) gl.deleteVertexArray(vao);
+        if (vbo) gl.deleteBuffer(vbo);
+        return null;
+      }
       gl.bindVertexArray(vao);
       gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
       gl.bufferData(gl.ARRAY_BUFFER, verts, gl.STATIC_DRAW);
@@ -1169,6 +1177,11 @@ void main() {
     const meshFxCard = createMesh(makeFxQuadVerts(false), 5, fxLayout);
     const emptyVao = gl.createVertexArray();
     if (emptyVao) allVaos.push(emptyVao);
+    if (!meshWall || !meshFloor || !meshFloorEdge || !meshRug || !meshUnitQuadBot || !meshUnitQuadTop
+      || !meshMiniPlat || !meshStepUpper || !meshStepLower || !meshBeamCone || !meshFxFloor || !meshFxCard || !emptyVao) {
+      cleanupAll();
+      return null;
+    }
 
     // ── 纹理创建与热插拔（100% gl.NEAREST 零模糊锐利像素）───────────────────
     const setTexFilter = (linear, wrapRepeat = false) => {
@@ -1274,6 +1287,10 @@ void main() {
     }
     const spriteCtx = spriteCanvas && typeof spriteCanvas.getContext === 'function' ? spriteCanvas.getContext('2d') : null;
     const spriteTexInfo = createPixelTex(SPR_W, SPR_H, new Uint8Array(SPR_W * SPR_H * 4), false);
+    if (!wallTexInfo || !floorTexInfo || !stoneTexInfo || !propsTexInfo || !spriteTexInfo) {
+      cleanupAll();
+      return null;
+    }
     const spriteSlotSigs = ['', '', '', '', '', '', ''];
 
     const syncMascotSprites = (art, slotInfos, tickIdx) => {
@@ -1403,7 +1420,11 @@ void main() {
     let winBlurred = false;
     const isDormant = () => Boolean(winBlurred || doc?.hidden || doc?.documentElement?.getAttribute?.('data-ag-cs-win-blur') === '1');
     const setBlur = (b) => { winBlurred = Boolean(b); if (!winBlurred && !disposed && !isDormant()) opts?.onWake?.(needsWakeRender); };
-    const dormEvs = [[win, 'blur', () => setBlur(true)], [win, 'focus', () => setBlur(false)], [doc, 'visibilitychange', () => setBlur(Boolean(doc?.hidden))]];
+    const onVis = () => {
+      if (!doc?.hidden && typeof doc?.hasFocus === 'function' && doc.hasFocus()) winBlurred = false;
+      if (!disposed && !isDormant()) opts?.onWake?.(needsWakeRender);
+    };
+    const dormEvs = [[win, 'blur', () => setBlur(true)], [win, 'focus', () => setBlur(false)], [doc, 'visibilitychange', onVis]];
     const bindDorm = (on) => dormEvs.forEach(([t, e, f]) => t?.[on ? 'addEventListener' : 'removeEventListener']?.(e, f, false));
     bindDorm(true);
 
@@ -1418,14 +1439,11 @@ void main() {
       size: i < 10 ? 0.10 : 0.055,
     }));
 
-    const onCtxLost = (ev) => {
-      ev?.preventDefault?.();
+    const onCtxLost = () => {
       contextLost = true;
       if (opts && typeof opts.onContextLost === 'function') opts.onContextLost();
     };
-    const onCtxRestored = () => { contextLost = false; };
     canvas.addEventListener?.('webglcontextlost', onCtxLost, false);
-    canvas.addEventListener?.('webglcontextrestored', onCtxRestored, false);
 
     let sizeDirty = true;
     let lastDpr = 0;
@@ -1895,7 +1913,6 @@ void main() {
       win?.removeEventListener?.('resize', onWinResizeTavern);
       if (canvasRo) { try { canvasRo.disconnect(); } catch {} canvasRo = null; }
       canvas.removeEventListener?.('webglcontextlost', onCtxLost, false);
-      canvas.removeEventListener?.('webglcontextrestored', onCtxRestored, false);
       for (const img of pendingImages) {
         try { img.onload = null; img.onerror = null; } catch {}
       }

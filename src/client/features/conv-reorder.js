@@ -87,6 +87,8 @@ function crIsConversationRow(el) {
   if (!el || el.nodeType !== 1) return false
   const key = String(el.getAttribute(CR_ROW_ATTR) || '').trim()
   if (!key) return false
+  // Skip DSH 0.4.0 non-conversation rows (workspace headers, overflow buttons, empty placeholders)
+  if (key.startsWith('workspace:') || key.startsWith('overflow:') || key === 'empty') return false
   // Skip workspace headers or group toggles
   if (el.hasAttribute('data-sidebar-workspace-header')) return false
   if (typeof el.querySelector === 'function' && el.querySelector('[data-sidebar-workspace-header]')) return false
@@ -331,6 +333,9 @@ export function createConvReorderController(store, opts = {}) {
     if (disposed || !enabled) return []
     busy = true
     try {
+      for (const p of managedFlows) {
+        if (!p.isConnected) managedFlows.delete(p)
+      }
       const groups = collectGroups()
       for (let i = 0; i < groups.length; i += 1) applyGroup(groups[i])
       bindObserver()

@@ -340,6 +340,19 @@ const DSH_VIAL_CORE = (() => {
       return s
     }
 
+    const resetMotion = () => {
+      waveH.fill(0)
+      waveV.fill(0)
+      tiltAngle = 0
+      tiltVel = 0
+      tiltAcc = 0
+      wetLeft = 0
+      wetRight = 0
+      pendantProgress = 0
+      while (fallingDrops.length) dropPool.push(fallingDrops.pop())
+      while (bubbles.length) bubblePool.push(bubbles.pop())
+    }
+
     return {
       waveH,
       fallingDrops,
@@ -347,6 +360,7 @@ const DSH_VIAL_CORE = (() => {
       readSnapshotInto,
       setTargetFill(next) { targetFill = clampFillVal(next ?? 0.46) },
       snapFillNow(next) { targetFill = fill = clampFillVal(next ?? targetFill) },
+      resetMotion,
       setStreaming(on) { streaming = Boolean(on) },
       injectSlosh,
       injectTilt,
@@ -1838,7 +1852,10 @@ const DSH_VIAL_CORE = (() => {
       setReducedMotion(reduced) {
         reduceMotion = Boolean(reduced)
         lastPointer = null
-        if (reduceMotion) stepInternal(0.016, true)
+        if (reduceMotion) {
+          phys.resetMotion()
+          stepInternal(0.016, true)
+        }
       },
       setLevel(nextFill) {
         manualFill = clampFillVal(nextFill)
@@ -1847,14 +1864,17 @@ const DSH_VIAL_CORE = (() => {
         notifyWake()
       },
       agitate(strength = 1.6) {
+        if (reduceMotion) return
         phys.injectSlosh(strength)
         notifyWake()
       },
       impulse(strength = 1.6) {
+        if (reduceMotion) return
         phys.injectSlosh(strength)
         notifyWake()
       },
       tilt(angleOrImpulse = 0.18) {
+        if (reduceMotion) return
         phys.injectTilt(angleOrImpulse)
         notifyWake()
       },
@@ -1866,6 +1886,7 @@ const DSH_VIAL_CORE = (() => {
         notifyWake()
       },
       spawnDroplet() {
+        if (reduceMotion) return
         phys.spawnDropletNow()
         notifyWake()
       },

@@ -1051,8 +1051,8 @@ html[data-dsh-prism="on"][data-dsh-prism-wallpaper="on"][data-dsh-prism-wp-tint=
   text-shadow: 0 1px 3px rgba(5, 7, 15, 0.86);
 }
 
+html[data-dsh-prism="on"][data-dsh-prism-wallpaper="on"][data-dsh-prism-wp-tint="1"][data-dsh-prism-flow-style="antigravity"]:not([data-dsh-prism-ext-theme-yield="1"]):not([data-dsh-prism-ext-wallpaper="1"]) body[data-ds-dark-theme] button[data-turn-process][data-op-cf-turn-meta]::after,
 html[data-dsh-prism="on"][data-dsh-prism-wallpaper="on"][data-dsh-prism-wp-tint="1"][data-dsh-prism-flow-style="antigravity"]:not([data-dsh-prism-ext-theme-yield="1"]):not([data-dsh-prism-ext-wallpaper="1"]) body[data-ds-dark-theme] :is(
-  button[data-turn-process][data-op-cf-turn-meta]::after,
   [data-variant="think"] [class*="_summary"]:not([data-shimmer-text]),
   [data-variant="think"] [class*="_thinkBody"],
   [data-tool]:not([data-state="error"]):not([data-error="true"]):not([data-op-cf-tool-state="error"]) :is([class*="_summary"]:not([data-shimmer-text]), [class*="_summarySuffix"], [class*="_fileLink"], [class*="_fileLinks"]),
@@ -1087,13 +1087,13 @@ html[data-dsh-prism="on"][data-dsh-prism-wallpaper="on"][data-dsh-prism-wp-tint=
 }
 
 /* Keep badges, frosted pills, file chips, error boxes, shimmer overlays & code blocks razor-sharp (no text-shadow bleed) */
+html[data-dsh-prism="on"][data-dsh-prism-wallpaper="on"][data-dsh-prism-wp-tint="1"][data-dsh-prism-flow-style="antigravity"]:not([data-dsh-prism-ext-theme-yield="1"]):not([data-dsh-prism-ext-wallpaper="1"]) body[data-ds-dark-theme] [data-disclosure-row][data-op-cf-error-label]::after,
 html[data-dsh-prism="on"][data-dsh-prism-wallpaper="on"][data-dsh-prism-wp-tint="1"][data-dsh-prism-flow-style="antigravity"]:not([data-dsh-prism-ext-theme-yield="1"]):not([data-dsh-prism-ext-wallpaper="1"]) body[data-ds-dark-theme] :is(
   .op-cf-gallery-head,
   .op-cf-gallery-more,
   .op-cf-summary-pill,
   [class*="_fileTargetLink"],
   [class*="_decoration"],
-  [data-disclosure-row][data-op-cf-error-label]::after,
   [data-context-injection-body],
   [data-variant="think"] [class*="_thinkBody"] :is(pre, code),
   [class*="_ioCard"],

@@ -506,7 +506,7 @@ function classifyPrismRimCampText(raw) {
   return ''
 }
 
-export function detectPrismModelCamp(doc) {
+export function detectPrismModelCamp(doc, opts = {}) {
   const d = doc || (typeof document !== 'undefined' ? document : null)
   if (!d) return 'prism'
 
@@ -566,8 +566,10 @@ export function detectPrismModelCamp(doc) {
     if (camp) return camp
   }
 
-  const htmlCamp = classifyPrismRimCampText(d.documentElement?.getAttribute?.(RIM_CAMP_HTML_ATTR) || '')
-  if (htmlCamp) return htmlCamp
+  if (opts?.allowHtmlFallback !== false) {
+    const htmlCamp = classifyPrismRimCampText(d.documentElement?.getAttribute?.(RIM_CAMP_HTML_ATTR) || '')
+    if (htmlCamp) return htmlCamp
+  }
 
   return 'prism'
 }
@@ -763,7 +765,7 @@ export function createPrismRimController(store) {
       return currentCamp
     }
     lastCampScanAt = typeof performance !== 'undefined' ? performance.now() : Date.now()
-    const nextCamp = detectPrismModelCamp(document)
+    const nextCamp = detectPrismModelCamp(document, { allowHtmlFallback: false })
     const changed = nextCamp !== currentCamp
     currentCamp = nextCamp
     if (root && typeof root.setAttribute === 'function' && root.getAttribute?.(RIM_CAMP_HTML_ATTR) !== nextCamp) {

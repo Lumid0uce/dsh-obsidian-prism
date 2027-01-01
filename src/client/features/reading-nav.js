@@ -408,7 +408,10 @@ export function createArtifactPicker({ read, scan, activate, resolve, store, nat
       try { return capturePathInsertion(session, null, editor) } catch { return null }
     })
     const preferredIndex = preferredEditor ? editorCandidates.indexOf(preferredEditor) : -1
-    const insert = preferredIndex >= 0 ? editorInsertions[preferredIndex] : editorCandidates.length === 1 ? editorInsertions[0] : null
+    const validIndices = editorInsertions.map((fn, idx) => (fn ? idx : -1)).filter(idx => idx >= 0)
+    const insert = (preferredIndex >= 0 && editorInsertions[preferredIndex])
+      ? editorInsertions[preferredIndex]
+      : (validIndices.length === 1 ? editorInsertions[validIndices[0]] : null)
     const dialog = document.createElement('dialog')
     state = {session,dialog}
     const dismissDialog = () => { if (state?.dialog === dialog) close() }
@@ -431,7 +434,7 @@ export function createArtifactPicker({ read, scan, activate, resolve, store, nat
     const notice = document.createElement('div')
     notice.setAttribute('role','status')
     let editorChoice = null
-    if (!insert && editorCandidates.length > 1) {
+    if (!insert && validIndices.length > 1) {
       editorChoice = document.createElement('select')
       editorChoice.className = 'op-path-editor-select'
       editorChoice.setAttribute('aria-label', t('pathEditorChoice'))
@@ -439,7 +442,7 @@ export function createArtifactPicker({ read, scan, activate, resolve, store, nat
       placeholder.value = ''
       placeholder.textContent = t('pathEditorChoice')
       editorChoice.appendChild(placeholder)
-      editorCandidates.forEach((_, index) => {
+      validIndices.forEach((index) => {
         const option = document.createElement('option')
         option.value = String(index)
         option.textContent = t('pathEditorN').replace('{n}', String(index + 1))
@@ -572,7 +575,15 @@ export function createArtifactPicker({ read, scan, activate, resolve, store, nat
     bindFirstSearchResult(input, list)
     dialog.append(head,input,notice,...(editorChoice ? [editorChoice] : []),list)
     dialog.addEventListener('cancel', dismissDialog)
-    dialog.addEventListener('click',e=>{ if(e.target===dialog)dismissDialog() })
+    dialog.addEventListener('click', e => {
+      if (e.target !== dialog) return
+      const rect = typeof dialog.getBoundingClientRect === 'function' ? dialog.getBoundingClientRect() : null
+      if (rect && rect.width > 0 && rect.height > 0 && typeof e.clientX === 'number' && typeof e.clientY === 'number' && (e.clientX !== 0 || e.clientY !== 0)) {
+        const inside = e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom
+        if (inside) return
+      }
+      dismissDialog()
+    })
     document.body.appendChild(dialog)
     refresh()
     if (state?.dialog !== dialog) return

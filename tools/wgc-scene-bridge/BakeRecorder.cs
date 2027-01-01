@@ -337,20 +337,21 @@ internal sealed class BakeRecorder
         var ct = bakeCts.Token;
         const int bakeFps = 60;
         var totalFrames = durationSec * bakeFps;
-        var frameBuf = new byte[_width * _height * 4];
-        var dir = Path.GetDirectoryName(outputPath);
-        if (string.IsNullOrEmpty(dir))
-        {
-            onDone(false, outputPath, 0, "invalid_output_path");
-            return;
-        }
-        var tempOutputPath = Path.Combine(
-            dir,
-            $"{Path.GetFileNameWithoutExtension(outputPath)}.part.{Environment.ProcessId}.mp4");
+        string? tempOutputPath = null;
         Process? proc = null;
 
         try
         {
+            var dir = Path.GetDirectoryName(outputPath);
+            if (string.IsNullOrEmpty(dir))
+            {
+                onDone(false, outputPath, 0, "invalid_output_path");
+                return;
+            }
+            var frameBuf = new byte[_width * _height * 4];
+            tempOutputPath = Path.Combine(
+                dir,
+                $"{Path.GetFileNameWithoutExtension(outputPath)}.part.{Environment.ProcessId}.mp4");
             Directory.CreateDirectory(dir);
             if (!TryValidateOutputPath(outputPath, out _, out var postDirErr, _dedicatedBakeDir)
                 || HasReparsePointInChain(tempOutputPath, dir, stopBeforeRoot: false))
@@ -454,6 +455,7 @@ internal sealed class BakeRecorder
 
             if (proc.ExitCode != 0 || !File.Exists(tempOutputPath))
             {
+                try { if (tempOutputPath is not null && File.Exists(tempOutputPath)) File.Delete(tempOutputPath); } catch { }
                 onDone(false, outputPath, 0, string.IsNullOrWhiteSpace(stderr) ? $"ffmpeg_exit_{proc.ExitCode}" : stderr.Trim());
                 return;
             }
@@ -472,7 +474,7 @@ internal sealed class BakeRecorder
                 }
                 catch { }
             }
-            try { if (File.Exists(tempOutputPath)) File.Delete(tempOutputPath); } catch { }
+            try { if (tempOutputPath is not null && File.Exists(tempOutputPath)) File.Delete(tempOutputPath); } catch { }
             onDone(false, outputPath, 0, ex.Message);
         }
         finally

@@ -640,7 +640,12 @@ export function createHeaderBarController(store, ctx, deps = {}) {
 
   const registerSlots = (scope) => {
     if (disposed || slotDisposers.length > 0 || !React || !scope) return false
-    const slots = typeof scope.get === 'function' ? (scope.get('slots') || scope.slots) : scope.slots
+    let slots = null
+    try {
+      slots = typeof scope.get === 'function' ? scope.get('slots') : scope.slots
+    } catch {
+      return false
+    }
     if (!slots || typeof slots.register !== 'function' || typeof slots.inject !== 'function') return false
     const h = React.createElement
 
@@ -713,10 +718,15 @@ export function createHeaderBarController(store, ctx, deps = {}) {
       )
     }
 
+    const pushDisposer = (d) => {
+      if (typeof d === 'function') slotDisposers.push(d)
+      else if (d && typeof d.dispose === 'function') slotDisposers.push(() => d.dispose())
+    }
     const specs = [
       { id: AG_SLOT_THEME, order: 14, Comp: ThemeBtn, labelKey: 'agHeaderSwitchLight' },
       { id: AG_SLOT_PRISM, order: 16, Comp: PrismBtn, labelKey: 'agHeaderPrismStudio' },
     ]
+    let slotsRegistered = false
     for (const item of specs) {
       try {
         const d = slots.inject(AG_HEADER_SLOT, () => slots.register({
@@ -726,10 +736,11 @@ export function createHeaderBarController(store, ctx, deps = {}) {
           label: () => createTranslator(store.get().language).t(item.labelKey),
           registrant: 'dsh-obsidian-prism',
         }, item.Comp))
-        if (typeof d === 'function') slotDisposers.push(d)
+        slotsRegistered = true
+        pushDisposer(d)
       } catch { /* fail-open */ }
     }
-    return slotDisposers.length > 0
+    return slotsRegistered
   }
 
   try {
@@ -773,7 +784,13 @@ export function createHeaderBarController(store, ctx, deps = {}) {
       try { unsubStore() } catch { /* ignore */ }
       if (observer) { try { observer.disconnect() } catch { /* ignore */ } observer = null }
       if (themeObserver) { try { themeObserver.disconnect() } catch { /* ignore */ } themeObserver = null }
-      if (typeof disposeInject === 'function') { try { disposeInject() } catch { /* ignore */ } disposeInject = null }
+      if (disposeInject) {
+        try {
+          if (typeof disposeInject === 'function') disposeInject()
+          else if (typeof disposeInject.dispose === 'function') disposeInject.dispose()
+        } catch { /* ignore */ }
+        disposeInject = null
+      }
       for (const d of slotDisposers.splice(0)) {
         try { d() } catch { /* ignore */ }
       }

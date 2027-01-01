@@ -179,6 +179,7 @@ export function createSpringChoreography(store) {
   }
 
   const onPointerDown = (ev) => {
+    pressedEl = null
     if (ev.button !== 0 || activeTier() === 'off') return
     const ctl = findControl(ev.target)
     if (!ctl) return
@@ -190,15 +191,18 @@ export function createSpringChoreography(store) {
     if (!pressedEl) return
     const ctl = pressedEl
     pressedEl = null
-    if (activeTier() === 'off') return
+    if (!ctl.isConnected || activeTier() === 'off') return
     spring(ctl, [{ scale: '0.94' }, { scale: '1' }], { preset: 'snappy' })
   }
+
+  const onWindowBlur = () => { pressedEl = null }
 
   const onMotionChange = () => {
     if (activeTier() === 'off') cancelActive()
   }
   const unsub = store.subscribe?.(onMotionChange)
   motionMedia?.addEventListener?.('change', onMotionChange)
+  window.addEventListener?.('blur', onWindowBlur, { passive: true })
   document.addEventListener('pointerdown', onPointerDown, { passive: true })
   document.addEventListener('pointerup', releasePressed, { passive: true })
   document.addEventListener('pointercancel', releasePressed, { passive: true })
@@ -208,9 +212,11 @@ export function createSpringChoreography(store) {
     springLinear,
     dispose() {
       disposed = true
+      pressedEl = null
       cancelActive()
       unsub?.()
       motionMedia?.removeEventListener?.('change', onMotionChange)
+      window.removeEventListener?.('blur', onWindowBlur)
       document.removeEventListener('pointerdown', onPointerDown)
       document.removeEventListener('pointerup', releasePressed)
       document.removeEventListener('pointercancel', releasePressed)

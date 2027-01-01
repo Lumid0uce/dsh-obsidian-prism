@@ -287,11 +287,12 @@ export function createCodexFlowController(store, options = {}) {
 
   const owned = new Set()
   const stampedAttrEls = new Set()
-  const expandedGroups = new Set()
+  let expandedGroups = new WeakSet()
   const trackedParents = new Set()
   const runningThinkEls = new Set()
   const collapseTimers = new Map()
   const pillStateByEl = new WeakMap()
+  const rowThumbStateByEl = new WeakMap()
   const userTouched = new WeakSet()
   const thinkStartMs = new WeakMap()
   const thinkDurationMs = new WeakMap()
@@ -782,7 +783,7 @@ export function createCodexFlowController(store, options = {}) {
       } catch { /* detached host node */ }
     }
     owned.clear()
-    expandedGroups.clear()
+    expandedGroups = new WeakSet()
     trackedParents.clear()
     count = 0
   }
@@ -1008,18 +1009,30 @@ export function createCodexFlowController(store, options = {}) {
     return wrap
   }
 
-  const syncRowThumbnails = (media, antigravity, t) => {
+  const syncRowThumbnails = (turn, media, antigravity, t) => {
     if (!antigravity || !doc.createElement) return
     const byRow = new Map()
     for (let i = 0; i < media.length; i += 1) {
       const item = media[i]
       if (item.rowEl && !byRow.has(item.rowEl)) byRow.set(item.rowEl, { item, idx: i })
     }
+    const existingThumbs = turn?.querySelectorAll?.(`[${CF_OWNED_ATTR}="1"][data-op-cf-row-thumb="1"]`) || []
+    for (let i = 0; i < existingThumbs.length; i += 1) {
+      const thumb = existingThumbs[i]
+      const ownerRow = thumb.closest?.('[data-tool], [data-program-call], [data-step-process]')
+      const matched = ownerRow ? byRow.get(ownerRow) : null
+      if (!matched || thumb.getAttribute('data-src') !== matched.item.src) {
+        try { thumb.remove() } catch { /* ignore */ }
+      }
+    }
     for (const [rowEl, { item, idx }] of byRow.entries()) {
       const header = rowEl.querySelector?.('[data-disclosure-header]')
       if (!header) continue
       const existing = header.querySelector?.(`[${CF_OWNED_ATTR}="1"][data-op-cf-row-thumb="1"]`)
-      if (existing && existing.getAttribute('data-src') === item.src) continue
+      if (existing && existing.getAttribute('data-src') === item.src) {
+        rowThumbStateByEl.set(existing, { media, idx })
+        continue
+      }
       if (existing) existing.remove()
       const btn = doc.createElement('button')
       btn.type = 'button'
@@ -1033,10 +1046,12 @@ export function createCodexFlowController(store, options = {}) {
       img.alt = item.alt || ''
       img.loading = 'lazy'
       btn.appendChild(img)
+      rowThumbStateByEl.set(btn, { media, idx })
       btn.addEventListener('click', (ev) => {
         ev.preventDefault()
         ev.stopPropagation()
-        openLightbox(media, idx)
+        const st = rowThumbStateByEl.get(btn)
+        if (st) openLightbox(st.media, st.idx)
       })
       header.appendChild(btn)
     }
@@ -1079,7 +1094,7 @@ export function createCodexFlowController(store, options = {}) {
         const run = analysis.foldableRuns[r]
         const first = run[0]
         const groupId = `cf-g-${groupSeq++}-${run.length}`
-        const isExpanded = expandedGroups.has(groupId)
+        const isExpanded = expandedGroups.has(first)
         for (let k = 0; k < run.length; k += 1) {
           desiredGroup.set(run[k], groupId)
           if (!isExpanded) desiredCollapsed.add(run[k])
@@ -1096,7 +1111,7 @@ export function createCodexFlowController(store, options = {}) {
         ) ? prevSib : null
 
         if (pill) {
-          pillStateByEl.set(pill, { groupId, run })
+          pillStateByEl.set(pill, { anchor: first, groupId, run })
           if (pill.getAttribute?.('data-op-cf-group-id') !== groupId) pill.setAttribute('data-op-cf-group-id', groupId)
           if (pill.getAttribute?.('aria-expanded') !== wantExpanded) pill.setAttribute('aria-expanded', wantExpanded)
           if (pill.textContent !== wantText) pill.textContent = wantText
@@ -1110,16 +1125,16 @@ export function createCodexFlowController(store, options = {}) {
           pill.setAttribute('data-op-cf-group-id', groupId)
           pill.setAttribute('aria-expanded', wantExpanded)
           pill.textContent = wantText
-          pillStateByEl.set(pill, { groupId, run })
+          pillStateByEl.set(pill, { anchor: first, groupId, run })
           pill.addEventListener('click', (ev) => {
             ev.preventDefault()
             ev.stopPropagation()
             const st = pillStateByEl.get(pill)
             if (!st) return
             const curT = tr()
-            if (expandedGroups.has(st.groupId)) expandedGroups.delete(st.groupId)
-            else expandedGroups.add(st.groupId)
-            const nowOpen = expandedGroups.has(st.groupId)
+            if (expandedGroups.has(st.anchor)) expandedGroups.delete(st.anchor)
+            else expandedGroups.add(st.anchor)
+            const nowOpen = expandedGroups.has(st.anchor)
             pill.setAttribute('aria-expanded', nowOpen ? 'true' : 'false')
             pill.textContent = (nowOpen ? curT('cfCollapseSteps') : curT('cfExpandSteps')).replace('{n}', String(st.run.length))
             for (let k = 0; k < st.run.length; k += 1) {
@@ -1184,7 +1199,7 @@ export function createCodexFlowController(store, options = {}) {
       for (let i = 0; i < turns.length; i += 1) {
         const turn = turns[i]
         const media = cfCollectTurnMedia(turn)
-        syncRowThumbnails(media, antigravity, t)
+        syncRowThumbnails(turn, media, antigravity, t)
         const existing = turn.querySelector?.(`[data-op-cf-gallery="1"]`)
         if (media.length < minImages) {
           if (existing) existing.remove()
@@ -1206,6 +1221,9 @@ export function createCodexFlowController(store, options = {}) {
     try { nodes = [...doc.querySelectorAll(FLOW_SELECTOR)] } catch { return 0 }
     const seen = new Set(nodes)
     for (const old of [...owned]) if (!seen.has(old)) owned.delete(old)
+    for (const el of stampedAttrEls) {
+      if (!el.isConnected) stampedAttrEls.delete(el)
+    }
     for (const node of nodes) {
       const state = normalizeCodexFlowState(node)
       let depth = 0

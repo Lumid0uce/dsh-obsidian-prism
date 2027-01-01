@@ -642,6 +642,7 @@ export function createContextAnnotationsController(store, ctx) {
       ev.stopPropagation()
       if (disposed || filling || !isEnabled()) return
       const sent = new Set(items)
+      const sessionAtClick = basketSession
       const prompt = formatAnnotationBasketPrompt(items, t('annPromptHeader'))
       if (!prompt) return
       filling = true
@@ -649,7 +650,7 @@ export function createContextAnnotationsController(store, ctx) {
       const inserted = caInsertIntoComposer(document, prompt, ctx)
       const delivered = inserted || await caCopyText(prompt)
       filling = false
-      if (disposed) return
+      if (disposed || syncBasketSession() || basketSession !== sessionAtClick) return
       // The basket can be edited while the clipboard permission dialog is open.
       if (delivered) {
         for (let i = items.length - 1; i >= 0; i--) {
@@ -1384,6 +1385,7 @@ export function createContextAnnotationsController(store, ctx) {
       // that handler decide, including when only compositionstart was sent.
       if (ev.defaultPrevented || ev.isComposing || ev.keyCode === 229) return
       if (selPill?.contains(ev.target) && ev.target.matches?.('.op-sel-note-input')) return
+      if (btwDrawerEl?.contains(ev.target) && ev.target.matches?.('.op-btw-input')) return
       cancelSelectionTimer()
       if (shareModalEl) { ev.preventDefault(); closeShareModal() }
       else if (btwDrawerEl) { ev.preventDefault(); closeBtwDrawer() }

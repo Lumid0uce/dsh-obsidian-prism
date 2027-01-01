@@ -50,7 +50,7 @@ const KNOWN_PLUGIN_CSS_PATTERNS = Object.freeze([
 ])
 
 // Built-in official DeepSeek Harness core styles must NEVER be misclassified as third-party themes!
-const OFFICIAL_CORE_STYLE_RE = /^@?deepseek-ai\/|^dsh-client-ui-|^dsh-theme-default|^dsh-core-|^vite-dev-id/i
+const OFFICIAL_CORE_STYLE_RE = /^@?deepseek-ai\/|^dsh-client-ui-(?!aqua\b)|^dsh-theme-default|^dsh-core-|^vite-dev-id/i
 
 function cgLooksLikeExternalThemeCss(cssText) {
   if (typeof cssText !== 'string' || cssText.length < 40) return false

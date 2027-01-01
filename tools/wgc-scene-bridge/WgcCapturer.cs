@@ -140,6 +140,7 @@ internal sealed unsafe class WgcCapturer : ICaptureSource
     public void ResetFrameState()
     {
         Interlocked.Exchange(ref _lastCaptureTimestamp, 0);
+        Interlocked.Exchange(ref _lastFrameTick, Environment.TickCount64);
         lock (_frameLock)
         {
             _hasRealFrame = false;

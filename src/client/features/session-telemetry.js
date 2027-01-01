@@ -40,8 +40,14 @@ const PULSE_DETAIL_FIELDS = [
 ]
 
 function pulseDetailsChanged(prev, next) {
-  return PULSE_DETAIL_FIELDS.some(key => prev[key] !== next[key])
-    || next.breakdown.some((seg, i) => seg.tokens !== prev.breakdown[i].tokens || seg.ratio !== prev.breakdown[i].ratio)
+  if (PULSE_DETAIL_FIELDS.some(key => prev[key] !== next[key])) return true
+  if (next.breakdown.some((seg, i) => seg.tokens !== prev.breakdown[i].tokens || seg.ratio !== prev.breakdown[i].ratio)) return true
+  const pq = prev.quota
+  const nq = next.quota
+  if (Boolean(pq?.fiveHour) !== Boolean(nq?.fiveHour) || Boolean(pq?.weekly) !== Boolean(nq?.weekly)) return true
+  if (pq?.fiveHour && nq?.fiveHour && (pq.fiveHour.fraction !== nq.fiveHour.fraction || pq.fiveHour.remaining !== nq.fiveHour.remaining)) return true
+  if (pq?.weekly && nq?.weekly && (pq.weekly.fraction !== nq.weekly.fraction || pq.weekly.remaining !== nq.weekly.remaining)) return true
+  return false
 }
 
 export function contextReminderPercent(value) {
@@ -1399,22 +1405,36 @@ export function attachSessionTelemetryController(ctx, React, store) {
               ? `${formatCompactTokens(m.billedTotal)} tok`
               : t('pulseIdle')
           }
-          if (currentTabRefs.barCacheFill) {
-            const cPct = m.cacheHitRate !== null ? Math.round(m.cacheHitRate * 100) : 0
-            currentTabRefs.barCacheFill.style.width = `${Math.max(0, Math.min(100, cPct))}%`
-            if (currentTabRefs.barCacheVal) {
-              currentTabRefs.barCacheVal.textContent = m.cacheHitRate !== null
-                ? `${cPct}% · ${formatCompactTokens(m.cacheRead)}`
-                : '—'
+          if (activeTab === 'current') {
+            if (currentTabRefs.barCacheFill) {
+              const cPct = m.cacheHitRate !== null ? Math.round(m.cacheHitRate * 100) : 0
+              currentTabRefs.barCacheFill.style.width = `${Math.max(0, Math.min(100, cPct))}%`
+              if (currentTabRefs.barCacheVal) {
+                currentTabRefs.barCacheVal.textContent = m.cacheHitRate !== null
+                  ? `${cPct}% · ${formatCompactTokens(m.cacheRead)}`
+                  : '—'
+              }
             }
-          }
-          if (currentTabRefs.barWinFill) {
-            currentTabRefs.barWinFill.style.width = `${remInt}%`
-            if (currentTabRefs.barWinVal) {
-              currentTabRefs.barWinVal.textContent = `${remInt}% · ${formatCompactTokens(m.freeTokens)}`
+            if (currentTabRefs.barWinFill) {
+              currentTabRefs.barWinFill.style.width = `${remInt}%`
+              if (currentTabRefs.barWinVal) {
+                currentTabRefs.barWinVal.textContent = `${remInt}% · ${formatCompactTokens(m.freeTokens)}`
+              }
+              const bookTip = pickBookEquivalent(m.billedTotal || m.usedTokens, locale)
+              if (bookTip && currentTabRefs.usageWrap) currentTabRefs.usageWrap.title = bookTip
             }
-            const bookTip = pickBookEquivalent(m.billedTotal || m.usedTokens, locale)
-            if (bookTip && currentTabRefs.usageWrap) currentTabRefs.usageWrap.title = bookTip
+            const qRefs = currentTabRefs.quotaRefs || {}
+            if (Boolean(qRefs.fiveHour) !== Boolean(m.quota?.fiveHour) || Boolean(qRefs.weekly) !== Boolean(m.quota?.weekly)) {
+              return false
+            }
+            for (const [k, winQuota] of [['fiveHour', m.quota?.fiveHour], ['weekly', m.quota?.weekly]]) {
+              const ref = qRefs[k]
+              if (ref && winQuota) {
+                const usedPct = Math.round(winQuota.fraction * 100)
+                ref.fill.style.width = `${Math.max(0, Math.min(100, usedPct))}%`
+                ref.vEl.textContent = `${usedPct}% · ${formatCompactTokens(winQuota.remaining)} ${t('pulseQuotaRemaining')}`
+              }
+            }
           }
           return true
         }
@@ -1806,6 +1826,7 @@ export function attachSessionTelemetryController(ctx, React, store) {
           let barCacheVal = null
           let barWinFill = null
           let barWinVal = null
+          let quotaRefsCurrent = null
 
           if (activeTab === 'current') {
             usageBadge.textContent = m.billedTotal > 0 ? `${formatCompactTokens(m.billedTotal)} tok` : t('pulseIdle')
@@ -1851,15 +1872,17 @@ export function attachSessionTelemetryController(ctx, React, store) {
             barWinFill = r2.fill
             barWinVal = r2.vEl
 
+            const quotaRefs = { fiveHour: null, weekly: null }
             const quotaRows = [
-              [m.quota?.fiveHour, t('pulseQuotaFiveHour')],
-              [m.quota?.weekly, t('pulseQuotaWeekly')],
+              ['fiveHour', m.quota?.fiveHour, t('pulseQuotaFiveHour')],
+              ['weekly', m.quota?.weekly, t('pulseQuotaWeekly')],
             ]
-            for (const [window, label] of quotaRows) {
+            for (const [qKey, window, label] of quotaRows) {
               if (!window) continue
               const usedPct = Math.round(window.fraction * 100)
-              mkQuotaRow(label, usedPct, `${usedPct}% · ${formatCompactTokens(window.remaining)} ${t('pulseQuotaRemaining')}`, 'is-amber')
+              quotaRefs[qKey] = mkQuotaRow(label, usedPct, `${usedPct}% · ${formatCompactTokens(window.remaining)} ${t('pulseQuotaRemaining')}`, 'is-amber')
             }
+            quotaRefsCurrent = quotaRefs
           } else {
             const agg = aggregateAllSessions(live.byId, rangeDays, Date.now(), {
               model: statsModelFilter,
@@ -2050,6 +2073,7 @@ export function attachSessionTelemetryController(ctx, React, store) {
             barCacheVal,
             barWinFill,
             barWinVal,
+            quotaRefs: quotaRefsCurrent,
           }
 
           if (vialInst) {
@@ -2122,15 +2146,21 @@ export function attachSessionTelemetryController(ctx, React, store) {
         }
         motionMedia?.addEventListener?.('change', syncMotion)
 
-        // Preserve the canvas, hover targets and open tab when only the reminder changes.
+        // Preserve the canvas, hover targets and open tab when only the reminder or visual theme changes.
+        let lastVisualKey = `${store.get().palette}|${store.get().accentTone}|${store.get().lightPreset}|${store.get().borealisStudio}`
         const stopLimits = store.subscribe(next => {
           syncMotion()
-          if (!disposed && currentTabRefs && activeTab === 'current') {
+          if (!disposed && currentTabRefs) {
             paintContextLimits(currentTabRefs.trk, currentTabRefs.limits, next)
+          }
+          const nextVisKey = `${next.palette}|${next.accentTone}|${next.lightPreset}|${next.borealisStudio}`
+          if (!disposed && nextVisKey !== lastVisualKey) {
+            lastVisualKey = nextVisKey
+            if (!isDocBgHidden() && !winBlurred && isVialVisible()) wakeVial()
           }
         })
         const refreshLiveNow = () => {
-          if (disposed || isDocBgHidden() || winBlurred || dragSlosh || activeTab !== 'current') return
+          if (disposed || isDocBgHidden() || winBlurred || dragSlosh) return
           const { metrics: next } = readLive()
           const activity = next.billedTotal !== latestMetrics.billedTotal
             || next.running !== latestMetrics.running
@@ -2239,6 +2269,7 @@ export function attachSessionTelemetryController(ctx, React, store) {
         inject: (sessionId) => ({ sessionId }),
       }, SessionTelemetryBridge))
       if (typeof disposeSlot === 'function') rootDisposers.push(disposeSlot)
+      else if (disposeSlot && typeof disposeSlot.dispose === 'function') rootDisposers.push(() => disposeSlot.dispose())
       return true
     } catch {
       registered = false
@@ -2252,6 +2283,7 @@ export function attachSessionTelemetryController(ctx, React, store) {
         try { registerWithScope(child) } catch { /* fail-open */ }
       })
       if (typeof disposeInject === 'function') rootDisposers.push(disposeInject)
+      else if (disposeInject && typeof disposeInject.dispose === 'function') rootDisposers.push(() => disposeInject.dispose())
     }
   } catch {
     // Non-fatal: fail-open cleanly.

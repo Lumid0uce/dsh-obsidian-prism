@@ -35,7 +35,9 @@ export function createPromptEnhancerStudioCard(opts = {}) {
       : null)
 
   let disposed = false
-  let activeCtl = null
+  let statusCtl = null
+  let actionCtl = null
+  let configRevision = 0
   const state = {
     loading: false,
     routeMissing: false,
@@ -77,22 +79,27 @@ export function createPromptEnhancerStudioCard(opts = {}) {
     return el
   }
 
-  const abortInflight = () => {
-    if (activeCtl) {
-      try { activeCtl.abort() } catch { /* ignore */ }
-      activeCtl = null
+  const abortCtl = (slot) => {
+    if (slot === 'status') {
+      if (statusCtl) { try { statusCtl.abort() } catch { /* ignore */ }; statusCtl = null }
+    } else if (slot === 'action') {
+      if (actionCtl) { try { actionCtl.abort() } catch { /* ignore */ }; actionCtl = null }
+    } else {
+      if (statusCtl) { try { statusCtl.abort() } catch { /* ignore */ }; statusCtl = null }
+      if (actionCtl) { try { actionCtl.abort() } catch { /* ignore */ }; actionCtl = null }
     }
   }
 
-  const apiCall = async (subPath, init = {}) => {
+  const apiCall = async (subPath, init = {}, slot = 'action') => {
     if (!fetchFn) {
       const err = new Error('fetch unavailable')
       err.code = 'fetch_unavailable'
       throw err
     }
-    abortInflight()
+    abortCtl(slot)
     const ctl = new AbortController()
-    activeCtl = ctl
+    if (slot === 'status') statusCtl = ctl
+    else actionCtl = ctl
     try {
       const res = await fetchFn(`${PEUI_API_BASE}${subPath}`, {
         ...init,
@@ -109,7 +116,8 @@ export function createPromptEnhancerStudioCard(opts = {}) {
       }
       return data || { ok: true }
     } finally {
-      if (activeCtl === ctl) activeCtl = null
+      if (slot === 'status' && statusCtl === ctl) statusCtl = null
+      else if (slot !== 'status' && actionCtl === ctl) actionCtl = null
     }
   }
 
@@ -126,25 +134,26 @@ export function createPromptEnhancerStudioCard(opts = {}) {
     }
   }
 
-  const applyServerStatus = (data) => {
+  const applyServerStatus = (data, applyConfig = true) => {
     state.routeMissing = false
     state.dshLlmAvailable = data?.dshLlmAvailable !== false
     state.models = Array.isArray(data?.models) ? data.models : []
     state.recommended = data?.recommended || null
     state.activeModel = String(data?.activeModel || '')
-    if (data?.config && typeof data.config === 'object') {
+    if (applyConfig && data?.config && typeof data.config === 'object') {
       state.config = { ...state.config, ...data.config }
     }
   }
 
   const refreshStatus = async (force = false) => {
     if (disposed || !fetchFn || state.busy || state.loading) return
+    const rev = configRevision
     state.loading = true
     render()
     try {
-      const data = await apiCall(`/status${force ? '?refresh=1' : ''}`, { method: 'GET' })
+      const data = await apiCall(`/status${force ? '?refresh=1' : ''}`, { method: 'GET' }, 'status')
       if (disposed) return
-      applyServerStatus(data)
+      applyServerStatus(data, rev === configRevision)
       if (force) {
         state.statusText = ''
         state.statusTone = ''
@@ -178,9 +187,10 @@ export function createPromptEnhancerStudioCard(opts = {}) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(patch),
-      })
+      }, 'action')
       if (disposed) return false
       if (!data?.config || typeof data.config !== 'object') throw new Error('Invalid configuration response')
+      configRevision += 1
       state.config = { ...state.config, ...data.config }
       state.routeMissing = false
       if (patch.backend) delete state.draft.backend
@@ -545,7 +555,7 @@ export function createPromptEnhancerStudioCard(opts = {}) {
     refresh: () => refreshStatus(true),
     dispose() {
       disposed = true
-      abortInflight()
+      abortCtl('all')
       state.draftCustomApiKey = ''
       const key = root.querySelector('input[type="password"]')
       if (key) key.value = ''

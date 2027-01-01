@@ -932,7 +932,12 @@ export function createWallpaperController(store) {
     applyOpticsBundleToDom(bundle, cfg)
   }
 
+  let admireIgnoreClick = false
+  let admireArmTimer = 0
+
   const exitAdmire = () => {
+    admireIgnoreClick = false
+    if (admireArmTimer) { clearTimeout(admireArmTimer); admireArmTimer = 0 }
     if (!admiring) return
     admiring = false
     if (document.documentElement) document.documentElement.removeAttribute('data-dsh-prism-admire')
@@ -945,6 +950,14 @@ export function createWallpaperController(store) {
     if (!cfg.enabled || !cfg.wallpaperEnabled || (!currentMeta && wpResolveBuiltinWorldId(cfg.wallpaperBuiltin) === 'none')) return
     if (admiring) return
     admiring = true
+    // Defer arming document-level click-to-exit until after the current event turn so
+    // clicking an Admire button (e.g. inside Studio Shadow DOM) does not immediately exit.
+    admireIgnoreClick = true
+    if (admireArmTimer) clearTimeout(admireArmTimer)
+    admireArmTimer = setTimeout(() => {
+      admireArmTimer = 0
+      admireIgnoreClick = false
+    }, 0)
     if (document.documentElement) document.documentElement.setAttribute('data-dsh-prism-admire', '1')
     const { t } = createTranslator(cfg.language)
     admirePill = document.createElement('button')
@@ -1275,6 +1288,20 @@ export function createWallpaperController(store) {
     }
   }
 
+  const detachMediaEl = () => {
+    if (!mediaEl) return
+    const prev = mediaEl
+    mediaEl = null
+    if (prev.tagName === 'VIDEO') {
+      try { prev.pause() } catch { /* ignore */ }
+      try { prev.removeAttribute('src') } catch { /* ignore */ }
+      try { prev.load?.() } catch { /* ignore */ }
+    } else {
+      try { prev.removeAttribute('src') } catch { /* ignore */ }
+    }
+    try { if (prev.parentNode) prev.parentNode.removeChild(prev) } catch { /* ignore */ }
+  }
+
   const mountMedia = (src, kind, name, id = 'active') => {
     if (destroyed) return
     clearVideoResampleTimer()
@@ -1282,29 +1309,24 @@ export function createWallpaperController(store) {
     currentDnaKey = ''
     lastSampleOpticsSig = ''
     ensureLayer()
-    if (mediaEl && mediaEl.parentNode) {
-      if (mediaEl.tagName === 'VIDEO') {
-        try { mediaEl.pause() } catch { /* ignore */ }
-      }
-      mediaEl.parentNode.removeChild(mediaEl)
-      mediaEl = null
-    }
+    detachMediaEl()
+    let el = null
     const onReady = () => {
-      if (destroyed) return
+      if (destroyed || !el || mediaEl !== el) return
       sampleOpticsFromMedia(true)
       if (kind === 'video') {
         clearVideoResampleTimer()
         videoResampleTimer = setTimeout(() => {
           videoResampleTimer = 0
-          if (!destroyed && mediaEl && mediaEl.tagName === 'VIDEO') {
+          if (!destroyed && mediaEl === el && mediaEl.tagName === 'VIDEO') {
             sampleOpticsFromMedia(true)
           }
         }, 1200)
       }
       if (id && libraryItems.length > 0) {
         const entry = libraryItems.find((x) => x.id === id)
-        if (entry && !entry.thumb && mediaEl) {
-          const thumb = wpCaptureThumbnail(mediaEl)
+        if (entry && !entry.thumb) {
+          const thumb = wpCaptureThumbnail(el)
           if (thumb) {
             entry.thumb = thumb
             void persistLibraryIndex()
@@ -1321,6 +1343,7 @@ export function createWallpaperController(store) {
       v.playsInline = true
       v.preload = 'auto'
       v.addEventListener('loadeddata', onReady, { once: true })
+      el = v
       mediaEl = v
     } else {
       const img = document.createElement('img')
@@ -1329,6 +1352,7 @@ export function createWallpaperController(store) {
       img.decoding = 'async'
       img.src = src
       img.addEventListener('load', onReady, { once: true })
+      el = img
       mediaEl = img
     }
     ;(stageEl || layer).appendChild(mediaEl)
@@ -1409,13 +1433,7 @@ export function createWallpaperController(store) {
       currentDnaKey = ''
       lastSampleOpticsSig = ''
       ensureLayer()
-      if (mediaEl && mediaEl.parentNode) {
-        if (mediaEl.tagName === 'VIDEO') {
-          try { mediaEl.pause() } catch { /* ignore */ }
-        }
-        mediaEl.parentNode.removeChild(mediaEl)
-        mediaEl = null
-      }
+      detachMediaEl()
 
       const record = { kind: 'steam-video', id, title, videoUrl, previewUrl }
       weActiveRecord = record
@@ -1501,13 +1519,7 @@ export function createWallpaperController(store) {
       revokeUrl()
       clearVideoResampleTimer()
       clearSteamPreviewImg()
-      if (mediaEl && mediaEl.parentNode) {
-        if (mediaEl.tagName === 'VIDEO') {
-          try { mediaEl.pause() } catch { /* ignore */ }
-        }
-        mediaEl.parentNode.removeChild(mediaEl)
-        mediaEl = null
-      }
+      detachMediaEl()
 
       currentDna = null
       currentDnaKey = ''
@@ -1603,9 +1615,16 @@ export function createWallpaperController(store) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ workshopId: record.workshopId, width: vw, height: vh, fps: 30 }),
       })
-      if (!stillValid() || !startResp || !startResp.ok) return
+      if (!startResp || !startResp.ok) return
+      if (!stillValid()) {
+        if (!destroyed) notifyHostStopLiveScene(record.workshopId)
+        return
+      }
       const startData = await startResp.json()
-      if (!stillValid()) return
+      if (!stillValid()) {
+        if (!destroyed) notifyHostStopLiveScene(record.workshopId)
+        return
+      }
       const started = wpExtractHostActiveScene(startData)
       if (started) {
         applyLiveScene({
@@ -1833,13 +1852,7 @@ export function createWallpaperController(store) {
     currentMeta = null
     clearMicaVars()
     exitAdmire()
-    if (mediaEl && mediaEl.parentNode) {
-      if (mediaEl.tagName === 'VIDEO') {
-        try { mediaEl.pause() } catch { /* ignore */ }
-      }
-      mediaEl.parentNode.removeChild(mediaEl)
-      mediaEl = null
-    }
+    detachMediaEl()
   }
 
   const clearMedia = async () => {
@@ -1861,7 +1874,7 @@ export function createWallpaperController(store) {
   const onVis = () => syncPlayback()
   const onBlur = () => { blurred = true; syncPlayback() }
   const onFocus = () => { blurred = false; syncPlayback() }
-  const onBatterySaver = () => syncPlayback()
+  const onBatterySaver = () => applyVisualVars()
   const onPointerMove = (ev) => {
     if (destroyed || !ev) return
     const vw = window.innerWidth || 1280
@@ -1904,7 +1917,7 @@ export function createWallpaperController(store) {
     }
   }
   const onAdmireClick = () => {
-    if (admiring) exitAdmire()
+    if (admiring && !admireIgnoreClick) exitAdmire()
   }
 
   document.addEventListener('visibilitychange', onVis)
@@ -1954,10 +1967,14 @@ export function createWallpaperController(store) {
           unmountMedia()
         }
         emitWeStateChange()
-      } else if ((!cfg.enabled || !cfg.wallpaperEnabled) && liveScenePlayer) {
-        stopLiveScene({ silent: true, keepRecord: true, restoreLocal: false, notifyHost: false })
-        if (currentMeta && currentMeta.kind === 'live-scene') {
-          currentMeta = null
+      } else if (!cfg.enabled || !cfg.wallpaperEnabled) {
+        liveSceneReattachGen += 1
+        if (liveScenePlayer) {
+          stopLiveScene({ silent: true, keepRecord: true, restoreLocal: false, notifyHost: true })
+          if (currentMeta && currentMeta.kind === 'live-scene') {
+            currentMeta = null
+          }
+          emitWeStateChange()
         }
       }
     }
@@ -2042,6 +2059,7 @@ export function createWallpaperController(store) {
       window.removeEventListener('resize', onResize)
       window.removeEventListener('dsh-prism-battery-saver-change', onBatterySaver)
       revokeUrl()
+      detachMediaEl()
       if (layer && layer.parentNode) layer.parentNode.removeChild(layer)
       layer = null
       stageEl = null

@@ -23,7 +23,7 @@ import fs from 'node:fs'
 import net from 'node:net'
 import path from 'node:path'
 import { performance } from 'node:perf_hooks'
-import { resolvePluginDataDir } from './we-steam.js'
+import { resolvePluginDataDir, writeFileAtomicSync } from './we-steam.js'
 
 export const PE_ROUTE_PREFIX = '/api/dsh-obsidian-prism/prompt-enhancer'
 export const PE_MAX_PROMPT_CHARS = 10000
@@ -184,6 +184,7 @@ function isPrivateOrMetadataIp(host) {
   if (ipVer === 4) {
     const parts = h.split('.').map(Number)
     if (parts[0] === 0) return true
+    if (parts[0] === 127) return true // loopback block (127.0.0.1 is exempted via isLoopbackHost)
     if (parts[0] === 169 && parts[1] === 254) return true // cloud metadata / link-local
     if (parts[0] === 100 && parts[1] >= 64 && parts[1] <= 127) return true // CGNAT
     if (parts[0] === 10) return true
@@ -193,8 +194,25 @@ function isPrivateOrMetadataIp(host) {
     return false
   }
   if (ipVer === 6) {
-    if (h === '::' || h.startsWith('fe80:') || h.startsWith('fc') || h.startsWith('fd')) return true
-    if (h.startsWith('::ffff:')) return isPrivateOrMetadataIp(h.slice(7))
+    if (h === '::' || h === '::1' || h === '0:0:0:0:0:0:0:1') return true
+    if (/^fe[89ab][0-9a-f]:/.test(h) || h.startsWith('fc') || h.startsWith('fd') || h.startsWith('ff')) return true
+    if (h.startsWith('::ffff:')) {
+      const rest = h.slice(7)
+      if (net.isIP(rest) === 4) return isPrivateOrMetadataIp(rest)
+      const hexPair = /^([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(rest)
+      if (hexPair) {
+        const hi = parseInt(hexPair[1], 16)
+        const lo = parseInt(hexPair[2], 16)
+        return isPrivateOrMetadataIp(`${(hi >> 8) & 0xff}.${hi & 0xff}.${(lo >> 8) & 0xff}.${lo & 0xff}`)
+      }
+      return true
+    }
+    const expandedMapped = /^(?:0{1,4}:){5}ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(h)
+    if (expandedMapped) {
+      const hi = parseInt(expandedMapped[1], 16)
+      const lo = parseInt(expandedMapped[2], 16)
+      return isPrivateOrMetadataIp(`${(hi >> 8) & 0xff}.${hi & 0xff}.${(lo >> 8) & 0xff}.${lo & 0xff}`)
+    }
   }
   return false
 }
@@ -296,19 +314,10 @@ export function loadPeConfig(dataDir) {
 
 export function savePeConfig(dataDir, patch) {
   const dir = resolvePluginDataDir(dataDir)
-  fs.mkdirSync(dir, { recursive: true })
   const file = path.join(dir, PE_CONFIG_FILENAME)
-  try {
-    const st = fs.lstatSync(file)
-    if (st.isSymbolicLink()) throw new Error('Refusing to write symlink config file')
-  } catch (err) {
-    if (err && err.code !== 'ENOENT') throw err
-  }
   const current = loadPeConfig(dir)
   const next = peSanitizeHostConfig(patch, current)
-  const tmp = `${file}.${process.pid}.${Date.now()}.tmp`
-  fs.writeFileSync(tmp, JSON.stringify(next, null, 2) + '\n', { encoding: 'utf8', mode: 0o600 })
-  fs.renameSync(tmp, file)
+  writeFileAtomicSync(file, JSON.stringify(next, null, 2) + '\n', { mode: 0o600 })
   return next
 }
 
@@ -1412,12 +1421,15 @@ export function createPromptEnhancerApiHandler(opts = {}) {
 
         const ctl = new AbortController()
         activeAbortControllers.add(ctl)
-        const onReqClose = () => {
+        const onClientClose = () => {
           if (!res.writableEnded) {
             ctl.abort(Object.assign(new Error('Client disconnected'), { name: 'AbortError' }))
           }
         }
-        if (typeof req.on === 'function') req.on('close', onReqClose)
+        // In Node.js 20+, `req` emits 'close' as soon as the POST body finishes reading;
+        // listen on `res` 'close' (and `req` 'aborted') to detect mid-stream disconnects.
+        if (typeof res.on === 'function') res.on('close', onClientClose)
+        if (typeof req.on === 'function') req.on('aborted', onClientClose)
         const timer = setTimeout(() => {
           ctl.abort(Object.assign(new Error(`Enhancement timed out after ${cfg.timeoutMs}ms`), { name: 'TimeoutError' }))
         }, cfg.timeoutMs)
@@ -1426,7 +1438,8 @@ export function createPromptEnhancerApiHandler(opts = {}) {
         const cleanupReq = () => {
           clearTimeout(timer)
           activeAbortControllers.delete(ctl)
-          try { req.removeListener?.('close', onReqClose) } catch { /* ignore */ }
+          try { res.removeListener?.('close', onClientClose) } catch { /* ignore */ }
+          try { req.removeListener?.('aborted', onClientClose) } catch { /* ignore */ }
         }
 
         // Resolve route BEFORE switching to SSE so config/route errors return clean HTTP status

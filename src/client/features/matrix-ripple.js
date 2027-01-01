@@ -331,6 +331,9 @@ export function createMatrixRippleController(store) {
     if (!isEnabled()) {
       cancelFrame()
       hasEnergy = false
+      if (curH) curH.fill(0)
+      if (prevH) prevH.fill(0)
+      if (nextH) nextH.fill(0)
       if (canvas) {
         canvas.style.display = 'none'
         if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height)
@@ -354,6 +357,8 @@ export function createMatrixRippleController(store) {
     if (!isEnabled()) return
     if (resizeTimer) clearTimeout(resizeTimer)
     resizeTimer = setTimeout(() => {
+      resizeTimer = 0
+      if (destroyed || !isEnabled()) return
       resize()
       drawFrame()
     }, 180)
@@ -379,6 +384,32 @@ export function createMatrixRippleController(store) {
       })
     } catch { wpAttrObs = null }
   }
+  let themeAttrObs = null
+  if (typeof MutationObserver === 'function' && document.body) {
+    try {
+      themeAttrObs = new MutationObserver(() => {
+        if (!destroyed) syncState()
+      })
+      themeAttrObs.observe(document.body, {
+        attributes: true,
+        attributeFilter: ['data-ds-dark-theme'],
+      })
+    } catch { themeAttrObs = null }
+  }
+  let reducedMotionMql = null
+  const onReducedMotionChange = () => { if (!destroyed) syncState() }
+  try {
+    if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+      const mql = window.matchMedia('(prefers-reduced-motion: reduce)')
+      if (mql && typeof mql.addEventListener === 'function') {
+        mql.addEventListener('change', onReducedMotionChange)
+        reducedMotionMql = mql
+      } else if (mql && typeof mql.addListener === 'function') {
+        mql.addListener(onReducedMotionChange)
+        reducedMotionMql = mql
+      }
+    }
+  } catch { reducedMotionMql = null }
 
   document.addEventListener('pointerdown', onPointerDown, { passive: true })
   window.addEventListener('resize', onResize, { passive: true })
@@ -401,6 +432,20 @@ export function createMatrixRippleController(store) {
       if (wpAttrObs) {
         try { wpAttrObs.disconnect() } catch { /* ignore */ }
         wpAttrObs = null
+      }
+      if (themeAttrObs) {
+        try { themeAttrObs.disconnect() } catch { /* ignore */ }
+        themeAttrObs = null
+      }
+      if (reducedMotionMql) {
+        try {
+          if (typeof reducedMotionMql.removeEventListener === 'function') {
+            reducedMotionMql.removeEventListener('change', onReducedMotionChange)
+          } else if (typeof reducedMotionMql.removeListener === 'function') {
+            reducedMotionMql.removeListener(onReducedMotionChange)
+          }
+        } catch { /* ignore */ }
+        reducedMotionMql = null
       }
       document.removeEventListener('pointerdown', onPointerDown)
       window.removeEventListener('resize', onResize)

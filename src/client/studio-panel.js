@@ -4495,7 +4495,7 @@ export function createStudioPanel(store, services = {}) {
               onClick: async () => {
                 if (typeof wallpaperSvc?.moveInLibrary !== 'function') return
                 await wallpaperSvc.moveInLibrary(item.id, -1)
-                render()
+                if (isOpen && activeTab === 'wallpaper') render()
               },
             }),
             dockEl('button', {
@@ -4506,7 +4506,7 @@ export function createStudioPanel(store, services = {}) {
               onClick: async () => {
                 if (typeof wallpaperSvc?.moveInLibrary !== 'function') return
                 await wallpaperSvc.moveInLibrary(item.id, 1)
-                render()
+                if (isOpen && activeTab === 'wallpaper') render()
               },
             }),
             dockEl('button', {
@@ -4517,7 +4517,7 @@ export function createStudioPanel(store, services = {}) {
               onClick: async () => {
                 if (typeof wallpaperSvc?.togglePinInLibrary !== 'function') return
                 await wallpaperSvc.togglePinInLibrary(item.id)
-                render()
+                if (isOpen && activeTab === 'wallpaper') render()
               },
             }),
             dockEl('button', {
@@ -4541,7 +4541,7 @@ export function createStudioPanel(store, services = {}) {
                 if (typeof wallpaperSvc?.removeFromLibrary !== 'function') return
                 if (!window.confirm?.(t('wpDeleteConfirm').replace('{name}', () => item.name))) return
                 await wallpaperSvc.removeFromLibrary(item.id)
-                render()
+                if (isOpen && activeTab === 'wallpaper') render()
               },
             }),
           ]),
@@ -4553,7 +4553,7 @@ export function createStudioPanel(store, services = {}) {
             onClick: async () => {
               if (typeof wallpaperSvc?.selectFromLibrary !== 'function') return
               await wallpaperSvc.selectFromLibrary(item.id)
-              render()
+              if (isOpen && activeTab === 'wallpaper') render()
             },
           }, [dockEl('span', { className: 'wp-card-foot', text: item.name })]),
         ])))
@@ -4584,7 +4584,7 @@ export function createStudioPanel(store, services = {}) {
                 const removed = await wallpaperSvc.removeManyFromLibrary([...selectedWallpaperIds])
                 selectedWallpaperIds.clear()
                 setToast(t('wpDeleteSelectedDone').replace('{n}', String(removed)))
-                render()
+                if (isOpen && activeTab === 'wallpaper') render()
               },
             })
             : null,
@@ -4596,7 +4596,7 @@ export function createStudioPanel(store, services = {}) {
               onClick: async () => {
                 const removed = await wallpaperSvc.cleanupLibraryOrphans()
                 setToast(formatWallpaperCleanupNotice(removed, t))
-                render()
+                if (isOpen && activeTab === 'wallpaper') render()
               },
             })
             : null,
@@ -5216,6 +5216,7 @@ export function createStudioPanel(store, services = {}) {
             onClick: () => {
               if (conflictSvc && typeof conflictSvc.scan === 'function') conflictSvc.scan()
               setToast(t('msgEnvRescanned'))
+              if (isOpen) render()
             },
           }),
           dockEl('button', {
@@ -5527,6 +5528,12 @@ export function createStudioPanel(store, services = {}) {
 
   document.addEventListener('keydown', onKeyDown)
   window.addEventListener('dsh-prism-wp-optics-change', onWpOpticsChange)
+  const unsubConflict = typeof conflictSvc?.subscribe === 'function'
+    ? conflictSvc.subscribe(() => {
+      if (!isOpen || writingSlider || activeSlider) return
+      render()
+    })
+    : null
   const unsub = store.subscribe(() => {
     if (!isOpen || writingSlider) return
     if (activeSlider) {
@@ -5550,6 +5557,7 @@ export function createStudioPanel(store, services = {}) {
     disposeWeZone()
     disposePeAiCard()
     releaseModal?.()
+    try { unsubConflict?.() } catch { /* ignore */ }
     unsub()
     document.removeEventListener('keydown', onKeyDown)
     window.removeEventListener('dsh-prism-wp-optics-change', onWpOpticsChange)

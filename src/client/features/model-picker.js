@@ -389,6 +389,7 @@ export function mpFindActiveModelTrigger(doc, composer, knownModelNames = [], kn
     if (typeof btn.getAttribute === 'function') {
       if (btn.getAttribute('aria-disabled') === 'true' || btn.getAttribute('aria-hidden') === 'true') return false
     }
+    if (typeof btn.closest === 'function' && btn.closest('[hidden], [inert], [aria-hidden="true"]')) return false
     return true
   }
 
@@ -2830,6 +2831,9 @@ export function createSessionModelPickerBridge({
         && typeof requestAnimationFrame === 'function'
         && Math.abs(view.animState.x - snappedPct) > 0.004
 
+      // Clear any prior keyboard-previewed effort for the active model now that it is explicitly committed
+      view.kbEffortByModel.delete(getModelKey(targetModel))
+
       view.pendingCommit = {
         providerId: targetModel.providerId,
         modelId: targetModel.modelId,
@@ -3218,6 +3222,7 @@ export function createSessionModelPickerBridge({
 
     view.selectModelItem = (item, explicitEffortId = undefined) => {
       if (!item) return
+      view.kbEffortByModel.delete(getModelKey(item))
       const isSelected = view.activeModel
         ? (item.providerId === view.activeModel.providerId && item.modelId === view.activeModel.modelId)
         : item.selected
@@ -3350,6 +3355,7 @@ export function createSessionModelPickerBridge({
             writeModelProviderPreference(win?.localStorage, '__all__')
             view.syncProviderPills()
             view.populateModelList()
+            view.syncKeyboardHighlight({ scroll: false, syncSlider: true })
           })
           empty.appendChild(allBtn)
         }
@@ -3743,6 +3749,7 @@ export function createSessionModelPickerBridge({
             writeModelProviderPreference(win?.localStorage, activeProviderFilter)
             view.syncProviderPills()
             view.populateModelList()
+            view.syncKeyboardHighlight({ scroll: false, syncSlider: true })
             pulseListSwitch()
           })
           btn.addEventListener('keydown', (ev) => {
@@ -3768,6 +3775,7 @@ export function createSessionModelPickerBridge({
             writeModelProviderPreference(win?.localStorage, activeProviderFilter)
             view.syncProviderPills()
             view.populateModelList()
+            view.syncKeyboardHighlight({ scroll: false, syncSlider: true })
             pulseListSwitch()
             if (target.btn && typeof target.btn.focus === 'function') {
               try { target.btn.focus({ preventScroll: true }) } catch { target.btn.focus() }
@@ -4176,7 +4184,7 @@ export function createSessionModelPickerBridge({
     if (!ev.altKey && !ev.ctrlKey && !ev.metaKey) return
     if (!isEnabled()) return
     const composer = findComposerFromAnchor(anchorEl)
-    if (composer && composer.isConnected === false) return
+    if (composer && (composer.isConnected === false || composer.closest?.('[hidden], [inert], [aria-hidden="true"]'))) return
 
     const focusEl = (ev.target && ev.target.nodeType === 1 ? ev.target : null)
       || (doc && doc.activeElement && doc.activeElement.nodeType === 1 ? doc.activeElement : null)
@@ -4329,6 +4337,7 @@ export function attachModelPickerController(ctx, React, store) {
         inject: (sessionId) => ({ sessionId }),
       }, ModelPickerAnchor))
       if (typeof disposeSlot === 'function') disposers.push(disposeSlot)
+      else if (disposeSlot && typeof disposeSlot.dispose === 'function') disposers.push(() => disposeSlot.dispose())
       return true
     } catch {
       mounted = false
@@ -4342,6 +4351,7 @@ export function attachModelPickerController(ctx, React, store) {
         try { registerWithScope(child) } catch { /* fail-open */ }
       })
       if (typeof disposeInject === 'function') disposers.push(disposeInject)
+      else if (disposeInject && typeof disposeInject.dispose === 'function') disposers.push(() => disposeInject.dispose())
     }
   } catch {
     // Non-fatal: fail-open, stock DSH model menu remains intact.

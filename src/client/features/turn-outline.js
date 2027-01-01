@@ -103,7 +103,7 @@ export function createTurnOutline(store, reading) {
       removeTrigger()
       return
     }
-    if (document.querySelector?.('[data-conversation-content][data-content-phase="hero"]')) {
+    if (rows[0]?.target?.closest?.('[data-phase="hero"], [data-content-phase="hero"]')) {
       removeTrigger()
       return
     }

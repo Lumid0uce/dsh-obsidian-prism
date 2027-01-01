@@ -974,16 +974,26 @@ export function createTodoInlineController(store, ctx = null, React = null, opti
     return null
   }
 
+  const pushBridgeDisposer = (d) => {
+    if (typeof d === 'function') bridgeDisposers.push(d)
+    else if (d && typeof d.dispose === 'function') bridgeDisposers.push(() => d.dispose())
+  }
+
   const registerBridgeWithScope = (scope) => {
     if (bridgeRegistered || destroyed) return true
-    const slots = scope?.slots
+    let slots = null
+    try {
+      slots = typeof scope?.get === 'function' ? scope.get('slots') : scope?.slots
+    } catch {
+      return false
+    }
     if (!slots || typeof slots.inject !== 'function' || typeof slots.register !== 'function') return false
     bridgeRegistered = true
     try {
       const disposeSlot = slots.inject(TI_SLOT_NAME, () =>
         slots.register({ name: TI_SLOT_NAME, id: TI_SLOT_ID, order: 99 }, TiTodoProjectionBridge)
       )
-      if (typeof disposeSlot === 'function') bridgeDisposers.push(disposeSlot)
+      pushBridgeDisposer(disposeSlot)
       return true
     } catch {
       bridgeRegistered = false
@@ -997,7 +1007,7 @@ export function createTodoInlineController(store, ctx = null, React = null, opti
         const disposeInject = ctx.inject(['slots'], (child) => {
           try { registerBridgeWithScope(child) } catch { /* fail-open */ }
         })
-        if (typeof disposeInject === 'function') bridgeDisposers.push(disposeInject)
+        pushBridgeDisposer(disposeInject)
       }
     } catch { /* fail-open */ }
   }

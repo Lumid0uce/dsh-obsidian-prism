@@ -307,7 +307,7 @@ export function createUxEnhancementsController(store) {
     }
     const cfg = store.get()
     if (!cfg.enabled || !cfg.middleAutoscroll || document.hidden || ev.defaultPrevented || uxIsInteractive(target)) return
-    const scroller = uxFindScrollContainer(ev.target, document, window)
+    const scroller = uxFindScrollContainer(target, document, window)
     if (!scroller) return
     ev.preventDefault()
     midActive = true

@@ -1131,8 +1131,10 @@ export function createWallpaperLiveScenePlayer(opts = {}) {
 
   const resume = () => {
     if (disposed || !started) return
+    if (!manualPaused && !effectivePaused) return
+    const wasPaused = effectivePaused
     manualPaused = false
-    waitingForKey = true
+    if (wasPaused) waitingForKey = true
     syncPowerState()
   }
 

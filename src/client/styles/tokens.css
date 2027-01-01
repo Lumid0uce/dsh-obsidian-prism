@@ -76,7 +76,7 @@ html[data-dsh-prism="on"][data-dsh-prism-motion="subtle"] {
   --op-motion-scale: 0.988;
 }
 
-html[data-dsh-prism="on"][data-dsh-prism-motion="expressive"] {
+html[data-dsh-prism="on"][data-dsh-prism-motion="ultra"] {
   --op-motion-fast: 160ms;
   --op-motion-pop: 230ms;
   --op-motion-modal: 280ms;

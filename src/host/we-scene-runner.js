@@ -273,6 +273,8 @@ export function connectLoopbackWebSocket(urlStr, handlers = {}, opts = {}) {
 
     let settled = false
     let closed = false
+    let localCloseInitiated = false
+    let closeNotified = false
     let socket = null
     let rxBuf = Buffer.alloc(0)
     let fragOpcode = 0
@@ -304,7 +306,14 @@ export function connectLoopbackWebSocket(urlStr, handlers = {}, opts = {}) {
 
     const clearTimer = () => { try { clearTimeout(timer) } catch { /* ignore */ } }
 
-    const closeSocket = (code = 1000) => {
+    const notifyCloseOnce = () => {
+      if (closeNotified) return
+      closeNotified = true
+      try { handlers.onClose?.() } catch { /* ignore */ }
+    }
+
+    const closeSocket = (code = 1000, { fromLocal = false } = {}) => {
+      if (fromLocal) localCloseInitiated = true
       if (closed) return
       closed = true
       rxBuf = Buffer.alloc(0)
@@ -326,8 +335,9 @@ export function connectLoopbackWebSocket(urlStr, handlers = {}, opts = {}) {
     }
 
     const closeSocketAsync = (code = 1000) => new Promise((done) => {
+      localCloseInitiated = true
       if (closed || !socket || socket.destroyed) {
-        closeSocket(code)
+        closeSocket(code, { fromLocal: true })
         done()
         return
       }
@@ -342,7 +352,7 @@ export function connectLoopbackWebSocket(urlStr, handlers = {}, opts = {}) {
       const t = setTimeout(settle, 120)
       t.unref?.()
       s.once('close', settle)
-      closeSocket(code)
+      closeSocket(code, { fromLocal: true })
     })
 
     const sendRaw = (opcode, data) => {
@@ -358,7 +368,7 @@ export function connectLoopbackWebSocket(urlStr, handlers = {}, opts = {}) {
     const client = {
       send: (data) => sendRaw(0x1, typeof data === 'string' ? data : JSON.stringify(data)),
       sendJson: (obj) => sendRaw(0x1, JSON.stringify(obj)),
-      close: closeSocket,
+      close: (code = 1000) => closeSocket(code, { fromLocal: true }),
       closeAsync: closeSocketAsync,
       isClosed: () => closed,
     }
@@ -465,10 +475,9 @@ export function connectLoopbackWebSocket(urlStr, handlers = {}, opts = {}) {
         }
       })
       sock.on('close', () => {
-        const wasClosed = closed
         closed = true
-        if (!wasClosed) {
-          try { handlers.onClose?.() } catch { /* ignore */ }
+        if (!localCloseInitiated) {
+          notifyCloseOnce()
         }
       })
       if (!settled) {
@@ -603,7 +612,10 @@ export function createWeSceneRunner(opts = {}) {
     return next
   }
 
+  let standbyGen = 0
+  let bakeInProgress = false
   const clearAllTimers = () => {
+    standbyGen += 1
     if (standbyTimer) {
       try { clearTimeout(standbyTimer) } catch { /* ignore */ }
       standbyTimer = null
@@ -624,20 +636,32 @@ export function createWeSceneRunner(opts = {}) {
     state = SCENE_RUNNER_STATES.IDLE
   }
 
+  // Registering a SIGINT/SIGTERM listener disables Node's default "terminate" behaviour, so after
+  // killing the bridge re-raise the signal unless the host installed its own handler.
+  const reraiseSignal = (sig) => {
+    unbindWatchdog()
+    onProcessExit()
+    try {
+      if (process.listenerCount(sig) === 0) process.kill(process.pid, sig)
+    } catch { /* ignore */ }
+  }
+  const onProcessSigint = () => reraiseSignal('SIGINT')
+  const onProcessSigterm = () => reraiseSignal('SIGTERM')
+
   const bindWatchdog = () => {
     if (watchdogBound || disposed) return
     watchdogBound = true
     process.once('exit', onProcessExit)
-    process.once('SIGINT', onProcessExit)
-    process.once('SIGTERM', onProcessExit)
+    process.once('SIGINT', onProcessSigint)
+    process.once('SIGTERM', onProcessSigterm)
   }
 
   const unbindWatchdog = () => {
     if (!watchdogBound) return
     watchdogBound = false
     try { process.removeListener('exit', onProcessExit) } catch { /* ignore */ }
-    try { process.removeListener('SIGINT', onProcessExit) } catch { /* ignore */ }
-    try { process.removeListener('SIGTERM', onProcessExit) } catch { /* ignore */ }
+    try { process.removeListener('SIGINT', onProcessSigint) } catch { /* ignore */ }
+    try { process.removeListener('SIGTERM', onProcessSigterm) } catch { /* ignore */ }
   }
 
   const formatActiveScene = () => {
@@ -1090,6 +1114,22 @@ export function createWeSceneRunner(opts = {}) {
       cleanupListeners: null,
     }
 
+    const markBridgeDead = (reason, terminateChild = false) => {
+      if (bridge.exited) return
+      bridge.exited = true
+      bridge.cleanupListeners?.()
+      if (activeBakeCancel) {
+        try { activeBakeCancel(reason) } catch { /* ignore */ }
+      }
+      if (activeBridge === bridge) {
+        activeBridge = null
+        state = SCENE_RUNNER_STATES.IDLE
+      }
+      if (terminateChild) {
+        killChildSafe(child, 'SIGTERM')
+      }
+    }
+
     let eventBuf = ''
     const onStdoutEvent = (chunk) => {
       eventBuf = drainJsonLines(eventBuf + String(chunk || ''), (msg) => {
@@ -1100,26 +1140,13 @@ export function createWeSceneRunner(opts = {}) {
             waiter({ ok: msg.ok === true, error: typeof msg.error === 'string' ? msg.error : '' })
           }
         } else if (msg.event === 'target_closed') {
-          if (activeBridge === bridge) {
-            bridge.exited = true
-            activeBridge = null
-            state = SCENE_RUNNER_STATES.IDLE
-          }
+          markBridgeDead('target_closed', true)
         }
       })
     }
 
     const onChildExit = () => {
-      if (bridge.exited) return
-      bridge.exited = true
-      bridge.cleanupListeners?.()
-      if (activeBakeCancel) {
-        try { activeBakeCancel('wgc_bridge_exited') } catch { /* ignore */ }
-      }
-      if (activeBridge === bridge) {
-        activeBridge = null
-        state = SCENE_RUNNER_STATES.IDLE
-      }
+      markBridgeDead('wgc_bridge_exited', false)
     }
 
     bridge.cleanupListeners = () => {
@@ -1152,7 +1179,17 @@ export function createWeSceneRunner(opts = {}) {
   return {
     start: (params = {}) => runSerialized(() => startUnlocked(params)),
 
-    stop: (stopOpts = {}) => runSerialized(() => stopUnlocked(stopOpts)),
+    stop: (stopOpts = {}) => {
+      if (activeStartCancel) {
+        try { activeStartCancel() } catch { /* ignore */ }
+        activeStartCancel = null
+      }
+      if (activeBakeCancel) {
+        try { activeBakeCancel('stopped') } catch { /* ignore */ }
+        activeBakeCancel = null
+      }
+      return runSerialized(() => stopUnlocked(stopOpts))
+    },
 
     pause: () => runSerialized(async () => {
       if (!activeBridge || activeBridge.exited) {
@@ -1181,10 +1218,16 @@ export function createWeSceneRunner(opts = {}) {
       await sendControl(activeBridge, { type: 'standby', pause: true, reason, switchSeq: activeBridge.switchSeq })
       state = SCENE_RUNNER_STATES.WARM_STANDBY
       const ms = clampInt(timeoutMs, 1000, 300000, standbyTimeoutMs)
+      const gen = standbyGen
       standbyTimer = setTimeout(() => {
         standbyTimer = null
-        if (!disposed && state === SCENE_RUNNER_STATES.WARM_STANDBY) {
-          void runSerialized(() => stopUnlocked({ closeWeWindow: true }))
+        if (!disposed && state === SCENE_RUNNER_STATES.WARM_STANDBY && gen === standbyGen) {
+          void runSerialized(() => {
+            if (!disposed && state === SCENE_RUNNER_STATES.WARM_STANDBY && gen === standbyGen) {
+              return stopUnlocked({ closeWeWindow: true })
+            }
+            return { ok: true, activeScene: formatActiveScene() }
+          })
         }
       }, ms)
       standbyTimer.unref?.()
@@ -1230,7 +1273,11 @@ export function createWeSceneRunner(opts = {}) {
       if (hasNonDriveColonPath(bakedDir) || hasTrailingDotOrSpaceSegment(bakedDir)) {
         return { ok: false, code: 'invalid_baked_dir', error: 'Invalid baked output directory' }
       }
-
+      if (bakeInProgress) {
+        return { ok: false, code: 'bake_in_progress', error: 'A scene bake is already in progress' }
+      }
+      bakeInProgress = true
+      try {
       // Ensure the requested scene is active and streaming before baking
       const prep = await runSerialized(async () => {
         if (disposed) return { ok: false, code: 'runner_disposed', error: 'Scene runner has been disposed' }
@@ -1357,6 +1404,9 @@ export function createWeSceneRunner(opts = {}) {
         workshopId,
         bakedUrl: `${WE_MEDIA_URL_PREFIX}/${workshopId}/baked`,
       }
+      } finally {
+        bakeInProgress = false
+      }
     },
 
     getActiveScene: formatActiveScene,
@@ -1371,6 +1421,14 @@ export function createWeSceneRunner(opts = {}) {
       disposed = true
       unbindWatchdog()
       clearAllTimers()
+      if (activeStartCancel) {
+        try { activeStartCancel() } catch { /* ignore */ }
+        activeStartCancel = null
+      }
+      if (activeBakeCancel) {
+        try { activeBakeCancel('disposed') } catch { /* ignore */ }
+        activeBakeCancel = null
+      }
       return runSerialized(() => stopUnlocked({ closeWeWindow: true }))
     },
   }

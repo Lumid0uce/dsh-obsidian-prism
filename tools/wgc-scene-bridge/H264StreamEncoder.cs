@@ -120,13 +120,12 @@ internal sealed class H264StreamEncoder : IVideoStreamEncoder
             }
 
             if (proc is null || stdin is null) return false;
-            if (proc.HasExited)
-            {
-                return TryRecoverOrFallback(bgraFrame);
-            }
-
             try
             {
+                if (proc.HasExited)
+                {
+                    return TryRecoverOrFallback(bgraFrame);
+                }
                 stdin.Write(bgraFrame, 0, bgraFrame.Length);
                 stdin.Flush();
                 return true;

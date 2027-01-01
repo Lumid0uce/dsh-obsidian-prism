@@ -380,6 +380,7 @@ export function createTurnRailController(store, options = {}) {
     foldBtnEl = null
     searchEl = null
     listEl = null
+    queryText = ''
     activeRail = null
     activeSlot = null
     lastSig = ''

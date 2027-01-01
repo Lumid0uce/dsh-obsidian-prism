@@ -218,13 +218,23 @@ export function createPromptHintsController(store, options = {}) {
   }
   const attach = input => {
     const card = input.closest?.('[data-composer-card]') || input.parentElement
-    if (!card || card.querySelector?.(`[${PROMPT_HINTS_OWN_BUTTON}="1"]`)) return
+    if (!card) return
+    const existing = card.querySelector?.(`[${PROMPT_HINTS_OWN_BUTTON}="1"]`)
+    if (existing) {
+      existing.textContent = translate()('promptHintsOpen')
+      return
+    }
     const button = doc.createElement('button')
     button.type = 'button'
     button.className = 'op-prompt-hints-btn'
     button.setAttribute(PROMPT_HINTS_OWN_BUTTON, '1')
     button.textContent = translate()('promptHintsOpen')
-    button.addEventListener('click', event => { event.preventDefault(); event.stopPropagation(); openDialog(input) })
+    button.addEventListener('click', event => {
+      event.preventDefault()
+      event.stopPropagation()
+      const currentInput = card.querySelector?.(PROMPT_HINTS_INPUT_SELECTOR) || input
+      openDialog(currentInput)
+    })
     card.appendChild(button)
     buttons.add(button)
   }
@@ -238,6 +248,9 @@ export function createPromptHintsController(store, options = {}) {
     if (destroyed) return
     if (!isActive()) { stopObserving(); cleanup(); return }
     startObserving()
+    for (const button of buttons) {
+      if (!button.isConnected) buttons.delete(button)
+    }
     try { for (const input of doc.querySelectorAll(PROMPT_HINTS_INPUT_SELECTOR)) attach(input) } catch { /* host DOM may be transient */ }
   }
   const schedule = () => {

@@ -163,7 +163,8 @@ export function resolveContentEditableCaretBox(ed, sel, getStyleFn) {
   const range = typeof rawRange.cloneRange === 'function' ? rawRange.cloneRange() : rawRange
   if (typeof range.collapse === 'function') range.collapse(true)
 
-  const edRect = scGetRect(ed) || { left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0 }
+  const edRect = scGetRect(ed)
+  if (!edRect || edRect.width <= 0 || edRect.height <= 0) return null
   const cs = getStyleFn ? getStyleFn(ed) : null
   const fs = parseFloat(cs?.fontSize) || 14
   const zoom = ed.currentCSSZoom || 1
@@ -390,6 +391,11 @@ export function createSmoothCaretController(store) {
         const prop = MIRROR_STYLES[i]
         mirror.style[prop] = cs[prop]
       }
+      // `ta.clientWidth` includes padding (but not border or scrollbar), so measure as border-box with 0 border & hidden overflow.
+      mirror.style.boxSizing = 'border-box'
+      mirror.style.borderWidth = '0px'
+      mirror.style.overflowX = 'hidden'
+      mirror.style.overflowY = 'hidden'
       mirror.style.width = `${cw}px`
       mirrorStyledTarget = ta
       mirrorStyledSig = styleSig

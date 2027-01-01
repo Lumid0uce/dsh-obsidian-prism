@@ -21,7 +21,9 @@ export function collectSideStageLines(source, limit = MAX_STAGE_LINES) {
   return values.slice(0, limit).map(item => {
     if (typeof item === 'string') return { kind: 'context', text: safeText(item) }
     if (item && typeof item.textContent === 'string') {
-      return { kind: String(item.getAttribute?.('data-kind') || 'context'), text: safeText(item.textContent) }
+      const codeNode = item.querySelector?.('.op-inline-diff-code')
+      const rawText = codeNode && typeof codeNode.textContent === 'string' ? codeNode.textContent : item.textContent
+      return { kind: String(item.getAttribute?.('data-kind') || 'context'), text: safeText(rawText) }
     }
     if (item && typeof item === 'object') return { kind: String(item.kind || 'context'), text: safeText(item.text) }
     return null

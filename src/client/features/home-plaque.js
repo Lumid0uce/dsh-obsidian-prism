@@ -204,9 +204,11 @@ export function createHomePlaqueController(store, wallpaperSvc) {
     const hasWall = Boolean(cfg.enabled && cfg.wallpaperEnabled && (builtinId !== 'none' || meta))
     const want = Boolean(hasWall && cfg.wallpaperHomePlaque !== false && isHeroVisible())
     if (!want) {
+      syncSidebarResizeObs(false)
       unmount()
       return
     }
+    syncSidebarResizeObs(true)
 
     const { locale, t } = createTranslator(cfg.language)
     const isDark = Boolean(document.body && document.body.hasAttribute('data-ds-dark-theme'))
@@ -311,8 +313,38 @@ export function createHomePlaqueController(store, wallpaperSvc) {
     else syncNow()
   }
 
+  let sidebarResizeObs = null
+  let observedSidebarEl = null
+  const syncSidebarResizeObs = (active) => {
+    const sb = active ? document.querySelector('[class*="_sidebarCol"]') : null
+    if (!active || !sb || typeof ResizeObserver !== 'function') {
+      if (sidebarResizeObs) {
+        try { sidebarResizeObs.disconnect() } catch { /* ignore */ }
+        sidebarResizeObs = null
+      }
+      observedSidebarEl = null
+      return
+    }
+    if (observedSidebarEl === sb && sidebarResizeObs) return
+    if (sidebarResizeObs) {
+      try { sidebarResizeObs.disconnect() } catch { /* ignore */ }
+      sidebarResizeObs = null
+    }
+    try {
+      sidebarResizeObs = new ResizeObserver(() => {
+        if (!disposed) schedule()
+      })
+      sidebarResizeObs.observe(sb)
+      observedSidebarEl = sb
+    } catch {
+      sidebarResizeObs = null
+      observedSidebarEl = null
+    }
+  }
+
   const syncObserver = (cfg) => {
     const active = Boolean(cfg && cfg.enabled && cfg.wallpaperEnabled && cfg.wallpaperHomePlaque !== false)
+    syncSidebarResizeObs(active)
     if (!active) {
       if (mutObs) {
         try { mutObs.disconnect() } catch { /* ignore */ }
@@ -365,7 +397,7 @@ export function createHomePlaqueController(store, wallpaperSvc) {
           return
         }
       })
-      try { mutObs.observe(target, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-phase', 'data-content-phase', 'hidden', 'aria-hidden', 'inert'] }) } catch { /* ignore */ }
+      try { mutObs.observe(target, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-phase', 'data-content-phase', 'data-sidebar-collapsed', 'hidden', 'aria-hidden', 'inert'] }) } catch { /* ignore */ }
     }
   }
 
@@ -400,6 +432,7 @@ export function createHomePlaqueController(store, wallpaperSvc) {
         try { mutObs.disconnect() } catch { /* ignore */ }
         mutObs = null
       }
+      syncSidebarResizeObs(false)
       unmount()
     },
   }

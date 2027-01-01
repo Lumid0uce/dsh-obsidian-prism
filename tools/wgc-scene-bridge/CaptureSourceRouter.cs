@@ -177,39 +177,38 @@ internal sealed class CaptureSourceRouter : ICaptureSource
 
         var next = new PrintWindowCapturer(_width, _height);
         next.SetTargetFps(initialFps);
+        try
+        {
+            next.Start(hwnd);
+        }
+        catch
+        {
+            try { next.Dispose(); } catch { }
+            throw;
+        }
 
-        ICaptureSource prev;
+        ICaptureSource? toDispose = null;
         lock (_switchLock)
         {
             if (_disposed || !IsWgcSource(_active))
             {
-                next.Dispose();
-                return;
+                toDispose = next;
             }
-            prev = _active;
-            Unhook(prev);
-            _active = next;
-            if (_fpsGen != buildFpsGen || _targetFps != initialFps)
+            else
             {
-                next.SetTargetFps(_targetFps);
+                toDispose = _active;
+                Unhook(toDispose);
+                _active = next;
+                if (_fpsGen != buildFpsGen || _targetFps != initialFps)
+                {
+                    next.SetTargetFps(_targetFps);
+                }
+                Interlocked.Increment(ref _deviceGeneration);
+                Hook(next);
             }
-            Interlocked.Increment(ref _deviceGeneration);
-            Hook(next);
         }
 
-        try { prev.Dispose(); } catch { }
-        lock (_switchLock)
-        {
-            if (_disposed || !ReferenceEquals(_active, next)) return;
-        }
-        next.Start(hwnd);
-        lock (_switchLock)
-        {
-            if (!_disposed && ReferenceEquals(_active, next) && _fpsGen != buildFpsGen)
-            {
-                next.SetTargetFps(_targetFps);
-            }
-        }
+        try { toDispose?.Dispose(); } catch { }
     }
 
     private void Hook(ICaptureSource source)

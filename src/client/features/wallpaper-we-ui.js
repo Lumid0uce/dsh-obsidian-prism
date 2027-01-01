@@ -441,6 +441,7 @@ function weuiViewportDims(doc) {
 export function createWeZonePanel(opts = {}) {
   const doc = opts.doc || (typeof document !== 'undefined' ? document : null)
   if (!doc) throw new Error('createWeZonePanel requires a Document instance')
+  const win = opts.win || doc.defaultView || (typeof window !== 'undefined' ? window : null)
   let tFn = typeof opts.t === 'function' ? opts.t : (k) => k
   let currentLang = opts.lang || 'zh-CN'
   const wallpaper = opts.wallpaper || null
@@ -1090,8 +1091,14 @@ export function createWeZonePanel(opts = {}) {
           'aria-label': prop.text,
           onChange: () => {
             if (disposed) return
-            const selectedOpt = prop.options.find((opt) => String(opt.value) === selectEl.value)
-            state.propsValues[prop.key] = selectedOpt ? selectedOpt.value : selectEl.value
+            const selectedOpt = prop.options.find((opt) => {
+              const optVal = opt && typeof opt === 'object' ? opt.value : opt
+              return String(optVal ?? '') === selectEl.value
+            })
+            const nextVal = selectedOpt !== undefined
+              ? (selectedOpt && typeof selectedOpt === 'object' ? selectedOpt.value : selectedOpt)
+              : selectEl.value
+            state.propsValues[prop.key] = nextVal
             syncPropConditions()
             schedulePropsSave()
           },
@@ -1473,6 +1480,9 @@ export function createWeZonePanel(opts = {}) {
     clearPropsDebounce()
     state.propsOpenId = String(item.id)
     state.propsTitle = item.title || item.id
+    state.propsSchema = []
+    state.propsValues = {}
+    state.propsDefaults = {}
     state.propsLoading = true
     renderGrid()
     renderPropsEditor()
@@ -1553,9 +1563,27 @@ export function createWeZonePanel(opts = {}) {
     syncAll()
   }
 
+  const onWeStateChange = (ev) => {
+    if (disposed) return
+    const detail = ev?.detail && typeof ev.detail === 'object' ? ev.detail : wallpaper?.getWeActiveState?.()
+    if (!detail || typeof detail !== 'object' || (!detail.activeScene && !detail.kind)) {
+      state.activeScene = null
+      state.activeItemId = ''
+    } else {
+      state.activeScene = detail.activeScene || null
+      const id = detail.workshopId || detail.id || detail.activeScene?.workshopId || ''
+      state.activeItemId = id ? String(id) : ''
+    }
+    syncHeaderAndBadge()
+    renderDlcCard()
+    renderGrid()
+  }
+  try { win?.addEventListener?.('dsh-prism-we-state-change', onWeStateChange) } catch { /* ignore */ }
+
   const dispose = () => {
     if (disposed) return
     disposed = true
+    try { win?.removeEventListener?.('dsh-prism-we-state-change', onWeStateChange) } catch { /* ignore */ }
     clearPropsDebounce()
     clearDlcHighlight()
     for (const ctrl of activeControllers) {

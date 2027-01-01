@@ -710,6 +710,10 @@ export function createConvAuraController(store, ctx, options = {}) {
   let hostEl = null
   let canvasEl = null
   let glRenderer = null
+  let glContextLost = false
+  let boundGlCanvas = null
+  let onGlCtxLost = null
+  let onGlCtxRestored = null
   let ctx2d = null
   let convRoot = null
   let seatParent = null
@@ -944,9 +948,23 @@ export function createConvAuraController(store, ctx, options = {}) {
     if (hostEl) hostEl.setAttribute(CA_SLEEP_ATTR, '1')
   }
 
+  const detachGlContextListeners = () => {
+    if (boundGlCanvas) {
+      try {
+        if (onGlCtxLost) boundGlCanvas.removeEventListener?.('webglcontextlost', onGlCtxLost)
+        if (onGlCtxRestored) boundGlCanvas.removeEventListener?.('webglcontextrestored', onGlCtxRestored)
+      } catch { /* ignore */ }
+      boundGlCanvas = null
+      onGlCtxLost = null
+      onGlCtxRestored = null
+    }
+    glContextLost = false
+  }
+
   const unmountHost = () => {
     stopLoop()
     if (resizeObs) { try { resizeObs.disconnect() } catch { /* ignore */ } resizeObs = null }
+    detachGlContextListeners()
     if (glRenderer) { try { glRenderer.dispose(true) } catch { /* ignore */ } glRenderer = null }
     if (canvasEl) { try { canvasEl.width = 0; canvasEl.height = 0 } catch { /* ignore */ } }
     if (hostEl && hostEl.parentNode) hostEl.parentNode.removeChild(hostEl)
@@ -968,6 +986,7 @@ export function createConvAuraController(store, ctx, options = {}) {
     runStartedAt = 0
     unfocusedHold = false
     lastDomSignalAt = 0
+    lastSessionId = ''
     prevSvcRunning = false
     cachedDomSignals = { running: false, awaiting: false, errorHit: false }
     sizeDirty = true
@@ -1094,7 +1113,22 @@ export function createConvAuraController(store, ctx, options = {}) {
     return false
   }
 
+  let lastSessionId = ''
+
   const advancePhase = (now) => {
+    const curSid = readPaneSessionTag(convRoot) || resolveActiveSessionId() || ''
+    if (curSid !== lastSessionId) {
+      lastSessionId = curSid
+      wasRunning = false
+      runStartedAt = 0
+      unfocusedHold = false
+      prevSvcRunning = false
+      lastDomSignalAt = 0
+      cachedDomSignals = { running: false, awaiting: false, errorHit: false }
+      phase = 'idle'
+      phaseAt = now - CA_IDLE_MS
+      if (hostEl && hostEl.getAttribute(CA_PHASE_ATTR) !== 'idle') hostEl.setAttribute(CA_PHASE_ATTR, 'idle')
+    }
     const sig = detectConvSignals(convRoot || seatParent, now)
     const setPh = (next, at = now) => {
       phase = next
@@ -1172,7 +1206,7 @@ export function createConvAuraController(store, ctx, options = {}) {
       stopLoop()
       return
     }
-    if (isDocBgHidden() || winBlurred) {
+    if (isDocBgHidden() || winBlurred || (glContextLost && !ctx2d)) {
       stopLoop()
       return
     }
@@ -1249,19 +1283,27 @@ export function createConvAuraController(store, ctx, options = {}) {
           try { ctx2d = canvasEl.getContext?.('2d') || null } catch { ctx2d = null }
         }
       } else {
-        canvasEl.addEventListener?.('webglcontextlost', (e) => {
+        const boundCanvas = canvasEl
+        boundGlCanvas = boundCanvas
+        onGlCtxLost = (e) => {
+          if (destroyed || canvasEl !== boundCanvas) return
           try { e?.preventDefault?.() } catch { /* ignore */ }
+          glContextLost = true
           stopLoop()
-        })
-        canvasEl.addEventListener?.('webglcontextrestored', () => {
-          if (destroyed || !canvasEl || !canvasEl.isConnected) return
+        }
+        onGlCtxRestored = () => {
+          if (destroyed || canvasEl !== boundCanvas || !boundCanvas.isConnected) return
+          glContextLost = false
           try { glRenderer?.dispose?.(false) } catch { /* ignore */ }
-          glRenderer = createHorizonWebGL2Renderer(canvasEl)
+          glRenderer = createHorizonWebGL2Renderer(boundCanvas)
           if (!glRenderer) {
+            detachGlContextListeners()
             replaceCanvasFor2D()
           }
           if (!isDocBgHidden() && !winBlurred && isEnabled()) tick()
-        })
+        }
+        boundCanvas.addEventListener?.('webglcontextlost', onGlCtxLost)
+        boundCanvas.addEventListener?.('webglcontextrestored', onGlCtxRestored)
       }
 
       // Append inside seatParent (safer for React reconciliation); CSS z-index: 0 vs 1 handles stacking
@@ -1284,7 +1326,7 @@ export function createConvAuraController(store, ctx, options = {}) {
         } catch { resizeObs = null }
       }
     }
-    if (!isDocBgHidden() && !winBlurred && sleeping) {
+    if (!isDocBgHidden() && !winBlurred && sleeping && !(glContextLost && !ctx2d)) {
       tick()
     }
   }
@@ -1321,11 +1363,27 @@ export function createConvAuraController(store, ctx, options = {}) {
 
   const onWpOpticsChange = () => { cachedWpGlowKey = '' }
   const onWinResize = () => { sizeDirty = true }
+  const onBatterySaverChange = () => { invalidateAuraCaches(); sync() }
+  let reducedMotionMql = null
+  const onReducedMotionChange = () => { invalidateAuraCaches(); sync() }
+  try {
+    if (typeof win?.matchMedia === 'function') {
+      const mql = win.matchMedia('(prefers-reduced-motion: reduce)')
+      if (mql && typeof mql.addEventListener === 'function') {
+        mql.addEventListener('change', onReducedMotionChange)
+        reducedMotionMql = mql
+      } else if (mql && typeof mql.addListener === 'function') {
+        mql.addListener(onReducedMotionChange)
+        reducedMotionMql = mql
+      }
+    }
+  } catch { reducedMotionMql = null }
 
   win?.addEventListener?.('blur', onWinBlur, { passive: true })
   win?.addEventListener?.('focus', onWinFocus, { passive: true })
   win?.addEventListener?.('resize', onWinResize, { passive: true })
   win?.addEventListener?.('dsh-prism-wp-optics-change', onWpOpticsChange, { passive: true })
+  win?.addEventListener?.('dsh-prism-battery-saver-change', onBatterySaverChange, { passive: true })
   doc.addEventListener?.('pointerdown', onUserInteract, { passive: true })
   doc.addEventListener?.('visibilitychange', onVis)
   const unsub = store?.subscribe?.(() => { invalidateAuraCaches(); sync() })
@@ -1336,10 +1394,21 @@ export function createConvAuraController(store, ctx, options = {}) {
     dispose() {
       if (destroyed) return
       destroyed = true
+      if (reducedMotionMql) {
+        try {
+          if (typeof reducedMotionMql.removeEventListener === 'function') {
+            reducedMotionMql.removeEventListener('change', onReducedMotionChange)
+          } else if (typeof reducedMotionMql.removeListener === 'function') {
+            reducedMotionMql.removeListener(onReducedMotionChange)
+          }
+        } catch { /* ignore */ }
+        reducedMotionMql = null
+      }
       win?.removeEventListener?.('blur', onWinBlur)
       win?.removeEventListener?.('focus', onWinFocus)
       win?.removeEventListener?.('resize', onWinResize)
       win?.removeEventListener?.('dsh-prism-wp-optics-change', onWpOpticsChange)
+      win?.removeEventListener?.('dsh-prism-battery-saver-change', onBatterySaverChange)
       doc.removeEventListener?.('pointerdown', onUserInteract)
       doc.removeEventListener?.('visibilitychange', onVis)
       try { unsub?.() } catch { /* ignore */ }
