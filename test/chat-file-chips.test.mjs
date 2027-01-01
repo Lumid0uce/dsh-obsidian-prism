@@ -667,3 +667,228 @@ domTest('resolvedCache scopes by session, cwd, and connection generation so work
   assert.equal(opened[1], 'dsh-resource://file/session/sess-cache/C:/repo-b/assets/screenshots/optics.webp')
   assert.equal(searchCalls, 0)
 })
+
+test('extractPathsAndRootsFromText handles MSYS2 drive paths, JSON \\n escapes, expanded repo boundaries, and >20 roots', () => {
+  // 1. MSYS2 / Git Bash POSIX drive paths in Windows context + expanded repo boundaries (`.deploy`, `frontend`)
+  const msys = extractPathsAndRootsFromText(
+    [
+      'cat > /e/Develop/Project/ticket-hub/.deploy/step6.ps1 <<EOF',
+      'tar -tzf /e/Develop/Project/ticket-hub/.deploy/deploy.tar.gz',
+      'grep foo "/d/Work/demo-app/frontend/src/App.tsx"',
+      'https://ticket.lumidouce.net/e/fake/path.js',
+      '//e/unc-share/evil.js',
+      'foo/e/not-a-drive.js',
+      '/e/Develop/Project/ticket-hub/.env',
+      '/e/Develop/Project/ticket-hub/notes.txt:ads',
+      '/e/../../etc/passwd',
+    ].join('\n'),
+    'C:\\Users\\demo',
+  )
+  assert.ok(
+    msys.roots.some((r) => r.replace(/\\/g, '/').toLowerCase() === 'e:/develop/project/ticket-hub'),
+    `expected promoted repo root E:/Develop/Project/ticket-hub in ${JSON.stringify(msys.roots)}`,
+  )
+  assert.ok(
+    msys.roots.some((r) => r.replace(/\\/g, '/').toLowerCase() === 'd:/work/demo-app'),
+    `expected promoted repo root D:/Work/demo-app in ${JSON.stringify(msys.roots)}`,
+  )
+  assert.ok(msys.files.some((f) => f.replace(/\\/g, '/').toLowerCase() === 'd:/work/demo-app/frontend/src/app.tsx'))
+  // URLs, UNC, sensitive files, ADS, and traversal must NEVER leak; mid-path `foo/e/...` must stay relative, never `E:/...`
+  for (const bad of ['fake/path.js', 'unc-share', '.env', ':ads', 'passwd']) {
+    assert.equal(msys.files.some((f) => f.includes(bad)), false, `unsafe/non-path "${bad}" leaked into files`)
+    assert.equal(msys.roots.some((r) => r.includes(bad)), false, `unsafe/non-path "${bad}" leaked into roots`)
+  }
+  assert.equal(
+    msys.files.some((f) => /^e:\/not-a-drive\.js$/i.test(f)),
+    false,
+    'mid-path foo/e/not-a-drive.js must never be rewritten as Windows drive E:/not-a-drive.js',
+  )
+  assert.ok(msys.files.includes('foo/e/not-a-drive.js'))
+
+  // 2. Non-Windows context must NOT rewrite `/e/...` into a Windows drive path
+  const posixOnly = extractPathsAndRootsFromText('cd /e/Develop/Project/ticket-hub', '/home/alice')
+  assert.equal(posixOnly.roots.some((r) => /^[A-Za-z]:/.test(r)), false)
+
+  // 3. JSON-escaped double-backslash paths stop cleanly at single `\n`/`\r`/`\t` and still capture back-to-back paths
+  const rawJson = String.raw`{"command":"Get-Content C:\\ticket-hub\\src\\buy.py\nTest-Path C:\\ticket-hub\\vendor\\app.py\nC:\\ticket-hub\\dist\\bundle.js\tC:\\repo\\node_modules\\pkg\\index.js"}`
+  const jsonHints = extractPathsAndRootsFromText(rawJson, 'C:\\Users\\demo')
+  assert.equal(
+    jsonHints.roots.some((r) => r.includes('nTest-Path') || r.includes('buy.py')),
+    false,
+    `JSON \\n escape must not pollute roots: ${JSON.stringify(jsonHints.roots)}`,
+  )
+  assert.ok(jsonHints.files.some((f) => f.replace(/\\/g, '/').toLowerCase() === 'c:/ticket-hub/src/buy.py'))
+  assert.ok(jsonHints.files.some((f) => f.replace(/\\/g, '/').toLowerCase() === 'c:/ticket-hub/vendor/app.py'))
+  assert.ok(jsonHints.files.some((f) => f.replace(/\\/g, '/').toLowerCase() === 'c:/ticket-hub/dist/bundle.js'))
+  assert.ok(jsonHints.files.some((f) => f.replace(/\\/g, '/').toLowerCase() === 'c:/repo/node_modules/pkg/index.js'))
+
+  // Regular single-backslash Windows paths with `\n`, `\r`, `\t` folder names remain intact
+  const winSingle = extractPathsAndRootsFromText('C:\\repo\\node_modules\\react\\test.js', 'C:\\Users\\demo')
+  assert.ok(winSingle.files.includes('C:\\repo\\node_modules\\react\\test.js'))
+
+  // 4. Roots cap accommodates >20 roots so earlier remote paths don't evict local project roots
+  const manyRootsText = Array.from({ length: 26 }, (_, i) => `C:\\remote-box\\dir-${i}\\`).join(' ')
+  const manyHints = extractPathsAndRootsFromText(manyRootsText, 'C:\\Users\\demo')
+  assert.ok(manyHints.roots.length >= 26, `expected >= 26 roots, got ${manyHints.roots.length}`)
+})
+
+domTest('deploy regression: MSYS2 local repo root resolves gitignored bundle even after many remote C:\\ paths', async (t) => {
+  const dom = new JSDOM(`<!doctype html><body>
+    <div data-conversation-content data-conversation-session="sess-deploy">
+      <article class="GRA1Wq_markdown" data-message-bubble>
+        <p>已同步 <code>src/</code> 到 <code>C:\\ticket-hub\\src</code>，<code>vendor/biliTickerBuy</code> 到 <code>C:\\ticket-hub\\vendor\\biliTickerBuy</code>，虚拟环境 <code>C:\\ticket-hub\\.venv-btb</code>，备份到 <code>C:\\ticket-hub\\.deploy\\src-backup.zip</code>，数据 <code>C:\\ticket-hub\\data\\btb_runs</code>，日志 <code>C:\\ticket-hub\\logs\\daemon.log</code>，加载新版前端 <code id="chip-bundle">index-CTh3DwXL.js</code> 与直接 MSYS2 路径 <code id="chip-msys">/e/Develop/Project/ticket-hub/src/app.py</code>。</p>
+      </article>
+    </div>
+  </body>`, { url: 'https://example.invalid/' })
+  t.after(() => dom.window.close())
+
+  const opened = []
+  let searchCalls = 0
+  const existing = new Set([
+    'e:/develop/project/ticket-hub/src/ticket_hub/web/dist/assets/index-cth3dwxl.js',
+    'e:/develop/project/ticket-hub/src/app.py',
+  ])
+  const mockBinding = { sessionId: 'sess-deploy' }
+  const ctx = {
+    get(name) {
+      if (name === 'sidebarRight') {
+        return {
+          mounted: { getSnapshot: () => 'sess-deploy' },
+          openTabs: { getSnapshot: () => [] },
+          openResource(url) { opened.push(url) },
+        }
+      }
+      if (name === 'sessions') {
+        return {
+          list: { getSnapshot: () => ({ byId: { 'sess-deploy': { cwd: 'E:\\Develop\\ARG' } } }) },
+          binding: (sid) => (sid === 'sess-deploy' ? mockBinding : undefined),
+        }
+      }
+      if (name === 'uiConversation') {
+        return {
+          binding: (b) => b === mockBinding ? {
+            target: (k) => k === 'chat' ? {
+              getSnapshot: () => ({
+                nodes: {
+                  values: () => [
+                    {
+                      kind: 'tool-call',
+                      data: {
+                        root: {
+                          name: 'ops_bash',
+                          call: {
+                            argsRaw: JSON.stringify({
+                              command: 'tar -tzf /e/Develop/Project/ticket-hub/.deploy/deploy.tar.gz | grep index-',
+                            }),
+                          },
+                          content: [{
+                            type: 'text',
+                            text: 'src/ticket_hub/web/dist/assets/index-CTh3DwXL.js\nassets/index-CTh3DwXL.js\n',
+                          }],
+                          subCalls: [],
+                        },
+                      },
+                    },
+                  ],
+                },
+              }),
+            } : null,
+          } : null,
+        }
+      }
+      if (name === 'remote:workspaceFiles') {
+        return {
+          async stat(_sid, loc) {
+            const norm = String(loc?.path || '').replace(/\\/g, '/').toLowerCase()
+            return existing.has(norm) ? { ok: true, value: { size: 371621 } } : { ok: false, error: { code: 'workspace-file/not-found' } }
+          },
+          async search() {
+            searchCalls += 1
+            return { ok: true, value: { matches: [] } }
+          },
+        }
+      }
+      return undefined
+    },
+  }
+
+  const store = { get: () => ({ enabled: true, chatFileChips: true }), subscribe: () => () => {} }
+  const ctrl = createChatFileChipsController(store, { document: dom.window.document, ctx })
+  t.after(() => ctrl.dispose())
+
+  assert.equal(await ctrl.activateChipPreview(dom.window.document.getElementById('chip-bundle')), true)
+  assert.equal(
+    opened[0],
+    'dsh-resource://file/session/sess-deploy/E:/Develop/Project/ticket-hub/src/ticket_hub/web/dist/assets/index-CTh3DwXL.js',
+  )
+  assert.equal(searchCalls, 0, 'cross-workspace MSYS2 repo root + relative file hint must resolve via fast stat')
+
+  assert.equal(await ctrl.activateChipPreview(dom.window.document.getElementById('chip-msys')), true)
+  assert.equal(opened[1], 'dsh-resource://file/session/sess-deploy/E:/Develop/Project/ticket-hub/src/app.py')
+})
+
+domTest('workspaceFiles.search falls back to respectGitignore: false for gitignored build outputs inside cwd', async (t) => {
+  const dom = new JSDOM(`<!doctype html><body>
+    <div data-conversation-content data-conversation-session="sess-dist">
+      <article class="GRA1Wq_markdown" data-message-bubble>
+        <p>构建产物 <code id="chip-dist">index-CTh3DwXL.js</code> 已生成。</p>
+      </article>
+    </div>
+  </body>`, { url: 'https://example.invalid/' })
+  t.after(() => dom.window.close())
+
+  const opened = []
+  const searchReqs = []
+  const ctx = {
+    get(name) {
+      if (name === 'sidebarRight') {
+        return {
+          mounted: { getSnapshot: () => 'sess-dist' },
+          openTabs: { getSnapshot: () => [] },
+          openResource(url) { opened.push(url) },
+        }
+      }
+      if (name === 'sessions') {
+        return { list: { getSnapshot: () => ({ byId: { 'sess-dist': { cwd: 'E:\\Develop\\Project\\ticket-hub' } } }) } }
+      }
+      if (name === 'remote:workspaceFiles') {
+        return {
+          async stat() {
+            return { ok: false, error: { code: 'workspace-file/not-found' } }
+          },
+          async search(_sid, _loc, req) {
+            searchReqs.push(req)
+            if (req?.respectGitignore === false) {
+              return {
+                ok: true,
+                value: {
+                  matches: [{ path: 'src/ticket_hub/web/dist/assets/index-CTh3DwXL.js', type: 'file' }],
+                },
+              }
+            }
+            return { ok: true, value: { matches: [] } }
+          },
+        }
+      }
+      if (name === 'remote:fileReferences') {
+        return { async list() { return { ok: true, value: [] } } }
+      }
+      return undefined
+    },
+  }
+
+  const store = { get: () => ({ enabled: true, chatFileChips: true }), subscribe: () => () => {} }
+  const ctrl = createChatFileChipsController(store, { document: dom.window.document, ctx })
+  t.after(() => ctrl.dispose())
+
+  assert.equal(await ctrl.activateChipPreview(dom.window.document.getElementById('chip-dist')), true)
+  assert.equal(
+    opened[0],
+    'dsh-resource://file/session/sess-dist/E:/Develop/Project/ticket-hub/src/ticket_hub/web/dist/assets/index-CTh3DwXL.js',
+  )
+  assert.equal(searchReqs.length, 2)
+  assert.equal(searchReqs[0].respectGitignore, true)
+  assert.equal(searchReqs[1].respectGitignore, false)
+  assert.ok(searchReqs[1].excludedPaths.includes('node_modules'))
+  assert.ok(searchReqs[1].excludedPaths.includes('.git'))
+})

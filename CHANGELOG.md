@@ -2,6 +2,14 @@
 
 All notable changes to dsh-obsidian-prism will be documented in this file.
 
+## [1.2.21] - 2027-01-01 (对话文件芯片跨目录解析、MSYS2 路径与 `.gitignore` 构建产物回退修复)
+
+- **对话文件芯片跨工作区与构建产物解析修复（`chat-file-chips.js`, `test/chat-file-chips.test.mjs`）**：
+  - **Git Bash / MSYS2 盘符路径识别**：在 Windows 会话上下文中自动识别并规范化工具调用与芯片中的 `/e/...`、`/c/...` 盘符路径（按 `cwd` 区分本机 Windows 与 SSH 远程 Linux 会话，严格过滤 URL、UNC 与中间路径段）。
+  - **修复 JSON `\n`/`\r`/`\t` 转义污染与项目根提升**：拆分 JSON 双反斜杠与常规单反斜杠路径提取逻辑，遇到单个控制转义立即截断并继续捕获后续路径；扩展项目根边界识别（`.deploy`、`.github`、`.vscode`、`.venv*`、`dist`、`build`、`frontend`、`backend`、`vendor`），并将 `roots`/`files`/`dirs` 与历史扫描预算分别扩容至 `40`/`160`/`64`/`360 KB`。
+  - **解除外部根目录探测饥饿瓶颈**：`resolveViaRemote` 对 `memoryHints.files` 与 `directRoots` 的外部根目录探测从前 `2` 个扩展至前 `20` 个（并行批次 `stat`），避免部署汇报中包含大量远程路径时淹没本机项目目录。
+  - **`.gitignore` 构建产物回退搜索与敏感路径加固**：当 `workspaceFiles.search(..., { respectGitignore: true })` 与 `fileReferences.list` 均未命中时，自动回退一次 `respectGitignore: false`（仍排除 `node_modules`/`.git`/`.venv`/`__pycache__` 等目录）以定位 `dist/` 等构建产物；修复 `addMemoryPathHint` 中被拦截的敏感文件（如 `.env`）回落写入 `roots`/`dirs` 的隐患。
+
 ## [1.2.20] - 2027-01-01 (平滑光标居中与软换行精修、全仓库安全/生命周期/WebGL/C# WGC 桥接深度审查加固)
 
 - **输入框平滑光标与软换行精准对齐（`smooth-caret.js`, `test/phase2-motion.test.mjs`，感谢 `@G0dAlex` 贡献 PR #20）**：

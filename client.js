@@ -1,5 +1,5 @@
 /**
- * dsh-obsidian-prism v1.2.20 — Built Browser Entry (do not edit directly; run `npm run build`)
+ * dsh-obsidian-prism v1.2.21 — Built Browser Entry (do not edit directly; run `npm run build`)
  * Community DeepSeek Harness (DSH) port inspired by Obsidian Prism (RMvdesi/obsidian-prism).
  * License: GPL-3.0-only — see LICENSE, NOTICE, and THIRD_PARTY_NOTICES.md.
  */
@@ -10,8 +10,8 @@ window.__ModuleLoader__.load({
     'use strict'
 
     const MODULE_ID = "dsh-obsidian-prism"
-    const VERSION = "1.2.20"
-    const BUILD_HASH = "fd4398463881"
+    const VERSION = "1.2.21"
+    const BUILD_HASH = "f85991878bf3"
 
     let React = null
     try {
@@ -5864,7 +5864,7 @@ const CFC_COMMON_SOURCE_SUBDIRS = Object.freeze([
   'docs',
 ])
 
-const CFC_REPO_BOUNDARY_RE = /^([A-Za-z]:[\\/][^\r\n]+?|\/[^\r\n]+?)[\\/](?:src|test|tests|scripts|lib|packages|docs|client|server|host|node_modules|\.local-deps)(?:[\\/]|$)/i
+const CFC_REPO_BOUNDARY_RE = /^([A-Za-z]:[\\/][^\r\n]+?|\/[^\r\n]+?)[\\/](?:src|test|tests|scripts|lib|packages|docs|client|server|host|node_modules|\.local-deps|\.deploy|\.github|\.vscode|\.venv(?:-[A-Za-z0-9_.-]+)?|dist|build|frontend|backend|vendor)(?:[\\/]|$)/i
 const CFC_DSH_PROFILE_DIR_RE = /^([A-Za-z]:[\\/][^\r\n]+?[\\/]\.dsh[\\/]profiles[\\/][^\\/\r\n]+|\/[^\r\n]+?\/\.dsh\/profiles\/[^/\r\n]+)(?:[\\/]|$)/i
 const CFC_DESKTOP_PROFILE_HINT_RE = /\b(?:desktop\s+profile|profiles[\\/]desktop|pnpm-workspace\.yaml|pnpm-lock\.yaml|cordis(?:\.patch)?\.yml|\.local-deps)\b|profile\s*目录/i
 const CFC_KNOWN_REL_DIR_HEADS = new Set([
@@ -5879,8 +5879,22 @@ const CFC_FILE_EXT_RE = /\.[A-Za-z][A-Za-z0-9]{0,9}$/
 const CFC_URL_SCHEME_BEFORE_COLON_RE = /(?:^|[^A-Za-z0-9_.-])(?:https?|ftp|mailto|javascript|data|blob|dsh-resource|sidebar|about|file)$/i
 
 function normalizeExtractedWinPath(raw) {
+  let s = String(raw || '')
+  if (/^(?:[A-Za-z]:|~)\\\\/.test(s)) {
+    // In JSON-encoded strings, path separators are doubled (`\\`), whereas a single
+    // unescaped `\n`, `\r`, or `\t` (odd backslash count) terminates the path token.
+    const esc = /(?:^|[^\\])(?:\\\\)*\\[nrt]/.exec(s)
+    if (esc) s = s.slice(0, esc.index + esc[0].length - 2)
+    return s.replace(/\\\\+/g, '\\')
+  }
+  return s
+}
+
+function normalizeMsysDrivePath(raw, isWinHost) {
   const s = String(raw || '')
-  return /^[A-Za-z]:\\\\/.test(s) ? s.replace(/\\\\+/g, '\\') : s
+  if (!isWinHost) return s
+  const m = /^\/([A-Za-z])\/(.+)$/.exec(s)
+  return m ? `${m[1].toUpperCase()}:/${m[2]}` : s
 }
 
 function normalizeRelDirPath(raw) {
@@ -5932,10 +5946,13 @@ function addMemoryPathHint(out, rawToken, homeDir = '', opts = {}) {
   if (!out || !rawToken) return
   if (!Array.isArray(out.dirs)) out.dirs = []
   if (!(out._dirSet instanceof Set)) out._dirSet = new Set()
+  const isWinHost = Boolean(opts.isWindowsHost || out._isWinCtx || /^[A-Za-z]:[\\/]/.test(String(homeDir || '')))
 
   const addRoot = (rawDir, front = false) => {
-    if (!front && out.roots.length >= 20) return
-    const expanded = normalizeExtractedWinPath(expandChipHomePath(cleanExtractedToken(rawDir), homeDir)).replace(/[\\/]+$/, '')
+    if (!front && out.roots.length >= 40) return
+    const expanded = normalizeExtractedWinPath(
+      expandChipHomePath(normalizeMsysDrivePath(cleanExtractedToken(rawDir), isWinHost), homeDir)
+    ).replace(/[\\/]+$/, '')
     if (!isSafeDirectoryRoot(expanded)) return
     const key = expanded.replace(/\\/g, '/').toLowerCase()
     if (!out._rootSet.has(key)) {
@@ -5946,7 +5963,7 @@ function addMemoryPathHint(out, rawToken, homeDir = '', opts = {}) {
   }
 
   const addDir = (rawDir) => {
-    if (out.dirs.length >= 48) return
+    if (out.dirs.length >= 64) return
     const cleanedDir = normalizeRelDirPath(cleanExtractedToken(rawDir))
     if (!isSafeRelativeDir(cleanedDir)) return
     const key = cleanedDir.toLowerCase()
@@ -5957,13 +5974,15 @@ function addMemoryPathHint(out, rawToken, homeDir = '', opts = {}) {
   }
 
   const cleanedRaw = cleanExtractedToken(rawToken)
-  if (!cleanedRaw || cleanedRaw.length < 2 || cleanedRaw.length > 320) return
-  const hadTrailingSlash = /[\\/]$/.test(cleanedRaw)
+  if (!cleanedRaw || cleanedRaw.length < 2) return
   const normalizedToken = normalizeExtractedWinPath(
-    /^[A-Za-z]:\\\\/.test(cleanedRaw) ? cleanedRaw : cleanedRaw.replace(/\\\\+/g, '/')
+    /^(?:[A-Za-z]:|~)\\\\/.test(cleanedRaw) ? cleanedRaw : cleanedRaw.replace(/\\\\+/g, '/')
   )
+  if (!normalizedToken || normalizedToken.length < 2 || normalizedToken.length > 320) return
+  const hadTrailingSlash = /[\\/]$/.test(normalizedToken)
   const parsed = parseChipFileTarget(normalizedToken)
-  const expanded = normalizeExtractedWinPath(expandChipHomePath(parsed.path, homeDir))
+  const msysNormalized = normalizeMsysDrivePath(parsed.path, isWinHost)
+  const expanded = normalizeExtractedWinPath(expandChipHomePath(msysNormalized, homeDir))
   if (!expanded) return
 
   if (isAbsoluteWorkspacePath(expanded)) {
@@ -5977,17 +5996,19 @@ function addMemoryPathHint(out, rawToken, homeDir = '', opts = {}) {
     }
     const lastSegment = expanded.replace(/\\/g, '/').split('/').pop() || ''
     const looksLikeFile = resolveFileLanguageBadge(expanded) !== null || CFC_FILE_EXT_RE.test(lastSegment)
-    if (looksLikeFile && isSafeChipPath(expanded)) {
-      const fKey = expanded.replace(/\\/g, '/').toLowerCase()
-      if (!out._fileSet.has(fKey) && out.files.length < 120) {
-        out._fileSet.add(fKey)
-        out.files.push(expanded)
+    if (looksLikeFile) {
+      if (isSafeChipPath(expanded)) {
+        const fKey = expanded.replace(/\\/g, '/').toLowerCase()
+        if (!out._fileSet.has(fKey) && out.files.length < 160) {
+          out._fileSet.add(fKey)
+          out.files.push(expanded)
+        }
+        const lastSep = Math.max(expanded.lastIndexOf('/'), expanded.lastIndexOf('\\'))
+        if (lastSep > 2) addRoot(expanded.slice(0, lastSep))
       }
-      const lastSep = Math.max(expanded.lastIndexOf('/'), expanded.lastIndexOf('\\'))
-      if (lastSep > 2) addRoot(expanded.slice(0, lastSep))
-    } else {
-      addRoot(expanded)
+      return
     }
+    addRoot(expanded)
     return
   }
 
@@ -6009,14 +6030,16 @@ function addMemoryPathHint(out, rawToken, homeDir = '', opts = {}) {
 
   const lastSegment = segments[segments.length - 1]
   const looksLikeFile = resolveFileLanguageBadge(normRel) !== null || CFC_FILE_EXT_RE.test(lastSegment)
-  if (looksLikeFile && isSafeChipPath(expanded)) {
-    const fKey = normRel.toLowerCase()
-    if (!out._fileSet.has(fKey) && out.files.length < 120) {
-      out._fileSet.add(fKey)
-      out.files.push(expanded)
+  if (looksLikeFile) {
+    if (isSafeChipPath(expanded)) {
+      const fKey = normRel.toLowerCase()
+      if (!out._fileSet.has(fKey) && out.files.length < 160) {
+        out._fileSet.add(fKey)
+        out.files.push(expanded)
+      }
+      const parentDir = segments.slice(0, -1).join('/')
+      if (parentDir) addDir(parentDir)
     }
-    const parentDir = segments.slice(0, -1).join('/')
-    if (parentDir) addDir(parentDir)
     return
   }
 
@@ -6046,21 +6069,34 @@ function extractPathsAndRootsFromText(text, homeDir = '', acc = null) {
     _dirSet: new Set(),
     _rootSet: new Set(),
     _pkgSet: new Set(),
+    _isWinCtx: false,
   }
   if (!Array.isArray(out.dirs)) out.dirs = []
   if (!(out._dirSet instanceof Set)) out._dirSet = new Set()
   const src = String(text || '')
   if (!src) return out
 
+  if (!out._isWinCtx && (/^[A-Za-z]:[\\/]/.test(String(homeDir || '')) || /(?:^|[^A-Za-z0-9_])[A-Za-z]:[\\/]/.test(src))) {
+    out._isWinCtx = true
+  }
+
   if (!out.mentionsDesktopProfile && CFC_DESKTOP_PROFILE_HINT_RE.test(src)) {
     out.mentionsDesktopProfile = true
   }
 
-  // 1. Windows absolute paths (`C:\...`, `C:/...`, JSON-escaped `C:\\...`) & home paths (`~/...` or `~\...`)
-  //    Boundary-guarded so URL schemes like `https://` never match `s://` as a Windows drive,
-  //    and strictly linear O(N) disjoint character classes to avoid catastrophic backtracking.
-  const absWinOrTildeRe = /(?:^|[^A-Za-z0-9_])((?:[A-Za-z]:|~)(?:\/|\\{1,2})(?:[^\s"'`<>|*?:;\r\n(),[\]{}\\/，。、；：！？（）【】《》「」『』]+(?:\/|\\{1,2}))*[^\s"'`<>|*?:;\r\n(),[\]{}\\/，。、；：！？（）【】《》「」『』]+(?:\/|\\{1,2})?)/g
+  // 1A. JSON-escaped double-backslash Windows/home paths (`C:\\...`, `~\\...`).
+  //     Only `\\` or `/` is allowed as separator so single JSON escapes (`\n`, `\r`, `\t`, `\"`)
+  //     cleanly terminate each path token without contaminating roots or swallowing the next path.
+  const absWinJsonEscRe = /(?:^|[^A-Za-z0-9_]|\\[nrt])((?:[A-Za-z]:|~)\\\\(?:[^\s"'`<>|*?:;\r\n(),[\]{}\\/，。、；：！？（）【】《》「」『』]+(?:\/|\\\\))*[^\s"'`<>|*?:;\r\n(),[\]{}\\/，。、；：！？（）【】《》「」『』]+(?:\/|\\\\)?)/g
   let m
+  while ((m = absWinJsonEscRe.exec(src)) !== null) {
+    addMemoryPathHint(out, m[1], homeDir)
+  }
+
+  // 1B. Regular Windows absolute paths (`C:\...`, `C:/...`) & home paths (`~/...`, `~\...`).
+  //     Boundary-guarded so URL schemes (`https://`) never match `s://`, skips `\\` (handled by 1A),
+  //     and strictly linear O(N) disjoint character classes to avoid catastrophic backtracking.
+  const absWinOrTildeRe = /(?:^|[^A-Za-z0-9_])((?:[A-Za-z]:|~)(?:\/|\\(?!\\))(?:[^\s"'`<>|*?:;\r\n(),[\]{}\\/，。、；：！？（）【】《》「」『』]+(?:\/|\\(?!\\)))*[^\s"'`<>|*?:;\r\n(),[\]{}\\/，。、；：！？（）【】《》「」『』]+(?:\/|\\(?!\\))?)/g
   while ((m = absWinOrTildeRe.exec(src)) !== null) {
     addMemoryPathHint(out, m[1], homeDir)
   }
@@ -6069,6 +6105,15 @@ function extractPathsAndRootsFromText(text, homeDir = '', acc = null) {
   const posixAbsRe = /(?:^|[^A-Za-z0-9_./\\:-])(\/(?:Users|home|workspace|opt|var|srv|tmp|etc|mnt|Volumes)\/[A-Za-z0-9_.~@+-]+(?:\/[A-Za-z0-9_.~@+-]+)*\/?)/g
   while ((m = posixAbsRe.exec(src)) !== null) {
     addMemoryPathHint(out, m[1], homeDir)
+  }
+
+  // 2A-win. Git Bash / MSYS2 POSIX drive paths (`/e/Develop/Project/ticket-hub/...`, `/c/Users/...`).
+  //         Active only in Windows context; boundary-guarded against URLs (`https://host/e/foo`) and UNC (`//e/foo`).
+  if (out._isWinCtx) {
+    const msysDriveRe = /(?:^|[\s"'`(=,;:[{<>，。、；：！？（）【】《》「」『』]|\\[nrt])\/([A-Za-z])\/([A-Za-z0-9_.~@+-]+(?:\/[A-Za-z0-9_.~@+-]+)*\/?)(?=$|[\s"'`),;:\]}!?<>，。、；：！？（）【】《》「」『』]|\\[nrt"'])/g
+    while ((m = msysDriveRe.exec(src)) !== null) {
+      addMemoryPathHint(out, `${m[1].toUpperCase()}:/${m[2]}`, homeDir, { isWindowsHost: true })
+    }
   }
 
   // 2B. Relative multi-segment file/dir paths (`_upstream-obsidian-prism/assets/screenshots/optics.webp`,
@@ -6113,8 +6158,9 @@ const CFC_ARG_TEXT_KEYS = Object.freeze([
   'command', 'CommandLine', 'cmd', 'script', 'text', 'query', 'pattern',
 ])
 
-function extractSessionMemoryHints(getService, doc, chipEl, sessionId, homeDir) {
+function extractSessionMemoryHints(getService, doc, chipEl, sessionId, homeDir, cwd = '') {
   const acc = extractPathsAndRootsFromText('', homeDir)
+  acc._isWinCtx = Boolean(cwd ? /^[A-Za-z]:[\\/]/.test(cwd) : /^[A-Za-z]:[\\/]/.test(String(homeDir || '')))
   acc.fallbackRoots = []
   const fallbackRootSet = new Set()
 
@@ -6179,7 +6225,7 @@ function extractSessionMemoryHints(getService, doc, chipEl, sessionId, homeDir) 
     const valuesIter = typeof snapshot?.nodes?.values === 'function' ? snapshot.nodes.values() : null
     if (valuesIter) {
       const nodes = Array.from(valuesIter)
-      let budget = 240000
+      let budget = 360000
       const scanChunk = (chunk) => {
         if (!chunk || typeof chunk !== 'string' || budget <= 0) return
         const slice = chunk.length > budget ? chunk.slice(0, budget) : chunk
@@ -6324,7 +6370,7 @@ function extractSessionMemoryHints(getService, doc, chipEl, sessionId, homeDir) 
       if (!acc._rootSet.has(key)) {
         acc._rootSet.add(key)
         if (turnMentionsProfile) acc.roots.unshift(desktopProfileDir)
-        else if (acc.roots.length < 20) acc.roots.push(desktopProfileDir)
+        else if (acc.roots.length < 40) acc.roots.push(desktopProfileDir)
       } else if (turnMentionsProfile) {
         const idx = acc.roots.findIndex((r) => r.replace(/\\/g, '/').toLowerCase() === key)
         if (idx > 0) {
@@ -6851,13 +6897,13 @@ function createChatFileChipsController(store, options = {}) {
               if (cwd) fileProbes.push(resolveChipWorkspacePath(cwd, memMatch, homeDir))
             }
           }
-          const probeRoots = candidateRoots.slice(0, 2)
-          for (let i = 0; i < relCandidates.length && i < 3 && fileProbes.length < 8; i += 1) {
-            for (let r = 0; r < probeRoots.length && fileProbes.length < 8; r += 1) {
+          const probeRoots = candidateRoots.slice(0, 20)
+          for (let r = 0; r < probeRoots.length && fileProbes.length < 64; r += 1) {
+            for (let i = 0; i < relCandidates.length && i < 4 && fileProbes.length < 64; i += 1) {
               fileProbes.push(resolveChipWorkspacePath(probeRoots[r], relCandidates[i], homeDir))
             }
           }
-          const hit = await probeBatchFirstHit(fileProbes, 4)
+          const hit = await probeBatchFirstHit(fileProbes, 6)
           if (hit) return { path: hit, confirmedMissing: false, statVerified: true }
         }
       }
@@ -6865,7 +6911,7 @@ function createChatFileChipsController(store, options = {}) {
 
       if (cwd && Array.isArray(memoryHints?.dirs) && memoryHints.dirs.length > 0) {
         const dirProbes = []
-        for (let i = 0; i < memoryHints.dirs.length && dirProbes.length < 8; i += 1) {
+        for (let i = 0; i < memoryHints.dirs.length && dirProbes.length < 12; i += 1) {
           const joinedRel = joinDirAndQuery(memoryHints.dirs[i], cleanPath)
           if (joinedRel) dirProbes.push(resolveChipWorkspacePath(cwd, joinedRel, homeDir))
         }
@@ -6877,7 +6923,7 @@ function createChatFileChipsController(store, options = {}) {
       // Step 1.5B: Fast direct `<rootDir>/<cleanPath>` stat across high-confidence external roots
       // (`turnDirs`, explicit referenced project roots, and `~/.dsh/profiles/desktop` when mentioned)
       // so cross-workspace files resolve immediately without stalling behind a 1200ms ripgrep timeout!
-      const directRoots = candidateRoots.slice(0, 12)
+      const directRoots = candidateRoots.slice(0, 20)
       if (directRoots.length > 0) {
         const directProbes = directRoots.map((rootDir) => resolveChipWorkspacePath(rootDir, cleanPath, homeDir))
         const rootHit = await probeBatchFirstHit(directProbes, 6)
@@ -6888,11 +6934,12 @@ function createChatFileChipsController(store, options = {}) {
 
     // Step 2 (Fallback): Official DSH 0.4.0 `workspaceFiles.search` (ripgrep recursive search on `cwd`
     // with bounded sub-timeout so a huge workspace never starves deeper fallbacks)
+    let shouldRetryUnignoredSearch = false
+    const searchQuery = cleanPath.replace(/\\/g, '/').replace(/^(?:\.\/)+/, '')
     if (cwd && typeof workspaceFiles?.search === 'function') {
       const sub = withSubTimeout(signal, CFC_SEARCH_TIMEOUT_MS)
       try {
         const location = hostId ? { hostId, path: cwd } : { path: cwd }
-        const searchQuery = cleanPath.replace(/\\/g, '/').replace(/^(?:\.\/)+/, '')
         const searchRes = await raceWithSignal(workspaceFiles.search(
           sessionId,
           location,
@@ -6910,6 +6957,7 @@ function createChatFileChipsController(store, options = {}) {
             return { path: resolveChipWorkspacePath(cwd, matchedRel, homeDir), confirmedMissing: false, statVerified: true }
           }
           sawExplicitNotFound = true
+          shouldRetryUnignoredSearch = true
         }
       } catch { /* fail-open to fileReferences / deeper fallback */ } finally {
         sub.cleanup()
@@ -6935,6 +6983,36 @@ function createChatFileChipsController(store, options = {}) {
     }
     if (signal?.aborted) return { path: '', confirmedMissing: false }
 
+    // Step 3.5 (Gitignore fallback): When `respectGitignore: true` returned 0 matches and `fileReferences.list`
+    // also missed, retry once with `respectGitignore: false` (excluding heavy dependency/cache dirs) so
+    // gitignored build artifacts (e.g. `dist/assets/index-*.js`) resolve cleanly inside `cwd`.
+    if (shouldRetryUnignoredSearch && cwd && typeof workspaceFiles?.search === 'function') {
+      const sub = withSubTimeout(signal, CFC_SEARCH_TIMEOUT_MS)
+      try {
+        const location = hostId ? { hostId, path: cwd } : { path: cwd }
+        const unignoredRes = await raceWithSignal(workspaceFiles.search(
+          sessionId,
+          location,
+          {
+            query: searchQuery,
+            excludedPaths: ['node_modules', '.git', '.venv', '__pycache__', '.next', '.nuxt', '.cache'],
+            includeHidden: true,
+            respectGitignore: false,
+          },
+          sub.signal,
+        ), sub.signal)
+        if (unignoredRes && unignoredRes.ok === true && Array.isArray(unignoredRes.value?.matches)) {
+          const matchedRel = pickBestWorkspaceFileMatch(unignoredRes.value.matches, cleanPath)
+          if (matchedRel) {
+            return { path: resolveChipWorkspacePath(cwd, matchedRel, homeDir), confirmedMissing: false, statVerified: true }
+          }
+        }
+      } catch { /* fail-open to deeper fallback */ } finally {
+        sub.cleanup()
+      }
+    }
+    if (signal?.aborted) return { path: '', confirmedMissing: false }
+
     // Step 4 (Deep fallback): Speculative fallback roots (`dsh-*` node_modules / non-mentioned desktop profile),
     // external root + relative dir hints, and common source subdirectories across top external roots
     if (hasStat) {
@@ -6951,21 +7029,21 @@ function createChatFileChipsController(store, options = {}) {
 
       if (Array.isArray(memoryHints?.dirs) && memoryHints.dirs.length > 0 && candidateRoots.length > 0) {
         const extDirProbes = []
-        const topExtRoots = candidateRoots.slice(0, 2)
-        for (let r = 0; r < topExtRoots.length && extDirProbes.length < 8; r += 1) {
-          for (let d = 0; d < memoryHints.dirs.length && d < 4 && extDirProbes.length < 8; d += 1) {
+        const topExtRoots = candidateRoots.slice(0, 12)
+        for (let r = 0; r < topExtRoots.length && extDirProbes.length < 48; r += 1) {
+          for (let d = 0; d < memoryHints.dirs.length && d < 8 && extDirProbes.length < 48; d += 1) {
             const joinedRel = joinDirAndQuery(memoryHints.dirs[d], cleanPath)
             if (joinedRel) extDirProbes.push(resolveChipWorkspacePath(topExtRoots[r], joinedRel, homeDir))
           }
         }
-        const extDirHit = await probeBatchFirstHit(extDirProbes, 4)
+        const extDirHit = await probeBatchFirstHit(extDirProbes, 6)
         if (extDirHit) return { path: extDirHit, confirmedMissing: false, statVerified: true }
       }
       if (signal?.aborted) return { path: '', confirmedMissing: false }
 
       const hasSlash = cleanPath.includes('/') || cleanPath.includes('\\')
       if (!hasSlash) {
-        const topRoots = [...candidateRoots, ...fallbackRoots].slice(0, 4)
+        const topRoots = [...candidateRoots, ...fallbackRoots].slice(0, 8)
         for (let r = 0; r < topRoots.length; r += 1) {
           if (signal?.aborted) return { path: '', confirmedMissing: false }
           const rootDir = topRoots[r]
@@ -7006,7 +7084,8 @@ function createChatFileChipsController(store, options = {}) {
       && resolveChipSessionId(chipEl) === sessionId && cfcLiveTarget(chipEl) === rawTarget
     const { cwd, hostId } = readSessionWorkspace(getService, sessionId)
     const homeDir = resolveHomeDir(cwd)
-    const cleanPath = expandChipHomePath(parsedPath, homeDir)
+    const isWindowsSession = Boolean(cwd ? /^[A-Za-z]:[\\/]/.test(cwd) : /^[A-Za-z]:[\\/]/.test(String(homeDir || '')))
+    const cleanPath = normalizeMsysDrivePath(expandChipHomePath(parsedPath, homeDir), isWindowsSession)
     if (cfcClassifyChipPathSecurity(cleanPath)) {
       return isEnabled() ? flashMissingChip(chipEl, rawTarget, 'blocked') : false
     }
@@ -7110,7 +7189,7 @@ function createChatFileChipsController(store, options = {}) {
       if (canQueryRemote) {
         const turnRoot = chipEl?.closest?.('[data-message-bubble], [data-chat-turn], article')
         const turnDirs = collectTurnDirectoryHints(turnRoot, chipEl, sessionId, homeDir)
-        const memoryHints = extractSessionMemoryHints(getService, doc, chipEl, sessionId, homeDir)
+        const memoryHints = extractSessionMemoryHints(getService, doc, chipEl, sessionId, homeDir, cwd)
         const remoteRes = await raceWithSignal(resolveViaRemote({
           workspaceFiles,
           fileReferences,
