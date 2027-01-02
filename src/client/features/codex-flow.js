@@ -46,6 +46,12 @@ const CF_MAX_COLLECTED_IMAGES = 36
 const CF_NOTICE_TOOL_RE = /(?:background|subagent|task|schedule|wait|notify|async|job|agent_team|fleet)/i
 const CF_RUNNING_RAW_RE = /^(?:running|active|queued|pending|working|streaming|in_progress|preparing|true|1)$/i
 const CF_LIVE_TURN_SELECTOR = '[data-chat-running]:not([data-holding]), [data-tool][data-state="running"], [data-program-call][data-state="running"], [data-step-process][data-streaming]'
+const CF_PROSE_ONLY_TAGS = new Set([
+  'P', 'LI', 'UL', 'OL', 'SPAN', 'CODE', 'STRONG', 'EM', 'B', 'I', 'A', 'BR',
+  'PRE', 'TABLE', 'THEAD', 'TBODY', 'TR', 'TH', 'TD', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6',
+  'BLOCKQUOTE', 'HR', 'SMALL', 'DEL', 'SUB', 'SUP',
+])
+const CF_PROSE_CONTAINER_SEL = '[class*="_thinkBody"], [class*="_markdown"], .markdown-body'
 
 function cfRead(node, names) {
   if (!node || typeof node.getAttribute !== 'function') return ''
@@ -284,6 +290,9 @@ export function createCodexFlowController(store, options = {}) {
   let lightboxEl = null
   let lightboxMedia = []
   let lightboxIndex = 0
+  let mediaDirty = true
+  let settledToolCache = new WeakMap()
+  let settledThinkCache = new WeakMap()
 
   const owned = new Set()
   const stampedAttrEls = new Set()
@@ -635,11 +644,14 @@ export function createCodexFlowController(store, options = {}) {
           stampThinkSettled(thinkEl, now, { prevRunning })
         }
       } else if (record.type === 'childList' && record.addedNodes && record.addedNodes.length > 0) {
+        // Fast-skip streaming Markdown prose mutations inside `[class*="_thinkBody"]` or `.markdown-body`
+        if (record.target?.nodeType === 1 && record.target.closest?.(CF_PROSE_CONTAINER_SEL)) continue
         const addedThinks = new Set()
         const batchTurns = new Set()
         for (let j = 0; j < record.addedNodes.length; j += 1) {
           const an = record.addedNodes[j]
           if (!an || an.nodeType !== 1 || isOwnedNode(an)) continue
+          if (CF_PROSE_ONLY_TAGS.has(an.tagName)) continue
           const anTurn = an.getAttribute?.('data-chat-turn') || an.closest?.('[data-chat-turn]')?.getAttribute?.('data-chat-turn')
           if (anTurn) batchTurns.add(anTurn)
           if (an.matches?.(THINK_SELECTOR)) addedThinks.add(an)
@@ -677,24 +689,27 @@ export function createCodexFlowController(store, options = {}) {
           if (destroyed) return
           // Capture fast (<160ms) thinking start/end timestamps synchronously BEFORE debounced scan()
           captureThinkMutations(records)
-          const mayAffectFlow = (n) => {
+          const mayAffectFlow = (n, inProse) => {
             if (!n || n.nodeType !== 1 || isOwnedNode(n)) return false
+            if (n.tagName === 'IMG') { mediaDirty = true; return true }
+            if (inProse && CF_PROSE_ONLY_TAGS.has(n.tagName)) {
+              if (n.childElementCount > 0 && n.querySelector?.('img')) { mediaDirty = true; return true }
+              return false
+            }
+            if (n.hasAttribute?.('data-chat-turn')) { mediaDirty = true; return true }
             if (
-              n.tagName === 'IMG'
-              || n.matches?.(FLOW_SELECTOR)
+              n.matches?.(FLOW_SELECTOR)
               || n.matches?.(THINK_SELECTOR)
               || n.matches?.(TOOL_SELECTOR)
-              || n.hasAttribute?.('data-chat-turn')
             ) return true
-            if (
-              n.childElementCount > 0
-              && (
+            if (n.childElementCount > 0) {
+              if (n.querySelector?.('img')) { mediaDirty = true; return true }
+              if (
                 n.querySelector?.(FLOW_SELECTOR)
                 || n.querySelector?.(THINK_SELECTOR)
                 || n.querySelector?.(TOOL_SELECTOR)
-                || n.querySelector?.('img')
-              )
-            ) return true
+              ) return true
+            }
             return false
           }
           let needSchedule = false
@@ -703,14 +718,15 @@ export function createCodexFlowController(store, options = {}) {
             if (isOwnedNode(record.target)) continue
             if (record.type === 'attributes') { needSchedule = true; break }
             if (record.type === 'childList') {
+              const inProse = Boolean(record.target?.nodeType === 1 && record.target.closest?.(CF_PROSE_CONTAINER_SEL))
               let hit = false
               const added = record.addedNodes
               if (added) {
                 for (let j = 0; j < added.length; j += 1) {
-                  if (mayAffectFlow(added[j])) { hit = true; break }
+                  if (mayAffectFlow(added[j], inProse)) { hit = true; break }
                 }
               }
-              if (!hit && record.removedNodes && record.removedNodes.length > 0) {
+              if (!hit && !inProse && record.removedNodes && record.removedNodes.length > 0) {
                 const checkRemoved = owned.size > 0
                   || Boolean(record.target?.matches?.(FLOW_SELECTOR))
                   || Boolean(doc.querySelector?.('.op-cf-gallery'))
@@ -718,6 +734,9 @@ export function createCodexFlowController(store, options = {}) {
                   for (let j = 0; j < record.removedNodes.length; j += 1) {
                     const rn = record.removedNodes[j]
                     if (!rn || rn.nodeType !== 1) continue
+                    if (rn.tagName === 'IMG' || rn.hasAttribute?.('data-chat-turn') || (rn.childElementCount > 0 && rn.querySelector?.('img'))) {
+                      mediaDirty = true
+                    }
                     if (!isOwnedNode(rn)) { hit = true; break }
                     if (rn.getAttribute?.(CF_OWNED_ATTR) === '1' && record.target?.isConnected) { hit = true; break }
                   }
@@ -749,6 +768,9 @@ export function createCodexFlowController(store, options = {}) {
     clearAllCollapseTimers()
     stopLiveTicker()
     runningThinkEls.clear()
+    settledToolCache = new WeakMap()
+    settledThinkCache = new WeakMap()
+    mediaDirty = true
     for (const el of stampedAttrEls) {
       removeManagedAttr(el, CF_THINK_LIVE_ATTR)
       removeManagedAttr(el, CF_THINK_BADGE_ATTR)
@@ -829,6 +851,8 @@ export function createCodexFlowController(store, options = {}) {
       else removeManagedAttr(btn, CF_TURN_META_ATTR)
     }
 
+    const langKey = store?.get?.().language || 'auto'
+
     // 2. Enhance `[data-variant="think"]` reasoning rows:
     //    - Auto-expand while live streaming (`data-state="running"`)
     //    - Live Chinese/English elapsed duration badge (zero React child mutations!)
@@ -839,10 +863,16 @@ export function createCodexFlowController(store, options = {}) {
     for (let i = 0; i < thinkNodes.length; i += 1) {
       const el = thinkNodes[i]
       const state = normalizeCodexFlowState(el)
+      if (state !== 'running') {
+        const cachedThinkKey = settledThinkCache.get(el)
+        const wantThinkKey = `${state}\0${langKey}\0${el.hasAttribute?.('data-expanded') ? 1 : 0}\0${thinkDurationMs.get(el) ?? ''}`
+        if (cachedThinkKey === wantThinkKey && !collapseTimers.has(el)) continue
+      }
       const { button, row, expanded } = findDisclosureToggle(el)
       const badgeTarget = row || el
 
       if (state === 'running') {
+        settledThinkCache.delete(el)
         activeRunning.add(el)
         stampThinkRunning(el, now)
         setManagedAttr(el, CF_THINK_LIVE_ATTR, '1')
@@ -891,6 +921,8 @@ export function createCodexFlowController(store, options = {}) {
             }
           }, collapseDelayMs)
           collapseTimers.set(el, tid)
+        } else {
+          settledThinkCache.set(el, `${state}\0${langKey}\0${el.hasAttribute?.('data-expanded') ? 1 : 0}\0${thinkDurationMs.get(el) ?? ''}`)
         }
       }
     }
@@ -908,6 +940,10 @@ export function createCodexFlowController(store, options = {}) {
     for (let i = 0; i < toolNodes.length; i += 1) {
       const el = toolNodes[i]
       const state = normalizeCodexFlowState(el)
+      const toolKey = `${state}\0${langKey}`
+      if ((state === 'done' || state === 'idle') && settledToolCache.get(el) === toolKey && el.getAttribute?.(CF_TOOL_STATE_ATTR) === state) {
+        continue
+      }
       setManagedAttr(el, CF_TOOL_STATE_ATTR, state)
       if (isNoticeToolRow(el)) setManagedAttr(el, CF_TOOL_NOTICE_ATTR, '1')
       else removeManagedAttr(el, CF_TOOL_NOTICE_ATTR)
@@ -915,6 +951,7 @@ export function createCodexFlowController(store, options = {}) {
       const { button, row, expanded } = findDisclosureToggle(el)
       const badgeTarget = row || el
       if (state === 'error') {
+        settledToolCache.delete(el)
         setManagedAttr(badgeTarget, CF_ERROR_LABEL_ATTR, t('cfToolErrorTag'))
         if (button && !expanded && !userTouched.has(el) && !autoExpandedError.has(el)) {
           autoExpandedError.add(el)
@@ -922,6 +959,8 @@ export function createCodexFlowController(store, options = {}) {
         }
       } else {
         removeManagedAttr(badgeTarget, CF_ERROR_LABEL_ATTR)
+        if (state === 'done' || state === 'idle') settledToolCache.set(el, toolKey)
+        else settledToolCache.delete(el)
       }
     }
   }
@@ -1192,30 +1231,36 @@ export function createCodexFlowController(store, options = {}) {
       }
     }
 
-    // Inline process media gallery strip (`过程图片 · N 张`) & right-aligned tool row thumbnails
-    try {
-      const minImages = antigravity ? 1 : 2
-      const turns = doc.querySelectorAll('[data-chat-turn]:not([data-chat-flow-kind="user"])')
-      for (let i = 0; i < turns.length; i += 1) {
-        const turn = turns[i]
-        const media = cfCollectTurnMedia(turn)
-        syncRowThumbnails(turn, media, antigravity, t)
-        const existing = turn.querySelector?.(`[data-op-cf-gallery="1"]`)
-        if (media.length < minImages) {
+    // Inline process media gallery strip (`过程图片 · N 张`) & right-aligned tool row thumbnails.
+    // Only re-scan turn `<img>` nodes when media/turns actually mutated or an explicit scan ran.
+    if (mediaDirty) {
+      mediaDirty = false
+      try {
+        const minImages = antigravity ? 1 : 2
+        const turns = doc.querySelectorAll('[data-chat-turn]:not([data-chat-flow-kind="user"])')
+        for (let i = 0; i < turns.length; i += 1) {
+          const turn = turns[i]
+          const media = cfCollectTurnMedia(turn)
+          syncRowThumbnails(turn, media, antigravity, t)
+          const existing = turn.querySelector?.(`[data-op-cf-gallery="1"]`)
+          if (media.length < minImages) {
+            if (existing) existing.remove()
+            continue
+          }
+          const sig = `${antigravity ? 'ag' : 'nat'}:${media.map((m) => m.src).join('|')}`
+          if (existing && existing.getAttribute('data-sig') === sig) continue
           if (existing) existing.remove()
-          continue
+          turn.appendChild(buildGalleryStrip(turn, media, t, antigravity))
         }
-        const sig = `${antigravity ? 'ag' : 'nat'}:${media.map((m) => m.src).join('|')}`
-        if (existing && existing.getAttribute('data-sig') === sig) continue
-        if (existing) existing.remove()
-        turn.appendChild(buildGalleryStrip(turn, media, t, antigravity))
-      }
-    } catch { /* optional DOM */ }
+      } catch { /* optional DOM */ }
+    }
   }
 
-  const scan = () => {
+  const scan = (fromSchedule = false) => {
     if (destroyed) return 0
+    if (timer !== null) { clearTimeout(timer); timer = null }
     if (!isActive()) { stopObserving(); cleanup(); return 0 }
+    if (!fromSchedule) mediaDirty = true
     startObserving()
     let nodes = []
     try { nodes = [...doc.querySelectorAll(FLOW_SELECTOR)] } catch { return 0 }
@@ -1246,12 +1291,15 @@ export function createCodexFlowController(store, options = {}) {
 
   const schedule = () => {
     if (destroyed || !isActive()) { stopObserving(); cleanup(); return }
-    if (timer === null) timer = setTimeout(() => { timer = null; scan() }, 160)
+    if (timer === null) timer = setTimeout(() => { timer = null; scan(true) }, 160)
   }
 
   const syncMode = () => {
     if (destroyed) return
     if (!isActive()) { stopObserving(); cleanup(); return }
+    mediaDirty = true
+    settledToolCache = new WeakMap()
+    settledThinkCache = new WeakMap()
     if (!isAntigravityMode()) clearAntigravityDecorations()
     startObserving()
     schedule()

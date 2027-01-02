@@ -37,6 +37,7 @@ const CFC_ORIG_PATH_ATTR = 'data-op-chip-orig-path'
 
 const CFC_MARKDOWN_SEL = '[class*="_markdown"], .markdown-body, [data-message-bubble], [data-chat-turn], .ag-prism-thought-body'
 const CFC_EXCLUDED_ANCESTOR_SEL = '[data-composer-card], [data-composer-input], pre, [data-op-mp-root="1"], #dsh-prism-overview-card, #dsh-prism-pulse-popover, #dsh-prism-home-dashboard, [data-ref-chip="browser-tab"]'
+const CFC_LIVE_STREAM_ANCESTOR_SEL = '[data-variant="think"][data-state="running"], [data-streaming]:not([data-streaming="false"]):not([data-streaming="0"])'
 const CFC_SESSION_OWNER_SEL = '[data-session-id], [data-op-session-id], [data-conversation-session], [data-composer-session]'
 const CFC_TOAST_ID = 'dsh-prism-chip-toast'
 
@@ -652,6 +653,7 @@ function cfcRemoveChipAttrs(el) {
 }
 
 const cfcCodeNegCache = new WeakMap() // codeEl -> last rawText that did not classify as filename
+const cfcCodePosCache = new WeakMap() // codeEl -> `${clickable?1:0}\0${dataFilePath}\0${rawText}` for O(1) settled skip
 
 export function decorateChatMarkdownChips(root, options = {}) {
   if (!root || typeof root.querySelectorAll !== 'function') return 0
@@ -733,14 +735,34 @@ export function decorateChatMarkdownChips(root, options = {}) {
   for (let i = 0; i < codes.length; i += 1) {
     const codeEl = codes[i]
     if (!codeEl) continue
+    // Fast O(1) skip for already-decorated settled chips (zero closest()/regex/parser overhead on 400+ step chats)
+    if (codeEl.childElementCount === 0) {
+      const rawFast = codeEl.textContent || ''
+      const hasFileAttr = codeEl.hasAttribute(CFC_FILE_ATTR)
+      if (!hasFileAttr && !codeEl.hasAttribute(CFC_WRAP_ATTR) && cfcCodeNegCache.get(codeEl) === rawFast) {
+        continue
+      }
+      if (hasFileAttr) {
+        const fastKey = `${clickable ? 1 : 0}\0${codeEl.getAttribute('data-file-path') || ''}\0${rawFast}`
+        if (cfcCodePosCache.get(codeEl) === fastKey) {
+          count += 1
+          continue
+        }
+      }
+    }
+    // Never mutate inline `<code>` while its parent thinking/assistant block is actively streaming
+    // (avoids mid-token badge pop-in reflow flicker and redundant scans at 200+ tok/s).
+    if (codeEl.closest?.(CFC_LIVE_STREAM_ANCESTOR_SEL)) continue
     // Never double-wrap `<code>` already inside a link, button, or heading
     if (codeEl.closest?.(CFC_EXCLUDED_ANCESTOR_SEL) || !codeEl.closest?.(CFC_MARKDOWN_SEL)
       || codeEl.closest?.('a, button, h1, h2, h3, h4, h5, h6')) {
+      cfcCodePosCache.delete(codeEl)
       if (codeEl.hasAttribute(CFC_FILE_ATTR) || codeEl.hasAttribute(CFC_WRAP_ATTR)) cfcRemoveChipAttrs(codeEl)
       continue
     }
     // Strip outer `<code>` chrome when DSH wraps `<button class="*_fileMention">` inside `<code>`
     if (codeEl.childElementCount > 0 && codeEl.querySelector?.('button[class*="_fileMention"], button[class*="_fileLink"], a[data-op-file-chip], a[data-op-gh-chip]')) {
+      cfcCodePosCache.delete(codeEl)
       codeEl.removeAttribute(CFC_FILE_ATTR)
       codeEl.removeAttribute(CFC_LANG_ATTR)
       codeEl.removeAttribute(CFC_TONE_ATTR)
@@ -749,6 +771,7 @@ export function decorateChatMarkdownChips(root, options = {}) {
       continue
     }
     if (codeEl.childElementCount > 0 && codeEl.querySelector?.('a, button')) {
+      cfcCodePosCache.delete(codeEl)
       cfcRemoveChipAttrs(codeEl)
       continue
     }
@@ -762,14 +785,17 @@ export function decorateChatMarkdownChips(root, options = {}) {
       cfcSetAttr(codeEl, CFC_FILE_ATTR, 'code')
       cfcSetAttr(codeEl, CFC_LANG_ATTR, info.badge)
       cfcSetAttr(codeEl, CFC_TONE_ATTR, info.tone)
-      const parsed = parseChipFileTarget(codeEl.getAttribute('data-file-path') || rawText)
+      const dataFilePath = codeEl.getAttribute('data-file-path') || ''
+      const parsed = parseChipFileTarget(dataFilePath || rawText)
       if (clickable && parsed.path && isSafeChipPath(parsed.path)) {
         cfcApplyClickableAttrs(codeEl, true)
       } else {
         cfcClearClickableAttrs(codeEl)
       }
+      cfcCodePosCache.set(codeEl, `${clickable ? 1 : 0}\0${dataFilePath}\0${rawText}`)
       count += 1
     } else {
+      cfcCodePosCache.delete(codeEl)
       cfcCodeNegCache.set(codeEl, rawText)
       if (codeEl.hasAttribute(CFC_FILE_ATTR) || codeEl.hasAttribute(CFC_CLICK_ATTR)) {
         cfcRemoveChipAttrs(codeEl)
@@ -2414,11 +2440,15 @@ export function createChatFileChipsController(store, options = {}) {
     return Boolean(cfg && cfg.enabled !== false && cfg.chatFileChips !== false)
   }
 
+  const pendingRoots = new Set()
+  let fullScanNeeded = true
+
   const stopObserving = () => {
     if (timer !== null) {
       clearTimeout(timer)
       timer = null
     }
+    pendingRoots.clear()
     if (observer && observing) {
       try { observer.disconnect() } catch { /* ignore */ }
       observing = false
@@ -2436,16 +2466,42 @@ export function createChatFileChipsController(store, options = {}) {
     }
     bindListeners()
     startObserving()
+    pendingRoots.clear()
+    fullScanNeeded = false
     return decorateChatMarkdownChips(doc, { clickable: hasPreviewOpener() })
   }
 
-  const schedule = () => {
+  const flushScheduledScan = () => {
+    timer = null
     if (destroyed || !isEnabled()) return
+    bindListeners()
+    startObserving()
+    const clickable = hasPreviewOpener()
+    if (fullScanNeeded || pendingRoots.size === 0 || pendingRoots.size > 10) {
+      pendingRoots.clear()
+      fullScanNeeded = false
+      decorateChatMarkdownChips(doc, { clickable })
+      return
+    }
+    const roots = [...pendingRoots]
+    pendingRoots.clear()
+    for (let i = 0; i < roots.length; i += 1) {
+      const r = roots[i]
+      if (!r || !r.isConnected) continue
+      const scope = r.closest?.('[data-chat-turn], [data-message-bubble], [data-variant="think"]') || r
+      if (scope && scope.isConnected) decorateChatMarkdownChips(scope, { clickable })
+    }
+  }
+
+  const schedule = (dirtyRoot = null) => {
+    if (destroyed || !isEnabled()) return
+    if (dirtyRoot && dirtyRoot !== doc && dirtyRoot !== doc.body && dirtyRoot !== doc.documentElement) {
+      if (!fullScanNeeded) pendingRoots.add(dirtyRoot)
+    } else {
+      fullScanNeeded = true
+    }
     if (timer === null) {
-      timer = setTimeout(() => {
-        timer = null
-        scan()
-      }, 150)
+      timer = setTimeout(flushScheduledScan, 220)
     }
   }
 
@@ -2464,25 +2520,35 @@ export function createChatFileChipsController(store, options = {}) {
     try {
       if (!observer) {
         observer = new MutationObserver((records) => {
-          if (destroyed || timer !== null) return
+          if (destroyed) return
           for (let i = 0; i < records.length; i += 1) {
             const rec = records[i]
+            const tgt = rec.target
             if (rec.type === 'attributes') {
-              schedule()
-              return
+              const attr = rec.attributeName
+              if (attr === 'data-streaming' || attr === 'data-state') {
+                // Only rescan once a streaming/thinking container actually settles
+                if (tgt?.nodeType === 1 && !tgt.matches?.(CFC_LIVE_STREAM_ANCESTOR_SEL)) {
+                  schedule(tgt)
+                }
+                continue
+              }
+              schedule(tgt?.nodeType === 1 ? tgt : null)
+              continue
             }
             if (rec.type === 'childList') {
-              const tgt = rec.target
+              // Fast-skip mutations inside live streaming thinking/assistant blocks until settled
+              if (tgt && tgt.nodeType === 1 && tgt.closest?.(CFC_LIVE_STREAM_ANCESTOR_SEL)) continue
               if (tgt && tgt.nodeType === 1 && (tgt.tagName === 'CODE' || tgt.tagName === 'A' || tgt.tagName === 'BUTTON' || tgt.closest?.('code, a, button'))) {
-                schedule()
-                return
+                schedule(tgt)
+                continue
               }
               const added = rec.addedNodes
               if (added) {
                 for (let j = 0; j < added.length; j += 1) {
                   if (isChipRelevantNode(added[j])) {
-                    schedule()
-                    return
+                    schedule(tgt?.nodeType === 1 ? tgt : added[j])
+                    break
                   }
                 }
               }
@@ -2492,7 +2558,7 @@ export function createChatFileChipsController(store, options = {}) {
       }
       observer.observe(target, {
         childList: true, subtree: true, attributes: true,
-        attributeFilter: ['href', 'data-file-path', 'data-ref-chip'],
+        attributeFilter: ['href', 'data-file-path', 'data-ref-chip', 'data-streaming', 'data-state'],
       })
       observing = true
     } catch {

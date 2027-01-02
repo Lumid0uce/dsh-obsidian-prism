@@ -169,35 +169,50 @@ export function createMarkdownSingleTildeController(store, options = {}) {
     if (!target) return
     try {
       if (!observer) {
+        const pendingDelRoots = new Set()
+        const flushDelRoots = () => {
+          scanTimer = 0
+          if (destroyed || !isEnabled()) {
+            pendingDelRoots.clear()
+            return
+          }
+          const roots = [...pendingDelRoots]
+          pendingDelRoots.clear()
+          if (roots.length === 0 || roots.length > 16) {
+            scanSingleTildeRoot(doc)
+            return
+          }
+          for (let k = 0; k < roots.length; k += 1) {
+            if (roots[k]?.isConnected) scanSingleTildeRoot(roots[k])
+          }
+        }
+        const scheduleScan = (rootEl) => {
+          if (rootEl && rootEl.nodeType === 1) pendingDelRoots.add(rootEl)
+          if (!scanTimer) {
+            scanTimer = setTimeout(flushDelRoots, 120)
+          }
+        }
         observer = new MutationObserver((records) => {
-          if (destroyed || scanTimer) return
+          if (destroyed) return
           for (let i = 0; i < records.length; i += 1) {
             const rec = records[i]
             if (rec?.type !== 'childList') continue
-            if (String(rec.target?.tagName || '').toUpperCase() === 'DEL') {
-              scanSingleTildeRoot(rec.target)
+            const tgt = rec.target
+            if (String(tgt?.tagName || '').toUpperCase() === 'DEL') {
+              scanSingleTildeRoot(tgt)
+              continue
+            }
+            const ancDel = tgt?.nodeType === 1 ? tgt.closest?.('del') : null
+            if (ancDel) {
+              scheduleScan(ancDel)
               continue
             }
             const added = rec.addedNodes || []
-            const removed = rec.removedNodes || []
-            const scheduleScan = () => {
-              if (!scanTimer) {
-                scanTimer = setTimeout(() => {
-                  scanTimer = 0
-                  if (!destroyed && isEnabled()) scanSingleTildeRoot(doc)
-                }, 80)
-              }
-            }
-            if (rec.target?.nodeType === 1 && (added.length > 0 || removed.length > 0) && rec.target.querySelector?.('del')) {
-              scheduleScan()
-              return
-            }
             for (let j = 0; j < added.length; j += 1) {
               const n = added[j]
               if (n && n.nodeType === 1) {
                 if (String(n.tagName || '').toUpperCase() === 'DEL' || (n.childElementCount > 0 && n.querySelector?.('del'))) {
-                  scheduleScan()
-                  return
+                  scheduleScan(n)
                 }
               }
             }

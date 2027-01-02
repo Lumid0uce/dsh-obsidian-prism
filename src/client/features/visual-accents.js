@@ -327,16 +327,26 @@ export function createVisualAccentsController(store) {
     for (const [el, kind] of animated) install(el, kind, false)
   }
 
+  let convTimer = 0
   const schedule = () => {
     if (disposed || rafId) return
+    if (convTimer) { clearTimeout(convTimer); convTimer = 0 }
     if (typeof requestAnimationFrame === 'function') rafId = requestAnimationFrame(syncNow)
     else syncNow()
+  }
+  const scheduleConvThrottled = () => {
+    if (disposed || rafId || convTimer) return
+    convTimer = setTimeout(() => {
+      convTimer = 0
+      if (!disposed) schedule()
+    }, 220)
   }
 
   const shouldObserve = (cfg) => Boolean(cfg.enabled && (cfg.permissionIconTone === 'duotone' || (cfg.animatedIcons !== false && cfg.motionLevel !== 'off' && cfg.motionLevel !== 'subtle')))
 
   const ensureObserver = (on) => {
     if (!on) {
+      if (convTimer) { clearTimeout(convTimer); convTimer = 0 }
       labelObs?.disconnect()
       labelObs = null
       if (mutObs) {
@@ -347,10 +357,15 @@ export function createVisualAccentsController(store) {
     }
     if (mutObs || typeof MutationObserver !== 'function') return
     const controls = 'button, [role="button"], [role="menu"], [role="menuitem"], [role="menuitemradio"]'
+    const proseSkipTags = new Set([
+      'P', 'LI', 'UL', 'OL', 'SPAN', 'CODE', 'STRONG', 'EM', 'B', 'I', 'A', 'BR',
+      'PRE', 'TABLE', 'THEAD', 'TBODY', 'TR', 'TH', 'TD', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6',
+      'BLOCKQUOTE', 'HR', 'SMALL', 'DEL', 'SUB', 'SUP',
+    ])
     labelObs = new MutationObserver(() => {
       if (!disposed) schedule()
     })
-    const hasRelevantControlNode = (nodes, elCtrl) => {
+    const hasRelevantControlNode = (nodes, elCtrl, inTranscript) => {
       if (!nodes || !nodes.length) return false
       for (let i = 0; i < nodes.length; i += 1) {
         const n = nodes[i]
@@ -358,19 +373,26 @@ export function createVisualAccentsController(store) {
         if (elCtrl && n.nodeType === 3) return true
         if (n.nodeType !== 1) continue
         if (n.matches?.('[data-op-va-icon], [data-op-ai]')) continue
+        if (!elCtrl && inTranscript && proseSkipTags.has(n.tagName) && n.childElementCount === 0) continue
         if (elCtrl || n.matches?.(controls) || (n.childElementCount > 0 && n.querySelector?.(controls))) return true
       }
       return false
     }
     mutObs = new MutationObserver((records) => {
       if (disposed || rafId) return
+      let needConv = false
       for (let i = 0; i < records.length; i += 1) {
         const r = records[i]
         if (r.type === 'attributes' && r.target.getAttribute(r.attributeName) === r.oldValue) continue
         const el = r.target
+        const inTranscript = Boolean(
+          el?.nodeType === 1
+          && el.closest?.('[data-conversation-scroll]')
+          && !el.closest?.('[data-composer-card], [data-composer-seat], [role="menu"]')
+        )
         if (r.type === 'childList') {
           const elCtrl = el?.nodeType === 1 ? el.closest?.(controls) : null
-          let hit = hasRelevantControlNode(r.addedNodes, elCtrl) || hasRelevantControlNode(r.removedNodes, elCtrl)
+          let hit = hasRelevantControlNode(r.addedNodes, elCtrl, inTranscript) || hasRelevantControlNode(r.removedNodes, elCtrl, inTranscript)
           if (!hit && elCtrl && r.removedNodes?.length) {
             const ownedIcon = installed.get(elCtrl)?.icon
             if (ownedIcon) {
@@ -381,9 +403,14 @@ export function createVisualAccentsController(store) {
           }
           if (!hit) continue
         } else if (!el?.closest?.(controls) && !installed.has(el) && r.attributeName !== 'role') continue
+        if (inTranscript) {
+          needConv = true
+          continue
+        }
         schedule()
         return
       }
+      if (needConv) scheduleConvThrottled()
     })
     try {
       mutObs.observe(document.body, {
@@ -410,6 +437,7 @@ export function createVisualAccentsController(store) {
       try { unsub?.() } catch { /* ignore */ }
       if (rafId && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId)
       rafId = 0
+      if (convTimer) { clearTimeout(convTimer); convTimer = 0 }
       ensureObserver(false)
       for (const el of installed.keys()) restore(el)
       document.documentElement?.removeAttribute('data-dsh-prism-perm-tone')

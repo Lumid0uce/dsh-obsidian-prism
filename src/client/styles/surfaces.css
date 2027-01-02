@@ -1057,4 +1057,14 @@ html[data-dsh-prism="on"][data-ag-cs-has-crab="1"]:not([data-dsh-prism-ext-theme
     animation: op-chat-edge-mask-pin linear both;
     animation-timeline: scroll(nearest block);
   }
+
+  /* Suspend non-composited scroll-driven `mask-position` rasterization on ultra-tall transcripts
+   * (`>10,000px`, e.g. 400+ step sessions) or Battery Saver so Chromium does not re-paint a giant
+   * masked layer on every streaming height tick or scroll frame. */
+  html[data-dsh-prism="on"]:not([data-dsh-prism-ext-theme-yield="1"]) [data-conversation-content][data-content-phase="active"]:not([data-conversation-variant="embedded"]) [data-conversation-scroll][data-op-scroll-heavy="1"][style*="--dsh-conversation-viewport-height"] [data-slot="conversation.view"] > [data-slot-item][data-plugin="@deepseek-ai/dsh-client-ui-chat"] > [class*="_frame"] > [class*="_root"],
+  html[data-dsh-prism="on"][data-dsh-prism-battery-saver="1"]:not([data-dsh-prism-ext-theme-yield="1"]) [data-conversation-content][data-content-phase="active"]:not([data-conversation-variant="embedded"]) [data-conversation-scroll][style*="--dsh-conversation-viewport-height"] [data-slot="conversation.view"] > [data-slot-item][data-plugin="@deepseek-ai/dsh-client-ui-chat"] > [class*="_frame"] > [class*="_root"] {
+    -webkit-mask-image: none;
+    mask-image: none;
+    animation: none;
+  }
 }

@@ -752,8 +752,8 @@ body:not([data-ds-dark-theme]) .op-cf-error-guard {
 }
 
 @keyframes op-cf-live-icon-pulse {
-  0%, 100% { opacity: 1; filter: drop-shadow(0 0 4px color-mix(in srgb, var(--op-spinner-color, var(--op-accent, #669DF6)) 55%, transparent)); }
-  50% { opacity: 0.68; filter: drop-shadow(0 0 7px color-mix(in srgb, var(--op-spinner-color, var(--op-accent, #669DF6)) 75%, transparent)); }
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.56; }
 }
 
 /* 1. Boxless Turn Process Phase Header (`button[data-turn-process]`) */
@@ -796,6 +796,23 @@ html[data-dsh-prism="on"][data-dsh-prism-flow-style="antigravity"] [data-variant
   padding: 2px 6px;
   margin: 0 -6px;
   transition: background-color var(--op-motion-fast, 140ms) ease;
+}
+
+/* Inside DSH 0.4.0's masked scrollable `[data-step-process-body]`, the outer ProcessGroupHeader
+ * is already pinned above the box. Keeping `[data-disclosure-header]` static prevents the transparent
+ * sticky `思考` row from floating over scrolling lines (`4. Status...`) and flickering inside the mask. */
+html[data-dsh-prism="on"][data-dsh-prism-flow-style="antigravity"] [data-step-process-body] [data-variant="think"][data-expanded] [data-open] [data-disclosure-header] {
+  position: static !important;
+}
+
+/* Outside `[data-step-process-body]`, give sticky expanded reasoning headers a crisp backing so
+ * scrolled thought text never bleeds transparently behind the pinned `思考` row. */
+html[data-dsh-prism="on"][data-dsh-prism-flow-style="antigravity"] [data-variant="think"][data-expanded] [data-open] [data-disclosure-header] {
+  background: color-mix(in srgb, var(--op-surface-0, var(--dsw-alias-bg-base, #111216)) 88%, transparent) !important;
+}
+
+html[data-dsh-prism="on"][data-dsh-prism-flow-style="antigravity"] [data-step-process-body] [data-variant="think"][data-expanded] [data-open] [data-disclosure-header] {
+  background: transparent !important;
 }
 
 html[data-dsh-prism="on"][data-dsh-prism-flow-style="antigravity"] [data-variant="think"] [data-disclosure-header]:hover {
@@ -869,6 +886,7 @@ html[data-dsh-prism="on"][data-dsh-prism-flow-style="antigravity"] [data-variant
 
 html[data-dsh-prism="on"][data-dsh-prism-flow-style="antigravity"] [data-variant="think"][data-op-cf-think-live="1"] [class*="_thinkBody"] {
   border-left-color: color-mix(in srgb, var(--op-spinner-color, var(--op-accent, #669DF6)) 46%, var(--op-line-2, transparent));
+  animation: none;
 }
 
 /* 3. Boxless Single-Line Tool Rows (`[data-tool]`, `[data-program-call]`) — preserves DSH native icon */

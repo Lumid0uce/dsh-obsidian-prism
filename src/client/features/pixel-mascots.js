@@ -1763,8 +1763,14 @@ export function createPixelMascotsController(store, hostCtx = null, options = {}
           // Synchronously react to structural panel/phase attribute flips, composer-roof/overlay changes,
           // and popover/status cards without waking on streaming text chunks.
           const URGENT_MASCOT_SEL = `#${PULSE_POPOVER_ID}, [data-testid="todo-panel"], [data-trigger-menu], [data-composer-overlay], [data-composer-seat], [data-composer-card], [data-changed-files], [data-chat-running], [data-model-menu], [data-op-mp-enhanced], [role="listbox"], [data-testid="slash-command-menu"], .op-pe-menu, .wcu-composer-menu`
-          const isUrgentMascotNode = (n) => {
+          const PROSE_ONLY_TAGS = new Set([
+            'P', 'LI', 'UL', 'OL', 'SPAN', 'CODE', 'STRONG', 'EM', 'B', 'I', 'A', 'BR',
+            'PRE', 'TABLE', 'THEAD', 'TBODY', 'TR', 'TH', 'TD', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6',
+            'BLOCKQUOTE', 'HR', 'SMALL', 'DEL', 'SUB', 'SUP',
+          ])
+          const isUrgentMascotNode = (n, inTranscript) => {
             if (!n || n.nodeType !== 1) return false
+            if (inTranscript && PROSE_ONLY_TAGS.has(n.tagName)) return false
             if (
               n.id === PULSE_POPOVER_ID ||
               n.getAttribute?.('data-testid') === 'todo-panel' ||
@@ -1784,6 +1790,7 @@ export function createPixelMascotsController(store, hostCtx = null, options = {}
             return n.childElementCount > 0 && Boolean(n.querySelector?.(URGENT_MASCOT_SEL))
           }
           let urgentSync = false
+          let sawRelevant = false
           if (Array.isArray(records)) {
             for (let i = 0; i < records.length; i += 1) {
               const rec = records[i]
@@ -1801,10 +1808,17 @@ export function createPixelMascotsController(store, hostCtx = null, options = {}
                 urgentSync = true
                 break
               }
+              const inTranscript = Boolean(
+                t && t.nodeType === 1
+                && t.closest?.('[data-conversation-scroll]')
+                && !t.closest?.('[data-composer-seat], [data-composer-card], [data-composer-overlay]')
+              )
+              // Ignore elapsed-clock ticks inside an already-mounted `[data-chat-running]` bar
+              if (inTranscript && t.closest?.('[data-chat-running]')) continue
               const added = rec?.addedNodes
               if (added && added.length) {
                 for (let j = 0; j < added.length; j += 1) {
-                  if (isUrgentMascotNode(added[j])) {
+                  if (isUrgentMascotNode(added[j], inTranscript)) {
                     urgentSync = true
                     break
                   }
@@ -1814,13 +1828,14 @@ export function createPixelMascotsController(store, hostCtx = null, options = {}
               const removed = rec?.removedNodes
               if (removed && removed.length) {
                 for (let j = 0; j < removed.length; j += 1) {
-                  if (isUrgentMascotNode(removed[j])) {
+                  if (isUrgentMascotNode(removed[j], inTranscript)) {
                     urgentSync = true
                     break
                   }
                 }
                 if (urgentSync) break
               }
+              if (!inTranscript) sawRelevant = true
             }
           }
           if (urgentSync || !stageEl || !stageEl.isConnected || !stageEl.parentNode?.isConnected) {
@@ -1828,7 +1843,7 @@ export function createPixelMascotsController(store, hostCtx = null, options = {}
             syncStage()
             return
           }
-          if (!blurred) scheduleDomSync()
+          if (sawRelevant && !blurred) scheduleDomSync()
         })
         domObs.observe(document.body, {
           childList: true,

@@ -2,6 +2,19 @@
 
 All notable changes to dsh-obsidian-prism will be documented in this file.
 
+## [1.2.23] - 2027-01-02 (思考过程闪烁根治、超长会话流式性能优化与 Node 22 CI 稳定性加固)
+
+- **根治流式思考过程闪烁与跳动（`workbench-enhancer.js`, `workbench.css`, `chat-file-chips.js`, `codex-flow.js`, `test/streaming-stability-perf.test.mjs`）**：
+  - 将 `[data-variant="think"]`、`[data-step-process]`、`[data-step-process-body]`、`[data-tool]`、`[data-program-call]` 纳入流式平滑输出跳过范围（`STREAM_SKIP_SEL`），并为 `enqueueElementText` 与大段新增文本节点（`> 48` 字符）加入防重复回放守卫，彻底消除流式思考正文被从头反复改写导致的字块闪烁。
+  - 修复展开思考框内部透明 `sticky` 标题行在正文滚动时与上方文字重叠透字问题（步骤正文内改为 `position: static`，外部思考头补充半透底板），并将活跃图标脉冲动画 `@keyframes op-cf-live-icon-pulse` 由每帧触发主线程光栅化的 `filter: drop-shadow(...)` 改为纯 GPU 合成 `opacity`，同时移除实时流式思考正文上的冗余入场动画。
+  - 实时思考与流式输出期间跳过内部行内 `<code>` 文件芯片改写，待思考/流式结束后再通过脏子树精准补扫，避免 React 流式重排反复拆装节点引起闪动。
+- **超长多步流式会话全链路性能优化（`workbench-enhancer.js`, `surfaces.css`, `chat-file-chips.js`, `codex-flow.js`, `overview-card.js`, `pixel-mascots.js`, `omni-preview.js`, `markdown-st-guard.js`, `visual-accents.js`, `overlay-scrollbar.js`）**：
+  - **解除整页级 `MutationObserver` 风暴**：`codex-flow.js`、`pixel-mascots.js`、`visual-accents.js` 与 `workbench-enhancer.js` 在流式正文更新与底部运行状态计时条跳动时执行 O(1) 快速跳过；`chat-file-chips.js`、`codex-flow.js` 引入 WeakMap 已结算缓存（`cfcCodePosCache` / `settledToolCache` / `settledThinkCache`）与脏子树增量扫描，并将 `scan()` 直接执行时的冗余防抖定时器即时清理。
+  - **消除历史全量重扫与高频重排**：修复 `markdown-st-guard.js` 误把父节点内全部历史 `<del>` 反复重扫的问题；`omni-preview.js` 不再因裸行内 `<code>` 触发整文档全量扫描；`overview-card.js` 对高频 `sessions.list`/`jobs.state` 推送增加 `260ms` 首尾节流（保持右侧栏状态 `0ms` 即时响应）；`overlay-scrollbar.js` 对长会话滚动容器增加迟滞阈值（`>= 10000px` / `<= 8000px`）动态标记 `data-op-scroll-heavy="1"`，在超长对话与省电模式下暂停高开销的非合成 `animation-timeline: scroll()` 顶部渐隐蒙版动画。
+- **Node 22 CI 稳定性与测试清理加固（`overview-card.js`, `test/calm-background-jobs.test.mjs`, `.github/workflows/ci.yml`）**：
+  - 修复 `test/calm-background-jobs.test.mjs` 使用非法语言键 `'zh'` 导致英文运行环境下回落英文文案失败，以及旧版 `t.after()` 清理顺序触发 `overview-card.js` `dispose()` 在释放 `pollTimer` 前抛错从而挂起 CI 进程的问题。
+  - 重排 `overview-card.js` `dispose()` 优先清理全部定时器/动画帧并守卫全局 `window`/`document` 监听卸载；为 `.github/workflows/ci.yml` 的 `verify` 作业设置 `timeout-minutes: 10`。
+
 ## [1.2.22] - 2027-01-02 (提问/审核/审批卡片全局材质光边统一、后台命令轻概览胶囊与任务管理器自动弹出抑制)
 
 - **提问 / 计划审核 / 权限审批与 Action 卡片材质与动效全局统一（`surfaces.css`, `wallpaper-optics.css`, `controls.css`, `prism-rim.js`, `test/ui-material-motion-unity.test.mjs`, `test/prism-rim.test.mjs`）**：

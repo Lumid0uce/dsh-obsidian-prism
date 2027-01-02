@@ -139,6 +139,15 @@ export function createOverlayScrollbarController(store, ctx) {
     const trackHeight = Math.max(0, Math.round(rect.height - 8))
     if (dragging) dragTrackHeight = trackHeight
     lastScrollHeight = boundScroller.scrollHeight
+    // Hysteresis flag for ultra-tall transcripts (>=10,000px) so surfaces.css suspends
+    // non-composited `animation-timeline: scroll()` mask-position repaints on 400+ step chats.
+    if (lastScrollHeight >= 10000) {
+      if (boundScroller.getAttribute?.('data-op-scroll-heavy') !== '1') {
+        try { boundScroller.setAttribute?.('data-op-scroll-heavy', '1') } catch { /* ignore */ }
+      }
+    } else if (lastScrollHeight <= 8000 && boundScroller.hasAttribute?.('data-op-scroll-heavy')) {
+      try { boundScroller.removeAttribute?.('data-op-scroll-heavy') } catch { /* ignore */ }
+    }
     syncObservedChildren()
     const metrics = computeOverlayScrollbarMetrics({
       scrollTop: boundScroller.scrollTop,
@@ -232,7 +241,7 @@ export function createOverlayScrollbarController(store, ctx) {
       if (boundScroller.scrollHeight !== lastScrollHeight) {
         scheduleUpdate()
       }
-    }, 140)
+    }, 240)
   }
 
   const detachScroller = () => {
@@ -243,6 +252,7 @@ export function createOverlayScrollbarController(store, ctx) {
     if (boundScroller) {
       try { boundScroller.removeEventListener('scroll', onScrollerScroll) } catch { /* ignore */ }
       try { boundScroller.removeAttribute?.(BOUND_ATTR) } catch { /* ignore */ }
+      try { boundScroller.removeAttribute?.('data-op-scroll-heavy') } catch { /* ignore */ }
       boundScroller = null
     }
     if (resizeObs) {
@@ -491,7 +501,10 @@ export function createOverlayScrollbarController(store, ctx) {
   try {
     const sessSvc = ctx && typeof ctx.get === 'function' ? ctx.get('sessions') : ctx?.sessions
     if (typeof sessSvc?.list?.subscribe === 'function') {
-      unsubs.push(sessSvc.list.subscribe(() => scheduleUpdate()))
+      unsubs.push(sessSvc.list.subscribe(() => {
+        if (boundScroller && boundScroller.isConnected) scheduleContentCheck()
+        else scheduleUpdate()
+      }))
     }
   } catch { /* ignore */ }
 

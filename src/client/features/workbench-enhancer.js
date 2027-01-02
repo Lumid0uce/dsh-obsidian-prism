@@ -20,8 +20,10 @@ const STREAM_BATCH_MS = 52
 const MAX_ACTIVE_RANGES = 48
 const LONG_CODE_LINE_THRESHOLD = 48
 const CODE_FOLD_BTN_CLASS = 'op-code-fold-btn'
-const STREAM_SKIP_SEL = 'textarea, input, script, style, pre, code, table, #dsh-prism-studio-host, #dsh-prism-pulse-popover, #dsh-prism-overview-card'
+const STREAM_SKIP_SEL = 'textarea, input, script, style, pre, code, table, [data-variant="think"], [data-step-process], [data-step-process-body], [data-tool], [data-program-call], #dsh-prism-studio-host, #dsh-prism-pulse-popover, #dsh-prism-overview-card'
 const STREAM_SCOPE_SEL = '[data-streaming]:not([data-streaming="false"]):not([data-streaming="0"]), [data-chat-running]:not([data-chat-running="false"]):not([data-chat-running="0"])'
+const STREAM_INLINE_NO_PRE_TAGS = new Set(['SPAN', 'CODE', 'STRONG', 'EM', 'A', 'BR', 'B', 'I', 'DEL', 'SUB', 'SUP', 'SMALL'])
+const STREAM_NEW_NODE_MAX_CHARS = 48
 
 export function streamFadeCapability({ enabled = true, streamFade = true, motionLevel = 'full', reducedMotion = false, highlights = true } = {}) {
   const active = Boolean(enabled && streamFade && motionLevel !== 'off' && !reducedMotion)
@@ -194,7 +196,7 @@ export function createWorkbenchEnhancer(store) {
     }
   }
 
-  const queueTextSlice = (textNode, startOffset) => {
+  const queueTextSlice = (textNode, startOffset, isFreshNode = false) => {
     if (!canStreamFade() || document.hidden) return
     if (!textNode || textNode.nodeType !== 3 || !textNode.data || !textNode.data.trim()) return
     const parent = textNode.parentElement
@@ -202,6 +204,13 @@ export function createWorkbenchEnhancer(store) {
     if (parent.closest(STREAM_SKIP_SEL)) return
     const scope = parent.closest(STREAM_SCOPE_SEL)
     if (!scope) return
+    // When React's streaming Markdown reconciler splits or replaces an existing paragraph/list item,
+    // a newly inserted text node can carry an entire previously rendered block (>48 chars). Record its
+    // length as already visible instead of flashing it back down to 22% alpha.
+    if (isFreshNode && startOffset === 0 && textNode.data.length > STREAM_NEW_NODE_MAX_CHARS) {
+      knownTextLengths.set(textNode, textNode.data.length)
+      return
+    }
     if (!supportsHighlights()) {
       restartStreamFallback(scope)
       try { scope.setAttribute('data-dsh-prism-stream-mode', 'fallback') } catch { /* ignore */ }
@@ -235,10 +244,10 @@ export function createWorkbenchEnhancer(store) {
     for (let i = 0; i < limit; i++) {
       const child = kids[i]
       if (child.nodeType === 3) {
-        queueTextSlice(child, 0)
+        queueTextSlice(child, 0, true)
       } else if (child.nodeType === 1 && child.childNodes && child.childNodes.length <= 4) {
         for (let k = 0; k < child.childNodes.length; k++) {
-          if (child.childNodes[k].nodeType === 3) queueTextSlice(child.childNodes[k], 0)
+          if (child.childNodes[k].nodeType === 3) queueTextSlice(child.childNodes[k], 0, true)
         }
       }
     }
@@ -412,6 +421,11 @@ export function createWorkbenchEnhancer(store) {
     try {
       for (const node of document.querySelectorAll(STREAM_SCOPE_SEL)) {
         if (node === document.body || node === document.documentElement) continue
+        if (node.closest?.(STREAM_SKIP_SEL)) continue
+        // DSH 0.4.0 `[data-chat-running]` status bar hosts a `role="status"` live timer, never reply prose
+        if (node.hasAttribute?.('data-chat-running') && !node.hasAttribute?.('data-streaming')
+          && node.querySelector?.('[role="status"]')
+          && !node.querySelector?.('[class*="_markdown"], .markdown-body, [data-message-bubble]')) continue
         const ancestor = node.parentElement?.closest(STREAM_SCOPE_SEL)
         if (!ancestor || ancestor === document.body || ancestor === document.documentElement) activeNodes.add(node)
       }
@@ -431,6 +445,7 @@ export function createWorkbenchEnhancer(store) {
           const rec = records[i]
           if (rec.type === 'characterData') {
             const tNode = rec.target
+            if (tNode?.parentElement?.closest?.(STREAM_SKIP_SEL)) continue
             const oldLen = typeof rec.oldValue === 'string' ? rec.oldValue.length : 0
             const prevLen = Math.max(knownTextLengths.get(tNode) ?? 0, oldLen)
             const curLen = tNode && tNode.data ? tNode.data.length : 0
@@ -486,11 +501,13 @@ export function createWorkbenchEnhancer(store) {
             }
           }
         }
+        const targetInStream = Boolean(rec.target?.nodeType === 1 && rec.target.closest?.(STREAM_SCOPE_SEL))
+        const targetSkipped = Boolean(rec.target?.nodeType === 1 && rec.target.closest?.(STREAM_SKIP_SEL))
         for (const n of rec.addedNodes) {
           if (n.nodeType === 3) {
-            if (fade) queueTextSlice(n, 0)
+            if (fade && !targetSkipped) queueTextSlice(n, 0, true)
           } else if (n.nodeType === 1) {
-            if (fold) {
+            if (fold && !targetInStream && !STREAM_INLINE_NO_PRE_TAGS.has(n.tagName)) {
               if (n.matches?.('[data-code-block-banner]')) {
                 if (rec.target?.querySelector?.('pre')) scheduleCodeScan(rec.target)
               } else if (n.tagName === 'PRE' || n.childElementCount) {
@@ -500,10 +517,10 @@ export function createWorkbenchEnhancer(store) {
                 }
               }
             }
-            if (!fade) continue
+            if (!fade || targetSkipped) continue
             if (!syncStreams && (n.matches(STREAM_SCOPE_SEL) ||
                 (n.childElementCount && n.querySelector(STREAM_SCOPE_SEL)))) syncStreams = true
-            if (n.closest(STREAM_SCOPE_SEL)) enqueueElementText(n)
+            if (targetInStream || n.closest(STREAM_SCOPE_SEL)) enqueueElementText(n)
           }
         }
       }

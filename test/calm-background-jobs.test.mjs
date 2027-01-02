@@ -123,7 +123,7 @@ test('computeBgJobGlanceState handles running commands, dismiss-until-new-job, s
   assert.equal(computeBgJobGlanceState({ inConversation: true, doneUntilMs: 5000, nowMs: 5500 }).visible, false)
 })
 
-domTest('createOverviewCardController suppresses unsolicited Task Manager auto-pop, shows calm glance pill, allows explicit open, and disposes cleanly', async (t) => {
+domTest('createOverviewCardController suppresses unsolicited Task Manager auto-pop, shows calm glance pill, allows explicit open, and disposes cleanly', async () => {
   const dom = new JSDOM(`<!doctype html><body>
     <header style="height:48px"></header>
     <div data-conversation-content data-conversation-session="sess-bg">
@@ -131,7 +131,6 @@ domTest('createOverviewCardController suppresses unsolicited Task Manager auto-p
     </div>
     <div data-sidebar-right-panel></div>
   </body>`, { url: 'https://example.invalid/' })
-  t.after(() => dom.window.close())
 
   const prevDoc = globalThis.document
   const prevWin = globalThis.window
@@ -144,100 +143,104 @@ domTest('createOverviewCardController suppresses unsolicited Task Manager auto-p
   globalThis.requestAnimationFrame = (cb) => { cb(Date.now()); return 1 }
   globalThis.cancelAnimationFrame = () => {}
   globalThis.MutationObserver = dom.window.MutationObserver
-  t.after(() => {
+
+  let ctrl = null
+  try {
+    let srExpanded = false
+    let srActiveKind = ''
+    let toggleCalls = 0
+    let openTabCalls = 0
+    const openTabSubs = new Set()
+    const jobSubs = new Set()
+    let jobRows = []
+
+    const sidebarRight = {
+      mounted: { getSnapshot: () => 'sess-bg', subscribe: () => () => {} },
+      openTabs: {
+        getSnapshot: () => (srActiveKind ? [{ tabId: 'tab-sub', kind: srActiveKind, sessionId: 'sess-bg', title: '任务管理' }] : []),
+        subscribe: (fn) => { openTabSubs.add(fn); return () => openTabSubs.delete(fn) },
+      },
+      isExpanded: () => srExpanded,
+      active: () => (srActiveKind ? { id: 'tab-sub', kind: srActiveKind } : undefined),
+      toggleExpanded: () => {
+        toggleCalls += 1
+        srExpanded = !srExpanded
+      },
+      openTab: (kind) => {
+        openTabCalls += 1
+        srActiveKind = kind
+        srExpanded = true
+        for (const fn of openTabSubs) fn()
+      },
+    }
+    const jobs = {
+      state: {
+        getSnapshot: () => ({ rows: { 'sess-bg': jobRows } }),
+        subscribe: (fn) => { jobSubs.add(fn); return () => jobSubs.delete(fn) },
+      },
+      watchRows: () => () => {},
+    }
+    const sessions = {
+      list: {
+        getSnapshot: () => ({ byId: { 'sess-bg': { id: 'sess-bg', running: true } } }),
+        subscribe: () => () => {},
+      },
+    }
+    const ctx = {
+      get(name) {
+        if (name === 'sidebarRight') return sidebarRight
+        if (name === 'jobs') return jobs
+        if (name === 'sessions') return sessions
+        return undefined
+      },
+    }
+
+    const cfg = normalizeConfig({ language: 'zh-CN', enabled: true, overviewCardMode: 'auto', calmBackgroundJobs: true })
+    const store = { get: () => cfg, subscribe: () => () => {} }
+    ctrl = createOverviewCardController(store, ctx)
+
+    // Initially no background jobs and pill is not mounted in DOM
+    assert.equal(dom.window.document.getElementById('dsh-prism-bg-job-pill'), null)
+
+    // Simulate dsh-better-sidebar auto-opening `任务管理` on a new background command with NO user click
+    jobRows = [{ id: 'j-1', owner: 'sess-bg', status: 'running', command: 'python scripts/probe_showstart.py' }]
+    srActiveKind = 'subagent'
+    srExpanded = true
+    for (const fn of openTabSubs) fn()
+
+    assert.equal(toggleCalls, 1, 'Unsolicited Task Manager auto-pop must be collapsed immediately')
+    assert.equal(srExpanded, false, 'Right sidebar must return to collapsed state')
+
+    const pill = dom.window.document.getElementById('dsh-prism-bg-job-pill')
+    assert.ok(pill, 'Calm background job glance pill must mount')
+    assert.equal(pill.getAttribute('data-visible'), '1')
+    assert.equal(pill.getAttribute('data-state'), 'running')
+    assert.match(pill.textContent, /后台正在执行命令/)
+    assert.match(pill.textContent, /python scripts\/probe_showstart\.py/)
+
+    // Clicking the pill's explicit `任务管理` button opens the sidebar AND is NOT suppressed
+    const tasksBtn = pill.querySelector('.op-bgjob-btn-tasks')
+    assert.ok(tasksBtn)
+    tasksBtn.click()
+    assert.equal(openTabCalls, 1)
+    assert.equal(srExpanded, true, 'Manual click on Tasks button must keep right sidebar open')
+    assert.equal(toggleCalls, 1, 'Manual open must not trigger suppression toggle')
+    assert.equal(pill.getAttribute('data-visible'), '0', 'Glance pill yields once user opens right sidebar')
+
+    // Lossless teardown removes both cards from DOM
+    ctrl.dispose()
+    ctrl = null
+    assert.equal(dom.window.document.getElementById('dsh-prism-bg-job-pill'), null)
+    assert.equal(dom.window.document.getElementById('dsh-prism-overview-card'), null)
+  } finally {
+    try { ctrl?.dispose() } catch { /* ignore */ }
     globalThis.document = prevDoc
     globalThis.window = prevWin
     globalThis.requestAnimationFrame = prevRaf
     globalThis.cancelAnimationFrame = prevCaf
     globalThis.MutationObserver = prevMO
-  })
-
-  let srExpanded = false
-  let srActiveKind = ''
-  let toggleCalls = 0
-  let openTabCalls = 0
-  const openTabSubs = new Set()
-  const jobSubs = new Set()
-  let jobRows = []
-
-  const sidebarRight = {
-    mounted: { getSnapshot: () => 'sess-bg', subscribe: () => () => {} },
-    openTabs: {
-      getSnapshot: () => (srActiveKind ? [{ tabId: 'tab-sub', kind: srActiveKind, sessionId: 'sess-bg', title: '任务管理' }] : []),
-      subscribe: (fn) => { openTabSubs.add(fn); return () => openTabSubs.delete(fn) },
-    },
-    isExpanded: () => srExpanded,
-    active: () => (srActiveKind ? { id: 'tab-sub', kind: srActiveKind } : undefined),
-    toggleExpanded: () => {
-      toggleCalls += 1
-      srExpanded = !srExpanded
-    },
-    openTab: (kind) => {
-      openTabCalls += 1
-      srActiveKind = kind
-      srExpanded = true
-      for (const fn of openTabSubs) fn()
-    },
+    dom.window.close()
   }
-  const jobs = {
-    state: {
-      getSnapshot: () => ({ rows: { 'sess-bg': jobRows } }),
-      subscribe: (fn) => { jobSubs.add(fn); return () => jobSubs.delete(fn) },
-    },
-    watchRows: () => () => {},
-  }
-  const sessions = {
-    list: {
-      getSnapshot: () => ({ byId: { 'sess-bg': { id: 'sess-bg', running: true } } }),
-      subscribe: () => () => {},
-    },
-  }
-  const ctx = {
-    get(name) {
-      if (name === 'sidebarRight') return sidebarRight
-      if (name === 'jobs') return jobs
-      if (name === 'sessions') return sessions
-      return undefined
-    },
-  }
-
-  const cfg = normalizeConfig({ language: 'zh', enabled: true, overviewCardMode: 'auto', calmBackgroundJobs: true })
-  const store = { get: () => cfg, subscribe: () => () => {} }
-  const ctrl = createOverviewCardController(store, ctx)
-  t.after(() => ctrl.dispose())
-
-  // Initially no background jobs and pill is not mounted in DOM
-  assert.equal(dom.window.document.getElementById('dsh-prism-bg-job-pill'), null)
-
-  // Simulate dsh-better-sidebar auto-opening `任务管理` on a new background command with NO user click
-  jobRows = [{ id: 'j-1', owner: 'sess-bg', status: 'running', command: 'python scripts/probe_showstart.py' }]
-  srActiveKind = 'subagent'
-  srExpanded = true
-  for (const fn of openTabSubs) fn()
-
-  assert.equal(toggleCalls, 1, 'Unsolicited Task Manager auto-pop must be collapsed immediately')
-  assert.equal(srExpanded, false, 'Right sidebar must return to collapsed state')
-
-  const pill = dom.window.document.getElementById('dsh-prism-bg-job-pill')
-  assert.ok(pill, 'Calm background job glance pill must mount')
-  assert.equal(pill.getAttribute('data-visible'), '1')
-  assert.equal(pill.getAttribute('data-state'), 'running')
-  assert.match(pill.textContent, /后台正在执行命令/)
-  assert.match(pill.textContent, /python scripts\/probe_showstart\.py/)
-
-  // Clicking the pill's explicit `任务管理` button opens the sidebar AND is NOT suppressed
-  const tasksBtn = pill.querySelector('.op-bgjob-btn-tasks')
-  assert.ok(tasksBtn)
-  tasksBtn.click()
-  assert.equal(openTabCalls, 1)
-  assert.equal(srExpanded, true, 'Manual click on Tasks button must keep right sidebar open')
-  assert.equal(toggleCalls, 1, 'Manual open must not trigger suppression toggle')
-  assert.equal(pill.getAttribute('data-visible'), '0', 'Glance pill yields once user opens right sidebar')
-
-  // Lossless teardown removes both cards from DOM
-  ctrl.dispose()
-  assert.equal(dom.window.document.getElementById('dsh-prism-bg-job-pill'), null)
-  assert.equal(dom.window.document.getElementById('dsh-prism-overview-card'), null)
 })
 
 test('static CSS contracts: #dsh-prism-bg-job-pill stays :has()-free, consumes unified glass tokens, and aligns with wallpaper & controls', () => {

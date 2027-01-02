@@ -959,7 +959,9 @@ export function createOmniPreviewController(ctx, store, options = {}) {
           const mayBeRelevant = (n) => {
             if (!n || n.nodeType !== 1) return false
             if (isOwn(n)) return false
-            if (n.tagName === 'PRE' || n.tagName === 'CODE' || n.matches?.(FILE_SELECTOR) || n.matches?.('[data-code-block-banner]')) return true
+            // Inline `<code>` outside `<pre>` is never an Omni code/file workbench target
+            if (n.tagName === 'CODE') return Boolean(n.closest?.('pre'))
+            if (n.tagName === 'PRE' || n.matches?.(FILE_SELECTOR) || n.matches?.('[data-code-block-banner]')) return true
             if (n.childElementCount > 0 && (n.querySelector?.('pre, [data-code-block-banner]') || n.querySelector?.(FILE_SELECTOR))) return true
             return false
           }
@@ -986,7 +988,7 @@ export function createOmniPreviewController(ctx, store, options = {}) {
                 }
               }
             }
-            if (!hit && r?.target?.nodeType === 1 && (r.target.tagName === 'PRE' || r.target.tagName === 'CODE' || r.target.closest?.('pre'))) {
+            if (!hit && r?.target?.nodeType === 1 && (r.target.tagName === 'PRE' || r.target.closest?.('pre'))) {
               hit = true
             }
             if (hit) { schedule(); break }
